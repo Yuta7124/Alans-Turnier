@@ -264,7 +264,7 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 
 ## Weihnachten und Silvester
 
-- Vom 1. bis 30. Dezember (deutsche Zeit) läuft die ganze Seite im Weihnachts-Look (das Banner mit Adventszeit-Countdown steht nur im Hauptmenü): Schneeflocken, Lichterkette, rot-grüne Akzente und ein Banner mit den Tagen bis Heiligabend.
+- Vom 1. bis 30. Dezember (deutsche Zeit) läuft die ganze Seite im Weihnachts-Look (das Banner mit Adventszeit-Countdown steht nur im Hauptmenü und im Turnier): Schneeflocken, Lichterkette, rot-grüne Akzente und ein Banner mit den Tagen bis Heiligabend.
 - Am 31. Dezember und 1. Januar kommt der Silvester-Look: Feuerwerk, goldene Funken und ein Countdown bis Mitternacht, danach „Frohes neues Jahr“.
 - Optionen → Aussehen → „Weihnachten und Silvester“: Vorschau-Knöpfe (nur für dich sichtbar) und für den Spielleiter ein Schalter, um es für alle abzuschalten (`meta/settings.season`).
 - Mit „Bewegung reduzieren“ bleibt die Deko stehen statt zu fallen.

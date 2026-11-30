@@ -4661,7 +4661,7 @@ function seasonSync() {
         + Array.from({length:36}, () => `<b class="ssn-spark" style="--x:${R(0, 100)}%;--y:${R(2, 96)}vh;--t:${R(6, 13)}s;--d:${R(-13, 0)}s;--c:${Math.random() < .6 ? '#ffcf3f' : '#ffffff'}"></b>`).join('');
     document.body.appendChild(lay);
   }
-  if (S.tab !== 'start' && !D.seasonPreview) { if (ban) ban.remove(); return; }
+  if (S.tab !== 'start' && groupOf(S.tab) !== 'turnier' && !D.seasonPreview) { if (ban) ban.remove(); return; } // Banner nur im Hauptmenü und im Turnier
   const html = seasonBanner(k);
   if (!ban) { ban = document.createElement('div'); ban.id = 'ssn-banner'; ban.setAttribute('role', 'status'); const hd = document.querySelector('header'); (hd && hd.parentNode ? hd.parentNode : document.body).insertBefore(ban, hd ? hd.nextSibling : null); }
   ban.className = 'ssn-' + k; if (ban.dataset.h !== html) { ban.innerHTML = H(html); ban.dataset.h = html; }
@@ -5927,7 +5927,7 @@ function viewSettings() {
       <div><button class="btn btn-gold" type="submit" id="st-save" ${splitValid() ? '' : 'disabled'}>Speichern</button></div>
     </form>`,
     look: () => `${designCardHTML()}
-    <div class="card share-card"><h3>🎄 Weihnachten und Silvester</h3><p class="m-text">Vom <b>1. bis 30. Dezember</b> ist die ganze Seite im Weihnachts-Look (Schnee, rot-grün), das Banner mit Lichterkette steht im Hauptmenü. Am <b>31. Dezember und 1. Januar</b> kommt der Silvester-Look mit Feuerwerk und Countdown bis Mitternacht. Das passiert automatisch.</p>
+    <div class="card share-card"><h3>🎄 Weihnachten und Silvester</h3><p class="m-text">Vom <b>1. bis 30. Dezember</b> ist die ganze Seite im Weihnachts-Look (Schnee, rot-grün), das Banner mit Lichterkette steht im Hauptmenü und im Turnier. Am <b>31. Dezember und 1. Januar</b> kommt der Silvester-Look mit Feuerwerk und Countdown bis Mitternacht. Das passiert automatisch.</p>
       ${S.admin ? `<label class="toggle"><input type="checkbox" id="season-auto" ${S.settings.season !== 'off' ? 'checked' : ''}><span>Automatisch einschalten (für alle)</span></label>` : ''}
       <div class="chips"><button class="btn btn-sm" type="button" data-act="season-preview" data-v="xmas" aria-pressed="${D.seasonPreview === 'xmas'}">🎄 Weihnachts-Look ansehen</button><button class="btn btn-sm" type="button" data-act="season-preview" data-v="nye" aria-pressed="${D.seasonPreview === 'nye'}">🎆 Silvester-Look ansehen</button>${D.seasonPreview ? '<button class="btn btn-sm btn-ghost" type="button" data-act="season-preview" data-v="">Vorschau beenden</button>' : ''}</div>
       <small class="muted">Die Vorschau siehst nur du.</small></div>
