@@ -281,3 +281,10 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 - **Schiffe versenken Krieg** (Mehrspieler) läuft in Runden: Es wird ausgelost, wer zuerst beschossen wird, dann schießen alle anderen gleichzeitig je einmal auf diesen Spieler (ein Radar zählt auch als dieser Zug), danach ist der Nächste das Ziel. Keiner sieht die Schüsse der anderen, versenkte Schiffe sieht jeder, Power-ups werden angesagt (ohne Ergebnis). Jeder Spieler hat eine Farbe (das Brett des Gegners hat seine Farbe), das eigene Brett ist grün. Anzeige: Spielerliste am PC fest ganz links am Bildschirm (Brett mittig), das Ziel der Runde ist orange markiert („WIRD BESCHOSSEN“, Brett pulsiert), bei den anderen steht „✓ hat geschossen“ oder „⏳ zielt noch“, oben zusätzlich als Avatar-Reihe. Felder in `uno`: ph {n, tgt, at}, done {pid: Runde}, ev {pid: [Aktionen]}; Rundenwechsel, Ausscheiden und Sieg schreibt nur der Host.
 - 1 gegen 1: streng abwechselnd (kein Extraschuss nach Treffer), graue Bretter.
 - Turnier: jedes versenkte Schiff 2 Punkte, der Sieger 5 extra. Modul-Kopie: build/sv/sv.js.
+
+## Seltene Überraschung
+
+- Optionen → Musik (und Aussehen) → „🍀 Seltene Überraschung“ (nur Spielleiter): eine MP3 (bis 10 MB) und ein Hintergrundbild (wird auf 1920 px verkleinert) hochladen.
+- Bei jedem Seitenaufruf wird pro Gerät gewürfelt: Mit der eingestellten Chance (Standard 1 %) läuft statt der erzeugten Hintergrundmusik die MP3 (in Schleife, gesteuert über den ♪-Knopf), und unabhängig davon kommt das Bild als Hintergrund der ganzen Seite.
+- Chance pro Datei einstellbar (0,1–100 %), „Bei mir testen“ erzwingt es nur auf dem eigenen Gerät bis zum Neuladen.
+- Gespeichert in `media/rare_music` und `media/rare_bg` (Stücke wie die ApoRed-Musik), Chance im Feld `p`.

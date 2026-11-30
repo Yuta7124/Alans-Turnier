@@ -1905,6 +1905,7 @@ body.is-nye header{box-shadow:inset 0 -3px 0 #ffcf3f}
 .ssn-gate-ban.ssn-xmas{background:linear-gradient(90deg,#9e1b2b,#1f6e43);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 22px rgba(214,40,57,.45)}
 .ssn-gate-ban.ssn-nye{background:linear-gradient(90deg,#1a1450,#3b2a7a);box-shadow:0 0 0 2px #ffcf3f,0 0 24px rgba(255,207,63,.4)}
 @media (max-width:600px){.ssn-gate-ban{white-space:normal;text-align:center;width:90%;top:58px}}
+.rare-row{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}.rare-p{display:inline-flex;align-items:center;gap:6px}.rare-p .input{width:72px}
 #ssn-banner{position:relative;z-index:5;margin:10px auto 0;width:min(1180px,calc(100% - 24px));padding:10px 16px;border-radius:14px;text-align:center;font-size:15px;color:#fff}
 #ssn-banner.ssn-xmas{background:linear-gradient(90deg,#9e1b2b,#1f6e43);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 22px rgba(214,40,57,.35)}
 #ssn-banner.ssn-nye{background:linear-gradient(90deg,#1a1450,#3b2a7a);box-shadow:0 0 0 2px #ffcf3f,0 0 24px rgba(255,207,63,.35)}
@@ -5068,6 +5069,7 @@ function subscribe() {
   U(db.collection('media').doc('apored').onSnapshot(d => { apm.meta = apmNorm(d.exists ? d.data() : null); if (S.tab === 'einstellungen') render(); apmSync(); }, () => {}));
   U(db.collection('media').doc('ap_vid').onSnapshot(d => { aph.vid.meta = apmNorm(d.exists ? d.data() : null); if (S.tab === 'einstellungen') render(); }, () => {}));
   U(db.collection('media').doc('ap_phone').onSnapshot(d => { aph.list = aphNorm(d.exists ? d.data() : null); aph.bot = aphBotNorm(d.exists ? d.data().bot : null); if (S.tab === 'einstellungen' || S.tab === 'ap') render(); }, () => {}));
+  for (const k of ['music', 'bg']) U(db.collection('media').doc(RARE[k].doc).onSnapshot(d => { rar[k].meta = rareNorm(d.exists ? d.data() : null); if (S.tab === 'einstellungen') render(); if (k === 'bg') { siteBgKey = '?'; applySiteBg(); } else bgmSync(); }, () => {}));
   for (const k of ['ok', 'bad']) U(db.collection('media').doc(AP_FX[k].doc).onSnapshot(d => { apm.fx[k].meta = apmNorm(d.exists ? d.data() : null); if (S.tab === 'einstellungen') render(); }, () => {}));
   U(db.collection('pics').onSnapshot(sn => { S.pics = sn.docs.map(d => normPic(d.id, d.data())).filter(x => x.img).sort((a, b) => a.ts - b.ts); got('pics', sn); }, fail));
   U(db.collection('games').onSnapshot(sn => { S.games = sn.docs.map(d => normGame(d.id, d.data())).filter(g => g.name); got('games', sn); }, fail));
@@ -5293,11 +5295,13 @@ function patch(el, html) {
 /* Schrift des aktuellen Designs für Canvas-Texte (z. B. Minigolf) */
 function cssFont(v) { return getComputedStyle(document.documentElement).getPropertyValue('--' + v).trim() || 'sans-serif'; }
 /* Hintergrund der ganzen Seite aus dem eigenen Profil (wenn der Spieler das will) */
-let siteBgKey = '';
+let siteBgKey = '?';
 function applySiteBg() {
   const me = myPid(), p = me && playerById(me);
-  let img = '', blur = 18, op = .45, fo = {x:50, y:50, z:1};
-  if (p && pbgSite(p.pbg)) {
+  let img = '', blur = 18, op = .45, fo = {x:50, y:50, z:1}, rare = '';
+  try { rare = rareBgImg(); } catch (e) {}
+  if (rare) { img = rare; blur = 0; op = .55; } // seltener Hintergrund (Glück beim Laden der Seite)
+  else if (p && pbgSite(p.pbg)) {
     const all = typeof vgOf === 'function' ? vgOf(me) : [];
     img = pbgImgOf({...p, pbnImg:undefined}, all);
     blur = num(p.pblur, 0, 40, 18); op = num(p.pdim, 10, 100, 45) / 100; fo = focusParse(p.pbg);
@@ -5950,10 +5954,12 @@ function viewSettings() {
       <small class="muted">Die Vorschau siehst nur du.</small></div>
     <div class="card share-card"><h3>🎂 Geburtstage</h3><p class="m-text">Hat ein Spieler Geburtstag, feiert die ganze Seite: Banner, Ballons, Konfetti und Partyfarben. ${(() => { const k = bdayKids(); return k.length ? `Heute: <b>${k.map(x => esc(x.p.name)).join(', ')}</b> 🎉` : `Eingetragen: ${S.players.filter(p => p.bday).length} von ${S.players.length} Spielern.`; })()}</p>
       <div class="chips"><button class="btn btn-sm" type="button" data-act="bd-preview" aria-pressed="${!!D.bdPreview}">${D.bdPreview ? 'Vorschau beenden' : '👀 Vorschau ansehen'}</button></div></div>
-    ${picsCardHTML()}`,
+    ${picsCardHTML()}
+    ${S.admin ? rareCardHTML() : ''}`,
     musik: () => `${uiSndCardHTML()}
     ${bgmCardHTML()}
     ${musicCardHTML()}
+    ${S.admin ? rareCardHTML() : ''}
     ${S.admin ? apmCardHTML() : ''}`,
     freunde: () => `    <div class="card share-card">
       <h3>Link für deine Freunde</h3>
@@ -17269,6 +17275,8 @@ document.addEventListener('change', async e => {
   if (t.id === 'aph-n-b') { const n = t.value.trim().slice(0, 30); if (n === aph.bot.n || await aphSave('b', {n})) delete aph.draft.b; return; }
   if (t.id === 'aph-txt') { const x = t.value.trim().slice(0, 400); if (x === aph.bot.txt || await aphSave('b', {txt:x})) delete aph.draft.t; return; }
   if (/^aph-n-\d$/.test(t.id)) { const i = +t.id.slice(6), n = t.value.trim().slice(0, 30); if (n !== ((aph.list[i] || {}).n || '')) { if (await aphSave(i, {n})) delete aph.draft[i]; } else delete aph.draft[i]; return; }
+  if (t.id && t.id.startsWith('rare-file-')) { const f = t.files && t.files[0]; t.value = ''; if (f) rareUpload(t.id.slice(10), f); return; }
+  if (t.id && t.id.startsWith('rare-p-')) { rareChanceSave(t.id.slice(7), t.value); return; }
   if (t.id === 'apm-file') { const f = t.files && t.files[0]; t.value = ''; if (f) apmUpload(f); return; }
   if (t.id === 'apfx-ok' || t.id === 'apfx-bad') { const f = t.files && t.files[0]; t.value = ''; if (f) apFxUpload(t.id.slice(5), f); return; }
   if (t.id === 'music-auto') { music.auto = t.checked; lsSet('turnier-music-auto', music.auto ? '1' : '0'); syncMusic(); return; }
@@ -17695,6 +17703,102 @@ async function medUpload(doc, file, oldN, extra, onProg) {
   await db.collection('media').doc(doc).set({v, n, name:file.name, size:file.size, type:file.type || 'audio/mpeg', at:Date.now(), ...extra});
 }
 async function medRemove(doc, n) { await db.collection('media').doc(doc).delete(); for (let i = 0; i < n; i++) await db.collection('media').doc(doc + '_' + i).delete().catch(() => {}); }
+/* ---------- Seltene Überraschung: eigene MP3 und eigenes Hintergrundbild mit kleiner Chance pro Besuch ----------
+   media/rare_music und media/rare_bg (in Stücken wie die ApoRed-Musik), Chance in Prozent im Feld p (Standard 1).
+   Beim Laden der Seite wird pro Gerät einmal gewürfelt; der Spielleiter kann es zum Testen auf seinem Gerät erzwingen. */
+const RARE = {music:{doc:'rare_music', label:'🎵 Seltene Musik', max:APM_MAX}, bg:{doc:'rare_bg', label:'🖼️ Seltener Hintergrund', max:6 * 1024 * 1024}};
+const rar = {music:{meta:null, roll:Math.random() * 100, force:false, url:'', v:'', loading:'', el:null, blocked:false, up:0},
+  bg:{meta:null, roll:Math.random() * 100, force:false, url:'', v:'', loading:'', up:0}};
+function rareNorm(x) { const m = apmNorm(x); return m ? {...m, p:Math.max(.1, Math.min(100, +x.p || 1))} : null; }
+const rareOn = k => !!rar[k].meta && (rar[k].force || rar[k].roll < rar[k].meta.p);
+async function rareLoad(k) {
+  const R = rar[k], m = R.meta; if (!m || R.v === m.v || R.loading === m.v) return;
+  R.loading = m.v;
+  try {
+    const blob = await medBlob(RARE[k].doc, m);
+    if (R.meta !== m) { R.loading = ''; return; }
+    if (R.url) URL.revokeObjectURL(R.url);
+    R.url = URL.createObjectURL(blob); R.v = m.v;
+    if (k === 'music') { if (!R.el) { R.el = new Audio(); R.el.loop = true; } R.el.src = R.url; }
+  } catch (e) { console.warn('seltene Überraschung', e); }
+  R.loading = '';
+  if (k === 'bg') { siteBgKey = '?'; try { applySiteBg(); } catch (e) {} } else bgmSync();
+}
+/* Musik: läuft statt der erzeugten Hintergrundmusik, mit denselben Regeln (♪-Knopf, Lautstärke, Pause bei Quiz/ApoRed) */
+function rareMusicSync(want) {
+  const R = rar.music;
+  if (!rareOn('music')) { if (R.el && !R.el.paused) R.el.pause(); return false; }
+  if (R.v !== R.meta.v) { rareLoad('music'); return true; }
+  if (!R.el) return true;
+  R.el.volume = Math.max(0, Math.min(1, bgm.vol));
+  if (want && bgm.unlocked) { if (R.el.paused) { const p = R.el.play(); if (p && p.catch) p.then(() => { R.blocked = false; }, () => { R.blocked = true; }); } }
+  else if (!R.el.paused) R.el.pause();
+  return true;
+}
+/* Hintergrund: ersetzt für diesen Besuch den Seiten-Hintergrund */
+function rareBgImg() {
+  if (!rareOn('bg')) return '';
+  if (rar.bg.v !== rar.bg.meta.v) { rareLoad('bg'); return ''; }
+  return rar.bg.url;
+}
+async function rareImgFile(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const sc = Math.min(1, 1920 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .86));
+    return new File([blob], (file.name || 'bild').replace(/\.\w+$/, '') + '.jpg', {type:'image/jpeg'});
+  } finally { URL.revokeObjectURL(url); }
+}
+async function rareUpload(k, file) {
+  if (!S.admin || !db || !file) return;
+  const R = rar[k];
+  if (k === 'music') { const c = await mp3Cut(file, APM_MAX); if (c.cut) toast('Die Datei ist größer als 10 MB. Ich nehme den Anfang.'); file = c.file; }
+  else { if (!/^image\//.test(file.type)) { toast('Bitte ein Bild wählen.'); return; } try { file = await rareImgFile(file); } catch (e) { toast('Das Bild konnte nicht gelesen werden.'); return; } }
+  R.up = 1; render();
+  try { await medUpload(RARE[k].doc, file, R.meta ? R.meta.n : 0, {p:R.meta ? R.meta.p : 1}, pr => { R.up = pr; render(); }); toast(k === 'music' ? 'Seltene Musik gespeichert.' : 'Seltener Hintergrund gespeichert.'); }
+  catch (e) { toast(e && e.code === 'permission-denied' ? 'Nur der Spielleiter darf das hochladen.' : 'Das Hochladen hat nicht geklappt. Prüf dein Internet.'); }
+  R.up = 0; render();
+}
+const rareActions = {
+  'rare-force': b => { const k = b.dataset.k; if (!rar[k] || !rar[k].meta) return; rar[k].force = !rar[k].force; if (k === 'bg') { siteBgKey = '?'; applySiteBg(); } else { bgm.unlocked = true; bgmSync(); } render();
+    toast(rar[k].force ? (k === 'music' ? '🎵 Seltene Musik läuft jetzt bei dir (Test).' : '🖼️ Seltener Hintergrund ist jetzt bei dir an (Test).') : 'Test aus. Ab jetzt entscheidet wieder der Zufall.'); },
+  'rare-remove': b => { const k = b.dataset.k, R = rar[k]; if (!S.admin || !R || !R.meta) return;
+    confirmBox(k === 'music' ? 'Seltene Musik entfernen?' : 'Seltenen Hintergrund entfernen?', 'Dann kommt diese Überraschung bei niemandem mehr.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Entfernen', cls:'btn-gold', fn:async () => {
+      try { await medRemove(RARE[k].doc, R.meta.n); R.force = false; toast('Entfernt.'); } catch (e) { toast('Das hat nicht geklappt.'); } }}]); }
+};
+function rareChanceSave(k, v) {
+  const R = rar[k]; if (!S.admin || !db || !R.meta) return;
+  const p = Math.max(.1, Math.min(100, Math.round((parseFloat(String(v).replace(',', '.')) || 1) * 10) / 10));
+  R.meta = {...R.meta, p}; db.collection('media').doc(RARE[k].doc).update({p}).catch(() => toast('Das hat nicht geklappt.'));
+  toast(`Chance: ${String(p).replace('.', ',')} % pro Besuch.`); render();
+}
+function rareRowHTML(k) {
+  const R = rar[k], m = R.meta, isM = k === 'music';
+  return `<div class="rare-row"><b class="lbl">${RARE[k].label}</b>
+    <div class="music-row">
+      <label class="btn ${m ? '' : 'btn-gold'}" for="rare-file-${k}">${R.up ? `Lädt hoch … ${R.up} %` : m ? (isM ? 'Andere MP3 wählen' : 'Anderes Bild wählen') : (isM ? 'MP3 wählen' : 'Bild wählen')}</label>
+      <input class="vh" type="file" id="rare-file-${k}" accept="${isM ? 'audio/mpeg,audio/*,.mp3' : 'image/*'}" ${R.up ? 'disabled' : ''}>
+      ${m ? `<span class="music-name">${isM ? '♪' : '🖼️'} ${esc(m.name)} <small>${(m.size / 1048576).toFixed(1).replace('.', ',')} MB</small></span>` : '<span class="muted">Noch nichts hochgeladen.</span>'}
+    </div>
+    ${m ? `<div class="music-row"><label class="rare-p">Chance pro Besuch <input class="input" id="rare-p-${k}" inputmode="decimal" value="${String(m.p).replace('.', ',')}" aria-label="Chance in Prozent"> %</label>
+      <button class="btn btn-sm" type="button" data-act="rare-force" data-k="${k}" aria-pressed="${R.force}">${R.force ? 'Test beenden' : (isM ? 'Bei mir testen' : 'Bei mir anzeigen')}</button>
+      <button class="btn btn-sm btn-ghost danger" type="button" data-act="rare-remove" data-k="${k}">Entfernen</button></div>
+      ${!R.force && rareOn(k) ? `<p class="okline">🍀 Glück gehabt: ${isM ? 'Die seltene Musik' : 'Der seltene Hintergrund'} ist bei diesem Besuch gerade echt dran.</p>` : ''}` : ''}
+  </div>`;
+}
+function rareCardHTML() {
+  return `<div class="card share-card music-card rare-card">
+    <h3>🍀 Seltene Überraschung</h3>
+    <p class="m-text">Lade eine MP3 und ein Hintergrundbild hoch. Jedes Mal, wenn jemand die Seite öffnet, wird gewürfelt: Mit der eingestellten Chance (normal <b>1 %</b>) läuft statt der normalen Hintergrundmusik deine MP3, und genauso kommt dein Bild als Hintergrund der ganzen Seite. Musik und Bild werden unabhängig voneinander ausgelost. Die Musik hört auf den ♪-Knopf unten rechts (an/aus, Lautstärke).</p>
+    ${rareRowHTML('music')}${rareRowHTML('bg')}
+    <small class="muted">„Bei mir testen“ gilt nur auf deinem Gerät und nur bis du die Seite neu lädst.</small>
+  </div>`;
+}
+document.addEventListener('pointerdown', () => { if (rar.music.blocked) bgmSync(); }, true);
+Object.assign(actions, rareActions);
 /* Eigene Sounds bei richtiger und falscher Antwort (bis 2 MB, sonst der Anfang). Ohne eigenen Sound kommt der eingebaute Ton. */
 const AP_FX = {ok:{doc:'ap_ok', label:'✅ Sound bei richtiger Antwort'}, bad:{doc:'ap_bad', label:'❌ Sound bei falscher Antwort (und wenn die Zeit abläuft)'}}, APFX_MAX = 2 * 1024 * 1024;
 apm.fx = {ok:{meta:null, v:'', url:'', loading:'', up:0}, bad:{meta:null, v:'', url:'', loading:'', up:0}};
@@ -18890,6 +18994,8 @@ function bgmStop() {
 }
 function bgmSync() {
   const want = bgmWanted();
+  let rare = false; try { rare = rareMusicSync(want); } catch (e) {}
+  if (rare) { if (bgm.playing) bgmStop(); renderBgm(); return; } // seltene MP3 läuft statt der erzeugten Musik
   if (want && !bgm.playing && bgm.unlocked) bgmStart();
   else if (!want && bgm.playing) bgmStop();
   if (bgm.playing && bgm.out) bgm.out.gain.setTargetAtTime(bgm.vol * .9, bgm.ctx.currentTime, .1);
