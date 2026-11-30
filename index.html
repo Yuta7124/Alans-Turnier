@@ -1899,6 +1899,12 @@ body.is-xmas header{box-shadow:inset 0 -3px 0 #d62839,0 3px 0 #2ea05a}
 .ssn-spark{position:absolute;bottom:-10px;left:var(--x);width:4px;height:4px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:ssnRise var(--t) linear var(--d) infinite}
 @keyframes ssnRise{from{transform:translateY(0);opacity:.6}to{transform:translateY(-105vh);opacity:0}}
 body.is-nye header{box-shadow:inset 0 -3px 0 #ffcf3f}
+.ssn-in{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.ssn-in .ssn-fw,.ssn-in .ssn-spark{position:absolute}
+.ssn-gate-ban{position:absolute;left:50%;transform:translateX(-50%);top:64px;z-index:6;padding:9px 18px;border-radius:14px;color:#fff;font-size:15px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.ssn-gate-ban.ssn-xmas{background:linear-gradient(90deg,#9e1b2b,#1f6e43);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 22px rgba(214,40,57,.45)}
+.ssn-gate-ban.ssn-nye{background:linear-gradient(90deg,#1a1450,#3b2a7a);box-shadow:0 0 0 2px #ffcf3f,0 0 24px rgba(255,207,63,.4)}
+@media (max-width:600px){.ssn-gate-ban{white-space:normal;text-align:center;width:90%;top:58px}}
 #ssn-banner{position:relative;z-index:5;margin:10px auto 0;width:min(1180px,calc(100% - 24px));padding:10px 16px;border-radius:14px;text-align:center;font-size:15px;color:#fff}
 #ssn-banner.ssn-xmas{background:linear-gradient(90deg,#9e1b2b,#1f6e43);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 22px rgba(214,40,57,.35)}
 #ssn-banner.ssn-nye{background:linear-gradient(90deg,#1a1450,#3b2a7a);box-shadow:0 0 0 2px #ffcf3f,0 0 24px rgba(255,207,63,.35)}
@@ -4645,7 +4651,22 @@ function seasonBanner(k) {
   const dd = Math.floor(left / 86400000), h = Math.floor(left / 3600000) % 24, mi = Math.floor(left / 60000) % 60, se = Math.floor(left / 1000) % 60;
   return `🥂 <b>${m === 12 && d === 31 ? 'Silvester!' : 'Silvester-Vorschau:'}</b> Noch <span class="ssn-cd">${dd ? `${dd} ${dd === 1 ? 'Tag' : 'Tage'} ` : ''}${h}:${String(mi).padStart(2, '0')}:${String(se).padStart(2, '0')}</span> bis ${ny} 🎆`;
 }
+const ssnCache = {};
+function seasonFlakes(k) { // Schnee bzw. Feuerwerk (einmal gewürfelt, damit beim Neuzeichnen nichts springt)
+  if (ssnCache[k]) return ssnCache[k];
+  const R = (a, b) => (a + Math.random() * (b - a)).toFixed(1);
+  return ssnCache[k] = k === 'xmas'
+      ? Array.from({length:46}, (_, i) => `<i class="ssn-snow" style="--x:${R(0, 100)}%;--y:${R(2, 96)}vh;--s:${R(.5, 1.4)};--t:${R(9, 20)}s;--d:${R(-20, 0)}s;--w:${R(-40, 40)}px">${i % 3 ? '•' : '❄'}</i>`).join('')
+      : Array.from({length:7}, (_, i) => `<i class="ssn-fw" style="--x:${R(8, 92)}%;--y:${R(8, 55)}%;--o:${R(.15, .35)};--c:${['#ffcf3f', '#ff4f9a', '#39d6f2', '#4ff08f', '#ffffff', '#c493ff', '#ff9f5a'][i]};--t:${R(2.6, 4.2)}s;--d:${R(-4, 0)}s"></i>`).join('')
+        + Array.from({length:36}, () => `<b class="ssn-spark" style="--x:${R(0, 100)}%;--y:${R(2, 96)}vh;--t:${R(6, 13)}s;--d:${R(-13, 0)}s;--c:${Math.random() < .6 ? '#ffcf3f' : '#ffffff'}"></b>`).join('');
+}
+/* Weihnachten/Silvester auch auf den Turnier-Bildschirmen („Gleich geht's los“, Check-in), die die ganze Seite überdecken */
+function seasonGateHTML() {
+  const k = seasonNow(); if (!k) return '';
+  return `<div class="ssn-in" aria-hidden="true">${seasonFlakes(k)}</div><div class="ssn-gate-ban ssn-${k}" role="status">${H(seasonBanner(k))}</div>`;
+}
 function seasonSync() {
+  try { const k0 = seasonNow(); document.querySelectorAll('.ssn-gate-ban').forEach(e => { const h = k0 ? H(seasonBanner(k0)) : ''; if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; } }); } catch (e) {}
   // Deko überall; das Banner (Adventszeit, Countdown) nur im Hauptmenü (und bei der Vorschau aus den Optionen)
   const k = seasonNow(), b = document.body;
   b.classList.toggle('is-xmas', k === 'xmas'); b.classList.toggle('is-nye', k === 'nye');
@@ -4654,14 +4675,10 @@ function seasonSync() {
   if (!lay || lay.dataset.k !== k) {
     if (lay) lay.remove();
     lay = document.createElement('div'); lay.id = 'ssn-layer'; lay.dataset.k = k; lay.setAttribute('aria-hidden', 'true');
-    const R = (a, b) => (a + Math.random() * (b - a)).toFixed(1);
-    lay.innerHTML = k === 'xmas'
-      ? Array.from({length:46}, (_, i) => `<i class="ssn-snow" style="--x:${R(0, 100)}%;--y:${R(2, 96)}vh;--s:${R(.5, 1.4)};--t:${R(9, 20)}s;--d:${R(-20, 0)}s;--w:${R(-40, 40)}px">${i % 3 ? '•' : '❄'}</i>`).join('')
-      : Array.from({length:7}, (_, i) => `<i class="ssn-fw" style="--x:${R(8, 92)}%;--y:${R(8, 55)}%;--o:${R(.15, .35)};--c:${['#ffcf3f', '#ff4f9a', '#39d6f2', '#4ff08f', '#ffffff', '#c493ff', '#ff9f5a'][i]};--t:${R(2.6, 4.2)}s;--d:${R(-4, 0)}s"></i>`).join('')
-        + Array.from({length:36}, () => `<b class="ssn-spark" style="--x:${R(0, 100)}%;--y:${R(2, 96)}vh;--t:${R(6, 13)}s;--d:${R(-13, 0)}s;--c:${Math.random() < .6 ? '#ffcf3f' : '#ffffff'}"></b>`).join('');
+    lay.innerHTML = seasonFlakes(k);
     document.body.appendChild(lay);
   }
-  if (S.tab !== 'start' && groupOf(S.tab) !== 'turnier' && !D.seasonPreview) { if (ban) ban.remove(); return; } // Banner nur im Hauptmenü und im Turnier
+  if ((S.tab !== 'start' && groupOf(S.tab) !== 'turnier' && !D.seasonPreview) || (groupOf(S.tab) === 'turnier' && tourLocked()) || document.getElementById('gate')) { if (ban) ban.remove(); return; } // dort steht das Banner im Turnier-Bildschirm selbst // Banner nur im Hauptmenü und im Turnier
   const html = seasonBanner(k);
   if (!ban) { ban = document.createElement('div'); ban.id = 'ssn-banner'; ban.setAttribute('role', 'status'); const hd = document.querySelector('header'); (hd && hd.parentNode ? hd.parentNode : document.body).insertBefore(ban, hd ? hd.nextSibling : null); }
   ban.className = 'ssn-' + k; if (ban.dataset.h !== html) { ban.innerHTML = H(html); ban.dataset.h = html; }
@@ -5180,7 +5197,7 @@ function tvTop(on) {
   return `<div class="tv-top"><span class="onair ${on ? 'on' : ''}"><i></i>${on ? 'Gleich live' : 'Live in Kürze'}</span><span class="tv-bug">${COIN(18)}<span class="tv-name">${esc(S.settings.title)}</span><b id="tv-clock"></b></span></div>`;
 }
 function lobbyHTML() {
-  return `<div class="gate tv" id="gate" role="dialog" aria-modal="true" aria-label="Gleich geht’s los">
+  return `<div class="gate tv" id="gate" role="dialog" aria-modal="true" aria-label="Gleich geht’s los">${seasonGateHTML()}
     <div class="spot spot-l" aria-hidden="true"></div><div class="spot spot-r" aria-hidden="true"></div>
     ${S.deco && S.deco.flyLobby && !reduced() ? flyHTML('lobby') : ''}
     ${tvTop(false)}
@@ -5195,7 +5212,7 @@ function lobbyHTML() {
   </div>`;
 }
 function countdownHTML() {
-  return `<div class="gate tv" id="gate" role="dialog" aria-modal="true" aria-label="Countdown">
+  return `<div class="gate tv" id="gate" role="dialog" aria-modal="true" aria-label="Countdown">${seasonGateHTML()}
     <div class="spot spot-l" aria-hidden="true"></div><div class="spot spot-r" aria-hidden="true"></div>
     ${tvTop(true)}
     <div class="gate-in"><p class="ready">Wir sind live in</p><div id="cd-box" aria-live="assertive"></div></div>
@@ -5535,7 +5552,7 @@ function tourPreviewHTML() {
     : 'Das nächste Turnier kommt bald. Der Termin steht noch nicht fest. Bleib dran!';
   const soonLive = ts.k === 'plan' && !!ts.at && ts.at - Date.now() < 3600000;
   const clock = new Date().toLocaleTimeString(LOC, {hour:'2-digit', minute:'2-digit'});
-  return `<section class="section tour-tvsec"><div class="gate tv gate-inline" role="region" aria-label="Gleich geht’s los">
+  return `<section class="section tour-tvsec"><div class="gate tv gate-inline" role="region" aria-label="Gleich geht’s los">${seasonGateHTML()}
     <div class="spot spot-l" aria-hidden="true"></div><div class="spot spot-r" aria-hidden="true"></div>
     ${S.deco && S.deco.flyLobby && !reduced() ? flyHTML('lobby') : ''}
     <div class="tv-top"><span class="onair ${soonLive ? 'on' : ''} ${none ? 'off' : ''}"><i></i>${none ? 'Kein Turnier' : soonLive ? 'Gleich live' : 'Live in Kürze'}</span><span class="tv-bug">${COIN(18)}<span class="tv-name">${esc(st.title)}</span><b id="tv-clock">${clock}</b></span></div>
@@ -5554,7 +5571,7 @@ function tourCheckinHTML() {
   const ppl = S.players.filter(p => !(typeof isBot === 'function' && isBot(p.id)));
   const yes = inL.map(id => playerById(id)).filter(Boolean), no = ppl.filter(p => !inL.includes(p.id));
   const chip = (p, on) => `<span class="ck-p ${on ? 'on' : ''}">${avatar(p, 40)}<b>${esc(p.name)}</b>${on ? '<i>✓</i>' : ''}</span>`;
-  return `<section class="section tour-tvsec"><div class="gate tv gate-inline ck-gate" role="region" aria-label="Check-in">
+  return `<section class="section tour-tvsec"><div class="gate tv gate-inline ck-gate" role="region" aria-label="Check-in">${seasonGateHTML()}
     <div class="spot spot-l" aria-hidden="true"></div><div class="spot spot-r" aria-hidden="true"></div>
     <div class="tv-top"><span class="onair on"><i></i>Check-in</span><span class="tv-bug">${COIN(18)}</span></div>
     <div class="gate-in">
