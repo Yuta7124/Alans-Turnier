@@ -316,3 +316,13 @@ Unten rechts (über dem ♪-Knopf) sitzt immer ein kleiner 💬-Knopf, auch auf 
 - Nachrichten bis 300 Zeichen, gezeigt werden die letzten 300. Der Spielleiter kann globale Nachrichten löschen.
 - Gespeichert in `rooms/{raum}/chat`. Schreiben darf nur der Spieler selbst (Spieler-Schlüssel) oder der Spielleiter, siehe `firestore.rules`.
 - Hinweis: Private Nachrichten sind im Chat nur für die beiden sichtbar, liegen aber ohne Verschlüsselung in der Datenbank. Wer sich technisch auskennt, könnte sie dort lesen. Für Geheimes also nicht nutzen.
+
+## Schießstand (Raum-Spiel, alle gleichzeitig)
+In der Spielauswahl unter „👥 Für mehrere Spieler“. Alle schießen gleichzeitig auf Zeit auf dieselben Zielscheiben (gleicher Zufallswert für alle, Feld `uno` mit `g:'ss'`).
+- **Waffe** wählt jeder selbst, vor dem Start oder noch im Countdown: 🎯 **Sniper** (Zielfernrohr, Kugel trifft sofort, 1,1 s Nachladen, ohne Zielfernrohr große Streuung) oder 🏹 **Bogen** (spannen und loslassen, Pfeil fliegt mit Schwerkraft und Flugzeit, also höher zielen und vorhalten; schneller wieder bereit, zoomt beim Spannen leicht).
+- **Punkte:** äußerer Ring 1, dann 2, 3, Mitte 4.
+- **Scheiben** stehen still, fahren links/rechts, hoch/runter, vor/zurück oder tauchen kurz aus dem Boden auf, in 9 bis 30 m Entfernung. Je weiter die Runde, desto weiter weg und schneller.
+- **Einstellungen (Host):** Dauer 1 / 1,5 / 2 / 3 Minuten, Schwierigkeit Leicht / Mittel / Schwer.
+- **Steuerung PC:** Maus zielt, Sniper: rechte Maustaste oder Shift/Leertaste = Zielfernrohr, Linksklick = Schuss. Bogen: linke Maustaste halten und loslassen. **Handy:** Finger auflegen und ziehen (Zielen relativ), Sniper zoomt dabei, Bogen spannt, loslassen schießt.
+- **Wertung:** Platz 1 bis 3 bekommen 3/2/1 Punkte im Raum-Highscore (ab 2 Spielern). Im Turnier: je 5 Schießstand-Punkte = 1 Turnierpunkt.
+- Ohne Bots.

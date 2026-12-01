@@ -434,6 +434,21 @@ body.is-bday .tab[aria-selected="true"]{box-shadow:0 0 0 2px #ff6fb5,0 0 18px rg
 .g-done.spec{background:rgba(57,214,242,.1);box-shadow:0 0 0 2px var(--xp);color:var(--ink)}
 .g-done small{color:var(--muted);font-weight:500;margin-left:6px}
 .g-main{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px;align-items:start}
+.ss-wrap{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;align-items:start}
+.ss-stage{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 170px);border-radius:16px;overflow:hidden;background:#120c2a;box-shadow:0 0 0 3px var(--edge),0 8px 0 3px var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none}
+.ss-cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:none;touch-action:none}
+.ss-side{list-style:none;margin:0;padding:8px;display:flex;flex-direction:column;gap:6px;border-radius:14px;background:rgba(255,255,255,.04)}
+.ss-side li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}
+.ss-side li.me{box-shadow:0 0 0 2px #ffcf3f}.ss-side li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.ss-side li i{font-style:normal}.ss-side li em{font-style:normal;font-weight:900;color:#ffcf3f;min-width:2.5ch;text-align:right}
+.ss-pre{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.ss-wp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.ss-wpb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border-radius:16px;border:0;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer;text-align:center;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+.ss-wpb span{font-size:34px}.ss-wpb b{font-size:17px}.ss-wpb small{font-size:12px;color:var(--muted);line-height:1.35}
+.ss-wpb[aria-pressed="true"]{background:rgba(255,207,63,.14);box-shadow:0 0 0 3px #ffcf3f}
+@media (max-width:900px){.ss-wrap{grid-template-columns:1fr}.ss-side{flex-direction:row;flex-wrap:wrap}.ss-side li{flex:1 1 140px}}
+@media (max-width:640px){.ss-stage{aspect-ratio:1/1;max-height:70vh}.ss-wpb small{font-size:11px}}
+@media (orientation:landscape) and (max-height:540px){.ss-stage{max-height:calc(100vh - 70px);aspect-ratio:16/9}.ssec .k-top{margin-bottom:4px}}
 .golf-stage{position:relative;min-height:220px;box-shadow:0 0 0 3px var(--edge),0 8px 0 3px var(--shadow);background:#0b0620}
 .gcanvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 /* Golf im Spiel: alles auf einem festen Bildschirm, nichts zum Scrollen */
@@ -4582,7 +4597,7 @@ function normTicker(x) {
   };
 }
 const COLORS = ['#f5b83d', '#3fd49c', '#ff8080', '#6ea8ff', '#c493ff', '#ff9f5a', '#5fdde3', '#f58fb8'];
-const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢'};
+const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢', ss:'🎯'};
 const FMTS = [[1, 'Alle gegen alle', '⚔️'], [2, 'Duos', '👥'], [3, 'Trios', '👥'], [4, 'Squads', '👥']];
 const TEAM_COLS = ['#ffcf3f', '#39d6f2', '#ff4f6d', '#4ff08f', '#c493ff', '#ff9f5a', '#6ea8ff', '#f58fb8'];
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -4606,7 +4621,7 @@ function groupPick(g) {
   return GROUPS[g].some(x => x[0] === last) ? last : GROUPS[g][0][0];
 }
 /* Ansichten: "Spiele" ist der Ober-Tab für Quiz und Malen */
-const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'support', 'einstellungen'];
+const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'support', 'einstellungen'];
 const HUB = ['quiz', 'malen'];
 const viewOk = t => VIEWS.includes(t);
 /* Im Turnier entscheidet nur der Spielleiter, ob alle den Highscore oder das Zufallsrad sehen (settings.tview) */
@@ -4621,7 +4636,7 @@ function viewFor(t) {
   if (t === 'vg') return 'spieler';
   if (t === 'liste') t = 'rad'; // Spieleliste gibt es im Turnier nicht mehr
   if (!S.admin && (t === 'turnier' || t === 'rangliste' || t === 'rad')) return S.settings.tview;
-  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv') return S.room ? roomView() : 'spiele';
+  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss') return S.room ? roomView() : 'spiele';
   return GROUPS[t] ? groupPick(t) : viewOk(t) ? t : 'start';
 }
 
@@ -5425,7 +5440,7 @@ function render() {
   else if (S.mode === 'lock') html = lockHTML();
   else if (blocked()) html = `<div style="min-height:70vh"></div>`;
   else if (S.tab === 'spiele-pick') html = `<div class="loading">${COIN(48, 'spin')}</div>`;
-  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
+  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
   if (groupOf(S.tab) === 'turnier' && tourLocked()) html = tourCheckin() && !D.tourPeek ? tourCheckinHTML() : tourPreviewHTML();
   else if (groupOf(S.tab) === 'turnier' && tourKey() && !tourCheckin() && (D.tourIntro || lsGet('turnier-intro', '') !== tourKey())) html = tourIntroHTML();
   else if (groupOf(S.tab) === 'turnier' && S.admin && D.tourEdit && !['live', 'today'].includes(tourState().k)) html = `<div class="tour-editbar"><span>✏️ Bearbeitungsmodus: Nur du siehst das so. Für die Spieler ist das Turnier noch gesperrt.</span><button class="btn btn-sm" type="button" data-act="tour-preview">Zur Vorschau</button></div>` + html;
@@ -5448,6 +5463,7 @@ function render() {
   madMount();
   bjMount();
   dtMount();
+  try { ssMount(); } catch (e) { console.error(e); }
   ttMount();
   ahMount();
   bwMount();
@@ -5474,7 +5490,7 @@ function render() {
 function tabsHidden() { return S.mode === 'loading' || S.mode === 'setup' || S.mode === 'lock' || S.mode === 'firstrun' || (S.mode === 'db' && !S.loaded) || blocked(); }
 function inGame() {
   if (tabsHidden() || S.mode !== 'db') return false;
-  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished');
+  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running');
 }
 const isTouch = () => { try { return matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } };
 const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -5502,7 +5518,7 @@ function renderSubnav() {
     if (S.admin && tourKey()) h += `<div class="hub-admin"><button class="btn btn-sm hub-stop" type="button" data-act="tour-stop">⏹ Turnier stoppen</button></div>`;
   } else if (!hide && inRoom) {
     h = roomBarHTML();
-    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
+    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
   }
   el.setAttribute('aria-label', tx(inRoom ? 'Raum' : 'Turnier'));
   el.classList.toggle('wide', (!!grp || inRoom) && $('#main').classList.contains('wide'));
@@ -6364,7 +6380,7 @@ function wheelFollow() {
   else if (sp.id === wheelSeenSpin) return;
   wheelSeenSpin = sp.id;
   if (!wheelSpinning(w) || S.tab === 'rad') return;
-  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
+  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
   if (busy) { toast('🎡 Das Zufallsrad dreht sich! Schau im Turnier vorbei.'); return; }
   if (S.modal) closeModal();
   setTab('rad');
@@ -7835,7 +7851,7 @@ function normLobby(id, x) {
   const host = x.host && typeof x.host === 'object' && x.host.dev ? {pid:str(x.host.pid, 40), dev:str(x.host.dev, 60)} : null;
   const inv = Object.fromEntries(Object.keys(x.inv && typeof x.inv === 'object' && !Array.isArray(x.inv) ? x.inv : {}).filter(k => k && k.length <= 40).slice(0, 40).map(k => [k, true]));
   const tour = id === 'rt' || x.name === TOUR_ROOM || x.tour === true;
-  return {id, name:tour ? '🏆 Turnier-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv'].includes(x.kind) ? x.kind : '',
+  return {id, name:tour ? '🏆 Turnier-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss'].includes(x.kind) ? x.kind : '',
     quiz:x.quiz && typeof x.quiz === 'object' ? x.quiz : null, draw:x.draw && typeof x.draw === 'object' ? x.draw : null, golf:x.golf && typeof x.golf === 'object' ? x.golf : null, uno:x.uno && typeof x.uno === 'object' ? x.uno : null,
     hs:Object.fromEntries(Object.entries(x.hs && typeof x.hs === 'object' && !Array.isArray(x.hs) ? x.hs : {}).filter(([pid, v]) => pid.length <= 40 && Number.isFinite(Number(v))).map(([pid, v]) => [pid, Math.round(Number(v))])),
     bots:Object.fromEntries(Object.entries(x.bots && typeof x.bots === 'object' && !Array.isArray(x.bots) ? x.bots : {}).filter(([id, b]) => id.startsWith('bot_') && id.length <= 40 && b && typeof b === 'object').slice(0, ROOM_MAX)
@@ -7877,10 +7893,11 @@ const TOUR_RULES = {
   ch:['Gewonnen = 10 Punkte, unentschieden = 5, verloren = 1.'],
   cn:['Jedes Wort, das dein Team findet = 1 Punkt für jeden im Team.', 'Das Siegerteam bekommt 5 Punkte extra.'],
   slf:['Deine Punkte im Spiel geteilt durch 10.', 'Beispiel: 230 Punkte = 23 Turnierpunkte.'],
-  sv:['Jedes Schiff, das du versenkst = 2 Punkte.', 'Wer am Ende als Letzter noch Schiffe hat, bekommt 5 Punkte extra.']
+  sv:['Jedes Schiff, das du versenkst = 2 Punkte.', 'Wer am Ende als Letzter noch Schiffe hat, bekommt 5 Punkte extra.'],
+  ss:['Je 5 Punkte am Schießstand = 1 Turnierpunkt.', 'Beispiel: 60 Punkte geschossen = 12 Turnierpunkte.']
 };
 const tourRuleList = k => `<ul class="tour-rule-list">${(TOUR_RULES[k] || []).map(t => `<li>${t}</li>`).join('')}</ul>`;
-function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv})[kind] || null; }
+function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss})[kind] || null; }
 /* Turnierpunkte eines Spiels: [{id, pts}] (bei Quiz auch während des Spiels), sonst null */
 function tourRows(kind, M) {
   if (!M) return null;
@@ -7900,6 +7917,7 @@ function tourRows(kind, M) {
     case 'ch': return M.win < 0 ? null : M.p.map((id, i) => ({id, pts:M.win === 2 ? 5 : M.win === i ? 10 : 1}));
     case 'cn': return M.win < 0 ? null : [...M.teams[0], ...M.teams[1]].map(id => { const t = cnTeamOf(M, id); return {id, pts:cnFound(M, t) + (t === M.win ? 5 : 0)}; });
     case 'slf': { const t = slfTotals(M); return M.players.map(id => ({id, pts:Math.round(t[id] / 10)})); }
+    case 'ss': return ssRank(M).map(r => ({id:r.id, pts:Math.round(r.sc / 5)}));
     case 'sv': return M.win ? M.players.map(id => ({id, pts:svSunkBy(M, id) * 2 + (id === M.win ? 5 : 0)})) : null;
   }
   return null;
@@ -7951,6 +7969,7 @@ function lobbyAutoAward() {
   if (S.cn && S.cn.status === 'finished' && !S.cn.transferred && !lhsDone.has('n' + S.cn.id)) { lhsDone.add('n' + S.cn.id); cnTransfer(); }
   if (S.slf && S.slf.status === 'finished' && !S.slf.transferred && !lhsDone.has('s' + S.slf.id)) { lhsDone.add('s' + S.slf.id); slfTransfer(); }
   if (S.sv && S.sv.status === 'finished' && !S.sv.transferred && !lhsDone.has('v' + S.sv.id)) { lhsDone.add('v' + S.sv.id); svTransfer(); }
+  if (S.ss && S.ss.status === 'finished' && !S.ss.transferred && !lhsDone.has('x' + S.ss.id)) { lhsDone.add('x' + S.ss.id); ssTransfer(); }
   const APM = S.ap;
   if (APM && APM.status === 'finished' && !APM.transferred && !lhsDone.has('a' + APM.id)) { lhsDone.add('a' + APM.id); apTransfer(); }
 }
@@ -8002,19 +8021,19 @@ function roomInviteModalHTML() {
 function hostStale(L) { return !L || !L.host || Date.now() - (L.hostSeen || 0) > HOST_STALE_MS; }
 function roomState(L) {
   if (!L) return 'free';
-  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : null;
+  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : null;
   if (g && (g.status === 'running' || g.status === 'place')) return 'running';
   if (g && g.status === 'finished') return 'finished';
   return roomMembers(L).length ? 'waiting' : 'free';
 }
-function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : 'raum'; }
-const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv'];
+function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : 'raum'; }
+const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss'];
 const FV = () => window.firebase && firebase.firestore && firebase.firestore.FieldValue;
 function roomRef(r = S.room) { return db.collection('lobbies').doc(r); }
 function roomSet(r, spectate = false) {
   if (S.room === r && S.spectate === spectate) return;
   S.room = r; S.spectate = !!(r && spectate);
-  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
+  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
   roomApply();
 }
 /* ---------- Pause für alle Raum-Spiele ----------
@@ -8022,7 +8041,7 @@ function roomSet(r, spectate = false) {
    Während der Pause laufen keine Zeiten, Host-Abläufe und Bots. Beim Weiterspielen schiebt der, der „Weiter“ drückt,
    die gespeicherten Zeitpunkte um die Pausenlänge nach hinten; jedes Gerät verschiebt seine eigenen Zähler genauso.
    Spielt man allein (nur Bots oder niemand sonst), pausiert das Spiel automatisch, wenn man die Seite verlässt. */
-const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno'};
+const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno'};
 function pzField(L = lobby()) { return (L && PZ_FIELD[L.kind]) || ''; }
 function pzGame(L = lobby()) { const f = pzField(L), g = f && L[f]; return g && g.status === 'running' && (L.kind !== 'karten' || !g.g) ? g : null; }
 function roomPaused(L = lobby()) { const g = pzGame(L); return g && g.pz && g.pz.at ? g.pz : null; }
@@ -8047,7 +8066,7 @@ function pzSet(on, auto = false) {
   else if (L.kind === 'slf' && g.ph === 'write') sh('at', g.at);
   else if (L.kind === 'sv') { sh('at', g.at); sh('placeAt', g.placeAt); sh('ph.at', g.ph && g.ph.at); }
   else if (L.kind === 'ap' && g.pr) for (const [pid, r] of Object.entries(g.pr)) if (r && r.st === 'play') sh('pr.' + pid + '.at', r.at);
-  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah') sh('startAt', g.startAt);
+  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah' || L.kind === 'ss') sh('startAt', g.startAt);
   else if (L.kind === 'golf') sh('holeAt', g.holeAt);
   const ng = clone(g); delete ng.pz;
   for (const [k, v] of Object.entries(patch)) { const path = k.split('.').slice(1); if (!path.length || path[0] === 'pz') continue; let o = ng; for (const q of path.slice(0, -1)) o = o[q] = o[q] && typeof o[q] === 'object' ? o[q] : {}; o[path[path.length - 1]] = v; }
@@ -8187,6 +8206,7 @@ function roomApply() {
   S.cn = L && L.kind === 'cn' && L.uno ? cnNorm(L.uno) : null;
   S.slf = L && L.kind === 'slf' && L.uno ? slfNorm(L.uno) : null;
   S.sv = L && L.kind === 'sv' && L.uno ? svNorm(L.uno) : null;
+  S.ss = L && L.kind === 'ss' && L.uno ? ssNorm(L.uno) : null;
   handleAnswers();
   if (S.room && roomTabs.includes(S.tab)) { const v = roomView(); if (S.tab !== v) { S.tab = v; try { history.replaceState(null, '', '#' + v); } catch (e) {} } }
   if (!S.room && roomTabs.includes(S.tab)) S.tab = 'spiele';
@@ -8289,7 +8309,7 @@ const ROOM_STATE = {free:['Frei', '#4ff08f'], waiting:['Wartet', '#ffcf3f'], run
 function roomCardHTML(r) {
   const L = lobby(r), mem = roomMembers(L), n = mem.length, me = myPid(), mine = !!(me && L.members[me]);
   const st = roomState(L), sl = ROOM_STATE[st];
-  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
+  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
   const hostP = L.host && playerById(L.host.pid);
   const slots = Array.from({length:roomMax(L)}, (_, i) => mem[i] ? `<span class="rc-slot" title="${esc(ghost(mem[i]).name)}">${avatar(ghost(mem[i]), 34)}</span>` : '<span class="rc-slot empty"></span>').join('');
   const priv = roomPriv(L), invd = !mine && priv && !!(me && L.inv[me]);
@@ -8328,6 +8348,7 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="quiz" style="--tc:#39d6f2"><span aria-hidden="true">🧠</span><b>Quiz</b><small>Spielbrett mit Fragen aus 9 Themen. Wer dran ist, wählt Feld und Antwort.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="ap" style="--tc:#ffb52e"><span aria-hidden="true">💰</span><b>Wer wird der nächste ApoRed?</b><small>30 Fragen bis zur Million, mit Jokern. Alle spielen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="slf" style="--tc:#4ff08f"><span aria-hidden="true">🏙️</span><b>Stadt, Land, Fluss</b><small>Ein Buchstabe, alle schreiben gleichzeitig. Wer fertig ist, ruft STOPP.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schießstand</b><small>Zielscheiben auf Zeit mit Sniper oder Bogen. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sv" data-m="multi" style="--tc:#3f8cff"><span aria-hidden="true">🚢</span><b>Schiffe versenken Krieg</b><small>Jeder gegen jeden, 3 bis 7 Spieler. Du suchst dir aus, auf wen du schießt, und siehst nur deine eigenen Schüsse.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="malen" style="--tc:#ff7fc3"><span aria-hidden="true">🎨</span><b>Malen</b><small>Einer malt, alle anderen raten. Wie skribbl.io.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="golf" style="--tc:#4ff08f"><span aria-hidden="true">⛳</span><b>Golf</b><small>Minigolf in 3D mit 30 Bahnen, von kurz und leicht bis extrem. Alle spielen gleichzeitig.</small></button>
@@ -8360,7 +8381,7 @@ function roomBarHTML() {
   const L = lobby(); if (!L) return '';
   const mem = roomMembers(L), me = myPid(), member = !!(me && L.members[me]), host = ctl();
   const st = roomState(L);
-  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : 'Spiel wird gewählt';
+  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : 'Spiel wird gewählt';
   const chips = mem.map(pid => { const p = ghost(pid), isHost = L.host && L.host.pid === pid, bot = isBot(pid);
     return `<span class="rb-mem ${pid === me ? 'me' : ''} ${bot ? 'bot' : ''}">${avatar(p, 26)}<span>${esc(p.name)}</span>${bot ? `<small class="rb-lvl">${botLvlName(p.lvl)}</small>` : ''}${isHost ? '<i title="Host" aria-label="Host">👑</i>' : ''}${(host || S.admin) && !bot && !isHost && pid !== me ? `<button class="rb-crown" type="button" data-act="room-host" data-pid="${esc(pid)}" aria-label="${esc(p.name)} zum Host machen" title="Zum Host machen">👑<b>+</b></button>` : ''}${(host || S.admin) && pid !== me ? `<button class="x" type="button" data-act="room-kick" data-pid="${esc(pid)}" aria-label="${esc(p.name)} aus dem Raum werfen" title="Rauswerfen">×</button>` : ''}</span>`; }).join('');
   return `<div class="roombar">
@@ -10490,7 +10511,7 @@ function dtEndHTML(M) {
   return `<section class="section tsec"><div class="card k-end">
     <span class="eyebrow">🧱 Dicktris</span>
     ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Spiel beendet</h2>'}
-    <ol class="k-rank">${rows.map(r => `<li class="${r.rank === 1 ? 'win' : ''}"><b>${r.rank}.</b>${avatar(ghost(r.id), 34)}<span>${esc(ghost(r.id).name)}</span><small>${r.sc.toLocaleString('de-DE')} Punkte · ${r.ln} Reihen</small>${r.rank <= 3 && rows.length >= 2 && r.sc > 0 ? `<em>+${K_PLACE_PTS[r.rank - 1]}</em>` : ''}</li>`).join('')}</ol>
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && r.sc > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.sc.toLocaleString('de-DE')} Punkte · ${r.ln} Reihen</span>${r.rank <= 3 && rows.length >= 2 && r.sc > 0 ? `<span class="g-pts">+${K_PLACE_PTS[r.rank - 1]}</span>` : ''}</li>`).join('')}</ol>
     ${M.transferred && rows.length >= 2 ? `<p class="okline">✓ Platz 1 bis 3 stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="dt-start">Nochmal spielen</button><button class="btn" type="button" data-act="dt-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
@@ -10504,6 +10525,560 @@ function dtMount() {
   dtOppDraw(); dtDraw();
 }
 function dtOnSnap() { if (ctl()) dtHostTick(); }
+
+/* ---------- Schießstand: alle gleichzeitig auf Zeit, mit Sniper oder Bogen ----------
+   Gespeichert im Raum-Feld uno (g:'ss'): {g, id, status, cfg:{time, lvl}, players, startAt, seed, p:{Spieler:{sc, h, s, b, wp, fin, ts}}, transferred, early, tour}.
+   Alle sehen dieselben Zielscheiben (gleicher Zufalls-Startwert ergibt denselben Ablauf). Jeder schießt auf seinem Gerät
+   und schreibt nur seinen eigenen Stand in uno.p.<Spieler>. Ringe: außen 1, dann 2, 3, die Mitte 4 Punkte.
+   Die Szene ist leicht 3D: Weltkoordinaten in Metern (x seitlich, y Höhe, z Entfernung), Kamera fest in 1,6 m Höhe. */
+const SS_TIMES = [[60, '1 Min'], [90, '1,5 Min'], [120, '2 Min'], [180, '3 Min']];
+const SS_LVLS = [[1, '🙂 Leicht'], [2, '😎 Mittel'], [3, '🔥 Schwer']];
+const SS_DEF_CFG = {time:90, lvl:2};
+const SS_WP = {
+  sn:{n:'Sniper', ic:'🎯', d:'Mit Zielfernrohr zum Ranzoomen. Die Kugel trifft sofort, danach dauert das Nachladen etwas.'},
+  bow:{n:'Bogen', ic:'🏹', d:'Spannen und loslassen. Der Pfeil fliegt im Bogen und braucht Zeit: etwas höher zielen und bei beweglichen Scheiben vorhalten. Dafür schneller wieder bereit.'}
+};
+const SS_R = .7, SS_CAM = 1.6, SS_BACK = 34, SS_G = 5.5, SS_SN_RELOAD = 1100, SS_BOW_RELOAD = 380;
+const SS_RING = ['', '#f4efe6', '#2b2b33', '#2a7de1', '#e8322f'];
+const SS_FX_COL = ['#c9c3d9', '#f4efe6', '#9fe8ff', '#5aa9ff', '#ffcf3f'];
+function ssNormCfg(c) { c = c && typeof c === 'object' ? c : {}; return {time:SS_TIMES.some(t => t[0] === Number(c.time)) ? Number(c.time) : 90, lvl:[1, 2, 3].includes(Number(c.lvl)) ? Number(c.lvl) : 2}; }
+function ssNorm(x) {
+  if (!x || typeof x !== 'object' || x.g !== 'ss' || !['running', 'finished'].includes(x.status)) return null;
+  const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
+  const p = {}, n = v => Math.max(0, Math.round(Number(v) || 0));
+  for (const id of players) { const q = x.p && x.p[id] && typeof x.p[id] === 'object' ? x.p[id] : null; if (q) p[id] = {sc:n(q.sc), h:n(q.h), s:n(q.s), b:n(q.b), wp:q.wp === 'bow' ? 'bow' : 'sn', fin:q.fin === true, ts:Number(q.ts) || 0}; }
+  return {g:'ss', id:str(x.id, 40), status:x.status, cfg:ssNormCfg(x.cfg), players, startAt:Number(x.startAt) || 0, seed:n(x.seed), endAt:Number(x.endAt) || 0, p, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
+}
+const ssIn = () => { const M = S.ss, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
+function ssRank(M) {
+  let rank = 0;
+  return M.players.map(id => ({id, sc:0, h:0, s:0, b:0, wp:'sn', ...(M.p[id] || {})})).sort((a, b) => b.sc - a.sc || b.b - a.b || b.h - a.h)
+    .map((r, i, a) => { if (!i || r.sc !== a[i - 1].sc) rank = i + 1; return {...r, rank}; });
+}
+function ssWp() { const v = D.ssWp || lsGet('turnier-ss-wp', 'sn'); return v === 'bow' ? 'bow' : 'sn'; }
+function ssSetWp(v) {
+  v = v === 'bow' ? 'bow' : 'sn'; D.ssWp = v; lsSet('turnier-ss-wp', v);
+  const M = S.ss;
+  if (M && M.status === 'running' && ssg.gid === M.id && Date.now() < M.startAt) { ssg.wp = v; ssg.draw = -1; ssSync(true); }
+  kSnd('flip'); render();
+}
+
+/* ----- Host ----- */
+function ssStart() {
+  if (!ctl()) return;
+  if (S.ss && S.ss.status === 'finished' && !S.ss.transferred) ssTransfer();
+  const L = lobby(), players = roomMembers(L).filter(id => !isBot(id)).slice(0, ROOM_MAX);
+  if (!players.length) { toast('Es braucht mindestens einen echten Spieler.'); return; }
+  const cfg = ssNormCfg(D.sscfg || (S.ss && S.ss.cfg) || SS_DEF_CFG);
+  const M = {g:'ss', id:uid(), status:'running', cfg, players, startAt:Date.now() + 5000, seed:Math.floor(Math.random() * 1e9), endAt:0, p:{}, transferred:false, early:false, tour:!!(L && L.tour)};
+  S.lobbies[S.room] = {...L, uno:M}; S.ss = ssNorm(M);
+  roomWrite({uno:M}); render();
+}
+function ssHostTick() {
+  const M = S.ss, L = lobby(); if (!M || M.status !== 'running' || !ctl() || !L || roomPaused()) return;
+  const now = Date.now(), end = M.startAt + M.cfg.time * 1000, act = M.players.filter(id => L.members[id]);
+  const allFin = act.length && act.every(id => M.p[id] && M.p[id].fin);
+  if (now > end + 5000 || (now > end && allFin) || (now > M.startAt + 3000 && !act.length)) { M.status = 'finished'; roomWrite({'uno.status':'finished', 'uno.endAt':now}); render(); }
+}
+function ssTransfer() {
+  const M = S.ss; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
+  const rows = ssRank(M);
+  if (M.tour) rows.forEach(r => tourPay(`tg_ss_${M.id}_${r.id}`, r.id, Math.round(r.sc / 5), 'Schießstand · Turnier'));
+  const entries = rows.length >= 2 ? rows.filter(r => r.rank <= 3 && r.sc > 0 && playerById(r.id)).map(r => ({playerId:r.id, delta:K_PLACE_PTS[r.rank - 1]})) : [];
+  lobbyAward({'uno.transferred':true}, entries);
+}
+
+/* ----- Ablauf der Scheiben (für alle gleich) -----
+   m: st = steht, lr = links/rechts, ud = hoch/runter, zz = vor/zurück, pop = taucht kurz aus dem Boden auf */
+function ssPlan(M) {
+  const R = rngFrom(M.seed || 1), T = M.cfg.time, lv = M.cfg.lvl, out = [];
+  const lanes = [-6, -4, -2, 0, 2, 4, 6], zs = [9, 12, 15, 19, 23, 28], kinds = ['st', 'lr', 'ud', 'zz', 'pop'];
+  let t = .5, id = 0, guard = 0;
+  while (t < T - .8 && guard++ < 2000) {
+    const pr = t / T;
+    const busy = out.filter(o => o.t0 < t + .2 && o.t0 + o.life > t - .1).map(o => o.lane);
+    const free = lanes.map((x, i) => i).filter(i => !busy.includes(i));
+    if (!free.length) { t += .25; continue; }
+    const lane = free[Math.floor(R() * free.length)];
+    const zi = Math.min(zs.length - 1, Math.floor(R() * (2 + lv + pr * 2.5)));
+    const z = zs[zi] + (R() - .5) * 2;
+    const wts = [Math.max(.3, 2.6 - lv * .6 - pr), 1 + lv * .4 + pr, .9 + lv * .3 + pr, .6 + lv * .3 + pr, .7 + pr];
+    let k = R() * wts.reduce((a, b) => a + b, 0), m = 'st';
+    for (let i = 0; i < kinds.length; i++) { k -= wts[i]; if (k <= 0) { m = kinds[i]; break; } }
+    const life = Math.max(1.7, (5.4 - lv * .75 - pr * 1.2) * (.8 + R() * .4)) * (m === 'pop' ? .75 : 1);
+    const sp = (.8 + R() * .9) * (.65 + lv * .25 + pr * .5);
+    const a = m === 'lr' ? 1.4 + R() * 2.2 : m === 'ud' ? .45 + R() * .45 : m === 'zz' ? 3 + R() * 3 : 0;
+    out.push({id:id++, t0:t, life, lane, x:lanes[lane] + (R() - .5) * .8, y:1.15 + R() * 1.1, z, m, a, sp, ph:R() * 6.283});
+    t += life / (2 + lv * .9 + pr * 2) * (.75 + R() * .5);
+  }
+  return out;
+}
+function ssPos(o, t) {
+  const u = t - o.t0, s = Math.sin(o.sp * u + o.ph), left = o.t0 + o.life - t;
+  let x = o.x, y = o.y, z = o.z;
+  if (o.m === 'lr') x += o.a * s; else if (o.m === 'ud') y = Math.max(.95, y + o.a * s); else if (o.m === 'zz') z = Math.max(8, z + o.a * s);
+  let face = Math.max(0, Math.min(1, u / .28, left / .28));
+  if (o.m === 'pop') { const e = Math.max(0, Math.min(1, u / .32, left / .32)); y -= (1 - e * (2 - e)) * (y + SS_R + .15); face = 1; }
+  return {x, y, z, face};
+}
+
+/* ----- Eigenes Spiel (nur auf diesem Gerät) ----- */
+const ssg = {gid:'', plan:[], hit:new Map(), marks:[], fx:[], arrows:[], stuck:[], sc:0, h:0, s:0, b:0, fin:false, wp:'sn', last:-1e9, draw:-1, drawP:0, zp:0, kick:0,
+  ax:0, ay:0, aimSet:false, mScope:false, kScope:false, tScope:false, touch:null, cv:null, ctx:null, raf:0, W:0, H:0, dpr:1, f:1, hy:0, cx:0, syncAt:0, syncDue:false, lastT:null, lastF:0, endSnd:'', preT:''};
+function ssInit(M) {
+  const q = M.p[myPid()];
+  Object.assign(ssg, {gid:M.id, plan:ssPlan(M), hit:new Map(), marks:[], fx:[], arrows:[], stuck:[], sc:q ? q.sc : 0, h:q ? q.h : 0, s:q ? q.s : 0, b:q ? q.b : 0,
+    fin:q ? q.fin : false, wp:q && q.ts && Date.now() > M.startAt ? q.wp : ssWp(), last:-1e9, draw:-1, drawP:0, zp:0, kick:0, aimSet:false, touch:null, syncDue:false, lastT:null});
+  if (!q) setTimeout(() => ssSync(true), 0);
+}
+function ssT(M) { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - M.startAt) / 1000; }
+function ssSync(force) {
+  const M = S.ss, me = myPid(); if (!M || !ssIn() || ssg.gid !== M.id) return;
+  const now = Date.now(); if (!force && now - ssg.syncAt < 700) { ssg.syncDue = true; return; }
+  ssg.syncAt = now; ssg.syncDue = false;
+  const v = {sc:ssg.sc, h:ssg.h, s:ssg.s, b:ssg.b, wp:ssg.wp, fin:ssg.fin, ts:now};
+  M.p[me] = v; roomWrite({['uno.p.' + me]:v});
+}
+function ssSnd(n, ring = 0) {
+  if (!actx || muted) return;
+  if (n === 'shot') { kNoise(.32, 2200, 90, .32, 0, .6); tone(62, .3, 'sine', .3, 0); kNoise(.05, 3200, 2600, .07, .55, 3); kNoise(.06, 2400, 1900, .07, .78, 3); }
+  else if (n === 'bow') { kGlide(240, 110, .14, 'triangle', .12, 0); kNoise(.22, 2600, 700, .05, .01, 1); }
+  else if (n === 'draw') kNoise(.35, 300, 800, .018, 0, 3);
+  else if (n === 'hit') { kNoise(.06, 900, 400, .12, 0, 1); tone([0, 520, 660, 784, 1046][ring] || 520, .25, 'triangle', .1, .02); if (ring === 4) { tone(1568, .35, 'sine', .07, .09); tone(2093, .3, 'sine', .05, .16); } }
+  else if (n === 'miss') kNoise(.09, 500, 180, .07, 0, 1);
+  else if (n === 'end') { tone(392, .25, 'square', .05, 0); tone(330, .45, 'square', .05, .22); }
+  else if (n === 'go') tone(880, .25, 'triangle', .09, 0);
+  else if (n === 'tick') tone(660, .08, 'triangle', .06, 0);
+}
+function ssP(x, y, z) { return {x:ssg.cx + x * ssg.f / z, y:ssg.hy - (y - SS_CAM) * ssg.f / z, s:ssg.f / z}; }
+function ssCanFire(M, t) { return ssIn() && t >= 0 && t < M.cfg.time && !roomPaused(); }
+function ssScoped() { return ssg.wp === 'sn' && (ssg.mScope || ssg.kScope || ssg.tScope); }
+function ssZoom() { return ssg.wp === 'sn' ? 1 + 2.2 * ssg.zp : 1 + .8 * ssg.drawP * ssg.drawP; }
+/* Wo der Schuss gerade hingeht: Zielpunkt plus leichtes Wackeln im Zielfernrohr bzw. Zittern bei lange gespanntem Bogen */
+function ssEff(now) {
+  const m = Math.min(ssg.W, ssg.H), s = now / 1000;
+  let A = 0;
+  if (ssg.wp === 'sn') A = .0042 * m * ssg.zp;
+  else if (ssg.draw >= 0) { const held = (now - ssg.draw) / 1000; A = held > 1.8 ? Math.min(1, (held - 1.8) / 2) * .012 * m : 0; }
+  return [ssg.ax + (Math.sin(s * 1.3) + .5 * Math.sin(s * 2.9 + 1)) * A, ssg.ay + (Math.cos(s * 1.1) * .8 + .45 * Math.sin(s * 2.3 + 2)) * A];
+}
+/* Treffer auf dem Bildschirm (Sniper): vorderste Scheibe unter dem Punkt */
+function ssHitScreen(t, x, y) {
+  let best = null;
+  for (const o of ssg.plan) {
+    if (t < o.t0 || t > o.t0 + o.life || ssg.hit.has(o.id)) continue;
+    const p = ssPos(o, t); if (p.face < .35) continue;
+    const q = ssP(p.x, p.y, p.z), r = SS_R * q.s;
+    if (y > ssP(p.x, 0, p.z).y) continue; // unter dem Boden (Scheibe taucht gerade auf)
+    const u = (x - q.x) / (r * p.face), v = (y - q.y) / r, d = Math.hypot(u, v);
+    if (d <= 1 && (!best || p.z < best.z)) best = {o, z:p.z, u, v, d};
+  }
+  return best;
+}
+function ssRingOf(d) { return d <= .25 ? 4 : d <= .5 ? 3 : d <= .75 ? 2 : 1; }
+function ssScore(hit, t, sx, sy, arrow) {
+  const ring = ssRingOf(hit.d);
+  ssg.hit.set(hit.o.id, t); ssg.sc += ring; ssg.h++; if (ring === 4) ssg.b++;
+  ssg.marks.push({id:hit.o.id, u:hit.u, v:hit.v, arrow});
+  ssg.fx.push({k:'txt', x:sx, y:sy, txt:'+' + ring, c:SS_FX_COL[ring], big:ring === 4, t0:performance.now()});
+  ssg.fx.push({k:'ring', x:sx, y:sy, c:SS_FX_COL[ring], t0:performance.now()});
+  ssSnd('hit', ring); ssSync();
+}
+function ssMiss(sx, sy) {
+  ssg.fx.push({k:'puff', x:sx, y:sy, t0:performance.now()});
+  ssg.fx.push({k:'txt', x:sx, y:sy - 10, txt:'Daneben', c:SS_FX_COL[0], t0:performance.now()});
+  ssSnd('miss'); ssSync();
+}
+function ssShoot() {
+  const M = S.ss; if (!M || ssg.wp !== 'sn') return;
+  const t = ssT(M), now = performance.now();
+  if (!ssCanFire(M, t) || now - ssg.last < SS_SN_RELOAD) return;
+  ssg.last = now; ssg.s++; ssg.kick = 1;
+  const [ex, ey] = ssEff(now), sp = (1 - ssg.zp) * .055 * Math.min(ssg.W, ssg.H), a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * sp;
+  const x = ex + Math.cos(a) * r, y = ey + Math.sin(a) * r;
+  ssSnd('shot');
+  const hit = ssHitScreen(t, x, y);
+  if (hit) ssScore(hit, t, x, y, false); else ssMiss(x, y);
+}
+function ssDrawStart() {
+  const M = S.ss; if (!M || ssg.wp !== 'bow') return;
+  const t = ssT(M), now = performance.now();
+  if (!ssCanFire(M, t) || now - ssg.last < SS_BOW_RELOAD || ssg.draw >= 0) return;
+  ssg.draw = now; ssSnd('draw');
+}
+function ssRelease() {
+  const M = S.ss; if (!M || ssg.draw < 0) return;
+  const now = performance.now(), p = Math.min(1, (now - ssg.draw) / 750), [ex, ey] = ssEff(now);
+  ssg.draw = -1;
+  const t = ssT(M); if (!ssCanFire(M, t) || p < .18) return;
+  ssg.last = now; ssg.s++;
+  const dx = (ex - ssg.cx) / ssg.f, dy = (ssg.hy - ey) / ssg.f, n = Math.hypot(dx, dy, 1), v = 26 + 52 * p * p;
+  ssg.arrows.push({x:dx * .3, y:SS_CAM + dy * .3, z:.3, vx:dx / n * v, vy:dy / n * v, vz:1 / n * v});
+  ssSnd('bow'); ssSync();
+}
+/* Pfeile fliegen in der Welt (mit Schwerkraft). Trifft einer die Ebene einer Scheibe, zählt der Ring dort. */
+function ssArrowStep(t, dt) {
+  const steps = 4, h = dt / steps;
+  for (const a of ssg.arrows) {
+    for (let i = 0; i < steps && !a.done; i++) {
+      const px = a.x, py = a.y, pz = a.z;
+      a.vy -= SS_G * h; a.x += a.vx * h; a.y += a.vy * h; a.z += a.vz * h;
+      let best = null;
+      for (const o of ssg.plan) {
+        if (t < o.t0 || t > o.t0 + o.life || ssg.hit.has(o.id)) continue;
+        const p = ssPos(o, t); if (p.face < .35 || !(pz < p.z && a.z >= p.z)) continue;
+        const k = (p.z - pz) / (a.z - pz), ix = px + (a.x - px) * k, iy = py + (a.y - py) * k;
+        if (iy <= 0) continue;
+        const u = (ix - p.x) / (SS_R * p.face), v = (p.y - iy) / SS_R, d = Math.hypot(u, v);
+        if (d <= 1 && (!best || p.z < best.z)) best = {o, z:p.z, u, v, d, ix, iy};
+      }
+      if (best) { a.done = true; const q = ssP(best.ix, best.iy, best.z); ssScore(best, t, q.x, q.y, true); break; }
+      if (a.y <= 0 || a.z >= SS_BACK) {
+        a.done = true; const z = Math.min(a.z, SS_BACK - .05), y = Math.max(0, a.y), q = ssP(a.x, y, z);
+        ssg.stuck.push({x:a.x, y, z, vx:a.vx, vy:a.vy, vz:a.vz, t0:performance.now()}); ssMiss(q.x, q.y);
+      }
+    }
+  }
+  ssg.arrows = ssg.arrows.filter(a => !a.done && a.z < 80);
+}
+
+/* ----- Zeichnen ----- */
+function ssPoly(c, pts) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.closePath(); }
+function ssBg(c) {
+  const {W, H, hy} = ssg, Z = SS_BACK;
+  let g = c.createLinearGradient(0, 0, 0, hy); g.addColorStop(0, '#1d1450'); g.addColorStop(.55, '#5f3a96'); g.addColorStop(1, '#ff9a76');
+  c.fillStyle = g; c.fillRect(0, 0, W, hy + 2);
+  // Hügel am Horizont
+  c.fillStyle = '#3a2563'; c.beginPath(); c.moveTo(0, hy + 2);
+  for (let x = 0; x <= W + 20; x += 20) c.lineTo(x, hy - (H / 600) * (18 + 12 * Math.sin(x * .011) + 7 * Math.sin(x * .029 + 1)));
+  c.lineTo(W, hy + 2); c.fill();
+  // Boden mit gemähten Streifen
+  ssPoly(c, [ssP(-14, 0, Z), ssP(14, 0, Z), ssP(14, 0, .7), ssP(-14, 0, .7)]);
+  g = c.createLinearGradient(0, ssP(0, 0, Z).y, 0, H); g.addColorStop(0, '#5f8a35'); g.addColorStop(1, '#8fbf4d'); c.fillStyle = g; c.fill();
+  c.fillStyle = 'rgba(255,255,255,.06)';
+  for (let z = 5; z < Z; z += 10) { ssPoly(c, [ssP(-14, 0, Math.min(Z, z + 5)), ssP(14, 0, Math.min(Z, z + 5)), ssP(14, 0, z), ssP(-14, 0, z)]); c.fill(); }
+  // Bahnlinien
+  c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 1;
+  for (let x = -8; x <= 8; x += 2) { const a = ssP(x, 0, 2.2), b = ssP(x, 0, Z); c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
+  // Rückwand aus Holz mit Erdwall oben drauf
+  ssPoly(c, [ssP(-12, 5.6, Z), ssP(12, 5.6, Z), ssP(12, 4, Z), ssP(-12, 4, Z)]); c.fillStyle = '#466b2e'; c.fill();
+  ssPoly(c, [ssP(-12, 4, Z), ssP(12, 4, Z), ssP(12, 0, Z), ssP(-12, 0, Z)]);
+  g = c.createLinearGradient(0, ssP(0, 4, Z).y, 0, ssP(0, 0, Z).y); g.addColorStop(0, '#7a5235'); g.addColorStop(1, '#4f3322'); c.fillStyle = g; c.fill();
+  c.strokeStyle = 'rgba(0,0,0,.25)';
+  for (let x = -12; x <= 12; x += 1) { const a = ssP(x, 4, Z), b = ssP(x, 0, Z); c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
+  // Seitenwände
+  for (const sx of [-9.5, 9.5]) {
+    ssPoly(c, [ssP(sx, 0, 1), ssP(sx, 0, Z), ssP(sx, 3.4, Z), ssP(sx, 3.4, 1)]);
+    g = c.createLinearGradient(ssP(sx, 0, 1).x, 0, ssP(sx, 0, Z).x, 0); g.addColorStop(0, '#3b3558'); g.addColorStop(1, '#5a527e'); c.fillStyle = g; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.08)';
+    for (let z = 4; z < Z; z += 4) { const a = ssP(sx, 0, z), b = ssP(sx, 3.4, z); c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
+  }
+  // Entfernungsschilder
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const z of [10, 20, 30]) {
+    const a = ssP(-8.6, 0, z), b = ssP(-8.6, 1.3, z), s = b.s;
+    c.fillStyle = '#3d2a1c'; c.fillRect(a.x - .04 * s, b.y, .08 * s, a.y - b.y);
+    c.fillStyle = '#f2e6c9'; c.fillRect(b.x - .45 * s, b.y - .25 * s, .9 * s, .5 * s);
+    c.fillStyle = '#3d2a1c'; c.font = `700 ${Math.max(7, .28 * s)}px ${cssFont('body')}`; c.fillText(z + ' m', b.x, b.y);
+  }
+}
+function ssFg(c) {
+  const {W, H} = ssg;
+  // Blenden an der Decke
+  for (const z of [7, 12]) {
+    ssPoly(c, [ssP(-9.5, 3.9, z), ssP(9.5, 3.9, z), ssP(9.5, 3.5, z), ssP(-9.5, 3.5, z)]); c.fillStyle = '#231d3a'; c.fill();
+    const a = ssP(-9.5, 3.5, z), b = ssP(9.5, 3.5, z); c.fillStyle = 'rgba(255,220,150,.55)'; c.fillRect(a.x, a.y - 2, b.x - a.x, 2);
+  }
+  // Ablage vorne
+  const y0 = H * .9, g = c.createLinearGradient(0, y0, 0, H); g.addColorStop(0, '#8a5a33'); g.addColorStop(1, '#4e321d');
+  c.fillStyle = g; c.fillRect(0, y0, W, H - y0); c.fillStyle = 'rgba(255,230,190,.35)'; c.fillRect(0, y0, W, 2);
+}
+function ssTarget(c, o, t, now) {
+  const th = ssg.hit.get(o.id); let k = 0;
+  if (th != null) { k = (t - th) / .35; if (k >= 1) return; }
+  else if (t < o.t0 || t > o.t0 + o.life) return;
+  const p = ssPos(o, th != null ? Math.min(t, o.t0 + o.life) : t), q = ssP(p.x, p.y, p.z), s = q.s, r = SS_R * s, gy = ssP(p.x, 0, p.z).y;
+  if (r < .6) return;
+  c.save(); c.beginPath(); c.rect(0, 0, ssg.W, gy); c.clip();
+  // Schiene oder Pfosten
+  c.fillStyle = '#2d2438';
+  if (o.m === 'lr') { const a = ssP(o.x - o.a - SS_R, p.y - SS_R - .12, p.z), b = ssP(o.x + o.a + SS_R, p.y - SS_R - .12, p.z); c.fillRect(a.x, a.y - .03 * s, b.x - a.x, .06 * s); c.fillRect(a.x - .03 * s, a.y, .06 * s, gy - a.y); c.fillRect(b.x - .03 * s, b.y, .06 * s, gy - b.y); }
+  else if (o.m === 'zz') { const a = ssP(o.x, 0, Math.max(8, o.z - o.a)), b = ssP(o.x, 0, o.z + o.a); c.strokeStyle = '#2d2438'; c.lineWidth = Math.max(1, .06 * s); c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
+  c.fillStyle = '#5a3d27'; const pb = ssP(p.x, p.y - SS_R, p.z); c.fillRect(q.x - .05 * s, pb.y, .1 * s, gy - pb.y + 1);
+  // Scheibe (dreht sich zum Erscheinen auf, kippt nach hinten weg, wenn getroffen)
+  c.translate(q.x, q.y); c.scale(Math.max(.02, p.face), 1);
+  if (k > 0) { c.translate(0, r * 1.15); c.scale(1, Math.max(.02, Math.cos(k * Math.PI / 2))); c.translate(0, -r * 1.15); }
+  c.fillStyle = '#e7dcc0'; c.fillRect(-r * 1.15, -r * 1.15, r * 2.3, r * 2.3);
+  c.strokeStyle = '#8b7a58'; c.lineWidth = Math.max(1, .05 * r); c.strokeRect(-r * 1.15, -r * 1.15, r * 2.3, r * 2.3);
+  for (let i = 1; i <= 4; i++) { c.beginPath(); c.arc(0, 0, r * (1.25 - i * .25), 0, 6.283); c.fillStyle = SS_RING[i]; c.fill(); if (r > 6) { c.strokeStyle = i === 2 ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)'; c.lineWidth = Math.max(.6, r * .02); c.stroke(); } }
+  c.beginPath(); c.arc(0, 0, r * .07, 0, 6.283); c.fillStyle = '#ffcf3f'; c.fill();
+  for (const m of ssg.marks) if (m.id === o.id) {
+    const mx = m.u * r, my = m.v * r, hr = Math.max(1.2, r * .055);
+    if (m.arrow) { c.fillStyle = '#3a2416'; c.beginPath(); c.arc(mx, my, hr * 1.1, 0, 6.283); c.fill(); c.strokeStyle = '#ff4f6d'; c.lineWidth = Math.max(1, hr * .6);
+      for (const ang of [-.5, 1.6, 3.7]) { c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + Math.cos(ang) * hr * 3, my + Math.sin(ang) * hr * 3); c.stroke(); } }
+    else { c.fillStyle = '#111'; c.beginPath(); c.arc(mx, my, hr, 0, 6.283); c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(.5, hr * .35); c.stroke(); }
+  }
+  if (p.face < 1) { c.fillStyle = `rgba(0,0,0,${(1 - p.face) * .45})`; c.fillRect(-r * 1.15, -r * 1.15, r * 2.3, r * 2.3); }
+  c.restore();
+}
+function ssArrowLine(c, x, y, z, vx, vy, vz, len) {
+  const n = Math.hypot(vx, vy, vz), z2 = Math.max(.35, z - vz / n * len);
+  const a = ssP(x, y, z), b = ssP(x - vx / n * len, y - vy / n * len, z2);
+  c.strokeStyle = '#6b4a2b'; c.lineWidth = Math.max(1, .035 * a.s); c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+  c.strokeStyle = '#ff4f6d'; c.lineWidth = Math.max(1.5, .09 * b.s); c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(b.x + (a.x - b.x) * .18, b.y + (a.y - b.y) * .18); c.stroke();
+}
+function ssScene(c, t, now) {
+  ssBg(c);
+  const live = ssg.plan.filter(o => t >= o.t0 - .1 && (t <= o.t0 + o.life || ssg.hit.has(o.id) && t - ssg.hit.get(o.id) < .4)).map(o => ({o, z:ssPos(o, Math.min(t, o.t0 + o.life)).z})).sort((a, b) => b.z - a.z);
+  for (const {o} of live) ssTarget(c, o, t, now);
+  for (const a of ssg.stuck) ssArrowLine(c, a.x, a.y, a.z, a.vx, a.vy, a.vz, .55);
+  for (const a of ssg.arrows) ssArrowLine(c, a.x, a.y, a.z, a.vx, a.vy, a.vz, .8);
+  ssFg(c);
+  // Effekte
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const f of ssg.fx) {
+    const k = (now - f.t0) / (f.k === 'txt' ? 900 : 450); if (k >= 1) continue;
+    if (f.k === 'txt') { c.globalAlpha = 1 - k * k; c.font = `900 ${f.big ? 30 : f.txt.length > 3 ? 13 : 22}px ${cssFont('display')}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.6)'; c.strokeText(f.txt, f.x, f.y - 26 - k * 30); c.fillStyle = f.c; c.fillText(f.txt, f.x, f.y - 26 - k * 30); }
+    else if (f.k === 'ring') { c.globalAlpha = 1 - k; c.strokeStyle = f.c; c.lineWidth = 3; c.beginPath(); c.arc(f.x, f.y, 6 + k * 26, 0, 6.283); c.stroke(); }
+    else { c.globalAlpha = (1 - k) * .7; c.fillStyle = '#d9c7a3'; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(f.x + Math.cos(i * 1.3) * k * 12, f.y - k * 10 + Math.sin(i * 2.1) * k * 6, 2 + k * 4, 0, 6.283); c.fill(); } }
+    c.globalAlpha = 1;
+  }
+}
+function ssWeapon(c, now) {
+  const {W, H} = ssg;
+  if (ssg.wp === 'sn') {
+    if (ssg.zp > .6) return;
+    c.save(); c.globalAlpha = 1 - ssg.zp / .6; c.translate(W * .78 + (ssg.ax - W / 2) * .05, H * .97 + ssg.kick * H * .05); c.rotate(-.42 + (ssg.ay - H / 2) / H * .1 - ssg.kick * .08);
+    const s = Math.min(W, H) / 420;
+    c.fillStyle = '#1f1d27'; c.fillRect(-10 * s, -150 * s, 9 * s, 130 * s); // Lauf
+    c.fillStyle = '#2f2b3a'; c.beginPath(); c.moveTo(-22 * s, -30 * s); c.lineTo(14 * s, -30 * s); c.lineTo(30 * s, 90 * s); c.lineTo(-30 * s, 90 * s); c.closePath(); c.fill(); // Schaft
+    c.fillStyle = '#121018'; c.fillRect(-16 * s, -95 * s, 22 * s, 60 * s); // Zielfernrohr
+    c.fillStyle = '#3d8cff'; c.globalAlpha *= .6; c.fillRect(-14 * s, -97 * s, 18 * s, 4 * s);
+    c.restore();
+  } else {
+    const p = ssg.drawP, ang = Math.atan2(ssg.ay - H * 1.02, ssg.ax - W * .5);
+    c.save(); c.translate(W * .5, H * 1.02); c.rotate(ang + Math.PI / 2);
+    const s = Math.min(W, H) / 420, L = 150 * s, back = 34 * s * p;
+    // Bogen quer zur Pfeilrichtung, Sehne zieht nach hinten
+    c.strokeStyle = '#7a4a24'; c.lineWidth = 7 * s; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-70 * s, -L * .55 + 26 * s); c.quadraticCurveTo(0, -L * .55 - 40 * s, 70 * s, -L * .55 + 26 * s); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.5 * s;
+    c.beginPath(); c.moveTo(-70 * s, -L * .55 + 26 * s); c.lineTo(0, -L * .55 + 40 * s + back); c.lineTo(70 * s, -L * .55 + 26 * s); c.stroke();
+    if (now - ssg.last > SS_BOW_RELOAD || ssg.draw >= 0) {
+      c.strokeStyle = '#c99a5c'; c.lineWidth = 3.5 * s; c.beginPath(); c.moveTo(0, -L * .55 + 40 * s + back); c.lineTo(0, -L + back * .4); c.stroke();
+      c.fillStyle = '#d9d9e3'; c.beginPath(); c.moveTo(0, -L - 10 * s + back * .4); c.lineTo(-5 * s, -L + back * .4); c.lineTo(5 * s, -L + back * .4); c.fill();
+      c.fillStyle = '#ff4f6d'; c.fillRect(-4 * s, -L * .55 + 28 * s + back, 8 * s, 12 * s);
+    }
+    c.restore();
+  }
+}
+function ssHud(c, M, t, now) {
+  const {W, H} = ssg, T = M.cfg.time, left = Math.max(0, T - Math.max(0, t)), m = Math.min(W, H);
+  const fs = Math.max(13, Math.min(22, m * .045)), fd = cssFont('display');
+  c.textBaseline = 'middle';
+  c.fillStyle = 'rgba(10,6,30,.62)'; c.fillRect(10, 10, fs * 6, fs * 2); c.fillRect(W - 10 - fs * 6, 10, fs * 6, fs * 2);
+  c.fillStyle = left < 10 && t >= 0 ? '#ff6b7a' : '#fff'; c.font = `800 ${fs}px ${fd}`; c.textAlign = 'left';
+  const sec = Math.ceil(left); c.fillText(`⏱ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`, 18, 10 + fs);
+  c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(10, 10 + fs * 2, fs * 6, 4); c.fillStyle = '#ffcf3f'; c.fillRect(10, 10 + fs * 2, fs * 6 * left / T, 4);
+  c.textAlign = 'right'; c.fillStyle = '#ffcf3f'; c.fillText(`${ssg.sc} Pkt`, W - 18, 10 + fs);
+  c.textAlign = 'center'; c.font = `700 ${fs * .7}px ${cssFont('body')}`; c.fillStyle = 'rgba(255,255,255,.75)';
+  c.fillText(`${SS_WP[ssg.wp].ic} ${SS_WP[ssg.wp].n} · ${ssg.h}/${ssg.s} Treffer`, W / 2, 10 + fs * .6);
+  const big = (txt, sub) => { c.fillStyle = 'rgba(10,6,30,.55)'; c.fillRect(0, H * .32, W, H * .3); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .16}px ${fd}`; c.fillText(txt, W / 2, H * .45); if (sub) { c.font = `700 ${fs}px ${cssFont('body')}`; c.fillStyle = 'rgba(255,255,255,.85)'; c.fillText(sub, W / 2, H * .56); } };
+  if (roomPaused()) big('⏸', 'Pause');
+  else if (t < 0) big(String(Math.ceil(-t)), ssIn() ? (isTouch() ? 'Finger auflegen und ziehen zum Zielen, loslassen schießt' : ssg.wp === 'sn' ? 'Rechte Maustaste oder Shift: Zielfernrohr · Linksklick: Schuss' : 'Linke Maustaste halten: spannen · loslassen: Schuss') : '');
+  else if (t < .8) big('Los!', '');
+  else if (t >= T) big('Zeit!', `${ssg.sc} Punkte`);
+}
+function ssCross(c, now) {
+  const [ex, ey] = ssEff(now), m = Math.min(ssg.W, ssg.H);
+  if (ssg.wp === 'sn' && ssg.zp > .05) {
+    const k = ssZoom(), RL = m * (.28 + .12 * ssg.zp), cy = ey - ssg.kick * RL * .35;
+    // außen abdunkeln
+    c.fillStyle = `rgba(0,0,0,${.8 * ssg.zp})`; c.beginPath(); c.rect(0, 0, ssg.W, ssg.H); c.arc(ex, cy, RL, 0, 6.283, true); c.fill();
+    c.save(); c.beginPath(); c.arc(ex, cy, RL, 0, 6.283); c.clip();
+    c.setTransform(ssg.dpr * k, 0, 0, ssg.dpr * k, ssg.dpr * (ex - ex * k), ssg.dpr * (cy - ey * k));
+    ssScene(c, ssg.curT, now);
+    c.setTransform(ssg.dpr, 0, 0, ssg.dpr, 0, 0);
+    const g = c.createRadialGradient(ex, cy, RL * .7, ex, cy, RL); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = g; c.fillRect(ex - RL, cy - RL, RL * 2, RL * 2);
+    c.strokeStyle = '#000'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(ex - RL, cy); c.lineTo(ex - 6, cy); c.moveTo(ex + 6, cy); c.lineTo(ex + RL, cy); c.moveTo(ex, cy - RL); c.lineTo(ex, cy - 6); c.moveTo(ex, cy + 6); c.lineTo(ex, cy + RL); c.stroke();
+    c.lineWidth = 4; c.beginPath(); c.moveTo(ex - RL, cy); c.lineTo(ex - RL * .55, cy); c.moveTo(ex + RL * .55, cy); c.lineTo(ex + RL, cy); c.moveTo(ex, cy + RL * .55); c.lineTo(ex, cy + RL); c.stroke();
+    for (let i = 1; i <= 4; i++) for (const d of [-1, 1]) { c.fillStyle = '#000'; c.fillRect(ex + d * i * RL * .1 - 1, cy - 1, 2, 2); c.fillRect(ex - 1, cy + d * i * RL * .1 - 1, 2, 2); }
+    c.fillStyle = '#ff3b4e'; c.beginPath(); c.arc(ex, cy, 1.8, 0, 6.283); c.fill();
+    c.restore();
+    c.strokeStyle = '#08060f'; c.lineWidth = 9; c.beginPath(); c.arc(ex, cy, RL + 3, 0, 6.283); c.stroke();
+    const rl = Math.min(1, (now - ssg.last) / SS_SN_RELOAD);
+    if (rl < 1) { c.strokeStyle = '#ffcf3f'; c.lineWidth = 3; c.beginPath(); c.arc(ex, cy, RL + 10, -Math.PI / 2, -Math.PI / 2 + rl * 6.283); c.stroke(); }
+    return;
+  }
+  const rl = Math.min(1, (now - ssg.last) / (ssg.wp === 'sn' ? SS_SN_RELOAD : SS_BOW_RELOAD));
+  c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 4;
+  const lines = g => { c.beginPath(); c.moveTo(ex - 16, ey); c.lineTo(ex - g, ey); c.moveTo(ex + g, ey); c.lineTo(ex + 16, ey); c.moveTo(ex, ey - 16); c.lineTo(ex, ey - g); c.moveTo(ex, ey + g); c.lineTo(ex, ey + 16); c.stroke(); };
+  lines(5); c.strokeStyle = '#fff'; c.lineWidth = 1.6; lines(5);
+  c.fillStyle = '#ff3b4e'; c.beginPath(); c.arc(ex, ey, 2, 0, 6.283); c.fill();
+  if (ssg.wp === 'sn') { const sp = .055 * m; c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); c.arc(ex, ey, sp, 0, 6.283); c.stroke(); }
+  else if (ssg.draw >= 0) { c.strokeStyle = ssg.drawP >= 1 ? '#4ff08f' : '#ffcf3f'; c.lineWidth = 3; c.beginPath(); c.arc(ex, ey, 22, -Math.PI / 2, -Math.PI / 2 + ssg.drawP * 6.283); c.stroke(); }
+  if (rl < 1) { c.strokeStyle = 'rgba(255,207,63,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(ex, ey, 26, -Math.PI / 2, -Math.PI / 2 + rl * 6.283); c.stroke(); }
+}
+function ssResize() {
+  const cv = ssg.cv, st = cv.parentNode; if (!st) return;
+  const w = st.clientWidth, h = st.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (w === ssg.W && h === ssg.H && dpr === ssg.dpr) return;
+  if (ssg.W) { ssg.ax *= w / ssg.W; ssg.ay *= h / ssg.H; }
+  ssg.W = w; ssg.H = h; ssg.dpr = dpr; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  ssg.f = Math.min(w * .66, h * 1.05); ssg.hy = h * .42; ssg.cx = w / 2;
+  if (!ssg.aimSet) { ssg.ax = w / 2; ssg.ay = ssP(0, 1.7, 15).y; ssg.aimSet = true; }
+}
+function ssLoop() {
+  ssg.raf = 0;
+  const M = S.ss, cv = ssg.cv;
+  if (!M || M.status !== 'running' || S.tab !== 'ss' || !cv || !cv.isConnected) return;
+  ssg.raf = requestAnimationFrame(ssLoop);
+  ssResize(); if (!ssg.W) return;
+  const now = performance.now(), t = ssT(M), c = ssg.ctx, fdt = Math.min(.05, (now - (ssg.lastF || now)) / 1000);
+  ssg.lastF = now;
+  const dt = ssg.lastT == null ? 0 : Math.max(0, Math.min(.05, t - ssg.lastT)); ssg.lastT = t; ssg.curT = t;
+  // Countdown-Töne
+  if (t < 0) { const n = Math.ceil(-t); if (ssg.tickN !== n && n <= 3) { ssg.tickN = n; ssSnd('tick'); } } else if (ssg.tickN !== 0) { ssg.tickN = 0; ssSnd('go'); }
+  ssg.zp += ((ssScoped() && t < M.cfg.time ? 1 : 0) - ssg.zp) * Math.min(1, fdt * 14);
+  ssg.drawP = ssg.draw >= 0 ? Math.min(1, (now - ssg.draw) / 750) : 0;
+  ssg.kick = Math.max(0, ssg.kick - fdt * 4);
+  if (dt > 0) ssArrowStep(t, dt);
+  ssg.fx = ssg.fx.filter(f => now - f.t0 < 1000); ssg.stuck = ssg.stuck.filter(a => now - a.t0 < 4000);
+  if (t >= M.cfg.time && !ssg.fin && (!ssg.arrows.length || t > M.cfg.time + 2)) { ssg.fin = true; ssg.draw = -1; ssSnd('end'); ssSync(true); }
+  if (ssg.syncDue && Date.now() - ssg.syncAt >= 700) ssSync(true);
+  c.setTransform(ssg.dpr, 0, 0, ssg.dpr, 0, 0);
+  const k = ssZoom(), [ex, ey] = ssEff(now);
+  if (ssg.wp === 'bow' && k > 1.01) { c.setTransform(ssg.dpr * k, 0, 0, ssg.dpr * k, ssg.dpr * (ex - ex * k), ssg.dpr * (ey - ey * k)); ssScene(c, t, now); c.setTransform(ssg.dpr, 0, 0, ssg.dpr, 0, 0); }
+  else ssScene(c, t, now);
+  if (ssIn()) { ssWeapon(c, now); ssCross(c, now); }
+  ssHud(c, M, t, now);
+}
+function ssLocal(e) { const r = ssg.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function ssClamp() { ssg.ax = Math.max(2, Math.min(ssg.W - 2, ssg.ax)); ssg.ay = Math.max(2, Math.min(ssg.H - 2, ssg.ay)); }
+function ssEnsure() {
+  if (ssg.cv) return ssg.cv;
+  const cv = document.createElement('canvas'); cv.className = 'ss-cv'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Schießstand');
+  ssg.cv = cv; ssg.ctx = cv.getContext('2d');
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  // Maus: Zielen mit der Maus, rechte Taste = Zielfernrohr, linke Taste = Schuss bzw. Bogen spannen
+  cv.addEventListener('mousedown', e => {
+    ensureAudio(); if (!ssIn()) return; e.preventDefault();
+    [ssg.ax, ssg.ay] = ssLocal(e);
+    if (e.button === 2) ssg.mScope = true;
+    else if (e.button === 0) { if (ssg.wp === 'sn') ssShoot(); else ssDrawStart(); }
+  });
+  cv.addEventListener('mousemove', e => { if (ssg.touch) return; [ssg.ax, ssg.ay] = ssLocal(e); ssClamp(); });
+  window.addEventListener('mouseup', e => { if (e.button === 2) ssg.mScope = false; else if (e.button === 0 && ssg.wp === 'bow' && ssg.draw >= 0 && !ssg.touch) ssRelease(); });
+  // Finger: auflegen und ziehen zum Zielen (relativ, damit der Finger das Ziel nicht verdeckt), loslassen schießt
+  cv.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return; ensureAudio(); if (!ssIn() || ssg.touch) return; e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    const [x, y] = ssLocal(e); ssg.touch = {id:e.pointerId, x, y};
+    if (ssg.wp === 'sn') ssg.tScope = true; else ssDrawStart();
+  });
+  cv.addEventListener('pointermove', e => {
+    const tc = ssg.touch; if (e.pointerType === 'mouse' || !tc || tc.id !== e.pointerId) return; e.preventDefault();
+    const [x, y] = ssLocal(e), k = ssZoom(), sens = k > 1.05 ? 1.4 / k : 1.15;
+    ssg.ax += (x - tc.x) * sens; ssg.ay += (y - tc.y) * sens; tc.x = x; tc.y = y; ssClamp();
+  });
+  const up = e => {
+    const tc = ssg.touch; if (e.pointerType === 'mouse' || !tc || tc.id !== e.pointerId) return;
+    ssg.touch = null;
+    if (e.type === 'pointercancel') { ssg.tScope = false; ssg.draw = -1; return; }
+    if (ssg.wp === 'sn') { ssShoot(); ssg.tScope = false; } else ssRelease();
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  return cv;
+}
+document.addEventListener('keydown', e => {
+  if (S.tab !== 'ss' || !ssIn() || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (e.code === 'Space' || e.key === 'Shift') { ssg.kScope = true; e.preventDefault(); }
+});
+document.addEventListener('keyup', e => { if (e.code === 'Space' || e.key === 'Shift') ssg.kScope = false; });
+window.addEventListener('blur', () => { ssg.kScope = false; ssg.mScope = false; ssg.tScope = false; });
+
+const ssActions = {
+  'ss-cfg': b => { const c = ssNormCfg(D.sscfg || SS_DEF_CFG); c[b.dataset.k] = Number(b.dataset.v); D.sscfg = c; render(); },
+  'ss-start': () => ssStart(),
+  'ss-wp': b => ssSetWp(b.dataset.v),
+  'ss-end': () => confirmBox('Schießstand beenden?', 'Die Runde endet jetzt. Es zählen die Punkte, die jeder gerade hat.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.ss; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true}); }}]),
+  'ss-setup': () => { if (!ctl()) return; if (S.ss && S.ss.status === 'finished' && !S.ss.transferred) ssTransfer(); S.ss = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
+};
+
+/* ----- Ansichten ----- */
+function ssWpHTML(cur) {
+  return `<div class="ss-wp">${Object.entries(SS_WP).map(([k, w]) => `<button class="ss-wpb" type="button" data-act="ss-wp" data-v="${k}" aria-pressed="${cur === k}"><span aria-hidden="true">${w.ic}</span><b>${w.n}</b><small>${w.d}</small></button>`).join('')}</div>`;
+}
+const ssRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird gespielt</summary><ul>
+  <li><b>Ziel:</b> Triff so viele Zielscheiben wie möglich, bevor die Zeit um ist. Alle schießen gleichzeitig auf dieselben Scheiben, jeder auf seinem eigenen Gerät.</li>
+  <li><b>Punkte:</b> Äußerer Ring 1, zweiter Ring 2, dritter Ring 3, die Mitte 4 Punkte.</li>
+  <li><b>Scheiben:</b> Manche stehen still, andere fahren nach links und rechts, hoch und runter, vor und zurück oder tauchen nur kurz aus dem Boden auf. Weiter hinten sind sie kleiner. Jede Scheibe bleibt nur ein paar Sekunden.</li>
+  <li><b>Sniper am PC:</b> Mit der Maus zielen, rechte Maustaste (oder Shift/Leertaste) halten zum Ranzoomen, Linksklick schießt. Ohne Zielfernrohr streut der Schuss stark.</li>
+  <li><b>Bogen am PC:</b> Linke Maustaste halten zum Spannen, loslassen schießt. Je weiter gespannt, desto schneller und gerader fliegt der Pfeil. Wer zu lange gespannt hält, fängt an zu zittern.</li>
+  <li><b>Handy:</b> Finger irgendwo aufs Bild legen und ziehen zum Zielen. Der Sniper zoomt dabei, der Bogen spannt. Loslassen schießt.</li>
+  <li><b>Ende:</b> Wer nach Ablauf der Zeit die meisten Punkte hat, gewinnt. Platz 1 bis 3 bekommen 3, 2 und 1 Punkt im Raum-Highscore.</li></ul></details>`;
+function ssSetupHTML() {
+  const L = lobby(), hostP = L && L.host && playerById(L.host.pid), wp = ssWp();
+  if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🎯 Schießstand</span><h2>Gleich geht's los</h2>
+    <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Spiel gerade ein.` : 'Gerade ist niemand Host.'}</p>
+    ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}
+    <span class="lbl">Deine Waffe</span>${ssWpHTML(wp)}</div>${ssRulesHTML(false)}</section>`;
+  const c = ssNormCfg(D.sscfg || (S.ss && S.ss.cfg) || SS_DEF_CFG), n = roomMembers(L).filter(id => !isBot(id)).length;
+  const chip = (k, v, label) => `<button class="chip" type="button" data-act="ss-cfg" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${label}</button>`;
+  return `<section class="section tsec"><div class="card k-setup">
+    <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🎯 Schießstand</h2>
+    <p class="muted">Zielscheiben auf Zeit: Alle schießen gleichzeitig auf dieselben Scheiben. Je näher an der Mitte, desto mehr Punkte. Manche Scheiben bewegen sich.</p>
+    <span class="lbl">Dauer</span><div class="chips">${SS_TIMES.map(([v, l]) => chip('time', v, l)).join('')}</div>
+    <span class="lbl">Schwierigkeit</span><div class="chips">${SS_LVLS.map(([v, l]) => chip('lvl', v, l)).join('')}</div>
+    <span class="lbl">Deine Waffe</span>${ssWpHTML(wp)}
+    <p class="muted">Jeder Spieler sucht sich seine Waffe selbst aus, auch noch während des Countdowns.</p>
+    <button class="btn btn-gold btn-big" type="button" data-act="ss-start" ${n ? '' : 'disabled'}>Schießstand starten · ${n} Spieler</button>
+    <p class="muted">Bots spielen hier nicht mit. Du kannst auch allein spielen, Punkte für den Raum-Highscore gibt es ab 2 Spielern.</p>
+  </div>${ssRulesHTML(true)}</section>`;
+}
+function ssSideHTML(M) {
+  const me = myPid();
+  return `<ol class="ss-side">${ssRank(M).map(r => { const p = ghost(r.id); return `<li class="${r.id === me ? 'me' : ''}"><b>${r.rank}.</b>${avatar(p, 26)}<span>${esc(p.name)}</span><i title="${SS_WP[r.wp].n}">${SS_WP[r.wp].ic}</i><em>${r.sc}</em></li>`; }).join('')}</ol>`;
+}
+function ssPlayHTML(M) {
+  const inG = ssIn(), host = ctl(), L = lobby() || {}, pre = Date.now() < M.startAt;
+  const lvl = (SS_LVLS.find(x => x[0] === M.cfg.lvl) || [0, ''])[1], tm = (SS_TIMES.find(x => x[0] === M.cfg.time) || [0, ''])[1];
+  return `<section class="section tsec ssec">
+    <div class="k-top">
+      <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
+      <div class="k-head"><b>🎯 Schießstand</b><small>${esc(L.name || '')} · ${lvl} · ${tm}</small></div>
+      ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="ss-end">Beenden</button>` : ''}
+    </div>
+    ${inG && pre && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
+    ${inG && pre ? `<div class="ss-pre"><span class="muted">Noch schnell die Waffe wählen:</span><div class="chips">${Object.entries(SS_WP).map(([k, w]) => `<button class="chip" type="button" data-act="ss-wp" data-v="${k}" aria-pressed="${ssWp() === k}">${w.ic} ${w.n}</button>`).join('')}</div></div>` : ''}
+    <div class="ss-wrap">
+      ${inG ? `<div class="ss-stage" id="ss-stage"></div>` : `<div class="card ss-watch"><p class="muted">👀 Du schaust zu. Rechts siehst du live, wer wie viele Punkte hat.</p></div>`}
+      ${ssSideHTML(M)}
+    </div>
+  </section>`;
+}
+function ssEndHTML(M) {
+  const rows = ssRank(M), host = ctl(), w = rows[0] && rows[0].sc > 0 && ghost(rows[0].id);
+  return `<section class="section tsec"><div class="card k-end">
+    <span class="eyebrow">🎯 Schießstand</span>
+    ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Spiel beendet</h2>'}
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && r.sc > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)} <span title="${SS_WP[r.wp].n}">${SS_WP[r.wp].ic}</span></b><span class="k-rest">${r.sc} Punkte · ${r.h}/${r.s} Treffer${r.b ? ` · ${r.b}× Mitte` : ''}</span>${r.rank <= 3 && rows.length >= 2 && r.sc > 0 ? `<span class="g-pts">+${K_PLACE_PTS[r.rank - 1]}</span>` : ''}</li>`).join('')}</ol>
+    ${M.transferred && rows.length >= 2 ? `<p class="okline">✓ Platz 1 bis 3 stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
+    ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="ss-start">Nochmal spielen</button><button class="btn" type="button" data-act="ss-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}
+    <span class="lbl">Deine Waffe für die nächste Runde</span>${ssWpHTML(ssWp())}
+  </div>${lobbyHsHTML()}</section>`;
+}
+function viewSs() { const M = S.ss; if (!M) return ssSetupHTML(); return M.status === 'finished' ? ssEndHTML(M) : ssPlayHTML(M); }
+function ssMount() {
+  const M = S.ss;
+  if (M && M.status === 'finished' && S.tab === 'ss' && ssg.endSnd !== M.id) { ssg.endSnd = M.id; if (M.players.includes(myPid())) { const r = ssRank(M); kSnd(r[0] && r[0].id === myPid() ? 'win' : 'lose', .3); } }
+  const stage = document.getElementById('ss-stage'); if (!stage || !M || M.status !== 'running') return;
+  if (ssg.gid !== M.id) ssInit(M);
+  const cv = ssEnsure(); if (cv.parentNode !== stage) stage.appendChild(cv);
+  if (!ssg.raf) ssg.raf = requestAnimationFrame(ssLoop);
+  if (Date.now() < M.startAt && ssg.preT !== M.id) { ssg.preT = M.id; setTimeout(() => { if (S.tab === 'ss') render(); }, M.startAt - Date.now() + 80); }
+}
 
 /* ---------- Tischtennis: 1 gegen 1 im Raum (auch gegen einen Bot) ----------
    Gespeichert im Raum-Feld uno (mit g:'tt'): {g, id, status, to, p:[A, B], sc:[a, b], s0, ball, pt, n, rally, best, startAt, win, transferred}.
@@ -14925,7 +15500,7 @@ async function vgmLinkSubmit() {
 /* ---------- Spieler-Profile im Steam-Stil ----------
    Der Tab „Spieler“ zeigt alle Spieler. Ein Tipp auf einen Spieler öffnet sein Profil: Kopfbereich mit Level und Status,
    Lieblingsspiel, Screenshots, kürzliche Aktivität, Spielebibliothek; daneben Abzeichen, Zahlen und die anderen Spieler. */
-const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken'};
+const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand'};
 /* Status wie bei Steam: im Spiel (in einem Raum mit laufendem Spiel), online oder offline */
 function spStatus(pid) {
   const now = Date.now();
@@ -15218,7 +15793,7 @@ const TK_TYPES = [
 ];
 const TK_AREAS = [
   ['menu', 'Main-Menü', '🏠'], ['turnier', 'Turnier', '🏆'], ['raeume', 'Spiele-Räume', '🚪'], ['quiz', 'Quiz', '❔'], ['malen', 'Malen', '🎨'],
-  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
+  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
   ['shop', 'Shop', '🛒'], ['support', 'Support', '🛟'], ['musik', 'Musik und Sound', '🎵'], ['optionen', 'Optionen', '⚙️'], ['login', 'Login und Einladungen', '🔑'], ['handy', 'Handy-Ansicht', '📱'], ['other', 'Sonstiges', '🧩']
 ];
 const TK_SUB = {
@@ -15291,7 +15866,7 @@ function tkContext() {
   const t = S.tab, L = typeof lobby === 'function' ? lobby() : null, me = myPid();
   const map = {start:'menu', turnier:'turnier', rangliste:'turnier', rad:'turnier', liste:'turnier', spiele:'raeume', raum:'raeume', spieler:'profile', einstellungen:'optionen'};
   let area = map[t] || '', hole = 0, sub = '';
-  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv'].includes(t)) area = t;
+  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss'].includes(t)) area = t;
   if (t === 'spieler' && D.vgP) area = 'games';
   if (area === 'golf' && S.golf && S.golf.status === 'running') { const p = S.golf.pos && S.golf.pos[me]; hole = (Array.isArray(p) ? p[3] : S.golf.hi) + 1 || 0; }
   if (area === 'turnier') sub = {rangliste:'Rangliste', rad:'Glücksrad', liste:'Spieleliste'}[t] || '';
@@ -16872,6 +17447,7 @@ function tick() {
     try { apLogic(); } catch (e) {}
     try { slfLogic(); } catch (e) {}
     try { svLogic(); } catch (e) {}
+    try { ssHostTick(); } catch (e) {}
     try { cnLogic(); } catch (e) {}
     botTick();
   }
@@ -17477,7 +18053,7 @@ const actions = {
   'quiz-again': () => { const base = clone(S.quiz); withPending(() => quizStart(base)); },
   'quiz-new': () => withPending(() => quizDiscard())
 };
-Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, bjActions, dtActions, ttActions, ahActions, bwActions);
+Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, bjActions, dtActions, ssActions, ttActions, ahActions, bwActions);
 document.addEventListener('click', e => {
   if (bgm.open && !(e.target.closest && e.target.closest('#bgm-root'))) { bgm.open = false; renderBgm(); }
   if (e.target.classList && e.target.classList.contains('scrim')) { if (!(S.modal && S.modal.type === 'bday-ask')) closeModal(); return; }
@@ -19537,7 +20113,7 @@ function boot() {
   if (!S.deco) S.deco = normDeco(null);
   renderBgm();
   const h = (location.hash || '').slice(1);
-  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv'].includes(h) ? 'spiele-pick' : viewFor(h);
+  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss'].includes(h) ? 'spiele-pick' : viewFor(h);
   const fc = CFG && CFG.firebase;
   if (!fc || !fc.apiKey || /HIER_EINTRAGEN/.test(fc.apiKey) || /DEIN-PROJEKT/.test(fc.projectId || '') || !window.firebase) {
     S.mode = 'setup'; S.loaded = true;
