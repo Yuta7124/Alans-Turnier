@@ -333,3 +333,9 @@ In der Spielauswahl unter „👥 Für mehrere Spieler“. Alle schießen mit de
 - **Bots:** Mit „🤖 Bot dazu“ in den Raum holen; der Host lässt sie mitschießen (Leicht/Mittel/Schwer = langsamer/ungenauer bis schnell/genau).
 - **Wertung:** Platz 1 bis 3 bekommen 3/2/1 Punkte im Raum-Highscore (ab 2 Spielern).
 - **Turnier:** Über das Glücksrad als Server-Spiel wählbar. Je 5 Schießstand-Punkte = 1 Turnierpunkt, der Sieger bekommt 3 extra (Bots bekommen keine Turnierpunkte).
+
+## ApoRed: Zuschauen nach dem Ausscheiden
+Wer raus ist (oder ausgestiegen, oder nur zuschaut), sieht live die Frage eines Spielers, der noch spielt: automatisch den, der am weitesten ist, per Knopf jeden anderen. Gezeigt werden Frage, Antworten, benutzte Joker (50:50, Publikum, Telefon-Antwort) und die Zeit. Die eigene Auswahl vor dem Einloggen sieht man nicht (wird nicht gespeichert). Das eigene Ergebnis steht dabei als Zeile oben.
+
+## Chat-Knopf im Spiel
+Wenn der Pause-Knopf da ist (im Spiel), sitzt der 💬-Knopf genau darüber statt darauf.

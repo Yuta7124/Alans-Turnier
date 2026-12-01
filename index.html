@@ -2164,6 +2164,7 @@ button.sv-c:not(:disabled){cursor:pointer}
 .ap-board li.st-won .ap-bar i{background:#4ff08f}
 .ap-blv{font-weight:800;font-size:13px;color:var(--muted)}
 .ap-done{text-align:center}
+.ap-wtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}.ap-watch .ap-a{cursor:default}.ap-mine{width:100%;font-weight:800;color:#ffcf3f}
 .ap-done h2{margin:4px 0}
 .ap-sum{font-family:var(--display);font-size:clamp(34px,6vw,56px);color:#ffb52e;margin:0}
 .ap-res{list-style:none;margin:10px auto;padding:0;display:flex;flex-direction:column;gap:8px;width:min(520px,100%)}
@@ -2936,7 +2937,7 @@ body.ingame .hub-rot{display:inline}
 /* Hintergrundmusik */
 /* Chat */
 #chat-root{position:fixed;right:16px;bottom:84px;z-index:141}
-.chat-fab{position:relative;width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(180deg,#5b3fd6,#3a1f9a);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 6px 18px rgba(0,0,0,.45)}
+.chat-fab{position:relative;display:grid;place-items:center;padding:0;line-height:1;width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(180deg,#5b3fd6,#3a1f9a);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 6px 18px rgba(0,0,0,.45)}
 .chat-fab.on{box-shadow:0 0 0 3px #ffcf3f,0 6px 18px rgba(0,0,0,.45)}
 .chat-fab i,.chat-tab i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ff3b4e;color:#fff;font:800 12px/20px var(--sans,system-ui);font-style:normal;text-align:center;box-shadow:0 0 0 2px #0b0620}
 .chat-panel{position:fixed;right:16px;bottom:146px;width:min(380px,calc(100vw - 32px));height:min(540px,calc(100vh - 220px));display:flex;flex-direction:column;border-radius:18px;background:#120c2a;box-shadow:0 0 0 2px rgba(196,147,255,.45),0 18px 50px rgba(0,0,0,.6);overflow:hidden}
@@ -2958,6 +2959,8 @@ body.ingame .hub-rot{display:inline}
 .chat-plist{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
 .chat-plist button{display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left}.chat-plist button:hover{background:rgba(255,255,255,.12)}
 .chat-ava{width:28px;height:28px;display:grid;place-items:center;font-size:18px}
+body:has(#pz-btn) #chat-root{bottom:160px}body:has(#pz-btn) .chat-panel{bottom:222px;height:min(540px,calc(100vh - 290px))}
+@media (max-width:560px){body:has(#pz-btn) #chat-root{right:13px;bottom:142px}body:has(#pz-btn) .chat-panel{bottom:196px;height:min(70vh,calc(100vh - 220px))}}
 @media (max-width:640px){#chat-root{right:10px;bottom:83px}.chat-fab{width:44px;height:44px;font-size:20px}.chat-panel{left:8px;right:8px;width:auto;bottom:137px;height:min(70vh,calc(100vh - 160px))}}
 #bgm-root{position:fixed;right:16px;bottom:16px;z-index:140;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 body.locked #bgm-root{bottom:96px}
@@ -12639,6 +12642,7 @@ const apActions = {
   'ap-tl': b => { D.apTl = Number(b.dataset.v); render(); },
   'ap-start': () => apStart(),
   'ap-again': () => apStart(),
+  'ap-watch': b => { apl.watch = b.dataset.id; render(); },
   'ap-end': () => confirmBox('Spiel beenden?', 'Die Runde wird abgebrochen. Es gibt keine Punkte für den Raum-Highscore.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl()) return; S.ap = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }}]),
   'ap-setup': () => { if (!ctl()) return; if (S.ap && S.ap.status === 'finished' && !S.ap.transferred) apTransfer(); S.ap = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); },
   'ap-pick': b => { const M = S.ap, me = apMe(M); if (!me || M.pr[me].st !== 'play' || apl.lock >= 0 || roomPaused()) return; const i = Number(b.dataset.i), now = performance.now();
@@ -12737,6 +12741,24 @@ function apSideHTML(M) {
   if (M.tour) return `<aside class="card ap-side"><h3>Spieler</h3><ol>${M.players.map(id => `<li class="${id === myPid() ? 'me' : ''}"><b>${esc(ghost(id).name)}</b></li>`).join('')}</ol></aside>`;
   return `<aside class="card ap-side"><h3>Spieler</h3><ol>${rows.map(({id, r}) => `<li class="${id === myPid() ? 'me' : ''} st-${r.st}"><b>${esc(ghost(id).name)}</b>${mark(r)}</li>`).join('')}</ol></aside>`;
 }
+/* Wer raus ist (oder zuschaut), sieht live die Frage eines Spielers, der noch spielt: automatisch den, der am weitesten ist, oder den ausgewählten.
+   Die Fragen sind für alle gleich und die Joker-Ergebnisse ergeben sich aus dem Spielstand, deshalb muss dafür nichts extra gespeichert werden. */
+function apWatchHTML(M, me, mine = '') {
+  const live = M.players.filter(id => id !== me && M.pr[id] && M.pr[id].st === 'play').sort((a, b) => M.pr[b].lv - M.pr[a].lv);
+  if (!live.length) return `<div class="card ap-watch"><span class="eyebrow">👀 Zuschauen</span><p class="muted">Gerade spielt niemand mehr. Gleich kommt das Ergebnis.</p></div>`;
+  const id = live.includes(apl.watch) ? apl.watch : live[0], r = M.pr[id], lv = r.lv, q = apQ(M, lv), hide = r.jf === lv ? apFifty(M, lv) : [];
+  const aud = r.jp === lv ? apAudience(M, lv) : null, ph = r.jt === lv && r.jtc >= 0 ? apPhone(M, lv, r.jtc) : null, pz = roomPaused();
+  const left = M.tl ? Math.max(0, M.tl * 1000 - ((pz ? pz.at : r.jw || Date.now()) - r.at)) : 0;
+  return `<div class="card ap-q ap-watch">
+    <div class="ap-wtop">${mine ? `<span class="ap-mine">Du: ${mine}</span>` : ''}<span class="eyebrow">👀 Du schaust zu</span><div class="chips">${live.map(x => `<button class="chip" type="button" data-act="ap-watch" data-id="${esc(x)}" aria-pressed="${x === id}">${esc(ghost(x).name)} · ${M.pr[x].lv + 1}</button>`).join('')}</div></div>
+    <div class="ap-qtop"><span class="ap-stage">${esc(ghost(id).name)} · Frage ${lv + 1} von ${AP_N} · <span class="ap-tier t${apTier(lv)}">${AP_TIERS[apTier(lv)]}</span></span>${M.tour ? `<b class="ap-for">${lv + 1} ${lv ? 'Punkte' : 'Punkt'}</b>` : `<b class="ap-for">um ${apEur(AP_LADDER[lv])}</b>`}${q.cat ? `<small class="muted">${esc(q.cat)}</small>` : ''}</div>
+    ${M.tl ? `<div class="ap-time"><i id="ap-wbar" style="width:${left / (M.tl * 10)}%"></i><span id="ap-wsec">${Math.ceil(left / 1000)} s</span></div>` : ''}
+    <div class="ap-mid"><p class="ap-text">${esc(q.t)}</p>
+    <div class="ap-ans">${q.a.map((a, i) => `<div class="ap-a ${hide.includes(i) ? 'gone' : ''}"><span class="ap-l">${'ABCD'[i]}</span><span>${hide.includes(i) ? '' : esc(a)}</span>${aud ? `<em class="ap-aud" style="--p:${aud[i]}%">${aud[i]} %</em>` : ''}</div>`).join('')}</div>
+    ${ph ? `<div class="ap-phone aph-call">${aphFace(ph.who, 52)}<div><b>📞 ${esc(aphPerson(ph.who).name)}</b><p>„Ich glaube, es ist <b>${'ABCD'[ph.pick]}</b>. Da bin ich mir zu ${ph.sure} % sicher.“</p></div></div>` : ''}</div>
+    <div class="ap-acts"><div class="ap-jokers">${[['jf', '50:50'], ['jp', '👥 Publikum'], ['jt', '📞 Telefon']].map(([k, l]) => `<span class="ap-jk ${r[k] >= 0 ? 'used' : ''}">${l}</span>`).join('')}</div></div>
+  </div>`;
+}
 function apPlayHTML(M) {
   const me = apMe(M), host = ctl(), r = me ? M.pr[me] : null;
   let main = '';
@@ -12762,7 +12784,11 @@ function apPlayHTML(M) {
     </div>`;
   } else if (r) {
     main = `<div class="card ap-done st-${r.st}"><span class="eyebrow">Dein Ergebnis</span><h2>${r.st === 'won' ? (M.tour ? '🏆 Alle 30 Fragen geschafft!' : '🏆 Du bist der nächste ApoRed!') : r.st === 'stop' ? '🚪 Ausgestiegen' : M.tour ? `❌ Raus bei Frage ${r.lv + 1}` : '❌ Leider raus'}</h2><p class="ap-sum">${M.tour ? `${apPts(r)} Punkte` : apEur(apWon(r))}</p><p class="muted">Warte, bis alle fertig sind …</p></div>`;
-  } else main = `<div class="card ap-done"><span class="eyebrow">👀 Du schaust zu</span><p class="muted">Die Fragen sehen nur die Spieler selbst.</p></div>`;
+  }
+  if (!r) main = apWatchHTML(M, me);
+  // Selbst fertig: solange andere noch spielen, groß zuschauen und das eigene Ergebnis nur als Zeile oben
+  else if (r.st !== 'play' && M.players.some(id => id !== me && M.pr[id] && M.pr[id].st === 'play'))
+    main = apWatchHTML(M, me, M.tour ? `${r.st === 'won' ? '🏆 Alle geschafft' : `❌ Raus bei Frage ${r.lv + 1}`} · ${apPts(r)} Punkte` : apStatus(r));
   return `<section class="section tsec applay">
     <div class="k-top">
       <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
@@ -12797,9 +12823,11 @@ function apMount() {
 /* Zeitbalken flüssig nachführen, ohne neu zu zeichnen */
 setInterval(() => {
   const M = S.ap; if (!M || S.tab !== 'ap' || !M.tl) return;
-  const me = apMe(M), r = me && M.pr[me]; if (!r || r.st !== 'play') return;
+  const me = apMe(M), mine = me && M.pr[me] && M.pr[me].st === 'play';
+  const wid = mine ? me : (() => { const live = M.players.filter(id => id !== me && M.pr[id] && M.pr[id].st === 'play').sort((a, b) => M.pr[b].lv - M.pr[a].lv); return live.includes(apl.watch) ? apl.watch : live[0]; })();
+  const r = wid && M.pr[wid]; if (!r || r.st !== 'play') return;
   const pz = roomPaused(), left = Math.max(0, M.tl * 1000 - ((pz ? pz.at : r.jw || Date.now()) - r.at));
-  const bar = document.getElementById('ap-tbar'), sec = document.getElementById('ap-tsec');
+  const bar = document.getElementById(mine ? 'ap-tbar' : 'ap-wbar'), sec = document.getElementById(mine ? 'ap-tsec' : 'ap-wsec');
   if (bar) { bar.style.width = (left / (M.tl * 10)) + '%'; bar.classList.toggle('low', left < 10000); }
   if (sec) sec.textContent = Math.ceil(left / 1000) + ' s';
 }, 200);
