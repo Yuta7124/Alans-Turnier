@@ -1910,7 +1910,7 @@ body.is-nye header{box-shadow:inset 0 -3px 0 #ffcf3f}
 .shop-note{margin:0;padding:8px 12px;border-radius:12px;background:rgba(255,207,63,.12);font-size:14px}
 .shop-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.shop-head h2{margin:0}
 .shop-pts{padding:6px 14px;border-radius:99px;background:rgba(255,207,63,.15);box-shadow:inset 0 0 0 1px rgba(255,207,63,.4)}.shop-pts b{color:#ffcf3f}
-.shop-row h3{margin:0;font-size:22px}.shop-row .shop-head{margin-bottom:10px}
+.shop-top{display:flex;justify-content:flex-end}.shop-title{margin:0 0 10px;font-size:22px}
 .shop-rail{position:relative}
 .shop-scroll{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .shop-item{flex:0 0 clamp(150px,40vw,210px);scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:8px;border:0;border-radius:16px;background:rgba(255,255,255,.06);color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .15s,box-shadow .15s}
@@ -1920,6 +1920,7 @@ body.is-nye header{box-shadow:inset 0 -3px 0 #ffcf3f}
 .shop-arr{position:absolute;top:40%;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(10,14,30,.85);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.2)}.shop-arr.l{left:-10px}.shop-arr.r{right:-10px}
 @media (hover:none){.shop-arr{display:none}}
 .shop-big{width:min(100%,380px);margin:4px auto 10px;font-size:80px}.shop-mprice{text-align:center;font-size:22px;font-weight:900;color:#ffcf3f;margin:0 0 8px}
+.shop-cnt{align-items:center;gap:10px}.shop-cnt b{font-size:22px;min-width:28px;text-align:center}.shop-edit-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .shop-edit-items{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px}
 .shop-edit-item{flex:0 0 200px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:rgba(255,255,255,.05)}
 .shop-edit-img{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;background:#1b2036 center/cover no-repeat;cursor:pointer;font-size:30px;text-align:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}.shop-edit-img small{display:block;font-size:12px}
@@ -5534,9 +5535,9 @@ function renderHeader() {
 S.shop = {rows:[]}; S.shopImg = {};
 function shopNorm(x) {
   const rows = Array.isArray(x && x.rows) ? x.rows : [];
-  const out = rows.filter(r => r && typeof r === 'object').slice(0, 12).map(r => ({id:str(r.id, 20) || uid(), t:str(r.t, 60),
+  const out = rows.filter(r => r && typeof r === 'object').slice(0, 12).map(r => ({id:str(r.id, 20) || uid(), t:str(r.t, 60) === 'Punkte einlösen' ? '' : str(r.t, 60),
     items:(Array.isArray(r.items) ? r.items : []).filter(i => i && typeof i === 'object').slice(0, 40).map(i => ({id:str(i.id, 20) || uid(), n:str(i.n, 60), p:Math.max(0, Math.round(+i.p || 0)), c:str(i.c, 20) || 'Punkte', d:str(i.d, 400)}))}));
-  return {rows:out.length ? out : [{id:'main', t:'Punkte einlösen', items:[]}]}; // erste Reihe gibt es immer
+  return {rows:out.length ? out : [{id:'main', t:'', items:[]}]}; // eine Reihe gibt es immer
 }
 const shopItem = id => { for (const r of S.shop.rows) { const i = r.items.find(x => x.id === id); if (i) return {r, i}; } return null; };
 const shopPrice = i => `${i.p.toLocaleString('de-DE')} ${esc(i.c)}`;
@@ -5562,11 +5563,12 @@ function shopCardHTML(i) {
 function viewShop() {
   const me = playerById(myPid()), rows = S.shop.rows.map(r => ({...r, items:r.items.filter(i => i.n)})).filter(r => r.items.length);
   return `<section class="section shop-sec">
-    ${rows.length ? rows.map((r, ri) => `<div class="shop-row"><div class="shop-head"><h3>${esc(r.t || 'Punkte einlösen')}</h3>${ri === 0 && me ? `<span class="shop-pts">⭐ Deine Punkte: <b>${(me.pts || 0).toLocaleString('de-DE')}</b></span>` : ''}</div>
+    ${me ? `<div class="shop-top"><span class="shop-pts">⭐ Deine Punkte: <b>${(me.pts || 0).toLocaleString('de-DE')}</b></span></div>` : ''}
+    ${rows.length ? rows.map(r => `<div class="shop-row">${r.t ? `<h3 class="shop-title">${esc(r.t)}</h3>` : ''}
       <div class="shop-rail"><button class="shop-arr l" type="button" data-act="shop-scroll" data-d="-1" aria-label="Nach links">‹</button>
         <div class="shop-scroll">${r.items.map(shopCardHTML).join('')}</div>
         <button class="shop-arr r" type="button" data-act="shop-scroll" data-d="1" aria-label="Nach rechts">›</button></div></div>`).join('')
-      : `<div class="shop-row"><div class="shop-head"><h3>${esc(S.shop.rows[0].t || 'Punkte einlösen')}</h3>${me ? `<span class="shop-pts">⭐ Deine Punkte: <b>${(me.pts || 0).toLocaleString('de-DE')}</b></span>` : ''}</div><div class="card shop-soon"><div class="shop-ico" aria-hidden="true">🛒</div><p class="muted">Noch keine Angebote. Schau bald wieder vorbei!</p></div></div>`}
+      : `<div class="shop-row"><div class="card shop-soon"><div class="shop-ico" aria-hidden="true">🛒</div><p class="muted">Noch keine Angebote. Schau bald wieder vorbei!</p></div></div>`}
   </section>`;
 }
 function shopModalHTML() {
@@ -5602,8 +5604,12 @@ function shopOptsHTML() {
       <p class="m-text">${on ? '<b>Der Shop ist für alle Spieler sichtbar.</b>' : '<b>Der Shop ist versteckt.</b> Nur du siehst den Tab, die Spieler nicht.'}</p>
       <label class="toggle"><input type="checkbox" id="shop-on" ${on ? 'checked' : ''}><span>Shop für alle Spieler anzeigen</span></label>
       ${open.length ? `<p class="okline">🎁 ${open.length} offene Einlösung${open.length === 1 ? '' : 'en'} · <button class="link" type="button" data-act="tab" data-tab="support">im Support ansehen</button></p>` : '<p class="muted">Wenn jemand etwas einlöst, kommt ein Ticket im Support (Bereich „Shop“).</p>'}</div>
+    <div class="card share-card"><div class="field"><span class="lbl">Wie viele Reihen (von oben nach unten)?</span>
+      <div class="chips shop-cnt"><button class="btn btn-sm" type="button" data-act="shop-rows" data-d="-1" ${S.shop.rows.length > 1 ? '' : 'disabled'} aria-label="Eine Reihe weniger">−</button><b>${S.shop.rows.length}</b><button class="btn btn-sm" type="button" data-act="shop-rows" data-d="1" ${S.shop.rows.length < 12 ? '' : 'disabled'} aria-label="Eine Reihe mehr">＋</button></div></div>
+      <p class="muted">Jede Reihe kann einen Übertitel haben. Ohne Übertitel steht über der Reihe nichts.</p></div>
     ${S.shop.rows.map((r, ri) => `<div class="card share-card shop-edit">
-      <div class="field"><span class="lbl">Überschrift der Reihe ${ri + 1}</span><input class="input" id="shopr-t-${r.id}" value="${esc(r.t)}" maxlength="60" placeholder="z. B. Punkte einlösen"></div>
+      <div class="shop-edit-head"><span class="lbl">Reihe ${ri + 1}</span><span class="chips"><button class="btn btn-sm btn-ghost" type="button" data-act="shop-rmv" data-r="${r.id}" data-d="-1" ${ri ? '' : 'disabled'} aria-label="Reihe nach oben">▲</button><button class="btn btn-sm btn-ghost" type="button" data-act="shop-rmv" data-r="${r.id}" data-d="1" ${ri < S.shop.rows.length - 1 ? '' : 'disabled'} aria-label="Reihe nach unten">▼</button></span></div>
+      <div class="field"><span class="lbl">Übertitel</span><input class="input" id="shopr-t-${r.id}" value="${esc(r.t)}" maxlength="60" placeholder="z. B. Gutscheine (leer lassen = kein Übertitel)"></div>
       <div class="shop-edit-items">${r.items.map((i, ii) => `<div class="shop-edit-item">
         <label class="shop-edit-img" for="shopi-f-${i.id}" ${S.shopImg[i.id] ? `style="background-image:url('${S.shopImg[i.id]}')"` : ''} title="Bild wählen">${S.shopImg[i.id] ? '' : '📷<small>Bild wählen</small>'}</label>
         <input class="vh" type="file" accept="image/*" id="shopi-f-${i.id}">
@@ -5613,8 +5619,7 @@ function shopOptsHTML() {
         <div class="chips"><button class="btn btn-sm btn-ghost" type="button" data-act="shop-mv" data-id="${i.id}" data-d="-1" ${ii ? '' : 'disabled'} aria-label="Nach links">◀</button><button class="btn btn-sm btn-ghost" type="button" data-act="shop-mv" data-id="${i.id}" data-d="1" ${ii < r.items.length - 1 ? '' : 'disabled'} aria-label="Nach rechts">▶</button><button class="btn btn-sm btn-ghost danger" type="button" data-act="shop-del" data-id="${i.id}">Löschen</button></div>
       </div>`).join('')}
         <button class="shop-edit-add" type="button" data-act="shop-add" data-r="${r.id}">＋<small>Neues Angebot</small></button></div>
-      <div class="chips"><button class="btn btn-sm btn-ghost danger" type="button" data-act="shop-row-del" data-r="${r.id}">Reihe löschen</button></div></div>`).join('')}
-    <button class="btn" type="button" data-act="shop-row-add">＋ Neue Reihe</button>`;
+      ${S.shop.rows.length > 1 ? `<div class="chips"><button class="btn btn-sm btn-ghost danger" type="button" data-act="shop-row-del" data-r="${r.id}">Reihe löschen</button></div>` : ''}</div>`).join('')}`;
 }
 const shopActions = {
   'shop-open': b => openModal({type:'shop', id:b.dataset.id}),
@@ -5622,7 +5627,16 @@ const shopActions = {
   'shop-redeem': () => shopRedeem(),
   'shop-opts': () => { D.optSec = 'shop'; setTab('einstellungen'); },
   'shop-scroll': b => { const sc = b.parentElement.querySelector('.shop-scroll'); if (sc) sc.scrollBy({left:(+b.dataset.d) * sc.clientWidth * .8, behavior:'smooth'}); },
-  'shop-row-add': () => { if (!S.admin) return; S.shop.rows.push({id:uid(), t:S.shop.rows.length ? '' : 'Punkte einlösen', items:[]}); shopSave(true); render(); },
+  'shop-rows': b => {
+    if (!S.admin) return; const d = +b.dataset.d, R = S.shop.rows;
+    if (d > 0 && R.length < 12) { R.push({id:uid(), t:'', items:[]}); shopSave(true); render(); return; }
+    if (d < 0 && R.length > 1) { const last = R[R.length - 1];
+      if (!last.items.length) { R.pop(); shopSave(true); render(); return; }
+      confirmBox('Letzte Reihe entfernen?', `Reihe ${R.length}${last.t ? ` („${last.t}“)` : ''} hat ${last.items.length} Angebot${last.items.length === 1 ? '' : 'e'}. Die werden mit gelöscht.`, [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Entfernen', cls:'btn-gold', fn:() => {
+        S.shop.rows = S.shop.rows.filter(x => x !== last); last.items.forEach(i => db.collection('shopimg').doc(i.id).delete().catch(() => {})); shopSave(true); render(); }}]); }
+  },
+  'shop-rmv': b => { if (!S.admin) return; const R = S.shop.rows, k = R.findIndex(x => x.id === b.dataset.r), j = k + (+b.dataset.d); if (k < 0 || j < 0 || j >= R.length) return; [R[k], R[j]] = [R[j], R[k]]; shopSave(true); render(); },
+  'shop-row-add': () => { if (!S.admin) return; S.shop.rows.push({id:uid(), t:'', items:[]}); shopSave(true); render(); },
   'shop-row-del': b => { if (!S.admin) return; const r = S.shop.rows.find(x => x.id === b.dataset.r); if (!r) return;
     confirmBox('Reihe löschen?', `„${r.t || 'Ohne Überschrift'}“ mit ${r.items.length} Angebot${r.items.length === 1 ? '' : 'en'} wird gelöscht.`, [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Löschen', cls:'btn-gold', fn:() => {
       S.shop.rows = S.shop.rows.filter(x => x !== r); r.items.forEach(i => db.collection('shopimg').doc(i.id).delete().catch(() => {})); shopSave(true); render(); }}]); },
