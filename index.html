@@ -5546,7 +5546,7 @@ let shopT = 0;
 function shopSave(now) { clearTimeout(shopT); const go = () => write('meta/shop', S.shop).catch(() => toast('Speichern hat nicht geklappt.')); if (now) go(); else shopT = setTimeout(go, 800); }
 /* Bild fürs Angebot: erst zuschneiden (quadratisch, wie das Kästchen), dann speichern. Das Original liegt in shopsrc/{id}, damit man später neu zuschneiden kann. */
 async function shopCropSave(id, src) {
-  const c = await imgCrop(src, {title:'Bild fürs Angebot zuschneiden', aspects:[['Quadrat (wie im Shop)', 1]], max:900});
+  const c = await imgCrop(src, {title:'Bild fürs Angebot zuschneiden', aspects:[['Quadrat (wie im Shop)', 1]], max:900, out:true});
   if (!c) return false;
   let out = ''; for (const lim of [300000, 220000, 150000]) { out = vgmEncode(c, lim, .86); if (out) break; }
   if (!out) { toast('Das Bild ist zu groß.'); return false; }
@@ -18651,12 +18651,13 @@ async function imgCrop(src, opts = {}) {
   const W0 = img.naturalWidth, H0 = img.naturalHeight; if (!W0 || !H0) return null;
   const aspects = opts.aspects || [['Original', 0]];
   let ai = Math.max(0, Math.min(aspects.length - 1, opts.aspect || 0));
+  const ZMIN = opts.out ? .2 : 1; // opts.out: auch rauszoomen; was außerhalb des Bilds liegt, wird schwarz
   return new Promise(resolve => {
     const el = cropOverlay(`<div class="icrop-box">
       <div class="icrop-head"><b>✂️ ${esc(opts.title || 'Ausschnitt wählen')}</b><small>Zieh das Bild an die richtige Stelle. Mit dem Regler oder zwei Fingern zoomst du.</small></div>
       ${aspects.length > 1 ? `<div class="chips icrop-asp">${aspects.map(([l], i) => `<button class="chip" type="button" data-i="${i}" aria-pressed="${i === ai}">${esc(l)}</button>`).join('')}</div>` : ''}
-      <div class="icrop-stage"><div class="icrop-frame"><img alt="" draggable="false" src="${src}"><i class="icrop-grid"></i></div></div>
-      <label class="crop-zoom icrop-zoom">🔍 <input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"></label>
+      <div class="icrop-stage"><div class="icrop-frame" ${opts.out ? 'style="background:#000"' : ''}><img alt="" draggable="false" src="${src}"><i class="icrop-grid"></i></div></div>
+      <label class="crop-zoom icrop-zoom">🔍 <input type="range" min="${ZMIN}" max="4" step="0.01" value="1" aria-label="Zoom"></label>
       <div class="icrop-btns"><button class="btn btn-ghost" type="button" data-x="cancel">Abbrechen</button><button class="btn" type="button" data-x="reset">Zurücksetzen</button><button class="btn btn-gold" type="button" data-x="ok">Übernehmen</button></div>
     </div>`);
     const frame = el.querySelector('.icrop-frame'), im = frame.querySelector('img'), zoom = el.querySelector('.icrop-zoom input');
@@ -18670,7 +18671,7 @@ async function imgCrop(src, opts = {}) {
     };
     const clamp = () => {
       const s = base * z, iw = W0 * s, ih = H0 * s;
-      const mx = Math.max(0, (iw - fw) / 2), my = Math.max(0, (ih - fh) / 2);
+      const mx = Math.abs(iw - fw) / 2, my = Math.abs(ih - fh) / 2; // kleiner als der Rahmen: darf innerhalb frei verschoben werden
       cx = Math.max(-mx, Math.min(mx, cx)); cy = Math.max(-my, Math.min(my, cy));
     };
     const paint = () => { const s = base * z; im.style.width = W0 * s + 'px'; im.style.height = H0 * s + 'px'; im.style.transform = `translate(calc(-50% + ${cx}px), calc(-50% + ${cy}px))`; };
@@ -18679,12 +18680,12 @@ async function imgCrop(src, opts = {}) {
     frame.addEventListener('pointermove', e => {
       if (!pts.has(e.pointerId)) return;
       pts.set(e.pointerId, [e.clientX, e.clientY]);
-      if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; z = Math.max(1, Math.min(4, pinchZ * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch)); zoom.value = z; clamp(); paint(); return; }
+      if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; z = Math.max(ZMIN, Math.min(4, pinchZ * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch)); zoom.value = z; clamp(); paint(); return; }
       if (pts.size === 1 && last) { cx += e.clientX - last[0]; cy += e.clientY - last[1]; last = [e.clientX, e.clientY]; clamp(); paint(); }
     });
     const up = e => { pts.delete(e.pointerId); pinch = 0; last = pts.size ? [...pts.values()][0] : null; };
     frame.addEventListener('pointerup', up); frame.addEventListener('pointercancel', up);
-    frame.addEventListener('wheel', e => { e.preventDefault(); z = Math.max(1, Math.min(4, z * (e.deltaY < 0 ? 1.08 : .93))); zoom.value = z; clamp(); paint(); }, {passive:false});
+    frame.addEventListener('wheel', e => { e.preventDefault(); z = Math.max(ZMIN, Math.min(4, z * (e.deltaY < 0 ? 1.08 : .93))); zoom.value = z; clamp(); paint(); }, {passive:false});
     zoom.addEventListener('input', () => { z = Number(zoom.value); clamp(); paint(); });
     el.querySelectorAll('.icrop-asp .chip').forEach(b => b.addEventListener('click', () => { ai = Number(b.dataset.i); el.querySelectorAll('.icrop-asp .chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); cx = cy = 0; z = 1; zoom.value = 1; layout(); }));
     const done = v => { window.removeEventListener('resize', layout); document.removeEventListener('keydown', key); cropClose(el); resolve(v); };
@@ -18699,7 +18700,8 @@ async function imgCrop(src, opts = {}) {
       const s = base * z, sw = fw / s, sh = fh / s, sx = W0 / 2 - cx / s - sw / 2, sy = H0 / 2 - cy / s - sh / 2;
       const maxOut = opts.max || 1400, k = Math.min(1, maxOut / Math.max(sw, sh));
       const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
-      c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      const g = c.getContext('2d'); if (opts.out) { g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); }
+      g.drawImage(img, -sx * k, -sy * k, W0 * k, H0 * k); // ganzes Bild an die richtige Stelle, Rand bleibt schwarz
       done(c);
     });
     requestAnimationFrame(layout);
