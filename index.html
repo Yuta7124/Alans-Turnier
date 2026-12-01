@@ -17707,10 +17707,12 @@ async function medRemove(doc, n) { await db.collection('media').doc(doc).delete(
    media/rare_music und media/rare_bg (in Stücken wie die ApoRed-Musik), Chance in Prozent im Feld p (Standard 1).
    Beim Laden der Seite wird pro Gerät einmal gewürfelt; der Spielleiter kann es zum Testen auf seinem Gerät erzwingen. */
 const RARE = {music:{doc:'rare_music', label:'🎵 Seltene Musik', max:APM_MAX}, bg:{doc:'rare_bg', label:'🖼️ Seltener Hintergrund', max:6 * 1024 * 1024}};
-const rar = {music:{meta:null, roll:Math.random() * 100, force:false, url:'', v:'', loading:'', el:null, blocked:false, up:0},
-  bg:{meta:null, roll:Math.random() * 100, force:false, url:'', v:'', loading:'', up:0}};
+const RARE_ROLL = Math.random() * 100; // ein Wurf für beides: Musik und Hintergrund kommen nur zusammen
+const rar = {force:false, music:{meta:null, force:false, url:'', v:'', loading:'', el:null, blocked:false, up:0},
+  bg:{meta:null, force:false, url:'', v:'', loading:'', up:0}};
 function rareNorm(x) { const m = apmNorm(x); return m ? {...m, p:Math.max(.1, Math.min(100, +x.p || 1))} : null; }
-const rareOn = k => !!rar[k].meta && (rar[k].force || rar[k].roll < rar[k].meta.p);
+const rareP = () => (rar.music.meta || rar.bg.meta || {p:1}).p;
+const rareOn = k => !!rar[k].meta && (rar.force || RARE_ROLL < rareP());
 async function rareLoad(k) {
   const R = rar[k], m = R.meta; if (!m || R.v === m.v || R.loading === m.v) return;
   R.loading = m.v;
@@ -17758,21 +17760,21 @@ async function rareUpload(k, file) {
   if (k === 'music') { const c = await mp3Cut(file, APM_MAX); if (c.cut) toast('Die Datei ist größer als 10 MB. Ich nehme den Anfang.'); file = c.file; }
   else { if (!/^image\//.test(file.type)) { toast('Bitte ein Bild wählen.'); return; } try { file = await rareImgFile(file); } catch (e) { toast('Das Bild konnte nicht gelesen werden.'); return; } }
   R.up = 1; render();
-  try { await medUpload(RARE[k].doc, file, R.meta ? R.meta.n : 0, {p:R.meta ? R.meta.p : 1}, pr => { R.up = pr; render(); }); toast(k === 'music' ? 'Seltene Musik gespeichert.' : 'Seltener Hintergrund gespeichert.'); }
+  try { await medUpload(RARE[k].doc, file, R.meta ? R.meta.n : 0, {p:rareP()}, pr => { R.up = pr; render(); }); toast(k === 'music' ? 'Seltene Musik gespeichert.' : 'Seltener Hintergrund gespeichert.'); }
   catch (e) { toast(e && e.code === 'permission-denied' ? 'Nur der Spielleiter darf das hochladen.' : 'Das Hochladen hat nicht geklappt. Prüf dein Internet.'); }
   R.up = 0; render();
 }
 const rareActions = {
-  'rare-force': b => { const k = b.dataset.k; if (!rar[k] || !rar[k].meta) return; rar[k].force = !rar[k].force; if (k === 'bg') { siteBgKey = '?'; applySiteBg(); } else { bgm.unlocked = true; bgmSync(); } render();
-    toast(rar[k].force ? (k === 'music' ? '🎵 Seltene Musik läuft jetzt bei dir (Test).' : '🖼️ Seltener Hintergrund ist jetzt bei dir an (Test).') : 'Test aus. Ab jetzt entscheidet wieder der Zufall.'); },
+  'rare-force': () => { if (!rar.music.meta && !rar.bg.meta) return; rar.force = !rar.force; siteBgKey = '?'; applySiteBg(); bgm.unlocked = true; bgmSync(); render();
+    toast(rar.force ? '🍀 Seltene Überraschung ist jetzt bei dir an (Test).' : 'Test aus. Ab jetzt entscheidet wieder der Zufall.'); },
   'rare-remove': b => { const k = b.dataset.k, R = rar[k]; if (!S.admin || !R || !R.meta) return;
     confirmBox(k === 'music' ? 'Seltene Musik entfernen?' : 'Seltenen Hintergrund entfernen?', 'Dann kommt diese Überraschung bei niemandem mehr.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Entfernen', cls:'btn-gold', fn:async () => {
-      try { await medRemove(RARE[k].doc, R.meta.n); R.force = false; toast('Entfernt.'); } catch (e) { toast('Das hat nicht geklappt.'); } }}]); }
+      try { await medRemove(RARE[k].doc, R.meta.n); toast('Entfernt.'); } catch (e) { toast('Das hat nicht geklappt.'); } }}]); }
 };
-function rareChanceSave(k, v) {
-  const R = rar[k]; if (!S.admin || !db || !R.meta) return;
+function rareChanceSave(k0, v) {
+  if (!S.admin || !db) return;
   const p = Math.max(.1, Math.min(100, Math.round((parseFloat(String(v).replace(',', '.')) || 1) * 10) / 10));
-  R.meta = {...R.meta, p}; db.collection('media').doc(RARE[k].doc).update({p}).catch(() => toast('Das hat nicht geklappt.'));
+  for (const k of ['music', 'bg']) { const R = rar[k]; if (!R.meta) continue; R.meta = {...R.meta, p}; db.collection('media').doc(RARE[k].doc).set({p}, {merge:true}).catch(() => toast('Das hat nicht geklappt.')); }
   toast(`Chance: ${String(p).replace('.', ',')} % pro Besuch.`); render();
 }
 function rareRowHTML(k) {
@@ -17783,18 +17785,18 @@ function rareRowHTML(k) {
       <input class="vh" type="file" id="rare-file-${k}" accept="${isM ? 'audio/mpeg,audio/*,.mp3' : 'image/*'}" ${R.up ? 'disabled' : ''}>
       ${m ? `<span class="music-name">${isM ? '♪' : '🖼️'} ${esc(m.name)} <small>${(m.size / 1048576).toFixed(1).replace('.', ',')} MB</small></span>` : '<span class="muted">Noch nichts hochgeladen.</span>'}
     </div>
-    ${m ? `<div class="music-row"><label class="rare-p">Chance pro Besuch <input class="input" id="rare-p-${k}" inputmode="decimal" value="${String(m.p).replace('.', ',')}" aria-label="Chance in Prozent"> %</label>
-      <button class="btn btn-sm" type="button" data-act="rare-force" data-k="${k}" aria-pressed="${R.force}">${R.force ? 'Test beenden' : (isM ? 'Bei mir testen' : 'Bei mir anzeigen')}</button>
-      <button class="btn btn-sm btn-ghost danger" type="button" data-act="rare-remove" data-k="${k}">Entfernen</button></div>
-      ${!R.force && rareOn(k) ? `<p class="okline">🍀 Glück gehabt: ${isM ? 'Die seltene Musik' : 'Der seltene Hintergrund'} ist bei diesem Besuch gerade echt dran.</p>` : ''}` : ''}
+    ${m ? `<div class="music-row"><button class="btn btn-sm btn-ghost danger" type="button" data-act="rare-remove" data-k="${k}">Entfernen</button></div>` : ''}
   </div>`;
 }
 function rareCardHTML() {
   return `<div class="card share-card music-card rare-card">
     <h3>🍀 Seltene Überraschung</h3>
-    <p class="m-text">Lade eine MP3 und ein Hintergrundbild hoch. Jedes Mal, wenn jemand die Seite öffnet, wird gewürfelt: Mit der eingestellten Chance (normal <b>1 %</b>) läuft statt der normalen Hintergrundmusik deine MP3, und genauso kommt dein Bild als Hintergrund der ganzen Seite. Musik und Bild werden unabhängig voneinander ausgelost. Die Musik hört auf den ♪-Knopf unten rechts (an/aus, Lautstärke).</p>
+    <p class="m-text">Lade eine MP3 und ein Hintergrundbild hoch. Jedes Mal, wenn jemand die Seite öffnet, wird gewürfelt: Mit der eingestellten Chance (normal <b>1 %</b>) läuft statt der normalen Hintergrundmusik deine MP3, und <b>gleichzeitig</b> kommt dein Bild als Hintergrund der ganzen Seite. Musik und Bild kommen immer nur zusammen. Die Musik hört auf den ♪-Knopf unten rechts (an/aus, Lautstärke).</p>
     ${rareRowHTML('music')}${rareRowHTML('bg')}
-    <small class="muted">„Bei mir testen“ gilt nur auf deinem Gerät und nur bis du die Seite neu lädst.</small>
+    ${rar.music.meta || rar.bg.meta ? `<div class="rare-row"><div class="music-row"><label class="rare-p">Chance pro Besuch <input class="input" id="rare-p-all" inputmode="decimal" value="${String(rareP()).replace('.', ',')}" aria-label="Chance in Prozent"> %</label>
+      <button class="btn btn-sm" type="button" data-act="rare-force" aria-pressed="${rar.force}">${rar.force ? 'Test beenden' : 'Bei mir testen'}</button></div>
+      ${!rar.force && rareOn(rar.music.meta ? 'music' : 'bg') ? '<p class="okline">🍀 Glück gehabt: Die seltene Überraschung ist bei diesem Besuch gerade echt dran.</p>' : ''}
+      <small class="muted">„Bei mir testen“ zeigt Musik und Hintergrund zusammen, nur auf deinem Gerät und nur bis du die Seite neu lädst.</small></div>` : ''}
   </div>`;
 }
 document.addEventListener('pointerdown', () => { if (rar.music.blocked) bgmSync(); }, true);

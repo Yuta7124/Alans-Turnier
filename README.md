@@ -285,6 +285,6 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 ## Seltene Überraschung
 
 - Optionen → Musik (und Aussehen) → „🍀 Seltene Überraschung“ (nur Spielleiter): eine MP3 (bis 10 MB) und ein Hintergrundbild (wird auf 1920 px verkleinert) hochladen.
-- Bei jedem Seitenaufruf wird pro Gerät gewürfelt: Mit der eingestellten Chance (Standard 1 %) läuft statt der erzeugten Hintergrundmusik die MP3 (in Schleife, gesteuert über den ♪-Knopf), und unabhängig davon kommt das Bild als Hintergrund der ganzen Seite.
-- Chance pro Datei einstellbar (0,1–100 %), „Bei mir testen“ erzwingt es nur auf dem eigenen Gerät bis zum Neuladen.
+- Bei jedem Seitenaufruf wird pro Gerät einmal gewürfelt: Mit der eingestellten Chance (Standard 1 %) kommen MP3 und Bild **nur zusammen** – die MP3 läuft statt der erzeugten Hintergrundmusik (in Schleife, gesteuert über den ♪-Knopf), und das Bild ist gleichzeitig Hintergrund der ganzen Seite.
+- Eine gemeinsame Chance (0,1–100 %, gespeichert in beiden Dokumenten), „Bei mir testen“ zeigt beides zusammen nur auf dem eigenen Gerät bis zum Neuladen.
 - Gespeichert in `media/rare_music` und `media/rare_bg` (Stücke wie die ApoRed-Musik), Chance im Feld `p`.
