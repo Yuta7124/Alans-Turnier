@@ -292,5 +292,7 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 
 ## Shop
 
-- Ober-Tab „Shop“ zwischen Turnier und Spiele. Er ist versteckt, bis der Spielleiter ihn im Shop-Tab mit „Shop für alle Spieler anzeigen“ freischaltet (`meta/settings.shop`). Der Spielleiter sieht den Tab immer (in der Spieler-Ansicht nicht).
-- Inhalt noch im Aufbau (Platzhalter).
+- Ober-Tab „Shop“ zwischen Turnier und Spiele. Versteckt, bis der Spielleiter ihn unter **Optionen → Shop** mit „Shop für alle Spieler anzeigen“ freischaltet (`meta/settings.shop`). Der Spielleiter sieht den Tab immer (in der Spieler-Ansicht nicht).
+- Oben die Überschrift mit „⭐ Deine Punkte“, darunter Reihen mit Überschrift (die erste heißt standardmäßig „Punkte“) und quadratischen Angeboten, die man nach links und rechts wischt (am PC mit Pfeilen).
+- Antippen öffnet das Angebot groß (Bild, Preis, Währung, Beschreibung) mit „Einlösen“. Einlösen schickt ein Ticket (Bereich „Shop“) an den Spielleiter; Punkte werden nicht automatisch abgezogen.
+- Alles wird unter Optionen → Shop eingestellt: Reihen anlegen, benennen, löschen; Angebote mit Bild, Name, Preis, Währung und Beschreibung, verschieben, löschen. Daten: `meta/shop`, Bilder in `shopimg/{id}`.

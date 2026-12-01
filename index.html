@@ -1906,7 +1906,25 @@ body.is-nye header{box-shadow:inset 0 -3px 0 #ffcf3f}
 .ssn-gate-ban.ssn-nye{background:linear-gradient(90deg,#1a1450,#3b2a7a);box-shadow:0 0 0 2px #ffcf3f,0 0 24px rgba(255,207,63,.4)}
 @media (max-width:600px){.ssn-gate-ban{white-space:normal;text-align:center;width:90%;top:58px}}
 .rare-row{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}.rare-p{display:inline-flex;align-items:center;gap:6px}.rare-p .input{width:72px}
-.shop-sec{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}.shop-admin.is-on{box-shadow:0 0 0 2px #4ff08f}.shop-soon{text-align:center;padding:40px 20px}.shop-ico{font-size:64px;line-height:1;margin-bottom:8px}
+.shop-sec{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.shop-note{margin:0;padding:8px 12px;border-radius:12px;background:rgba(255,207,63,.12);font-size:14px}
+.shop-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.shop-head h2{margin:0}
+.shop-pts{padding:6px 14px;border-radius:99px;background:rgba(255,207,63,.15);box-shadow:inset 0 0 0 1px rgba(255,207,63,.4)}.shop-pts b{color:#ffcf3f}
+.shop-row h3{margin:0 0 8px;font-size:20px}
+.shop-rail{position:relative}
+.shop-scroll{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.shop-item{flex:0 0 clamp(150px,40vw,210px);scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:8px;border:0;border-radius:16px;background:rgba(255,255,255,.06);color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .15s,box-shadow .15s}
+.shop-item:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 2px #ffcf3f,0 8px 20px rgba(0,0,0,.35)}
+.shop-img,.shop-big{display:grid;place-items:center;aspect-ratio:1;border-radius:12px;background:#1b2036 center/cover no-repeat;font-size:44px}
+.shop-name{font-weight:800;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shop-price{color:#ffcf3f;font-weight:800;font-size:14px}
+.shop-arr{position:absolute;top:40%;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(10,14,30,.85);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.2)}.shop-arr.l{left:-10px}.shop-arr.r{right:-10px}
+@media (hover:none){.shop-arr{display:none}}
+.shop-big{width:min(100%,380px);margin:4px auto 10px;font-size:80px}.shop-mprice{text-align:center;font-size:22px;font-weight:900;color:#ffcf3f;margin:0 0 8px}
+.shop-edit-items{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px}
+.shop-edit-item{flex:0 0 200px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:rgba(255,255,255,.05)}
+.shop-edit-img{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;background:#1b2036 center/cover no-repeat;cursor:pointer;font-size:30px;text-align:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}.shop-edit-img small{display:block;font-size:12px}
+.shop-edit-price{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.shop-edit-add{flex:0 0 140px;display:grid;place-items:center;align-content:center;border:2px dashed rgba(255,255,255,.25);border-radius:14px;background:none;color:inherit;font-size:30px;cursor:pointer}.shop-edit-add small{font-size:13px}.shop-admin.is-on{box-shadow:0 0 0 2px #4ff08f}.shop-soon{text-align:center;padding:40px 20px}.shop-ico{font-size:64px;line-height:1;margin-bottom:8px}
 #ssn-banner{position:relative;z-index:5;margin:10px auto 0;width:min(1180px,calc(100% - 24px));padding:10px 16px;border-radius:14px;text-align:center;font-size:15px;color:#fff}
 #ssn-banner.ssn-xmas{background:linear-gradient(90deg,#9e1b2b,#1f6e43);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 22px rgba(214,40,57,.35)}
 #ssn-banner.ssn-nye{background:linear-gradient(90deg,#1a1450,#3b2a7a);box-shadow:0 0 0 2px #ffcf3f,0 0 24px rgba(255,207,63,.35)}
@@ -5066,6 +5084,8 @@ function subscribe() {
   U(db.collection('players').onSnapshot(s => { S.players = s.docs.map(d => normPlayer(d.id, d.data())); got('players', s); }, fail));
   U(db.collection('points').onSnapshot(s => { S.points = s.docs.map(d => normPoint(d.id, d.data())).sort((a, b) => b.ts - a.ts); got('points', s); }, fail));
   U(db.collection('questions').onSnapshot(s => { S.questions = s.docs.map(d => normQuestion(d.id, d.data())).filter(q => !q.gone); got('questions', s); }, fail));
+  U(db.doc('meta/shop').onSnapshot(d => { S.shop = shopNorm(d.exists ? d.data() : null); const ed = S.tab === 'einstellungen' && D.optSec === 'shop'; if (S.tab === 'shop' || (ed && !/^shop[ri]-/.test((document.activeElement || {}).id || ''))) render(); if (S.modal && S.modal.type === 'shop') renderModal(); }, () => {}));
+  U(db.collection('shopimg').onSnapshot(sn => { const m = {}; sn.docs.forEach(d => { const v = (d.data() || {}).img; if (typeof v === 'string' && /^data:image\//.test(v)) m[d.id] = v; }); S.shopImg = m; if (S.tab === 'shop' || (S.tab === 'einstellungen' && D.optSec === 'shop')) render(); if (S.modal && S.modal.type === 'shop') renderModal(); }, () => {}));
   U(db.doc('meta/settings').onSnapshot(d => { S.settings = normSettings(d.exists ? d.data() : null); tviewFollow(); got('settings', d); }, fail));
   U(db.doc('meta/seen').onSnapshot(d => { const x = d.exists ? d.data() : null; S.seen = Array.isArray(x && x.ids) ? x.ids.filter(s => typeof s === 'string').slice(0, 5000) : []; got('seen', d); }, fail));
   U(db.doc('meta/news').onSnapshot(d => { S.news = normNews(d.exists ? d.data() : null); got('news', d); }, fail));
@@ -5508,15 +5528,126 @@ function renderHeader() {
   pill.textContent = tx(txt); pill.className = 'pill ' + cls;
 }
 
-/* Shop (noch im Aufbau). Der Spielleiter schaltet ihn frei, vorher sehen ihn die Spieler nicht. */
+/* ---------- Shop ----------
+   meta/shop {rows:[{id, t (Überschrift), items:[{id, n (Name), p (Preis), c (Währung), d (Beschreibung)}]}]}, Bilder in shopimg/{itemId} {img}.
+   Alles stellt der Spielleiter unter Optionen → Shop ein. Einlösen schickt ein Ticket (Bereich „Shop“) an den Spielleiter. */
+S.shop = {rows:[]}; S.shopImg = {};
+function shopNorm(x) {
+  const rows = Array.isArray(x && x.rows) ? x.rows : [];
+  return {rows:rows.filter(r => r && typeof r === 'object').slice(0, 12).map(r => ({id:str(r.id, 20) || uid(), t:str(r.t, 60),
+    items:(Array.isArray(r.items) ? r.items : []).filter(i => i && typeof i === 'object').slice(0, 40).map(i => ({id:str(i.id, 20) || uid(), n:str(i.n, 60), p:Math.max(0, Math.round(+i.p || 0)), c:str(i.c, 20) || 'Punkte', d:str(i.d, 400)}))}))};
+}
+const shopItem = id => { for (const r of S.shop.rows) { const i = r.items.find(x => x.id === id); if (i) return {r, i}; } return null; };
+const shopPrice = i => `${i.p.toLocaleString('de-DE')} ${esc(i.c)}`;
+let shopT = 0;
+function shopSave(now) { clearTimeout(shopT); const go = () => write('meta/shop', S.shop).catch(() => toast('Speichern hat nicht geklappt.')); if (now) go(); else shopT = setTimeout(go, 800); }
+async function shopImgUp(id, file) {
+  if (!S.admin || !file) return;
+  try {
+    const {i, u} = await vgmLoad(file);
+    let out = ''; try { for (const max of [900, 700, 520]) { out = vgmEncode(vgmCanvas(i, i.naturalWidth, i.naturalHeight, max), 380000, .85); if (out) break; } } finally { URL.revokeObjectURL(u); }
+    if (!out) { toast('Das Bild ist zu groß.'); return; }
+    S.shopImg[id] = out; render();
+    await db.collection('shopimg').doc(id).set({img:out});
+    toast('Bild gespeichert.');
+  } catch (e) { toast('Das Bild ließ sich nicht öffnen. Versuch ein JPG oder PNG.'); }
+}
+function shopCardHTML(i) {
+  const img = S.shopImg[i.id];
+  return `<button class="shop-item" type="button" data-act="shop-open" data-id="${esc(i.id)}" aria-label="${esc(i.n)}, ${shopPrice(i)}">
+    <span class="shop-img" ${img ? `style="background-image:url('${img}')"` : ''}>${img ? '' : '🎁'}</span>
+    <span class="shop-name">${esc(i.n)}</span><span class="shop-price">${shopPrice(i)}</span></button>`;
+}
 function viewShop() {
-  const on = S.settings.shop === true;
+  const me = playerById(myPid()), rows = S.shop.rows.map(r => ({...r, items:r.items.filter(i => i.n)})).filter(r => r.items.length);
   return `<section class="section shop-sec">
-    ${S.admin ? `<div class="card share-card shop-admin ${on ? 'is-on' : ''}"><h3>🛒 Shop freischalten</h3>
-      <p class="m-text">${on ? '<b>Der Shop ist für alle Spieler sichtbar.</b>' : '<b>Der Shop ist versteckt.</b> Nur du als Spielleiter siehst den Tab, die Spieler nicht.'}</p>
-      <label class="toggle"><input type="checkbox" id="shop-on" ${on ? 'checked' : ''}><span>Shop für alle Spieler anzeigen</span></label></div>` : ''}
-    <div class="card shop-soon"><div class="shop-ico" aria-hidden="true">🛒</div><h2>Shop</h2><p class="muted">Hier entsteht der Shop. Bald gibt es hier etwas zu holen.</p></div>
+    ${S.admin && S.settings.shop !== true ? `<p class="shop-note">🔒 Der Shop ist noch versteckt, nur du siehst ihn. Freischalten und Angebote einstellen: <button class="link" type="button" data-act="shop-opts">Optionen → Shop</button></p>` : ''}
+    <div class="shop-head"><h2>🛒 Shop</h2>${me ? `<span class="shop-pts">⭐ Deine Punkte: <b>${(me.pts || 0).toLocaleString('de-DE')}</b></span>` : ''}</div>
+    ${rows.length ? rows.map(r => `<div class="shop-row"><h3>${esc(r.t || 'Angebote')}</h3>
+      <div class="shop-rail"><button class="shop-arr l" type="button" data-act="shop-scroll" data-d="-1" aria-label="Nach links">‹</button>
+        <div class="shop-scroll">${r.items.map(shopCardHTML).join('')}</div>
+        <button class="shop-arr r" type="button" data-act="shop-scroll" data-d="1" aria-label="Nach rechts">›</button></div></div>`).join('')
+      : `<div class="card shop-soon"><div class="shop-ico" aria-hidden="true">🛒</div><p class="muted">Noch keine Angebote. Schau bald wieder vorbei!</p></div>`}
   </section>`;
+}
+function shopModalHTML() {
+  const f = shopItem(S.modal.id); if (!f) return `<div class="m-head"><h2 id="m-title">Shop</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div><p class="muted">Dieses Angebot gibt es nicht mehr.</p>`;
+  const i = f.i, img = S.shopImg[i.id], ask = S.modal.ask;
+  return `<div class="m-head"><h2 id="m-title">${esc(i.n)}</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div>
+    <div class="shop-big" ${img ? `style="background-image:url('${img}')"` : ''}>${img ? '' : '🎁'}</div>
+    <p class="shop-mprice">${shopPrice(i)}</p>${i.d ? `<p class="m-text">${esc(i.d)}</p>` : ''}
+    ${ask ? `<p class="m-text"><b>Wirklich einlösen?</b> Der Spielleiter bekommt Bescheid und meldet sich bei dir.</p>` : ''}
+    <div class="m-foot"><button class="btn btn-ghost" type="button" data-act="modal-close">${ask ? 'Abbrechen' : 'Schließen'}</button>
+      <button class="btn btn-gold" type="button" data-act="${ask ? 'shop-redeem' : 'shop-ask'}" ${shopBusy ? 'disabled' : ''}>${ask ? 'Ja, einlösen' : '🎁 Einlösen'}</button></div>`;
+}
+let shopBusy = false;
+async function shopRedeem() {
+  const f = S.modal && shopItem(S.modal.id), me = playerById(myPid()); if (!f || shopBusy) return;
+  if (!me || !vgCan(me)) { toast('Zum Einlösen brauchst du deinen eigenen Spieler.'); return; }
+  const id = uid(), now = Date.now(), i = f.i;
+  const doc = {by:me.id, type:'other', area:'shop', title:str(`🛒 Einlösen: ${i.n}`, 100), desc:str(`${me.name} möchte „${i.n}“ für ${i.p} ${i.c} einlösen.${f.r.t ? ` (Reihe: ${f.r.t})` : ''}`, 2000), status:'open', msgs:[], votes:{}, nimg:0, ts:now, up:now, lastBy:'player'};
+  shopBusy = true; renderModal();
+  try {
+    await vgCommit(me.id, b => b.set(db.collection('tickets').doc(id), doc));
+    try { tkMarkSeen({id, up:now}); } catch (e) {}
+    closeModal(); sfx('chosen');
+    toast(`🎁 Eingelöst! Der Spielleiter hat dein Ticket ${tkCode(id)} bekommen.`);
+  } catch (e) {
+    if (e && (e.code === 'pk-missing' || e.code === 'pk-changed')) vgErr(e); else toast('Einlösen hat nicht geklappt. Prüf die Verbindung.');
+  } finally { shopBusy = false; if (S.modal && S.modal.type === 'shop') renderModal(); }
+}
+/* Optionen → Shop */
+function shopOptsHTML() {
+  const on = S.settings.shop === true, open = (S.tk || []).filter(t => t.area === 'shop' && t.status === 'open');
+  return `<div class="card share-card shop-admin ${on ? 'is-on' : ''}"><h3>🛒 Shop</h3>
+      <p class="m-text">${on ? '<b>Der Shop ist für alle Spieler sichtbar.</b>' : '<b>Der Shop ist versteckt.</b> Nur du siehst den Tab, die Spieler nicht.'}</p>
+      <label class="toggle"><input type="checkbox" id="shop-on" ${on ? 'checked' : ''}><span>Shop für alle Spieler anzeigen</span></label>
+      ${open.length ? `<p class="okline">🎁 ${open.length} offene Einlösung${open.length === 1 ? '' : 'en'} · <button class="link" type="button" data-act="tab" data-tab="support">im Support ansehen</button></p>` : '<p class="muted">Wenn jemand etwas einlöst, kommt ein Ticket im Support (Bereich „Shop“).</p>'}</div>
+    ${S.shop.rows.map((r, ri) => `<div class="card share-card shop-edit">
+      <div class="field"><span class="lbl">Überschrift der Reihe ${ri + 1}</span><input class="input" id="shopr-t-${r.id}" value="${esc(r.t)}" maxlength="60" placeholder="z. B. Punkte"></div>
+      <div class="shop-edit-items">${r.items.map((i, ii) => `<div class="shop-edit-item">
+        <label class="shop-edit-img" for="shopi-f-${i.id}" ${S.shopImg[i.id] ? `style="background-image:url('${S.shopImg[i.id]}')"` : ''} title="Bild wählen">${S.shopImg[i.id] ? '' : '📷<small>Bild wählen</small>'}</label>
+        <input class="vh" type="file" accept="image/*" id="shopi-f-${i.id}">
+        <input class="input" id="shopi-n-${i.id}" value="${esc(i.n)}" maxlength="60" placeholder="Name" aria-label="Name">
+        <div class="shop-edit-price"><input class="input" id="shopi-p-${i.id}" value="${i.p}" inputmode="numeric" aria-label="Preis" placeholder="Preis"><input class="input" id="shopi-c-${i.id}" value="${esc(i.c)}" maxlength="20" aria-label="Währung" placeholder="Währung"></div>
+        <textarea class="input" id="shopi-d-${i.id}" rows="2" maxlength="400" placeholder="Beschreibung (optional)" aria-label="Beschreibung">${esc(i.d)}</textarea>
+        <div class="chips"><button class="btn btn-sm btn-ghost" type="button" data-act="shop-mv" data-id="${i.id}" data-d="-1" ${ii ? '' : 'disabled'} aria-label="Nach links">◀</button><button class="btn btn-sm btn-ghost" type="button" data-act="shop-mv" data-id="${i.id}" data-d="1" ${ii < r.items.length - 1 ? '' : 'disabled'} aria-label="Nach rechts">▶</button><button class="btn btn-sm btn-ghost danger" type="button" data-act="shop-del" data-id="${i.id}">Löschen</button></div>
+      </div>`).join('')}
+        <button class="shop-edit-add" type="button" data-act="shop-add" data-r="${r.id}">＋<small>Neues Angebot</small></button></div>
+      <div class="chips"><button class="btn btn-sm btn-ghost danger" type="button" data-act="shop-row-del" data-r="${r.id}">Reihe löschen</button></div></div>`).join('')}
+    <button class="btn" type="button" data-act="shop-row-add">＋ Neue Reihe</button>`;
+}
+const shopActions = {
+  'shop-open': b => openModal({type:'shop', id:b.dataset.id}),
+  'shop-ask': () => { if (!S.modal) return; S.modal.ask = true; renderModal(); },
+  'shop-redeem': () => shopRedeem(),
+  'shop-opts': () => { D.optSec = 'shop'; setTab('einstellungen'); },
+  'shop-scroll': b => { const sc = b.parentElement.querySelector('.shop-scroll'); if (sc) sc.scrollBy({left:(+b.dataset.d) * sc.clientWidth * .8, behavior:'smooth'}); },
+  'shop-row-add': () => { if (!S.admin) return; S.shop.rows.push({id:uid(), t:S.shop.rows.length ? '' : 'Punkte', items:[]}); shopSave(true); render(); },
+  'shop-row-del': b => { if (!S.admin) return; const r = S.shop.rows.find(x => x.id === b.dataset.r); if (!r) return;
+    confirmBox('Reihe löschen?', `„${r.t || 'Ohne Überschrift'}“ mit ${r.items.length} Angebot${r.items.length === 1 ? '' : 'en'} wird gelöscht.`, [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Löschen', cls:'btn-gold', fn:() => {
+      S.shop.rows = S.shop.rows.filter(x => x !== r); r.items.forEach(i => db.collection('shopimg').doc(i.id).delete().catch(() => {})); shopSave(true); render(); }}]); },
+  'shop-add': b => { if (!S.admin) return; const r = S.shop.rows.find(x => x.id === b.dataset.r); if (!r) return; r.items.push({id:uid(), n:'', p:0, c:(r.items[r.items.length - 1] || {}).c || 'Punkte', d:''}); shopSave(true); render(); },
+  'shop-del': b => { if (!S.admin) return; const f = shopItem(b.dataset.id); if (!f) return;
+    confirmBox('Angebot löschen?', `„${f.i.n || 'Ohne Namen'}“ wird aus dem Shop gelöscht.`, [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Löschen', cls:'btn-gold', fn:() => {
+      f.r.items = f.r.items.filter(x => x !== f.i); db.collection('shopimg').doc(f.i.id).delete().catch(() => {}); shopSave(true); render(); }}]); },
+  'shop-mv': b => { if (!S.admin) return; const f = shopItem(b.dataset.id); if (!f) return; const a = f.r.items, k = a.indexOf(f.i), j = k + (+b.dataset.d); if (j < 0 || j >= a.length) return; [a[k], a[j]] = [a[j], a[k]]; shopSave(true); render(); }
+};
+/* Eingaben in Optionen → Shop (beim Verlassen des Felds speichern) */
+function shopInput(t) {
+  if (!S.admin || !t.id) return false;
+  let m;
+  if ((m = t.id.match(/^shopr-t-(.+)$/))) { const r = S.shop.rows.find(x => x.id === m[1]); if (r) { r.t = str(t.value, 60); shopSave(); } return true; }
+  if ((m = t.id.match(/^shopi-([npcdf])-(.+)$/))) {
+    const f = shopItem(m[2]); if (!f) return true;
+    if (m[1] === 'f') { const file = t.files && t.files[0]; t.value = ''; if (file) shopImgUp(f.i.id, file); return true; }
+    if (m[1] === 'n') f.i.n = str(t.value, 60);
+    if (m[1] === 'p') { f.i.p = Math.max(0, Math.round(+String(t.value).replace(/[^\d]/g, '') || 0)); t.value = f.i.p; }
+    if (m[1] === 'c') f.i.c = str(t.value, 20) || 'Punkte';
+    if (m[1] === 'd') f.i.d = str(t.value, 400);
+    shopSave(); return true;
+  }
+  return false;
 }
 
 /* Rangliste */
@@ -5918,6 +6049,7 @@ function viewSettings() {
     ['turnier', '🏆', 'Turnier', 'Status, Start, Stopp, Passwort'],
     ['preis', '💰', 'Preisgeld', 'Name, Plätze, Aufteilung'],
     ['look', '🎨', 'Aussehen', 'Design und Hintergrund'],
+    ['shop', '🛒', 'Shop', S.settings.shop === true ? 'Für alle sichtbar' : 'Versteckt'],
     ['musik', '🎵', 'Musik und Sounds', 'Musik, Klick-Sounds'],
     ['spiele', '🎮', 'Spiele', 'Telefon-Joker bei ApoRed'],
     ['freunde', '🔗', 'Freunde einladen', 'Link und Einladung'],
@@ -5930,6 +6062,7 @@ function viewSettings() {
   const cur = secs.find(x => x[0] === sec);
   const parts = {
     spiele: () => aphCardHTML(),
+    shop: () => shopOptsHTML(),
     ids: () => { pkLoad(); const ps = S.players.filter(x => !isBot(x.id)); return (lsGet('turnier-me', '') ? myUidCardHTML() : '') + `<div class="card share-card"><h3>🔑 User-IDs</h3><p class="m-text">Mit seiner User-ID kann jeder Spieler sein Profil und seine Spiele auf Handy und PC benutzen. Jeder sieht nur seine eigene, du als Admin siehst alle.</p>
       ${!D.pkAll ? '<p class="muted">Lädt …</p>' : `<div class="uid-list">${ps.map(x => `<div class="uid-li">${avatar(x, 28)}<b>${esc(x.name)}</b>${D.pkAll[x.id] ? `<code class="uid-code">${esc(D.pkAll[x.id])}</code><button class="btn btn-sm" type="button" data-act="uid-copy" data-v="${esc(D.pkAll[x.id])}">Kopieren</button>` : '<span class="muted">Noch keine</span>'}<button class="btn btn-sm btn-ghost" type="button" data-act="uid-new" data-pid="${esc(x.id)}">${D.pkAll[x.id] ? 'Neu' : 'Vergeben'}</button></div>`).join('')}</div>
       <p class="muted">„Noch keine“: Der Spieler hat seine ID noch nicht erstellt. Sie entsteht automatisch, wenn er das nächste Mal etwas speichert, oder du vergibst eine.</p>`}</div>`; },
@@ -9392,6 +9525,7 @@ const madActions = {
   'mad-setup': () => { if (!ctl()) return; if (S.mad && S.mad.status === 'finished' && !S.mad.transferred) madTransfer(); S.mad = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
 };
 document.addEventListener('change', e => {
+  if (e.target && e.target.id && /^shop[ri]-/.test(e.target.id) && shopInput(e.target)) return;
   const t = e.target; if (!t || !t.dataset || !t.dataset.mopt) return;
   const c = madNormCfg(D.mcfg || MAD_DEF_CFG); c[t.dataset.mopt] = t.checked; D.mcfg = c;
 });
@@ -14981,7 +15115,7 @@ const TK_TYPES = [
 const TK_AREAS = [
   ['menu', 'Main-Menü', '🏠'], ['turnier', 'Turnier', '🏆'], ['raeume', 'Spiele-Räume', '🚪'], ['quiz', 'Quiz', '❔'], ['malen', 'Malen', '🎨'],
   ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
-  ['support', 'Support', '🛟'], ['musik', 'Musik und Sound', '🎵'], ['optionen', 'Optionen', '⚙️'], ['login', 'Login und Einladungen', '🔑'], ['handy', 'Handy-Ansicht', '📱'], ['other', 'Sonstiges', '🧩']
+  ['shop', 'Shop', '🛒'], ['support', 'Support', '🛟'], ['musik', 'Musik und Sound', '🎵'], ['optionen', 'Optionen', '⚙️'], ['login', 'Login und Einladungen', '🔑'], ['handy', 'Handy-Ansicht', '📱'], ['other', 'Sonstiges', '🧩']
 ];
 const TK_SUB = {
   menu:['Ankündigungen', 'Countdown', 'Online-Anzeige', 'Event-Look'],
@@ -16756,6 +16890,7 @@ function renderModal() {
   else if (m.type === 't10') inner = `<div class="m-head"><h2 id="m-title">🏅 Top 10 ordnen</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div>${t10HTML()}<div class="m-foot"><button class="btn btn-ghost" type="button" data-act="modal-close">Abbrechen</button><button class="btn btn-gold" type="button" data-act="t10-save">Speichern</button></div>`;
   else if (m.type === 'tkshow') inner = tkShowModal();
   else if (m.type === 'tknew') inner = tkNewModal();
+  else if (m.type === 'shop') inner = shopModalHTML();
   else if (m.type === 'lhs') inner = `<div class="m-head"><h2 id="m-title">🏆 Highscore · ${esc((lobby() || {}).name || '')}</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div>${lobbyHsHTML(lobby(), 50, true)}`;
   else if (m.type === 'gplayer') inner = `
     <div class="m-head"><h2 id="m-title">Dein Spieler</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div>
@@ -17231,6 +17366,7 @@ document.addEventListener('click', e => {
   if (fn) { e.preventDefault(); fn(b, e); }
 });
 document.addEventListener('input', e => {
+  if (e.target && e.target.type !== 'file' && e.target.id && /^shop[ri]-/.test(e.target.id) && shopInput(e.target)) return;
   const t = e.target;
   if (t.id && /^aph-n-(\d|b)$/.test(t.id)) { const k = t.id.slice(6); aph.draft[k === 'b' ? 'b' : +k] = t.value; return; }
   if (t.id === 'aph-txt') { aph.draft.t = t.value; return; }
@@ -17819,7 +17955,7 @@ function rareCardHTML() {
   </div>`;
 }
 document.addEventListener('pointerdown', () => { if (rar.music.blocked) bgmSync(); }, true);
-Object.assign(actions, rareActions);
+Object.assign(actions, rareActions, shopActions);
 /* Eigene Sounds bei richtiger und falscher Antwort (bis 2 MB, sonst der Anfang). Ohne eigenen Sound kommt der eingebaute Ton. */
 const AP_FX = {ok:{doc:'ap_ok', label:'✅ Sound bei richtiger Antwort'}, bad:{doc:'ap_bad', label:'❌ Sound bei falscher Antwort (und wenn die Zeit abläuft)'}}, APFX_MAX = 2 * 1024 * 1024;
 apm.fx = {ok:{meta:null, v:'', url:'', loading:'', up:0}, bad:{meta:null, v:'', url:'', loading:'', up:0}};
