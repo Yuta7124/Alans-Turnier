@@ -339,3 +339,9 @@ Wer raus ist (oder ausgestiegen, oder nur zuschaut), sieht live die Frage eines 
 
 ## Chat-Knopf im Spiel
 Wenn der Pause-Knopf da ist (im Spiel), sitzt der 💬-Knopf genau darüber statt darauf.
+
+## ApoRed: Live mitschauen
+Ausgeschiedene und Zuschauer sehen beim beobachteten Spieler live, welche Antwort er antippt („überlegt bei B …“), welche er einloggt und ob sie richtig war. Dafür schreibt jeder Spieler `uno.pr.<id>.pk = {lv, i, l, ok, t}`; Bots tippen erst an, loggen dann ein und lösen danach auf. Mitspieler, die noch spielen, sehen das nicht.
+
+## Schiffe versenken: Gegner-Flotte
+Liste aller Schiffe des Gegners (bzw. des angesehenen Gegners im Krieg-Modus): versenkt oder fehlt noch. Am großen PC-Bildschirm rechts, auf mittleren Bildschirmen unter der Spielerliste, auf dem Handy über den Knopf „🚢 Gegner-Schiffe“ ein- und ausblendbar.

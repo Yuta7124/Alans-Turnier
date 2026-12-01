@@ -1967,6 +1967,15 @@ body.is-nye header{box-shadow:inset 0 -3px 0 #ffcf3f}
 .sv-last{text-align:center;margin:0 auto 10px;max-width:720px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:16px}
 .sv-last.h,.sv-last.a{background:rgba(255,120,40,.18)}.sv-last.s{background:rgba(255,60,60,.25);font-weight:700}.sv-last.me{box-shadow:inset 0 0 0 2px #ff4d5e}
 .sv-play{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}
+.sv-fleet{grid-column:1;padding:12px}.sv-fleet h3{margin:0;font-size:15px}.sv-fleet>p{margin:2px 0 8px;font-size:13px}
+.sv-fh{display:flex;align-items:center;justify-content:space-between;gap:8px}.sv-fx-close{display:none;border:0;background:none;color:inherit;font-size:18px;cursor:pointer}
+.sv-fleet ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sv-fleet li{display:grid;grid-template-columns:56px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}
+.sv-fleet li b{font-size:14px}.sv-fleet li em{grid-column:2;font-style:normal;font-size:12px;color:#4ff08f}
+.sv-fleet li.gone{opacity:.55}.sv-fleet li.gone b{text-decoration:line-through}.sv-fleet li.gone em{color:#ff6b7a}
+.sv-fi{grid-row:1/span 2;display:block;position:relative;justify-self:center}.sv-fi svg{position:absolute;inset:0;width:100%;height:100%}
+.sv-fleetbtn{display:none}
+@media (min-width:821px) and (max-width:1199px){.sv-side{grid-row:1}.sv-main{grid-column:2;grid-row:1/span 2}.sv-fleet{grid-row:2}}
 .sv-side{padding:12px;position:sticky;top:80px}.sv-side h3{margin:0 0 8px;font-size:16px}
 .sv-side ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .sv-side li>div{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.05);cursor:default}
@@ -2073,8 +2082,9 @@ button.sv-c:not(:disabled){cursor:pointer}
 .sv-rank li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.04);counter-increment:r}
 .sv-rank li::before{content:counter(r) '.';font-weight:900;width:22px}.sv-rank li:first-child{background:rgba(255,207,63,.18)}.sv-rank li.me b{color:#ffcf3f}
 .sv-rank li span{margin-left:auto;font-size:13px;color:var(--muted)}
-@media (min-width:1200px){.sv-play{grid-template-columns:1fr}.sv-side{position:fixed;left:14px;top:var(--sv-top,128px);width:250px;max-height:calc(100vh - var(--sv-top,128px) - 14px);overflow:auto;z-index:20}}
-@media (max-width:820px){.sv-play{grid-template-columns:1fr}.sv-side{position:static}.sv-side ul{flex-direction:row;flex-wrap:wrap}.sv-side li{flex:1 1 140px}.sv-main .sv-grid{max-width:100%}}
+@media (min-width:1200px){.sv-play{grid-template-columns:1fr}.sv-side{position:fixed;left:14px;top:var(--sv-top,128px);width:250px;max-height:calc(100vh - var(--sv-top,128px) - 14px);overflow:auto;z-index:20}.sv-wrap{max-width:none;padding-left:270px;padding-right:250px}.sv-fleet{position:fixed;right:14px;top:var(--sv-top,128px);width:230px;max-height:calc(100vh - var(--sv-top,128px) - 14px);overflow:auto;z-index:20}}
+@media (max-width:820px){.sv-fleetbtn{display:inline-flex}.sv-fleet:not(.open){display:none}.sv-fleet.open{position:fixed;left:8px;right:8px;bottom:84px;z-index:130;max-height:62vh;overflow:auto;box-shadow:0 0 0 2px rgba(196,147,255,.5),0 18px 50px rgba(0,0,0,.6)}.sv-fx-close{display:block}
+.sv-play{grid-template-columns:1fr}.sv-side{position:static}.sv-side ul{flex-direction:row;flex-wrap:wrap}.sv-side li{flex:1 1 140px}.sv-main .sv-grid{max-width:100%}}
 @media (max-width:520px){.sv-grid{gap:2px;padding:6px;grid-template-columns:14px repeat(12,1fr)}.sv-grid>i{font-size:9px}}
 .tour-rulecard{position:relative;text-align:center;padding:28px 24px;margin-bottom:18px;border:2px solid #ffcf3f;background:radial-gradient(80% 120% at 50% 0%,rgba(255,207,63,.22),rgba(13,22,64,.9) 70%);box-shadow:0 0 30px rgba(255,207,63,.25)}
 .tour-rulecard-ic{display:block;font-size:54px;line-height:1;margin-bottom:6px;filter:drop-shadow(0 0 14px rgba(255,207,63,.6))}
@@ -12477,7 +12487,7 @@ setInterval(() => {
 
 /* ---------- Wer wird der nächste ApoRed? (Raumspiel für alle gleichzeitig) ----------
    15 Fragen mit Geldleiter, Sicherheitsstufen bei 500 € und 16.000 €, Joker 50:50 / Publikum / Telefon. Alle bekommen dieselben Fragen
-   (aus der Quiz-Fragensammlung, Stufe für Stufe schwerer), jeder spielt für sich. Die anderen sehen nur Stufe und Stand, nie die Frage.
+   (aus der Quiz-Fragensammlung, Stufe für Stufe schwerer), jeder spielt für sich. Mitspieler sehen nur Stufe und Stand, nie die Frage; wer raus ist oder zuschaut, sieht live alles (pk).
    Gespeichert im Raum-Feld uno (mit g:'ap'): {g, id, status, players, qs (15 × „Kategorie.Stufe.Nr“), tl (Sekunden pro Frage, 0 = ohne),
    pr: {Spieler: {lv (0–15 = richtig beantwortet), st ('play'|'out'|'stop'|'won'), at (Start der Frage), jf/jp/jt (Stufe des Jokers, -1)}},
    transferred}. Jeder schreibt nur seinen eigenen Stand (uno.pr.<id>), Bots schreibt der Host. */
@@ -12495,7 +12505,7 @@ function apSeenGet() { try { const a = JSON.parse(localStorage.getItem('apSeen')
 function apSeenSet(a) { try { localStorage.setItem('apSeen', JSON.stringify(a.slice(-2000))); } catch (e) {} }
 const AP_CATS = [0, 2, 3, 5, 6, 7, 8];
 const AP_TL = [[0, 'Ohne Zeitlimit'], [30, '30 s pro Frage'], [60, '60 s pro Frage']];
-const apl = {gid:'', pick:-1, lock:-1, lockAt:0, lv:-1, bot:{}, endSnd:'', timeKey:'', reveal:null};
+const apl = {rvSeen:{}, watch:'', gid:'', pick:-1, lock:-1, lockAt:0, lv:-1, bot:{}, endSnd:'', timeKey:'', reveal:null};
 const apEur = n => n.toLocaleString('de-DE') + ' €';
 function apRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = (t + Math.imul(t ^ t >>> 7, 61 | t)) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function apNorm(x) {
@@ -12507,7 +12517,9 @@ function apNorm(x) {
   for (const id of players) {
     const r = src[id] && typeof src[id] === 'object' ? src[id] : {};
     const j = k => Number.isInteger(r[k]) && r[k] >= 0 && r[k] < AP_N ? r[k] : -1;
-    pr[id] = {lv:Math.max(0, Math.min(AP_N, +r.lv || 0)), st:['play', 'out', 'stop', 'won'].includes(r.st) ? r.st : 'play', at:Number(r.at) || 0, jf:j('jf'), jp:j('jp'), jt:j('jt'), jtc:r.jtc === 0 || r.jtc === 1 ? r.jtc : -1, mx:Math.max(0, Math.min(3, Math.round(+r.mx || 0))), ja:r.ja ? 1 : 0, jw:Number(r.jw) > 0 ? +r.jw : 0};
+    pr[id] = {lv:Math.max(0, Math.min(AP_N, +r.lv || 0)), st:['play', 'out', 'stop', 'won'].includes(r.st) ? r.st : 'play', at:Number(r.at) || 0, jf:j('jf'), jp:j('jp'), jt:j('jt'), jtc:r.jtc === 0 || r.jtc === 1 ? r.jtc : -1, mx:Math.max(0, Math.min(3, Math.round(+r.mx || 0))), ja:r.ja ? 1 : 0, jw:Number(r.jw) > 0 ? +r.jw : 0,
+      // pk: was gerade angetippt (l = eingeloggt, ok = aufgelöst 1/0, sonst -1), damit Ausgeschiedene live mitschauen können
+      pk:r.pk && typeof r.pk === 'object' && Number.isInteger(r.pk.i) && r.pk.i >= 0 && r.pk.i < 4 ? {lv:Math.max(0, +r.pk.lv || 0), i:r.pk.i, l:r.pk.l ? 1 : 0, ok:r.pk.ok === 0 || r.pk.ok === 1 ? r.pk.ok : -1, t:+r.pk.t || 0} : null};
   }
   return {g:'ap', id:str(x.id, 40), status:x.status, players, qs, tl:[0, 30, 60].includes(+x.tl) ? +x.tl : 0, pr, tour:x.tour === true, transferred:x.transferred === true, pz:x.pz && x.pz.at ? x.pz : null};
 }
@@ -12574,6 +12586,7 @@ function apPhone(M, lv, c) {
   const sure = right ? 55 + Math.round(r() * 40) - diff * 6 : 30 + Math.round(r() * 35);
   return {pick, sure:Math.max(20, Math.min(99, sure)), who};
 }
+function apPk(pid, lv, i, l, ok = -1) { if (S.ap) roomWrite({['uno.pr.' + pid + '.pk']:{lv, i, l, ok, t:Date.now()}}); }
 function apWrite(pid, r) { const L = lobby(); if (!L || !L.uno) return; const nx = {...L.uno, pr:{...(L.uno.pr || {}), [pid]:r}}; S.lobbies[S.room] = {...L, uno:nx}; S.ap = apNorm(nx); roomWrite({['uno.pr.' + pid]:r}); }
 
 /* ----- Host ----- */
@@ -12626,11 +12639,18 @@ function apLogic() {
     const r = M.pr[id]; if (r.st !== 'play') continue;
     if (isBot(id)) {
       const b = apl.bot[id] || (apl.bot[id] = {lv:-1, at:0});
-      if (b.lv !== r.lv) { b.lv = r.lv; b.at = Math.max(now, r.at) + botR(3500, 8500); continue; }
+      if (b.lv !== r.lv && !b.ch) { b.lv = r.lv; b.at = Math.max(now, r.at) + botR(3500, 8500); continue; }
       if (now < b.at) continue;
       const lvl = botLvl(id), p = {e:.95, m:.97, h:.99}[lvl] - r.lv * {e:.03, m:.022, h:.015}[lvl];
-      if (!M.tour && AP_SAFE.includes(r.lv) && Math.random() < {e:.45, m:.3, h:.15}[lvl] * (1.2 - p)) { apWrite(id, {...r, st:'stop'}); continue; }
-      if (Math.random() < p) { const lv = r.lv + 1; apWrite(id, {...r, lv, st:lv >= AP_N ? 'won' : 'play', at:Date.now()}); } else apWrite(id, apMissed(M, r));
+      if (!b.ch) {
+        if (!M.tour && AP_SAFE.includes(r.lv) && Math.random() < {e:.45, m:.3, h:.15}[lvl] * (1.2 - p)) { apWrite(id, {...r, st:'stop'}); continue; }
+        const q = apQ(M, r.lv), ok = Math.random() < p, wrong = [0, 1, 2, 3].filter(i => i !== q.ok);
+        b.ch = {ok, i:ok ? q.ok : wrong[Math.floor(Math.random() * wrong.length)]}; b.lk = 0; b.at = now + botR(900, 1800); apPk(id, r.lv, b.ch.i, 0); continue;
+      }
+      if (!b.lk) { b.lk = 1; b.at = now + 1600; apPk(id, r.lv, b.ch.i, 1); continue; }
+      const pk = {lv:r.lv, i:b.ch.i, l:1, ok:b.ch.ok ? 1 : 0, t:Date.now()};
+      if (b.ch.ok) { const lv = r.lv + 1; apWrite(id, {...r, lv, st:lv >= AP_N ? 'won' : 'play', at:Date.now(), pk}); } else apWrite(id, {...apMissed(M, r), pk});
+      b.ch = null; b.lv = -1;
     } else if (M.tl && now > r.at + M.tl * 1000 + 20000 && !(r.jw && now - r.jw < 300000)) apWrite(id, {...r, st:'out'}); // weg vom Gerät
   }
   const L = lobby(), cur = apNorm(L && L.uno);
@@ -12648,15 +12668,16 @@ const apActions = {
   'ap-pick': b => { const M = S.ap, me = apMe(M); if (!me || M.pr[me].st !== 'play' || apl.lock >= 0 || roomPaused()) return; const i = Number(b.dataset.i), now = performance.now();
     // Doppelklick / doppelt tippen auf dieselbe Antwort = endgültige Antwort
     if (apl.pick === i && now - (apl.pickAt || 0) < 600) { apl.pickAt = 0; apActions['ap-lock'](); return; }
-    apl.pick = i; apl.pickAt = now; sfx('pick'); render(); },
+    apl.pick = i; apl.pickAt = now; sfx('pick'); apPk(me, M.pr[me].lv, i, 0); render(); },
   'ap-lock': () => {
     const M = S.ap, me = apMe(M); if (!me || apl.pick < 0 || apl.lock >= 0 || roomPaused()) return;
-    const r = M.pr[me], lv = r.lv, q = apQ(M, lv); apl.lock = apl.pick; apl.lockAt = performance.now(); sfx('chosen'); render();
+    const r = M.pr[me], lv = r.lv, q = apQ(M, lv); apl.lock = apl.pick; apl.lockAt = performance.now(); sfx('chosen'); apPk(me, lv, apl.lock, 1); render();
     setTimeout(() => {
-      const ok = apl.lock === q.ok; apl.reveal = {lv, ok, pick:apl.lock, right:q.ok}; if (!apFxPlay(ok ? 'ok' : 'bad')) sfx(ok ? 'right' : 'wrong'); render();
+      const ok = apl.lock === q.ok; apl.reveal = {lv, ok, pick:apl.lock, right:q.ok}; apPk(me, lv, apl.lock, 1, ok ? 1 : 0); if (!apFxPlay(ok ? 'ok' : 'bad')) sfx(ok ? 'right' : 'wrong'); render();
       setTimeout(() => {
-        apl.reveal = null; apl.lock = -1; apl.pick = -1;
-        const cur = S.ap && S.ap.pr[me]; if (!cur || cur.lv !== lv) { render(); return; }
+        const rvPick = apl.lock; apl.reveal = null; apl.lock = -1; apl.pick = -1;
+        const c0 = S.ap && S.ap.pr[me]; if (!c0 || c0.lv !== lv) { render(); return; }
+        const cur = {...c0, pk:{lv, i:rvPick, l:1, ok:ok ? 1 : 0, t:Date.now()}};
         if (ok) { const n = lv + 1; apWrite(me, {...cur, lv:n, st:n >= AP_N ? 'won' : 'play', at:Date.now()}); if (n >= AP_N) apConfetti(); else if (!S.ap.tour && AP_SAFE.includes(n)) toast(`🛡️ Sicher: ${apEur(AP_LADDER[n - 1])}`); else if (n % 5 === 0) toast(`⬆️ Jetzt wird es schwerer: ${tx(AP_TIERS[apTier(n)])}`); }
         else { const nx = apMissed(S.ap, cur); apWrite(me, nx); if (nx.st === 'play') toast(`💔 Ein Leben weg! Noch ${AP_LIVES - nx.mx}.`); else if (S.ap.tour) toast(`Raus bei Frage ${cur.lv + 1}: ${cur.lv + 1} Punkte.`); }
         render();
@@ -12741,12 +12762,16 @@ function apSideHTML(M) {
   if (M.tour) return `<aside class="card ap-side"><h3>Spieler</h3><ol>${M.players.map(id => `<li class="${id === myPid() ? 'me' : ''}"><b>${esc(ghost(id).name)}</b></li>`).join('')}</ol></aside>`;
   return `<aside class="card ap-side"><h3>Spieler</h3><ol>${rows.map(({id, r}) => `<li class="${id === myPid() ? 'me' : ''} st-${r.st}"><b>${esc(ghost(id).name)}</b>${mark(r)}</li>`).join('')}</ol></aside>`;
 }
-/* Wer raus ist (oder zuschaut), sieht live die Frage eines Spielers, der noch spielt: automatisch den, der am weitesten ist, oder den ausgewählten.
+/* Wer raus ist (oder zuschaut), sieht live die Frage eines Spielers, der noch spielt (auch was er gerade antippt und einloggt): automatisch den, der am weitesten ist, oder den ausgewählten.
    Die Fragen sind für alle gleich und die Joker-Ergebnisse ergeben sich aus dem Spielstand, deshalb muss dafür nichts extra gespeichert werden. */
 function apWatchHTML(M, me, mine = '') {
-  const live = M.players.filter(id => id !== me && M.pr[id] && M.pr[id].st === 'play').sort((a, b) => M.pr[b].lv - M.pr[a].lv);
+  const rvOn = id => { const k = M.pr[id] && M.pr[id].pk; if (!k || k.ok < 0) return false; const key = id + ':' + k.lv + ':' + k.t;
+    if (!apl.rvSeen[key]) { apl.rvSeen[key] = Date.now(); setTimeout(() => { if (S.tab === 'ap') render(); }, 3100); } return Date.now() - apl.rvSeen[key] < 3000; };
+  const live = M.players.filter(id => id !== me && M.pr[id] && (M.pr[id].st === 'play' || (id === apl.watch && rvOn(id)))).sort((a, b) => M.pr[b].lv - M.pr[a].lv);
   if (!live.length) return `<div class="card ap-watch"><span class="eyebrow">👀 Zuschauen</span><p class="muted">Gerade spielt niemand mehr. Gleich kommt das Ergebnis.</p></div>`;
-  const id = live.includes(apl.watch) ? apl.watch : live[0], r = M.pr[id], lv = r.lv, q = apQ(M, lv), hide = r.jf === lv ? apFifty(M, lv) : [];
+  const id = live.includes(apl.watch) ? apl.watch : live[0], r = M.pr[id], k = r.pk, rv = k && k.ok >= 0 && rvOn(id) ? k : null;
+  const lv = rv ? k.lv : r.lv, q = apQ(M, lv), hide = r.jf === lv ? apFifty(M, lv) : [], cur = rv || (k && k.lv === lv ? k : null);
+  apl.watch = id;
   const aud = r.jp === lv ? apAudience(M, lv) : null, ph = r.jt === lv && r.jtc >= 0 ? apPhone(M, lv, r.jtc) : null, pz = roomPaused();
   const left = M.tl ? Math.max(0, M.tl * 1000 - ((pz ? pz.at : r.jw || Date.now()) - r.at)) : 0;
   return `<div class="card ap-q ap-watch">
@@ -12754,9 +12779,10 @@ function apWatchHTML(M, me, mine = '') {
     <div class="ap-qtop"><span class="ap-stage">${esc(ghost(id).name)} · Frage ${lv + 1} von ${AP_N} · <span class="ap-tier t${apTier(lv)}">${AP_TIERS[apTier(lv)]}</span></span>${M.tour ? `<b class="ap-for">${lv + 1} ${lv ? 'Punkte' : 'Punkt'}</b>` : `<b class="ap-for">um ${apEur(AP_LADDER[lv])}</b>`}${q.cat ? `<small class="muted">${esc(q.cat)}</small>` : ''}</div>
     ${M.tl ? `<div class="ap-time"><i id="ap-wbar" style="width:${left / (M.tl * 10)}%"></i><span id="ap-wsec">${Math.ceil(left / 1000)} s</span></div>` : ''}
     <div class="ap-mid"><p class="ap-text">${esc(q.t)}</p>
-    <div class="ap-ans">${q.a.map((a, i) => `<div class="ap-a ${hide.includes(i) ? 'gone' : ''}"><span class="ap-l">${'ABCD'[i]}</span><span>${hide.includes(i) ? '' : esc(a)}</span>${aud ? `<em class="ap-aud" style="--p:${aud[i]}%">${aud[i]} %</em>` : ''}</div>`).join('')}</div>
+    <div class="ap-ans">${q.a.map((a, i) => `<div class="ap-a ${hide.includes(i) ? 'gone' : ''} ${cur && cur.i === i ? (cur.l ? 'lock' : 'pick') : ''} ${rv && i === q.ok ? 'right' : ''} ${rv && !rv.ok && i === rv.i ? 'wrong' : ''}"><span class="ap-l">${'ABCD'[i]}</span><span>${hide.includes(i) ? '' : esc(a)}</span>${aud ? `<em class="ap-aud" style="--p:${aud[i]}%">${aud[i]} %</em>` : ''}</div>`).join('')}</div>
     ${ph ? `<div class="ap-phone aph-call">${aphFace(ph.who, 52)}<div><b>📞 ${esc(aphPerson(ph.who).name)}</b><p>„Ich glaube, es ist <b>${'ABCD'[ph.pick]}</b>. Da bin ich mir zu ${ph.sure} % sicher.“</p></div></div>` : ''}</div>
-    <div class="ap-acts"><div class="ap-jokers">${[['jf', '50:50'], ['jp', '👥 Publikum'], ['jt', '📞 Telefon']].map(([k, l]) => `<span class="ap-jk ${r[k] >= 0 ? 'used' : ''}">${l}</span>`).join('')}</div></div>
+    <div class="ap-acts"><span class="ap-lockinfo ${rv ? (rv.ok ? 'ok' : 'bad') : cur && cur.l ? 'wait' : ''}">${rv ? (rv.ok ? '✓ Richtig!' : '✗ Leider falsch') : cur ? (cur.l ? `🔒 ${esc(ghost(id).name)} hat ${'ABCD'[cur.i]} eingeloggt …` : `${esc(ghost(id).name)} überlegt bei ${'ABCD'[cur.i]} …`) : `${esc(ghost(id).name)} überlegt …`}</span>
+      <div class="ap-jokers">${[['jf', '50:50'], ['jp', '👥 Publikum'], ['jt', '📞 Telefon']].map(([j, l]) => `<span class="ap-jk ${r[j] >= 0 ? 'used' : ''}">${l}</span>`).join('')}</div></div>
   </div>`;
 }
 function apPlayHTML(M) {
@@ -13626,6 +13652,7 @@ const svActions = {
   },
   'sv-unready': () => { const M = S.sv, me = myPid(); if (!M || M.status !== 'place') return; const base = lobby().uno; svPut({...base, rd:{...(base.rd || {}), [me]:false}}, {['uno.rd.' + me]:false}); },
   'sv-tgt': b => { const M = S.sv; if (!M) return; svl.hold = null; D.svTgt = b.dataset.pid; D.svVo = {k:svTk(M), v:'tgt', p:b.dataset.pid}; render(); },
+  'sv-fleet': () => { D.svFleet = !D.svFleet; render(); },
   'sv-view': b => { const M = S.sv; if (!M) return; svl.hold = null; D.svVo = {k:svTk(M), v:b.dataset.v === 'own' ? 'own' : 'tgt'}; render(); },
   'sv-shot': b => {
     const M = S.sv; if (!M) return; const c = +b.dataset.i;
@@ -13739,6 +13766,14 @@ function svSideHTML(M, me, tgt, view) {
     return `<li class="${ko ? 'svs-ko' : ''} ${turn ? 'svs-turn' : ''} ${turn && war ? 'svs-tgt' : ''} ${war && !turn && !ko && !fin ? (svDone(M, p) ? 'svs-done' : 'svs-aim') : ''} ${sel ? 'svs-sel' : ''} ${p === me ? 'svs-me' : ''}">${can ? `<div class="sv-pick" role="button" tabindex="0" data-act="sv-tgt" data-pid="${esc(p)}" title="Feld von ${esc(ghost(p).name)} ansehen">${inner}</div>` : `<div>${inner}</div>`}</li>`;
   }).join('')}</ul>${war && mine && !fin ? '<p class="muted sv-note">Tippe einen Spieler an, um sein Feld mit deinen Schüssen anzusehen.</p>' : ''}</aside>`;
 }
+/* Flotte des Gegners: welche Schiffe schon versenkt sind und welche noch fehlen (am PC rechts, am Handy per Knopf) */
+function svFleetHTML(M, me, tgt) {
+  if (!tgt || tgt === me || !M.players.includes(me)) return '';
+  const sunk = svSunk(M, tgt), left = SV_DEF.length - sunk.filter(Boolean).length;
+  return `<aside class="card sv-fleet ${D.svFleet ? 'open' : ''}"><div class="sv-fh"><h3>🚢 Flotte von ${esc(ghost(tgt).name)}</h3><button class="sv-fx-close" type="button" data-act="sv-fleet" aria-label="Liste schließen">✕</button></div>
+    <p class="muted">${left ? `${left} von ${SV_DEF.length} noch zu finden` : 'Alle versenkt!'}</p>
+    <ul>${SV_DEF.map((d, i) => { const [h, w] = svDims(d.s); return `<li class="${sunk[i] ? 'gone' : ''}"><span class="sv-fi" style="width:${w * 13}px;height:${h * 13}px">${svShipSVG(i)}</span><b>${d.n}</b><em>${sunk[i] ? '💥 versenkt' : '🔍 fehlt noch'}</em></li>`; }).join('')}</ul></aside>`;
+}
 function svPlayHTML(M) {
   const me = myPid(), mine = M.players.includes(me), fin = M.status === 'finished', paused = roomPaused(), war = svWar(M);
   const opp = M.players.filter(p => p !== me), tk = svTk(M);
@@ -13792,7 +13827,7 @@ function svPlayHTML(M) {
         + svFxHTML([...inc].filter(c => svShipOf(M, me, c) >= 0), new Set([...inc].filter(c => { const k = svShipOf(M, me, c); return k >= 0 && mySunk[k]; })), -1, 'own'));
       title = `⚓ Deine Flotte <small>${M.ko.includes(me) ? '☠️ versenkt' : `🚢 ${svLeft(M, me)} übrig`}</small>${!fin && !war && M.turn !== me ? ` <span class="sv-watchout">· ${esc(ghost(M.turn).name)} ist dran</span>` : ''}${!fin && war && M.ph.tgt === me ? ' <span class="sv-watchout hot">· alle schießen auf dich</span>' : ''}`;
     }
-    const sw = `<div class="sv-switch"><button class="chip" type="button" data-act="sv-view" data-v="tgt" aria-pressed="${view === 'tgt'}">🎯 ${war ? esc(ghost(tgt).name) : 'Gegner'}</button><button class="chip" type="button" data-act="sv-view" data-v="own" aria-pressed="${view === 'own'}">⚓ Meine Flotte</button></div>`;
+    const sw = `<div class="sv-switch"><button class="chip" type="button" data-act="sv-view" data-v="tgt" aria-pressed="${view === 'tgt'}">🎯 ${war ? esc(ghost(tgt).name) : 'Gegner'}</button><button class="chip" type="button" data-act="sv-view" data-v="own" aria-pressed="${view === 'own'}">⚓ Meine Flotte</button><button class="chip sv-fleetbtn" type="button" data-act="sv-fleet" aria-pressed="${!!D.svFleet}">🚢 Gegner-Schiffe</button></div>`;
     main = `<div class="sv-main"><div class="sv-head"><h3>${title}</h3>${sw}</div>${board}${view === 'tgt' && !fin && !M.ko.includes(me) && (!war || (tgt === M.ph.tgt && M.ph.tgt !== me)) ? svPowerHTML(M, me, can) : ''}</div>`;
   } else {
     main = `<div class="sv-main"><div class="card sv-watch"><h3>👀 Du schaust zu</h3><p class="muted">Wohin geschossen wird, sehen nur die Spieler selbst. Links siehst du, wie viele Schiffe jeder noch hat.</p></div></div>`;
@@ -13802,7 +13837,7 @@ function svPlayHTML(M) {
     ${M.transferred ? `<p class="okline">✓ Steht im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${ctl() ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="sv-again">Nochmal spielen</button><button class="btn" type="button" data-act="sv-setup">Spieler ändern</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}</div>` : '';
   const info = war ? svWarInfoHTML(M, me) : svLastHTML(M, me);
-  return `<section class="section tsec sv-wrap">${top}${win}${info}<div class="sv-play">${svSideHTML(M, me, tgt, view)}${main}</div>${fin ? lobbyHsHTML() : svRulesHTML(false)}</section>`;
+  return `<section class="section tsec sv-wrap">${top}${win}${info}<div class="sv-play">${svSideHTML(M, me, tgt, view)}${main}${svFleetHTML(M, me, tgt)}</div>${fin ? lobbyHsHTML() : svRulesHTML(false)}</section>`;
 }
 function viewSv() { const M = S.sv; return !M ? svSetupHTML() : M.status === 'place' ? svPlaceHTML(M) : svPlayHTML(M); }
 /* ---------- Animationen (per JavaScript, laufen also auch mit „Bewegung reduzieren“) ---------- */
@@ -18858,7 +18893,7 @@ async function chatSend() {
   } catch (e) {
     chat.list = chat.list.filter(m => m.id !== id); inp.value = t; chatRender(true);
     if (e && (e.code === 'pk-missing' || e.code === 'pk-changed')) { chat.open = false; chatRender(); vgErr(e); }
-    else toast('Nachricht nicht gesendet. Prüf die Verbindung.');
+    else toast(e && e.code === 'permission-denied' ? 'Der Chat ist für Spieler noch nicht freigeschaltet. Der Spielleiter muss die Chat-Regel in Firebase veröffentlichen.' : 'Nachricht nicht gesendet. Prüf die Verbindung.');
   }
   chat.busy = false;
 }
