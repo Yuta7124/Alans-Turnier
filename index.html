@@ -5069,7 +5069,7 @@ function subscribe() {
   U(db.collection('media').doc('apored').onSnapshot(d => { apm.meta = apmNorm(d.exists ? d.data() : null); if (S.tab === 'einstellungen') render(); apmSync(); }, () => {}));
   U(db.collection('media').doc('ap_vid').onSnapshot(d => { aph.vid.meta = apmNorm(d.exists ? d.data() : null); if (S.tab === 'einstellungen') render(); }, () => {}));
   U(db.collection('media').doc('ap_phone').onSnapshot(d => { aph.list = aphNorm(d.exists ? d.data() : null); aph.bot = aphBotNorm(d.exists ? d.data().bot : null); if (S.tab === 'einstellungen' || S.tab === 'ap') render(); }, () => {}));
-  for (const k of ['music', 'bg']) U(db.collection('media').doc(RARE[k].doc).onSnapshot(d => { rar[k].meta = rareNorm(d.exists ? d.data() : null); if (S.tab === 'einstellungen') render(); if (k === 'bg') { siteBgKey = '?'; applySiteBg(); } else bgmSync(); }, () => {}));
+  for (const k of ['music', 'bg']) U(db.collection('media').doc(RARE[k].doc).onSnapshot(d => { rar[k].meta = rareNorm(d.exists ? d.data() : null); try { rareAuto(); } catch (e) {} if (S.tab === 'einstellungen') render(); if (k === 'bg') { siteBgKey = '?'; applySiteBg(); } else bgmSync(); }, () => {}));
   for (const k of ['ok', 'bad']) U(db.collection('media').doc(AP_FX[k].doc).onSnapshot(d => { apm.fx[k].meta = apmNorm(d.exists ? d.data() : null); if (S.tab === 'einstellungen') render(); }, () => {}));
   U(db.collection('pics').onSnapshot(sn => { S.pics = sn.docs.map(d => normPic(d.id, d.data())).filter(x => x.img).sort((a, b) => a.ts - b.ts); got('pics', sn); }, fail));
   U(db.collection('games').onSnapshot(sn => { S.games = sn.docs.map(d => normGame(d.id, d.data())).filter(g => g.name); got('games', sn); }, fail));
@@ -17711,6 +17711,8 @@ const RARE_ROLL = Math.random() * 100; // ein Wurf für beides: Musik und Hinter
 const rar = {force:false, music:{meta:null, force:false, url:'', v:'', loading:'', el:null, blocked:false, up:0},
   bg:{meta:null, force:false, url:'', v:'', loading:'', up:0}};
 function rareNorm(x) { const m = apmNorm(x); return m ? {...m, p:Math.max(.1, Math.min(100, +x.p || 1))} : null; }
+/* Trifft die Überraschung, wird die Musik für diesen Besuch automatisch angeschaltet (auch wenn der Spieler sie aus hatte). Schaltet er sie danach selbst aus, bleibt sie aus. */
+function rareAuto() { if (rar.autoSet || !rareOn('music')) return; rar.autoSet = true; rar.autoOn = true; if (bgm.vol <= 0) bgm.vol = .45; }
 const rareP = () => (rar.music.meta || rar.bg.meta || {p:1}).p;
 const rareOn = k => !!rar[k].meta && (rar.force || RARE_ROLL < rareP());
 async function rareLoad(k) {
@@ -17765,7 +17767,7 @@ async function rareUpload(k, file) {
   R.up = 0; render();
 }
 const rareActions = {
-  'rare-force': () => { if (!rar.music.meta && !rar.bg.meta) return; rar.force = !rar.force; siteBgKey = '?'; applySiteBg(); bgm.unlocked = true; bgmSync(); render();
+  'rare-force': () => { if (!rar.music.meta && !rar.bg.meta) return; rar.force = !rar.force; if (rar.force) { rar.autoSet = false; rareAuto(); } siteBgKey = '?'; applySiteBg(); bgm.unlocked = true; bgmSync(); render();
     toast(rar.force ? '🍀 Seltene Überraschung ist jetzt bei dir an (Test).' : 'Test aus. Ab jetzt entscheidet wieder der Zufall.'); },
   'rare-remove': b => { const k = b.dataset.k, R = rar[k]; if (!S.admin || !R || !R.meta) return;
     confirmBox(k === 'music' ? 'Seltene Musik entfernen?' : 'Seltenen Hintergrund entfernen?', 'Dann kommt diese Überraschung bei niemandem mehr.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Entfernen', cls:'btn-gold', fn:async () => {
@@ -17791,7 +17793,7 @@ function rareRowHTML(k) {
 function rareCardHTML() {
   return `<div class="card share-card music-card rare-card">
     <h3>🍀 Seltene Überraschung</h3>
-    <p class="m-text">Lade eine MP3 und ein Hintergrundbild hoch. Jedes Mal, wenn jemand die Seite öffnet, wird gewürfelt: Mit der eingestellten Chance (normal <b>1 %</b>) läuft statt der normalen Hintergrundmusik deine MP3, und <b>gleichzeitig</b> kommt dein Bild als Hintergrund der ganzen Seite. Musik und Bild kommen immer nur zusammen. Die Musik hört auf den ♪-Knopf unten rechts (an/aus, Lautstärke).</p>
+    <p class="m-text">Lade eine MP3 und ein Hintergrundbild hoch. Jedes Mal, wenn jemand die Seite öffnet, wird gewürfelt: Mit der eingestellten Chance (normal <b>1 %</b>) läuft statt der normalen Hintergrundmusik deine MP3, und <b>gleichzeitig</b> kommt dein Bild als Hintergrund der ganzen Seite. Musik und Bild kommen immer nur zusammen. Trifft es jemanden, der die Musik aus hat, wird sie für diesen Besuch automatisch angeschaltet. Die Musik hört auf den ♪-Knopf unten rechts (an/aus, Lautstärke).</p>
     ${rareRowHTML('music')}${rareRowHTML('bg')}
     ${rar.music.meta || rar.bg.meta ? `<div class="rare-row"><div class="music-row"><label class="rare-p">Chance pro Besuch <input class="input" id="rare-p-all" inputmode="decimal" value="${String(rareP()).replace('.', ',')}" aria-label="Chance in Prozent"> %</label>
       <button class="btn btn-sm" type="button" data-act="rare-force" aria-pressed="${rar.force}">${rar.force ? 'Test beenden' : 'Bei mir testen'}</button></div>
@@ -18865,6 +18867,7 @@ const bgm = {
   ctx:null, out:null, echo:null, noise:null, playing:false, unlocked:false, timer:null, next:0, step:0, mel:null, open:false, key:''
 };
 function bgmOn() {
+  try { if (rar.autoOn && rareOn('music')) return true; } catch (e) {}
   const ev = bgmEvent();
   if (ev) { const p = lsGet('turnier-bgm-ev-on-' + ev.id, ''); if (p !== '') return p === '1'; return true; }
   return bgm.pref === '' ? !(S.deco && S.deco.bgm === false) : bgm.pref === '1';
@@ -19006,6 +19009,7 @@ function bgmSync() {
 ['pointerdown', 'keydown'].forEach(n => document.addEventListener(n, () => { if (!bgm.unlocked) { bgm.unlocked = true; bgmSync(); } }, true));
 document.addEventListener('visibilitychange', () => bgmSync());
 function bgmSetPref(on) {
+  try { rar.autoOn = false; } catch (e) {} // eigene Wahl gilt wieder
   const ev = bgmEvent();
   if (ev) lsSet('turnier-bgm-ev-on-' + ev.id, on ? '1' : '0');
   else { bgm.pref = on ? '1' : '0'; lsSet('turnier-bgm-on', bgm.pref); }
