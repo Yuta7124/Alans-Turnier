@@ -318,11 +318,13 @@ Unten rechts (über dem ♪-Knopf) sitzt immer ein kleiner 💬-Knopf, auch auf 
 - Hinweis: Private Nachrichten sind im Chat nur für die beiden sichtbar, liegen aber ohne Verschlüsselung in der Datenbank. Wer sich technisch auskennt, könnte sie dort lesen. Für Geheimes also nicht nutzen.
 
 ## Schießstand (Raum-Spiel, alle gleichzeitig)
-In der Spielauswahl unter „👥 Für mehrere Spieler“. Alle schießen gleichzeitig auf Zeit auf dieselben Zielscheiben (gleicher Zufallswert für alle, Feld `uno` mit `g:'ss'`).
-- **Waffe** wählt jeder selbst, vor dem Start oder noch im Countdown: 🎯 **Sniper** (Zielfernrohr, Kugel trifft sofort, 1,1 s Nachladen, ohne Zielfernrohr große Streuung) oder 🏹 **Bogen** (spannen und loslassen, Pfeil fliegt mit Schwerkraft und Flugzeit, also höher zielen und vorhalten; schneller wieder bereit, zoomt beim Spannen leicht).
-- **Punkte:** äußerer Ring 1, dann 2, 3, Mitte 4.
+In der Spielauswahl unter „👥 Für mehrere Spieler“. Alle schießen mit dem **Sniper** gleichzeitig auf Zeit auf dieselben Zielscheiben (gleicher Zufallswert für alle, Feld `uno` mit `g:'ss'`).
+- **Punkte:** äußerer Ring 1, dann 2, 3, roter Ring 4, der **gelbe Punkt in der Mitte 7**.
 - **Scheiben** stehen still, fahren links/rechts, hoch/runter, vor/zurück oder tauchen kurz aus dem Boden auf, in 9 bis 30 m Entfernung. Je weiter die Runde, desto weiter weg und schneller.
+- **Sniper:** Zielfernrohr zum Ranzoomen (leichtes Wackeln), Kugel trifft sofort, 1,1 s Nachladen, ohne Zielfernrohr große Streuung.
 - **Einstellungen (Host):** Dauer 1 / 1,5 / 2 / 3 Minuten, Schwierigkeit Leicht / Mittel / Schwer.
-- **Steuerung PC:** Maus zielt, Sniper: rechte Maustaste oder Shift/Leertaste = Zielfernrohr, Linksklick = Schuss. Bogen: linke Maustaste halten und loslassen. **Handy:** Finger auflegen und ziehen (Zielen relativ), Sniper zoomt dabei, Bogen spannt, loslassen schießt.
-- **Wertung:** Platz 1 bis 3 bekommen 3/2/1 Punkte im Raum-Highscore (ab 2 Spielern). Im Turnier: je 5 Schießstand-Punkte = 1 Turnierpunkt.
-- Ohne Bots.
+- **Steuerung PC:** Maus zielt, rechte Maustaste oder Shift/Leertaste = Zielfernrohr, Linksklick = Schuss. **Handy:** Finger auflegen und ziehen (Zielen relativ, zoomt automatisch), loslassen schießt.
+- **Mitspieler sehen:** Treffer der anderen (auch Bots) erscheinen auf den eigenen Scheiben als farbiges Einschussloch mit Name und Punkten; rechts die Live-Rangliste. Jeder schreibt seinen Stand höchstens alle 1,4 s (`uno.p.<Spieler>`, mit den letzten Treffern `lh` als Liste von `{o, r, u, v}`).
+- **Bots:** Mit „🤖 Bot dazu“ in den Raum holen; der Host lässt sie mitschießen (Leicht/Mittel/Schwer = langsamer/ungenauer bis schnell/genau).
+- **Wertung:** Platz 1 bis 3 bekommen 3/2/1 Punkte im Raum-Highscore (ab 2 Spielern).
+- **Turnier:** Über das Glücksrad als Server-Spiel wählbar. Je 5 Schießstand-Punkte = 1 Turnierpunkt, der Sieger bekommt 3 extra (Bots bekommen keine Turnierpunkte).

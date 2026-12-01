@@ -438,16 +438,12 @@ body.is-bday .tab[aria-selected="true"]{box-shadow:0 0 0 2px #ff6fb5,0 0 18px rg
 .ss-stage{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 170px);border-radius:16px;overflow:hidden;background:#120c2a;box-shadow:0 0 0 3px var(--edge),0 8px 0 3px var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none}
 .ss-cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:none;touch-action:none}
 .ss-side{list-style:none;margin:0;padding:8px;display:flex;flex-direction:column;gap:6px;border-radius:14px;background:rgba(255,255,255,.04)}
-.ss-side li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05)}
-.ss-side li.me{box-shadow:0 0 0 2px #ffcf3f}.ss-side li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.ss-side li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 4px 0 0 var(--pc,transparent)}
+.ss-side li small{color:var(--muted);font-size:11px}
+.ss-side li.me{box-shadow:inset 4px 0 0 var(--pc,transparent),0 0 0 2px #ffcf3f}.ss-side li .ss-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .ss-side li i{font-style:normal}.ss-side li em{font-style:normal;font-weight:900;color:#ffcf3f;min-width:2.5ch;text-align:right}
-.ss-pre{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
-.ss-wp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
-.ss-wpb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px;border-radius:16px;border:0;background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer;text-align:center;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
-.ss-wpb span{font-size:34px}.ss-wpb b{font-size:17px}.ss-wpb small{font-size:12px;color:var(--muted);line-height:1.35}
-.ss-wpb[aria-pressed="true"]{background:rgba(255,207,63,.14);box-shadow:0 0 0 3px #ffcf3f}
 @media (max-width:900px){.ss-wrap{grid-template-columns:1fr}.ss-side{flex-direction:row;flex-wrap:wrap}.ss-side li{flex:1 1 140px}}
-@media (max-width:640px){.ss-stage{aspect-ratio:1/1;max-height:70vh}.ss-wpb small{font-size:11px}}
+@media (max-width:640px){.ss-stage{aspect-ratio:1/1;max-height:70vh}}
 @media (orientation:landscape) and (max-height:540px){.ss-stage{max-height:calc(100vh - 70px);aspect-ratio:16/9}.ssec .k-top{margin-bottom:4px}}
 .golf-stage{position:relative;min-height:220px;box-shadow:0 0 0 3px var(--edge),0 8px 0 3px var(--shadow);background:#0b0620}
 .gcanvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -7894,7 +7890,7 @@ const TOUR_RULES = {
   cn:['Jedes Wort, das dein Team findet = 1 Punkt für jeden im Team.', 'Das Siegerteam bekommt 5 Punkte extra.'],
   slf:['Deine Punkte im Spiel geteilt durch 10.', 'Beispiel: 230 Punkte = 23 Turnierpunkte.'],
   sv:['Jedes Schiff, das du versenkst = 2 Punkte.', 'Wer am Ende als Letzter noch Schiffe hat, bekommt 5 Punkte extra.'],
-  ss:['Je 5 Punkte am Schießstand = 1 Turnierpunkt.', 'Beispiel: 60 Punkte geschossen = 12 Turnierpunkte.']
+  ss:['Je 5 Punkte am Schießstand = 1 Turnierpunkt.', 'Wer am Ende die meisten Punkte hat, bekommt 3 Turnierpunkte extra.', 'Beispiel: 60 Punkte geschossen = 12 Turnierpunkte, als Sieger 15.']
 };
 const tourRuleList = k => `<ul class="tour-rule-list">${(TOUR_RULES[k] || []).map(t => `<li>${t}</li>`).join('')}</ul>`;
 function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss})[kind] || null; }
@@ -7917,7 +7913,7 @@ function tourRows(kind, M) {
     case 'ch': return M.win < 0 ? null : M.p.map((id, i) => ({id, pts:M.win === 2 ? 5 : M.win === i ? 10 : 1}));
     case 'cn': return M.win < 0 ? null : [...M.teams[0], ...M.teams[1]].map(id => { const t = cnTeamOf(M, id); return {id, pts:cnFound(M, t) + (t === M.win ? 5 : 0)}; });
     case 'slf': { const t = slfTotals(M); return M.players.map(id => ({id, pts:Math.round(t[id] / 10)})); }
-    case 'ss': return ssRank(M).map(r => ({id:r.id, pts:Math.round(r.sc / 5)}));
+    case 'ss': { const rows = ssRank(M); return rows.map(r => ({id:r.id, pts:ssTourPts(M, r, rows)})); }
     case 'sv': return M.win ? M.players.map(id => ({id, pts:svSunkBy(M, id) * 2 + (id === M.win ? 5 : 0)})) : null;
   }
   return null;
@@ -10526,64 +10522,101 @@ function dtMount() {
 }
 function dtOnSnap() { if (ctl()) dtHostTick(); }
 
-/* ---------- Schießstand: alle gleichzeitig auf Zeit, mit Sniper oder Bogen ----------
-   Gespeichert im Raum-Feld uno (g:'ss'): {g, id, status, cfg:{time, lvl}, players, startAt, seed, p:{Spieler:{sc, h, s, b, wp, fin, ts}}, transferred, early, tour}.
+/* ---------- Schießstand: alle gleichzeitig auf Zeit, mit dem Sniper (auch mit Bots) ----------
+   Gespeichert im Raum-Feld uno (g:'ss'): {g, id, status, cfg:{time, lvl}, players, startAt, seed, p:{Spieler:{sc, h, s, b, fin, lh, ts}}, transferred, early, tour}.
    Alle sehen dieselben Zielscheiben (gleicher Zufalls-Startwert ergibt denselben Ablauf). Jeder schießt auf seinem Gerät
-   und schreibt nur seinen eigenen Stand in uno.p.<Spieler>. Ringe: außen 1, dann 2, 3, die Mitte 4 Punkte.
+   und schreibt nur seinen eigenen Stand in uno.p.<Spieler>; die Bots schießt der Host. lh = die letzten Treffer [Scheibe, Ring, u, v],
+   damit alle anderen sie auf ihren Scheiben sehen. Ringe: außen 1, dann 2, 3, roter Ring 4, gelber Punkt in der Mitte 7 Punkte.
    Die Szene ist leicht 3D: Weltkoordinaten in Metern (x seitlich, y Höhe, z Entfernung), Kamera fest in 1,6 m Höhe. */
 const SS_TIMES = [[60, '1 Min'], [90, '1,5 Min'], [120, '2 Min'], [180, '3 Min']];
 const SS_LVLS = [[1, '🙂 Leicht'], [2, '😎 Mittel'], [3, '🔥 Schwer']];
 const SS_DEF_CFG = {time:90, lvl:2};
-const SS_WP = {
-  sn:{n:'Sniper', ic:'🎯', d:'Mit Zielfernrohr zum Ranzoomen. Die Kugel trifft sofort, danach dauert das Nachladen etwas.'},
-  bow:{n:'Bogen', ic:'🏹', d:'Spannen und loslassen. Der Pfeil fliegt im Bogen und braucht Zeit: etwas höher zielen und bei beweglichen Scheiben vorhalten. Dafür schneller wieder bereit.'}
-};
-const SS_R = .7, SS_CAM = 1.6, SS_BACK = 34, SS_G = 5.5, SS_SN_RELOAD = 1100, SS_BOW_RELOAD = 380;
+const SS_R = .7, SS_CAM = 1.6, SS_BACK = 34, SS_RELOAD = 1100;
+const SS_SYNC = 1400; // höchstens so oft (ms) schreibt ein Gerät seinen Stand, damit das Raum-Dokument nicht überlastet
 const SS_RING = ['', '#f4efe6', '#2b2b33', '#2a7de1', '#e8322f'];
-const SS_FX_COL = ['#c9c3d9', '#f4efe6', '#9fe8ff', '#5aa9ff', '#ffcf3f'];
+const SS_FX_COL = ['#c9c3d9', '#f4efe6', '#9fe8ff', '#5aa9ff', '#ff8a7a', '', '', '#ffe04a'];
+const SS_GOLD = .09; // gelber Punkt in der Mitte (Anteil vom Scheibenradius) = 7 Punkte
+const SS_OCOL = ['#39d6f2', '#ff7fc3', '#4ff08f', '#ff9f43', '#c493ff', '#ffcf3f', '#5b8cff', '#ff4f6d'];
+/* Bots: Zeit zwischen zwei Schüssen (ms) und Streuung (Anteil vom Scheibenradius) je Stufe */
+const SS_BOT = {e:{gap:[2300, 3400], sd:.55}, m:{gap:[1600, 2500], sd:.36}, h:{gap:[1200, 1700], sd:.2}};
+/* Turnierpunkte: je 5 Schießstand-Punkte 1 Punkt, Platz 1 (ab 2 Spielern) 3 extra */
+function ssTourPts(M, r, rows) { return Math.round(r.sc / 5) + (r.rank === 1 && r.sc > 0 && rows.length >= 2 ? 3 : 0); }
 function ssNormCfg(c) { c = c && typeof c === 'object' ? c : {}; return {time:SS_TIMES.some(t => t[0] === Number(c.time)) ? Number(c.time) : 90, lvl:[1, 2, 3].includes(Number(c.lvl)) ? Number(c.lvl) : 2}; }
 function ssNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'ss' || !['running', 'finished'].includes(x.status)) return null;
   const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
   const p = {}, n = v => Math.max(0, Math.round(Number(v) || 0));
-  for (const id of players) { const q = x.p && x.p[id] && typeof x.p[id] === 'object' ? x.p[id] : null; if (q) p[id] = {sc:n(q.sc), h:n(q.h), s:n(q.s), b:n(q.b), wp:q.wp === 'bow' ? 'bow' : 'sn', fin:q.fin === true, ts:Number(q.ts) || 0}; }
+  for (const id of players) {
+    const q = x.p && x.p[id] && typeof x.p[id] === 'object' ? x.p[id] : null; if (!q) continue;
+    // lh: Liste von {o, r, u, v} (Firestore erlaubt keine Listen in Listen)
+    const lh = (Array.isArray(q.lh) ? q.lh : []).filter(a => a && typeof a === 'object').slice(-8).map(a => [n(a.o), n(a.r), Number(a.u) || 0, Number(a.v) || 0]);
+    p[id] = {sc:n(q.sc), h:n(q.h), s:n(q.s), b:n(q.b), fin:q.fin === true, lh, ts:Number(q.ts) || 0};
+  }
   return {g:'ss', id:str(x.id, 40), status:x.status, cfg:ssNormCfg(x.cfg), players, startAt:Number(x.startAt) || 0, seed:n(x.seed), endAt:Number(x.endAt) || 0, p, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
 }
 const ssIn = () => { const M = S.ss, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
 function ssRank(M) {
   let rank = 0;
-  return M.players.map(id => ({id, sc:0, h:0, s:0, b:0, wp:'sn', ...(M.p[id] || {})})).sort((a, b) => b.sc - a.sc || b.b - a.b || b.h - a.h)
+  return M.players.map(id => ({id, sc:0, h:0, s:0, b:0, ...(M.p[id] || {})})).sort((a, b) => b.sc - a.sc || b.b - a.b || b.h - a.h)
     .map((r, i, a) => { if (!i || r.sc !== a[i - 1].sc) rank = i + 1; return {...r, rank}; });
 }
-function ssWp() { const v = D.ssWp || lsGet('turnier-ss-wp', 'sn'); return v === 'bow' ? 'bow' : 'sn'; }
-function ssSetWp(v) {
-  v = v === 'bow' ? 'bow' : 'sn'; D.ssWp = v; lsSet('turnier-ss-wp', v);
-  const M = S.ss;
-  if (M && M.status === 'running' && ssg.gid === M.id && Date.now() < M.startAt) { ssg.wp = v; ssg.draw = -1; ssSync(true); }
-  kSnd('flip'); render();
-}
+function ssCol(M, id) { return SS_OCOL[Math.max(0, M.players.indexOf(id)) % SS_OCOL.length]; }
 
 /* ----- Host ----- */
 function ssStart() {
   if (!ctl()) return;
   if (S.ss && S.ss.status === 'finished' && !S.ss.transferred) ssTransfer();
-  const L = lobby(), players = roomMembers(L).filter(id => !isBot(id)).slice(0, ROOM_MAX);
-  if (!players.length) { toast('Es braucht mindestens einen echten Spieler.'); return; }
+  const L = lobby(), mem = roomMembers(L);
+  if (!mem.some(id => !isBot(id))) { toast('Es braucht mindestens einen echten Spieler.'); return; }
+  const players = mem.slice(0, ROOM_MAX);
   const cfg = ssNormCfg(D.sscfg || (S.ss && S.ss.cfg) || SS_DEF_CFG);
   const M = {g:'ss', id:uid(), status:'running', cfg, players, startAt:Date.now() + 5000, seed:Math.floor(Math.random() * 1e9), endAt:0, p:{}, transferred:false, early:false, tour:!!(L && L.tour)};
-  S.lobbies[S.room] = {...L, uno:M}; S.ss = ssNorm(M);
+  S.lobbies[S.room] = {...L, uno:M}; S.ss = ssNorm(M); ssb.gid = '';
   roomWrite({uno:M}); render();
+}
+/* Bots schießt der Host: dieselben Scheiben wie alle, Trefferbild je nach Stufe */
+const ssb = {gid:'', plan:[], st:{}, hit:{}, at:0};
+function ssBotTick(M, L) {
+  const bots = M.players.filter(id => isBot(id) && L.members[id]); if (!bots.length) return;
+  if (ssb.gid !== M.id) { ssb.gid = M.id; ssb.plan = ssg.gid === M.id ? ssg.plan : ssPlan(M); ssb.st = {}; ssb.hit = {}; }
+  const t = ssT(M), now = Date.now(), patch = {};
+  for (const id of bots) {
+    const lv = SS_BOT[(botById(id) || {}).lvl] || SS_BOT.m, q = M.p[id] || {sc:0, h:0, s:0, b:0, lh:[]};
+    const st = ssb.st[id] || (ssb.st[id] = {sc:q.sc, h:q.h, s:q.s, b:q.b, lh:q.lh.slice(), next:.8 + Math.random() * 1.2, dirty:false, wAt:0, fin:false});
+    const hit = ssb.hit[id] || (ssb.hit[id] = new Set());
+    if (t >= M.cfg.time) { if (!st.fin) { st.fin = true; st.dirty = true; } }
+    else if (t >= st.next) {
+      st.next = t + (lv.gap[0] + Math.random() * (lv.gap[1] - lv.gap[0])) / 1000;
+      const live = ssb.plan.filter(o => t > o.t0 + .35 && t < o.t0 + o.life - .2 && !hit.has(o.id) && ssPos(o, t).face > .6);
+      if (live.length) {
+        const o = live[Math.floor(Math.random() * live.length)];
+        // weiter weg und beweglich = schwerer
+        const sd = lv.sd * (1 + (o.z - 9) / 30 + (o.m === 'st' ? 0 : .35)), a = Math.random() * 6.283;
+        const d = Math.abs(sd * Math.sqrt(-2 * Math.log(Math.random() || 1e-9)) * Math.cos(Math.random() * 6.283));
+        st.s++;
+        if (d <= 1) { const ring = ssRingOf(d); hit.add(o.id); st.sc += ring; st.h++; if (ring === 7) st.b++; st.lh = [...st.lh, [o.id, ring, +(Math.cos(a) * d).toFixed(2), +(Math.sin(a) * d).toFixed(2)]].slice(-6); }
+        st.dirty = true;
+      }
+    }
+    if (st.dirty && now - ssb.at > SS_SYNC) {
+      st.dirty = false;
+      const v = {sc:st.sc, h:st.h, s:st.s, b:st.b, fin:st.fin, lh:ssLhOut(st.lh), ts:now};
+      M.p[id] = {...v, lh:st.lh.slice()}; patch['uno.p.' + id] = v;
+    }
+  }
+  if (Object.keys(patch).length) { ssb.at = now; roomWrite(patch); }
 }
 function ssHostTick() {
   const M = S.ss, L = lobby(); if (!M || M.status !== 'running' || !ctl() || !L || roomPaused()) return;
+  try { ssBotTick(M, L); } catch (e) {}
   const now = Date.now(), end = M.startAt + M.cfg.time * 1000, act = M.players.filter(id => L.members[id]);
   const allFin = act.length && act.every(id => M.p[id] && M.p[id].fin);
-  if (now > end + 5000 || (now > end && allFin) || (now > M.startAt + 3000 && !act.length)) { M.status = 'finished'; roomWrite({'uno.status':'finished', 'uno.endAt':now}); render(); }
+  if (now > end + 5000 || (now > end && allFin) || (now > M.startAt + 3000 && !act.some(id => !isBot(id)))) { M.status = 'finished'; roomWrite({'uno.status':'finished', 'uno.endAt':now}); render(); }
 }
 function ssTransfer() {
   const M = S.ss; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
   const rows = ssRank(M);
-  if (M.tour) rows.forEach(r => tourPay(`tg_ss_${M.id}_${r.id}`, r.id, Math.round(r.sc / 5), 'Schießstand · Turnier'));
+  if (M.tour) rows.filter(r => !isBot(r.id)).forEach(r => tourPay(`tg_ss_${M.id}_${r.id}`, r.id, ssTourPts(M, r, rows), 'Schießstand · Turnier'));
   const entries = rows.length >= 2 ? rows.filter(r => r.rank <= 3 && r.sc > 0 && playerById(r.id)).map(r => ({playerId:r.id, delta:K_PLACE_PTS[r.rank - 1]})) : [];
   lobbyAward({'uno.transferred':true}, entries);
 }
@@ -10621,30 +10654,50 @@ function ssPos(o, t) {
   if (o.m === 'pop') { const e = Math.max(0, Math.min(1, u / .32, left / .32)); y -= (1 - e * (2 - e)) * (y + SS_R + .15); face = 1; }
   return {x, y, z, face};
 }
+function ssRingOf(d) { return d <= SS_GOLD ? 7 : d <= .25 ? 4 : d <= .5 ? 3 : d <= .75 ? 2 : 1; }
 
 /* ----- Eigenes Spiel (nur auf diesem Gerät) ----- */
-const ssg = {gid:'', plan:[], hit:new Map(), marks:[], fx:[], arrows:[], stuck:[], sc:0, h:0, s:0, b:0, fin:false, wp:'sn', last:-1e9, draw:-1, drawP:0, zp:0, kick:0,
-  ax:0, ay:0, aimSet:false, mScope:false, kScope:false, tScope:false, touch:null, cv:null, ctx:null, raf:0, W:0, H:0, dpr:1, f:1, hy:0, cx:0, syncAt:0, syncDue:false, lastT:null, lastF:0, endSnd:'', preT:''};
+const ssg = {gid:'', plan:[], hit:new Map(), marks:[], fx:[], seen:new Set(), sc:0, h:0, s:0, b:0, fin:false, lh:[], last:-1e9, zp:0, kick:0,
+  ax:0, ay:0, aimSet:false, mScope:false, kScope:false, tScope:false, touch:null, cv:null, ctx:null, raf:0, W:0, H:0, dpr:1, f:1, hy:0, cx:0, syncAt:0, syncDue:false, lastF:0, endSnd:'', preT:'', curT:0};
 function ssInit(M) {
   const q = M.p[myPid()];
-  Object.assign(ssg, {gid:M.id, plan:ssPlan(M), hit:new Map(), marks:[], fx:[], arrows:[], stuck:[], sc:q ? q.sc : 0, h:q ? q.h : 0, s:q ? q.s : 0, b:q ? q.b : 0,
-    fin:q ? q.fin : false, wp:q && q.ts && Date.now() > M.startAt ? q.wp : ssWp(), last:-1e9, draw:-1, drawP:0, zp:0, kick:0, aimSet:false, touch:null, syncDue:false, lastT:null});
+  Object.assign(ssg, {gid:M.id, plan:ssPlan(M), hit:new Map(), marks:[], fx:[], seen:new Set(), sc:q ? q.sc : 0, h:q ? q.h : 0, s:q ? q.s : 0, b:q ? q.b : 0,
+    fin:q ? q.fin : false, lh:q ? q.lh.slice() : [], last:-1e9, zp:0, kick:0, aimSet:false, touch:null, syncDue:false});
+  // Treffer der anderen, die schon da sind, nicht nochmal als neu zeigen
+  for (const [id, r] of Object.entries(M.p)) if (id !== myPid()) for (const a of r.lh) ssg.seen.add(id + ':' + a[0]);
   if (!q) setTimeout(() => ssSync(true), 0);
 }
 function ssT(M) { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - M.startAt) / 1000; }
 function ssSync(force) {
   const M = S.ss, me = myPid(); if (!M || !ssIn() || ssg.gid !== M.id) return;
-  const now = Date.now(); if (!force && now - ssg.syncAt < 700) { ssg.syncDue = true; return; }
+  const now = Date.now(); if (!force && now - ssg.syncAt < SS_SYNC) { ssg.syncDue = true; return; }
   ssg.syncAt = now; ssg.syncDue = false;
-  const v = {sc:ssg.sc, h:ssg.h, s:ssg.s, b:ssg.b, wp:ssg.wp, fin:ssg.fin, ts:now};
-  M.p[me] = v; roomWrite({['uno.p.' + me]:v});
+  const v = {sc:ssg.sc, h:ssg.h, s:ssg.s, b:ssg.b, fin:ssg.fin, lh:ssLhOut(ssg.lh), ts:now};
+  M.p[me] = {...v, lh:ssg.lh.slice(-6)}; roomWrite({['uno.p.' + me]:v});
+}
+function ssLhOut(lh) { return lh.slice(-6).map(([o, r, u, v]) => ({o, r, u, v})); }
+/* Neue Treffer der anderen (auch Bots) auf den eigenen Scheiben zeigen: Einschussloch in ihrer Farbe und Name mit Punkten */
+function ssOthers(M, t) {
+  const me = myPid(), now = performance.now();
+  for (const [id, r] of Object.entries(M.p)) {
+    if (id === me) continue;
+    for (const [oid, ring, u, v] of r.lh) {
+      const k = id + ':' + oid; if (ssg.seen.has(k)) continue; ssg.seen.add(k);
+      const o = ssg.plan[oid]; if (!o) continue;
+      const col = ssCol(M, id), nm = ghost(id).name || '?';
+      ssg.marks.push({id:oid, u, v, col});
+      if (t < o.t0 || t > o.t0 + o.life + .3) continue;
+      const p = ssPos(o, Math.min(t, o.t0 + o.life)), q = ssP(p.x, p.y, p.z);
+      ssg.fx.push({k:'other', x:q.x + u * SS_R * q.s * p.face, y:q.y + v * SS_R * q.s, oid, u, v, txt:`${nm} +${ring}`, c:col, t0:now});
+      ssg.fx.push({k:'ring', x:q.x + u * SS_R * q.s * p.face, y:q.y + v * SS_R * q.s, c:col, t0:now, small:true});
+      if (!muted && actx) kNoise(.05, 1400, 700, .03, 0, 1);
+    }
+  }
 }
 function ssSnd(n, ring = 0) {
   if (!actx || muted) return;
   if (n === 'shot') { kNoise(.32, 2200, 90, .32, 0, .6); tone(62, .3, 'sine', .3, 0); kNoise(.05, 3200, 2600, .07, .55, 3); kNoise(.06, 2400, 1900, .07, .78, 3); }
-  else if (n === 'bow') { kGlide(240, 110, .14, 'triangle', .12, 0); kNoise(.22, 2600, 700, .05, .01, 1); }
-  else if (n === 'draw') kNoise(.35, 300, 800, .018, 0, 3);
-  else if (n === 'hit') { kNoise(.06, 900, 400, .12, 0, 1); tone([0, 520, 660, 784, 1046][ring] || 520, .25, 'triangle', .1, .02); if (ring === 4) { tone(1568, .35, 'sine', .07, .09); tone(2093, .3, 'sine', .05, .16); } }
+  else if (n === 'hit') { kNoise(.06, 900, 400, .12, 0, 1); tone([0, 520, 660, 784, 1046, 0, 0, 1046][ring] || 520, .25, 'triangle', .1, .02); if (ring === 7) [1318, 1568, 2093, 2637].forEach((f, i) => tone(f, .35, 'sine', .07, .08 + i * .07)); }
   else if (n === 'miss') kNoise(.09, 500, 180, .07, 0, 1);
   else if (n === 'end') { tone(392, .25, 'square', .05, 0); tone(330, .45, 'square', .05, .22); }
   else if (n === 'go') tone(880, .25, 'triangle', .09, 0);
@@ -10652,17 +10705,14 @@ function ssSnd(n, ring = 0) {
 }
 function ssP(x, y, z) { return {x:ssg.cx + x * ssg.f / z, y:ssg.hy - (y - SS_CAM) * ssg.f / z, s:ssg.f / z}; }
 function ssCanFire(M, t) { return ssIn() && t >= 0 && t < M.cfg.time && !roomPaused(); }
-function ssScoped() { return ssg.wp === 'sn' && (ssg.mScope || ssg.kScope || ssg.tScope); }
-function ssZoom() { return ssg.wp === 'sn' ? 1 + 2.2 * ssg.zp : 1 + .8 * ssg.drawP * ssg.drawP; }
-/* Wo der Schuss gerade hingeht: Zielpunkt plus leichtes Wackeln im Zielfernrohr bzw. Zittern bei lange gespanntem Bogen */
+function ssScoped() { return ssg.mScope || ssg.kScope || ssg.tScope; }
+function ssZoom() { return 1 + 2.2 * ssg.zp; }
+/* Wo der Schuss gerade hingeht: Zielpunkt plus leichtes Wackeln im Zielfernrohr */
 function ssEff(now) {
-  const m = Math.min(ssg.W, ssg.H), s = now / 1000;
-  let A = 0;
-  if (ssg.wp === 'sn') A = .0042 * m * ssg.zp;
-  else if (ssg.draw >= 0) { const held = (now - ssg.draw) / 1000; A = held > 1.8 ? Math.min(1, (held - 1.8) / 2) * .012 * m : 0; }
+  const A = .0042 * Math.min(ssg.W, ssg.H) * ssg.zp, s = now / 1000;
   return [ssg.ax + (Math.sin(s * 1.3) + .5 * Math.sin(s * 2.9 + 1)) * A, ssg.ay + (Math.cos(s * 1.1) * .8 + .45 * Math.sin(s * 2.3 + 2)) * A];
 }
-/* Treffer auf dem Bildschirm (Sniper): vorderste Scheibe unter dem Punkt */
+/* Treffer: vorderste Scheibe unter dem Punkt */
 function ssHitScreen(t, x, y) {
   let best = null;
   for (const o of ssg.plan) {
@@ -10675,71 +10725,32 @@ function ssHitScreen(t, x, y) {
   }
   return best;
 }
-function ssRingOf(d) { return d <= .25 ? 4 : d <= .5 ? 3 : d <= .75 ? 2 : 1; }
-function ssScore(hit, t, sx, sy, arrow) {
-  const ring = ssRingOf(hit.d);
-  ssg.hit.set(hit.o.id, t); ssg.sc += ring; ssg.h++; if (ring === 4) ssg.b++;
-  ssg.marks.push({id:hit.o.id, u:hit.u, v:hit.v, arrow});
-  ssg.fx.push({k:'txt', x:sx, y:sy, txt:'+' + ring, c:SS_FX_COL[ring], big:ring === 4, t0:performance.now()});
-  ssg.fx.push({k:'ring', x:sx, y:sy, c:SS_FX_COL[ring], t0:performance.now()});
+function ssScore(hit, t, sx, sy) {
+  const ring = ssRingOf(hit.d), now = performance.now();
+  ssg.hit.set(hit.o.id, t); ssg.sc += ring; ssg.h++; if (ring === 7) ssg.b++;
+  ssg.lh = [...ssg.lh, [hit.o.id, ring, +hit.u.toFixed(2), +hit.v.toFixed(2)]].slice(-6);
+  ssg.marks.push({id:hit.o.id, u:hit.u, v:hit.v});
+  ssg.fx.push({k:'txt', x:sx, y:sy, txt:ring === 7 ? 'GOLD +7' : '+' + ring, c:SS_FX_COL[ring], big:ring >= 4, t0:now});
+  ssg.fx.push({k:'ring', x:sx, y:sy, c:SS_FX_COL[ring], t0:now});
+  if (ring === 7) ssg.fx.push({k:'ring', x:sx, y:sy, c:'#fff3a0', t0:now + 120});
   ssSnd('hit', ring); ssSync();
 }
 function ssMiss(sx, sy) {
-  ssg.fx.push({k:'puff', x:sx, y:sy, t0:performance.now()});
-  ssg.fx.push({k:'txt', x:sx, y:sy - 10, txt:'Daneben', c:SS_FX_COL[0], t0:performance.now()});
+  const now = performance.now();
+  ssg.fx.push({k:'puff', x:sx, y:sy, t0:now});
+  ssg.fx.push({k:'txt', x:sx, y:sy - 10, txt:'Daneben', c:SS_FX_COL[0], t0:now});
   ssSnd('miss'); ssSync();
 }
 function ssShoot() {
-  const M = S.ss; if (!M || ssg.wp !== 'sn') return;
+  const M = S.ss; if (!M) return;
   const t = ssT(M), now = performance.now();
-  if (!ssCanFire(M, t) || now - ssg.last < SS_SN_RELOAD) return;
+  if (!ssCanFire(M, t) || now - ssg.last < SS_RELOAD) return;
   ssg.last = now; ssg.s++; ssg.kick = 1;
   const [ex, ey] = ssEff(now), sp = (1 - ssg.zp) * .055 * Math.min(ssg.W, ssg.H), a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * sp;
   const x = ex + Math.cos(a) * r, y = ey + Math.sin(a) * r;
   ssSnd('shot');
   const hit = ssHitScreen(t, x, y);
-  if (hit) ssScore(hit, t, x, y, false); else ssMiss(x, y);
-}
-function ssDrawStart() {
-  const M = S.ss; if (!M || ssg.wp !== 'bow') return;
-  const t = ssT(M), now = performance.now();
-  if (!ssCanFire(M, t) || now - ssg.last < SS_BOW_RELOAD || ssg.draw >= 0) return;
-  ssg.draw = now; ssSnd('draw');
-}
-function ssRelease() {
-  const M = S.ss; if (!M || ssg.draw < 0) return;
-  const now = performance.now(), p = Math.min(1, (now - ssg.draw) / 750), [ex, ey] = ssEff(now);
-  ssg.draw = -1;
-  const t = ssT(M); if (!ssCanFire(M, t) || p < .18) return;
-  ssg.last = now; ssg.s++;
-  const dx = (ex - ssg.cx) / ssg.f, dy = (ssg.hy - ey) / ssg.f, n = Math.hypot(dx, dy, 1), v = 26 + 52 * p * p;
-  ssg.arrows.push({x:dx * .3, y:SS_CAM + dy * .3, z:.3, vx:dx / n * v, vy:dy / n * v, vz:1 / n * v});
-  ssSnd('bow'); ssSync();
-}
-/* Pfeile fliegen in der Welt (mit Schwerkraft). Trifft einer die Ebene einer Scheibe, zählt der Ring dort. */
-function ssArrowStep(t, dt) {
-  const steps = 4, h = dt / steps;
-  for (const a of ssg.arrows) {
-    for (let i = 0; i < steps && !a.done; i++) {
-      const px = a.x, py = a.y, pz = a.z;
-      a.vy -= SS_G * h; a.x += a.vx * h; a.y += a.vy * h; a.z += a.vz * h;
-      let best = null;
-      for (const o of ssg.plan) {
-        if (t < o.t0 || t > o.t0 + o.life || ssg.hit.has(o.id)) continue;
-        const p = ssPos(o, t); if (p.face < .35 || !(pz < p.z && a.z >= p.z)) continue;
-        const k = (p.z - pz) / (a.z - pz), ix = px + (a.x - px) * k, iy = py + (a.y - py) * k;
-        if (iy <= 0) continue;
-        const u = (ix - p.x) / (SS_R * p.face), v = (p.y - iy) / SS_R, d = Math.hypot(u, v);
-        if (d <= 1 && (!best || p.z < best.z)) best = {o, z:p.z, u, v, d, ix, iy};
-      }
-      if (best) { a.done = true; const q = ssP(best.ix, best.iy, best.z); ssScore(best, t, q.x, q.y, true); break; }
-      if (a.y <= 0 || a.z >= SS_BACK) {
-        a.done = true; const z = Math.min(a.z, SS_BACK - .05), y = Math.max(0, a.y), q = ssP(a.x, y, z);
-        ssg.stuck.push({x:a.x, y, z, vx:a.vx, vy:a.vy, vz:a.vz, t0:performance.now()}); ssMiss(q.x, q.y);
-      }
-    }
-  }
-  ssg.arrows = ssg.arrows.filter(a => !a.done && a.z < 80);
+  if (hit) ssScore(hit, t, x, y); else ssMiss(x, y);
 }
 
 /* ----- Zeichnen ----- */
@@ -10793,7 +10804,7 @@ function ssFg(c) {
   const y0 = H * .9, g = c.createLinearGradient(0, y0, 0, H); g.addColorStop(0, '#8a5a33'); g.addColorStop(1, '#4e321d');
   c.fillStyle = g; c.fillRect(0, y0, W, H - y0); c.fillStyle = 'rgba(255,230,190,.35)'; c.fillRect(0, y0, W, 2);
 }
-function ssTarget(c, o, t, now) {
+function ssTarget(c, o, t) {
   const th = ssg.hit.get(o.id); let k = 0;
   if (th != null) { k = (t - th) / .35; if (k >= 1) return; }
   else if (t < o.t0 || t > o.t0 + o.life) return;
@@ -10811,68 +10822,48 @@ function ssTarget(c, o, t, now) {
   c.fillStyle = '#e7dcc0'; c.fillRect(-r * 1.15, -r * 1.15, r * 2.3, r * 2.3);
   c.strokeStyle = '#8b7a58'; c.lineWidth = Math.max(1, .05 * r); c.strokeRect(-r * 1.15, -r * 1.15, r * 2.3, r * 2.3);
   for (let i = 1; i <= 4; i++) { c.beginPath(); c.arc(0, 0, r * (1.25 - i * .25), 0, 6.283); c.fillStyle = SS_RING[i]; c.fill(); if (r > 6) { c.strokeStyle = i === 2 ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)'; c.lineWidth = Math.max(.6, r * .02); c.stroke(); } }
-  c.beginPath(); c.arc(0, 0, r * .07, 0, 6.283); c.fillStyle = '#ffcf3f'; c.fill();
+  c.beginPath(); c.arc(0, 0, r * SS_GOLD, 0, 6.283); c.fillStyle = '#ffd83a'; c.fill(); if (r > 8) { c.strokeStyle = 'rgba(120,80,0,.6)'; c.lineWidth = Math.max(.6, r * .015); c.stroke(); }
   for (const m of ssg.marks) if (m.id === o.id) {
     const mx = m.u * r, my = m.v * r, hr = Math.max(1.2, r * .055);
-    if (m.arrow) { c.fillStyle = '#3a2416'; c.beginPath(); c.arc(mx, my, hr * 1.1, 0, 6.283); c.fill(); c.strokeStyle = '#ff4f6d'; c.lineWidth = Math.max(1, hr * .6);
-      for (const ang of [-.5, 1.6, 3.7]) { c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + Math.cos(ang) * hr * 3, my + Math.sin(ang) * hr * 3); c.stroke(); } }
-    else { c.fillStyle = '#111'; c.beginPath(); c.arc(mx, my, hr, 0, 6.283); c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(.5, hr * .35); c.stroke(); }
+    c.fillStyle = '#111'; c.beginPath(); c.arc(mx, my, hr, 0, 6.283); c.fill();
+    c.strokeStyle = m.col || 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(.6, hr * (m.col ? .55 : .35)); c.stroke();
   }
   if (p.face < 1) { c.fillStyle = `rgba(0,0,0,${(1 - p.face) * .45})`; c.fillRect(-r * 1.15, -r * 1.15, r * 2.3, r * 2.3); }
   c.restore();
 }
-function ssArrowLine(c, x, y, z, vx, vy, vz, len) {
-  const n = Math.hypot(vx, vy, vz), z2 = Math.max(.35, z - vz / n * len);
-  const a = ssP(x, y, z), b = ssP(x - vx / n * len, y - vy / n * len, z2);
-  c.strokeStyle = '#6b4a2b'; c.lineWidth = Math.max(1, .035 * a.s); c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
-  c.strokeStyle = '#ff4f6d'; c.lineWidth = Math.max(1.5, .09 * b.s); c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(b.x + (a.x - b.x) * .18, b.y + (a.y - b.y) * .18); c.stroke();
-}
 function ssScene(c, t, now) {
   ssBg(c);
   const live = ssg.plan.filter(o => t >= o.t0 - .1 && (t <= o.t0 + o.life || ssg.hit.has(o.id) && t - ssg.hit.get(o.id) < .4)).map(o => ({o, z:ssPos(o, Math.min(t, o.t0 + o.life)).z})).sort((a, b) => b.z - a.z);
-  for (const {o} of live) ssTarget(c, o, t, now);
-  for (const a of ssg.stuck) ssArrowLine(c, a.x, a.y, a.z, a.vx, a.vy, a.vz, .55);
-  for (const a of ssg.arrows) ssArrowLine(c, a.x, a.y, a.z, a.vx, a.vy, a.vz, .8);
+  for (const {o} of live) ssTarget(c, o, t);
   ssFg(c);
   // Effekte
   c.textAlign = 'center'; c.textBaseline = 'middle';
   for (const f of ssg.fx) {
-    const k = (now - f.t0) / (f.k === 'txt' ? 900 : 450); if (k >= 1) continue;
-    if (f.k === 'txt') { c.globalAlpha = 1 - k * k; c.font = `900 ${f.big ? 30 : f.txt.length > 3 ? 13 : 22}px ${cssFont('display')}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.6)'; c.strokeText(f.txt, f.x, f.y - 26 - k * 30); c.fillStyle = f.c; c.fillText(f.txt, f.x, f.y - 26 - k * 30); }
-    else if (f.k === 'ring') { c.globalAlpha = 1 - k; c.strokeStyle = f.c; c.lineWidth = 3; c.beginPath(); c.arc(f.x, f.y, 6 + k * 26, 0, 6.283); c.stroke(); }
+    const k = (now - f.t0) / (f.k === 'txt' || f.k === 'other' ? 1100 : 450); if (k < 0 || k >= 1) continue;
+    if (f.k === 'txt') { c.globalAlpha = 1 - k * k; c.font = `900 ${f.txt.length > 5 ? 32 : f.big ? 30 : f.txt.length > 3 ? 13 : 22}px ${cssFont('display')}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.6)'; c.strokeText(f.txt, f.x, f.y - 26 - k * 30); c.fillStyle = f.c; c.fillText(f.txt, f.x, f.y - 26 - k * 30); }
+    else if (f.k === 'other') {
+      c.globalAlpha = 1 - k * k; c.font = `800 13px ${cssFont('body')}`;
+      const w = c.measureText(f.txt).width + 12, y = f.y - 18 - k * 22;
+      c.fillStyle = 'rgba(10,6,30,.75)'; c.fillRect(f.x - w / 2, y - 10, w, 20); c.fillStyle = f.c; c.fillRect(f.x - w / 2, y + 8, w, 2);
+      c.fillStyle = '#fff'; c.fillText(f.txt, f.x, y);
+    }
+    else if (f.k === 'ring') { c.globalAlpha = 1 - k; c.strokeStyle = f.c; c.lineWidth = f.small ? 2 : 3; c.beginPath(); c.arc(f.x, f.y, (f.small ? 3 : 6) + k * (f.small ? 14 : 26), 0, 6.283); c.stroke(); }
     else { c.globalAlpha = (1 - k) * .7; c.fillStyle = '#d9c7a3'; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(f.x + Math.cos(i * 1.3) * k * 12, f.y - k * 10 + Math.sin(i * 2.1) * k * 6, 2 + k * 4, 0, 6.283); c.fill(); } }
     c.globalAlpha = 1;
   }
 }
-function ssWeapon(c, now) {
+function ssWeapon(c) {
   const {W, H} = ssg;
-  if (ssg.wp === 'sn') {
-    if (ssg.zp > .6) return;
-    c.save(); c.globalAlpha = 1 - ssg.zp / .6; c.translate(W * .78 + (ssg.ax - W / 2) * .05, H * .97 + ssg.kick * H * .05); c.rotate(-.42 + (ssg.ay - H / 2) / H * .1 - ssg.kick * .08);
-    const s = Math.min(W, H) / 420;
-    c.fillStyle = '#1f1d27'; c.fillRect(-10 * s, -150 * s, 9 * s, 130 * s); // Lauf
-    c.fillStyle = '#2f2b3a'; c.beginPath(); c.moveTo(-22 * s, -30 * s); c.lineTo(14 * s, -30 * s); c.lineTo(30 * s, 90 * s); c.lineTo(-30 * s, 90 * s); c.closePath(); c.fill(); // Schaft
-    c.fillStyle = '#121018'; c.fillRect(-16 * s, -95 * s, 22 * s, 60 * s); // Zielfernrohr
-    c.fillStyle = '#3d8cff'; c.globalAlpha *= .6; c.fillRect(-14 * s, -97 * s, 18 * s, 4 * s);
-    c.restore();
-  } else {
-    const p = ssg.drawP, ang = Math.atan2(ssg.ay - H * 1.02, ssg.ax - W * .5);
-    c.save(); c.translate(W * .5, H * 1.02); c.rotate(ang + Math.PI / 2);
-    const s = Math.min(W, H) / 420, L = 150 * s, back = 34 * s * p;
-    // Bogen quer zur Pfeilrichtung, Sehne zieht nach hinten
-    c.strokeStyle = '#7a4a24'; c.lineWidth = 7 * s; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(-70 * s, -L * .55 + 26 * s); c.quadraticCurveTo(0, -L * .55 - 40 * s, 70 * s, -L * .55 + 26 * s); c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.5 * s;
-    c.beginPath(); c.moveTo(-70 * s, -L * .55 + 26 * s); c.lineTo(0, -L * .55 + 40 * s + back); c.lineTo(70 * s, -L * .55 + 26 * s); c.stroke();
-    if (now - ssg.last > SS_BOW_RELOAD || ssg.draw >= 0) {
-      c.strokeStyle = '#c99a5c'; c.lineWidth = 3.5 * s; c.beginPath(); c.moveTo(0, -L * .55 + 40 * s + back); c.lineTo(0, -L + back * .4); c.stroke();
-      c.fillStyle = '#d9d9e3'; c.beginPath(); c.moveTo(0, -L - 10 * s + back * .4); c.lineTo(-5 * s, -L + back * .4); c.lineTo(5 * s, -L + back * .4); c.fill();
-      c.fillStyle = '#ff4f6d'; c.fillRect(-4 * s, -L * .55 + 28 * s + back, 8 * s, 12 * s);
-    }
-    c.restore();
-  }
+  if (ssg.zp > .6) return;
+  c.save(); c.globalAlpha = 1 - ssg.zp / .6; c.translate(W * .78 + (ssg.ax - W / 2) * .05, H * .97 + ssg.kick * H * .05); c.rotate(-.42 + (ssg.ay - H / 2) / H * .1 - ssg.kick * .08);
+  const s = Math.min(W, H) / 420;
+  c.fillStyle = '#1f1d27'; c.fillRect(-10 * s, -150 * s, 9 * s, 130 * s); // Lauf
+  c.fillStyle = '#2f2b3a'; c.beginPath(); c.moveTo(-22 * s, -30 * s); c.lineTo(14 * s, -30 * s); c.lineTo(30 * s, 90 * s); c.lineTo(-30 * s, 90 * s); c.closePath(); c.fill(); // Schaft
+  c.fillStyle = '#121018'; c.fillRect(-16 * s, -95 * s, 22 * s, 60 * s); // Zielfernrohr
+  c.fillStyle = '#3d8cff'; c.globalAlpha *= .6; c.fillRect(-14 * s, -97 * s, 18 * s, 4 * s);
+  c.restore();
 }
-function ssHud(c, M, t, now) {
+function ssHud(c, M, t) {
   const {W, H} = ssg, T = M.cfg.time, left = Math.max(0, T - Math.max(0, t)), m = Math.min(W, H);
   const fs = Math.max(13, Math.min(22, m * .045)), fd = cssFont('display');
   c.textBaseline = 'middle';
@@ -10881,17 +10872,16 @@ function ssHud(c, M, t, now) {
   const sec = Math.ceil(left); c.fillText(`⏱ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`, 18, 10 + fs);
   c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(10, 10 + fs * 2, fs * 6, 4); c.fillStyle = '#ffcf3f'; c.fillRect(10, 10 + fs * 2, fs * 6 * left / T, 4);
   c.textAlign = 'right'; c.fillStyle = '#ffcf3f'; c.fillText(`${ssg.sc} Pkt`, W - 18, 10 + fs);
-  c.textAlign = 'center'; c.font = `700 ${fs * .7}px ${cssFont('body')}`; c.fillStyle = 'rgba(255,255,255,.75)';
-  c.fillText(`${SS_WP[ssg.wp].ic} ${SS_WP[ssg.wp].n} · ${ssg.h}/${ssg.s} Treffer`, W / 2, 10 + fs * .6);
+  if (ssIn()) { c.textAlign = 'center'; c.font = `700 ${fs * .7}px ${cssFont('body')}`; c.fillStyle = 'rgba(255,255,255,.75)'; c.fillText(`🎯 ${ssg.h}/${ssg.s} Treffer${ssg.b ? ` · ${ssg.b}× Gold` : ''}`, W / 2, 10 + fs * .6); }
   const big = (txt, sub) => { c.fillStyle = 'rgba(10,6,30,.55)'; c.fillRect(0, H * .32, W, H * .3); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .16}px ${fd}`; c.fillText(txt, W / 2, H * .45); if (sub) { c.font = `700 ${fs}px ${cssFont('body')}`; c.fillStyle = 'rgba(255,255,255,.85)'; c.fillText(sub, W / 2, H * .56); } };
   if (roomPaused()) big('⏸', 'Pause');
-  else if (t < 0) big(String(Math.ceil(-t)), ssIn() ? (isTouch() ? 'Finger auflegen und ziehen zum Zielen, loslassen schießt' : ssg.wp === 'sn' ? 'Rechte Maustaste oder Shift: Zielfernrohr · Linksklick: Schuss' : 'Linke Maustaste halten: spannen · loslassen: Schuss') : '');
+  else if (t < 0) big(String(Math.ceil(-t)), ssIn() ? (isTouch() ? 'Finger auflegen und ziehen zum Zielen, loslassen schießt' : 'Rechte Maustaste oder Shift: Zielfernrohr · Linksklick: Schuss') : '👀 Du schaust zu');
   else if (t < .8) big('Los!', '');
-  else if (t >= T) big('Zeit!', `${ssg.sc} Punkte`);
+  else if (t >= T) big('Zeit!', ssIn() ? `${ssg.sc} Punkte` : '');
 }
 function ssCross(c, now) {
   const [ex, ey] = ssEff(now), m = Math.min(ssg.W, ssg.H);
-  if (ssg.wp === 'sn' && ssg.zp > .05) {
+  if (ssg.zp > .05) {
     const k = ssZoom(), RL = m * (.28 + .12 * ssg.zp), cy = ey - ssg.kick * RL * .35;
     // außen abdunkeln
     c.fillStyle = `rgba(0,0,0,${.8 * ssg.zp})`; c.beginPath(); c.rect(0, 0, ssg.W, ssg.H); c.arc(ex, cy, RL, 0, 6.283, true); c.fill();
@@ -10907,17 +10897,16 @@ function ssCross(c, now) {
     c.fillStyle = '#ff3b4e'; c.beginPath(); c.arc(ex, cy, 1.8, 0, 6.283); c.fill();
     c.restore();
     c.strokeStyle = '#08060f'; c.lineWidth = 9; c.beginPath(); c.arc(ex, cy, RL + 3, 0, 6.283); c.stroke();
-    const rl = Math.min(1, (now - ssg.last) / SS_SN_RELOAD);
+    const rl = Math.min(1, (now - ssg.last) / SS_RELOAD);
     if (rl < 1) { c.strokeStyle = '#ffcf3f'; c.lineWidth = 3; c.beginPath(); c.arc(ex, cy, RL + 10, -Math.PI / 2, -Math.PI / 2 + rl * 6.283); c.stroke(); }
     return;
   }
-  const rl = Math.min(1, (now - ssg.last) / (ssg.wp === 'sn' ? SS_SN_RELOAD : SS_BOW_RELOAD));
+  const rl = Math.min(1, (now - ssg.last) / SS_RELOAD);
   c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 4;
   const lines = g => { c.beginPath(); c.moveTo(ex - 16, ey); c.lineTo(ex - g, ey); c.moveTo(ex + g, ey); c.lineTo(ex + 16, ey); c.moveTo(ex, ey - 16); c.lineTo(ex, ey - g); c.moveTo(ex, ey + g); c.lineTo(ex, ey + 16); c.stroke(); };
   lines(5); c.strokeStyle = '#fff'; c.lineWidth = 1.6; lines(5);
   c.fillStyle = '#ff3b4e'; c.beginPath(); c.arc(ex, ey, 2, 0, 6.283); c.fill();
-  if (ssg.wp === 'sn') { const sp = .055 * m; c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); c.arc(ex, ey, sp, 0, 6.283); c.stroke(); }
-  else if (ssg.draw >= 0) { c.strokeStyle = ssg.drawP >= 1 ? '#4ff08f' : '#ffcf3f'; c.lineWidth = 3; c.beginPath(); c.arc(ex, ey, 22, -Math.PI / 2, -Math.PI / 2 + ssg.drawP * 6.283); c.stroke(); }
+  c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); c.arc(ex, ey, .055 * m, 0, 6.283); c.stroke();
   if (rl < 1) { c.strokeStyle = 'rgba(255,207,63,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(ex, ey, 26, -Math.PI / 2, -Math.PI / 2 + rl * 6.283); c.stroke(); }
 }
 function ssResize() {
@@ -10935,24 +10924,22 @@ function ssLoop() {
   if (!M || M.status !== 'running' || S.tab !== 'ss' || !cv || !cv.isConnected) return;
   ssg.raf = requestAnimationFrame(ssLoop);
   ssResize(); if (!ssg.W) return;
-  const now = performance.now(), t = ssT(M), c = ssg.ctx, fdt = Math.min(.05, (now - (ssg.lastF || now)) / 1000);
-  ssg.lastF = now;
-  const dt = ssg.lastT == null ? 0 : Math.max(0, Math.min(.05, t - ssg.lastT)); ssg.lastT = t; ssg.curT = t;
-  // Countdown-Töne
-  if (t < 0) { const n = Math.ceil(-t); if (ssg.tickN !== n && n <= 3) { ssg.tickN = n; ssSnd('tick'); } } else if (ssg.tickN !== 0) { ssg.tickN = 0; ssSnd('go'); }
-  ssg.zp += ((ssScoped() && t < M.cfg.time ? 1 : 0) - ssg.zp) * Math.min(1, fdt * 14);
-  ssg.drawP = ssg.draw >= 0 ? Math.min(1, (now - ssg.draw) / 750) : 0;
-  ssg.kick = Math.max(0, ssg.kick - fdt * 4);
-  if (dt > 0) ssArrowStep(t, dt);
-  ssg.fx = ssg.fx.filter(f => now - f.t0 < 1000); ssg.stuck = ssg.stuck.filter(a => now - a.t0 < 4000);
-  if (t >= M.cfg.time && !ssg.fin && (!ssg.arrows.length || t > M.cfg.time + 2)) { ssg.fin = true; ssg.draw = -1; ssSnd('end'); ssSync(true); }
-  if (ssg.syncDue && Date.now() - ssg.syncAt >= 700) ssSync(true);
+  const now = performance.now(), t = ssT(M), c = ssg.ctx, fdt = Math.min(.05, (now - (ssg.lastF || now)) / 1000), mine = ssIn();
+  ssg.lastF = now; ssg.curT = t;
+  if (mine) {
+    // Countdown-Töne
+    if (t < 0) { const n = Math.ceil(-t); if (ssg.tickN !== n && n <= 3) { ssg.tickN = n; ssSnd('tick'); } } else if (ssg.tickN !== 0) { ssg.tickN = 0; ssSnd('go'); }
+    ssg.zp += ((ssScoped() && t < M.cfg.time ? 1 : 0) - ssg.zp) * Math.min(1, fdt * 14);
+    ssg.kick = Math.max(0, ssg.kick - fdt * 4);
+    if (t >= M.cfg.time && !ssg.fin) { ssg.fin = true; ssSnd('end'); ssSync(true); }
+    if (ssg.syncDue && Date.now() - ssg.syncAt >= SS_SYNC) ssSync(true);
+  } else ssg.zp = 0;
+  ssOthers(M, t);
+  ssg.fx = ssg.fx.filter(f => now - f.t0 < 1200);
   c.setTransform(ssg.dpr, 0, 0, ssg.dpr, 0, 0);
-  const k = ssZoom(), [ex, ey] = ssEff(now);
-  if (ssg.wp === 'bow' && k > 1.01) { c.setTransform(ssg.dpr * k, 0, 0, ssg.dpr * k, ssg.dpr * (ex - ex * k), ssg.dpr * (ey - ey * k)); ssScene(c, t, now); c.setTransform(ssg.dpr, 0, 0, ssg.dpr, 0, 0); }
-  else ssScene(c, t, now);
-  if (ssIn()) { ssWeapon(c, now); ssCross(c, now); }
-  ssHud(c, M, t, now);
+  ssScene(c, t, now);
+  if (mine) { ssWeapon(c); ssCross(c, now); }
+  ssHud(c, M, t);
 }
 function ssLocal(e) { const r = ssg.cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 function ssClamp() { ssg.ax = Math.max(2, Math.min(ssg.W - 2, ssg.ax)); ssg.ay = Math.max(2, Math.min(ssg.H - 2, ssg.ay)); }
@@ -10961,21 +10948,19 @@ function ssEnsure() {
   const cv = document.createElement('canvas'); cv.className = 'ss-cv'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Schießstand');
   ssg.cv = cv; ssg.ctx = cv.getContext('2d');
   cv.addEventListener('contextmenu', e => e.preventDefault());
-  // Maus: Zielen mit der Maus, rechte Taste = Zielfernrohr, linke Taste = Schuss bzw. Bogen spannen
+  // Maus: Zielen mit der Maus, rechte Taste = Zielfernrohr, linke Taste = Schuss
   cv.addEventListener('mousedown', e => {
     ensureAudio(); if (!ssIn()) return; e.preventDefault();
     [ssg.ax, ssg.ay] = ssLocal(e);
-    if (e.button === 2) ssg.mScope = true;
-    else if (e.button === 0) { if (ssg.wp === 'sn') ssShoot(); else ssDrawStart(); }
+    if (e.button === 2) ssg.mScope = true; else if (e.button === 0) ssShoot();
   });
   cv.addEventListener('mousemove', e => { if (ssg.touch) return; [ssg.ax, ssg.ay] = ssLocal(e); ssClamp(); });
-  window.addEventListener('mouseup', e => { if (e.button === 2) ssg.mScope = false; else if (e.button === 0 && ssg.wp === 'bow' && ssg.draw >= 0 && !ssg.touch) ssRelease(); });
+  window.addEventListener('mouseup', e => { if (e.button === 2) ssg.mScope = false; });
   // Finger: auflegen und ziehen zum Zielen (relativ, damit der Finger das Ziel nicht verdeckt), loslassen schießt
   cv.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse') return; ensureAudio(); if (!ssIn() || ssg.touch) return; e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-    const [x, y] = ssLocal(e); ssg.touch = {id:e.pointerId, x, y};
-    if (ssg.wp === 'sn') ssg.tScope = true; else ssDrawStart();
+    const [x, y] = ssLocal(e); ssg.touch = {id:e.pointerId, x, y}; ssg.tScope = true;
   });
   cv.addEventListener('pointermove', e => {
     const tc = ssg.touch; if (e.pointerType === 'mouse' || !tc || tc.id !== e.pointerId) return; e.preventDefault();
@@ -10985,8 +10970,8 @@ function ssEnsure() {
   const up = e => {
     const tc = ssg.touch; if (e.pointerType === 'mouse' || !tc || tc.id !== e.pointerId) return;
     ssg.touch = null;
-    if (e.type === 'pointercancel') { ssg.tScope = false; ssg.draw = -1; return; }
-    if (ssg.wp === 'sn') { ssShoot(); ssg.tScope = false; } else ssRelease();
+    if (e.type !== 'pointercancel') ssShoot();
+    ssg.tScope = false;
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   return cv;
@@ -11001,45 +10986,38 @@ window.addEventListener('blur', () => { ssg.kScope = false; ssg.mScope = false; 
 const ssActions = {
   'ss-cfg': b => { const c = ssNormCfg(D.sscfg || SS_DEF_CFG); c[b.dataset.k] = Number(b.dataset.v); D.sscfg = c; render(); },
   'ss-start': () => ssStart(),
-  'ss-wp': b => ssSetWp(b.dataset.v),
   'ss-end': () => confirmBox('Schießstand beenden?', 'Die Runde endet jetzt. Es zählen die Punkte, die jeder gerade hat.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.ss; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true}); }}]),
   'ss-setup': () => { if (!ctl()) return; if (S.ss && S.ss.status === 'finished' && !S.ss.transferred) ssTransfer(); S.ss = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
 };
 
 /* ----- Ansichten ----- */
-function ssWpHTML(cur) {
-  return `<div class="ss-wp">${Object.entries(SS_WP).map(([k, w]) => `<button class="ss-wpb" type="button" data-act="ss-wp" data-v="${k}" aria-pressed="${cur === k}"><span aria-hidden="true">${w.ic}</span><b>${w.n}</b><small>${w.d}</small></button>`).join('')}</div>`;
-}
 const ssRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird gespielt</summary><ul>
-  <li><b>Ziel:</b> Triff so viele Zielscheiben wie möglich, bevor die Zeit um ist. Alle schießen gleichzeitig auf dieselben Scheiben, jeder auf seinem eigenen Gerät.</li>
-  <li><b>Punkte:</b> Äußerer Ring 1, zweiter Ring 2, dritter Ring 3, die Mitte 4 Punkte.</li>
+  <li><b>Ziel:</b> Triff mit dem Sniper so viele Zielscheiben wie möglich, bevor die Zeit um ist. Alle schießen gleichzeitig auf dieselben Scheiben, jeder auf seinem eigenen Gerät. Treffer der anderen siehst du als farbiges Einschussloch mit Namen.</li>
+  <li><b>Punkte:</b> Äußerer Ring 1, zweiter Ring 2, dritter Ring 3, roter Ring 4 Punkte. Der kleine gelbe Punkt ganz in der Mitte gibt 7 Punkte!</li>
   <li><b>Scheiben:</b> Manche stehen still, andere fahren nach links und rechts, hoch und runter, vor und zurück oder tauchen nur kurz aus dem Boden auf. Weiter hinten sind sie kleiner. Jede Scheibe bleibt nur ein paar Sekunden.</li>
-  <li><b>Sniper am PC:</b> Mit der Maus zielen, rechte Maustaste (oder Shift/Leertaste) halten zum Ranzoomen, Linksklick schießt. Ohne Zielfernrohr streut der Schuss stark.</li>
-  <li><b>Bogen am PC:</b> Linke Maustaste halten zum Spannen, loslassen schießt. Je weiter gespannt, desto schneller und gerader fliegt der Pfeil. Wer zu lange gespannt hält, fängt an zu zittern.</li>
-  <li><b>Handy:</b> Finger irgendwo aufs Bild legen und ziehen zum Zielen. Der Sniper zoomt dabei, der Bogen spannt. Loslassen schießt.</li>
+  <li><b>PC:</b> Mit der Maus zielen, rechte Maustaste (oder Shift/Leertaste) halten zum Ranzoomen, Linksklick schießt. Ohne Zielfernrohr streut der Schuss stark. Nach jedem Schuss wird kurz nachgeladen.</li>
+  <li><b>Handy:</b> Finger irgendwo aufs Bild legen und ziehen zum Zielen, dabei wird automatisch rangezoomt. Loslassen schießt.</li>
+  <li><b>Bots:</b> Schießen mit, je nach Stufe mehr oder weniger genau.</li>
   <li><b>Ende:</b> Wer nach Ablauf der Zeit die meisten Punkte hat, gewinnt. Platz 1 bis 3 bekommen 3, 2 und 1 Punkt im Raum-Highscore.</li></ul></details>`;
 function ssSetupHTML() {
-  const L = lobby(), hostP = L && L.host && playerById(L.host.pid), wp = ssWp();
+  const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
   if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🎯 Schießstand</span><h2>Gleich geht's los</h2>
     <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Spiel gerade ein.` : 'Gerade ist niemand Host.'}</p>
-    ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}
-    <span class="lbl">Deine Waffe</span>${ssWpHTML(wp)}</div>${ssRulesHTML(false)}</section>`;
-  const c = ssNormCfg(D.sscfg || (S.ss && S.ss.cfg) || SS_DEF_CFG), n = roomMembers(L).filter(id => !isBot(id)).length;
+    ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>${ssRulesHTML(false)}</section>`;
+  const c = ssNormCfg(D.sscfg || (S.ss && S.ss.cfg) || SS_DEF_CFG), mem = roomMembers(L), n = mem.filter(id => !isBot(id)).length, nb = mem.length - n;
   const chip = (k, v, label) => `<button class="chip" type="button" data-act="ss-cfg" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${label}</button>`;
   return `<section class="section tsec"><div class="card k-setup">
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🎯 Schießstand</h2>
-    <p class="muted">Zielscheiben auf Zeit: Alle schießen gleichzeitig auf dieselben Scheiben. Je näher an der Mitte, desto mehr Punkte. Manche Scheiben bewegen sich.</p>
+    <p class="muted">Zielscheiben auf Zeit mit dem Sniper: Alle schießen gleichzeitig auf dieselben Scheiben. Je näher an der Mitte, desto mehr Punkte, der gelbe Punkt gibt sogar 7. Manche Scheiben bewegen sich.</p>
     <span class="lbl">Dauer</span><div class="chips">${SS_TIMES.map(([v, l]) => chip('time', v, l)).join('')}</div>
     <span class="lbl">Schwierigkeit</span><div class="chips">${SS_LVLS.map(([v, l]) => chip('lvl', v, l)).join('')}</div>
-    <span class="lbl">Deine Waffe</span>${ssWpHTML(wp)}
-    <p class="muted">Jeder Spieler sucht sich seine Waffe selbst aus, auch noch während des Countdowns.</p>
-    <button class="btn btn-gold btn-big" type="button" data-act="ss-start" ${n ? '' : 'disabled'}>Schießstand starten · ${n} Spieler</button>
-    <p class="muted">Bots spielen hier nicht mit. Du kannst auch allein spielen, Punkte für den Raum-Highscore gibt es ab 2 Spielern.</p>
+    <button class="btn btn-gold btn-big" type="button" data-act="ss-start" ${n ? '' : 'disabled'}>Schießstand starten · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
+    <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie schießen dann mit. Du kannst auch allein spielen, Punkte für den Raum-Highscore gibt es ab 2 Spielern.</p>
   </div>${ssRulesHTML(true)}</section>`;
 }
 function ssSideHTML(M) {
   const me = myPid();
-  return `<ol class="ss-side">${ssRank(M).map(r => { const p = ghost(r.id); return `<li class="${r.id === me ? 'me' : ''}"><b>${r.rank}.</b>${avatar(p, 26)}<span>${esc(p.name)}</span><i title="${SS_WP[r.wp].n}">${SS_WP[r.wp].ic}</i><em>${r.sc}</em></li>`; }).join('')}</ol>`;
+  return `<ol class="ss-side">${ssRank(M).map(r => { const p = ghost(r.id); return `<li class="${r.id === me ? 'me' : ''}" style="--pc:${ssCol(M, r.id)}"><b>${r.rank}.</b>${avatar(p, 26)}<span class="ss-nm">${esc(p.name)}</span><small>${r.h}/${r.s}</small><em>${r.sc}</em></li>`; }).join('')}</ol>`;
 }
 function ssPlayHTML(M) {
   const inG = ssIn(), host = ctl(), L = lobby() || {}, pre = Date.now() < M.startAt;
@@ -11051,9 +11029,8 @@ function ssPlayHTML(M) {
       ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="ss-end">Beenden</button>` : ''}
     </div>
     ${inG && pre && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
-    ${inG && pre ? `<div class="ss-pre"><span class="muted">Noch schnell die Waffe wählen:</span><div class="chips">${Object.entries(SS_WP).map(([k, w]) => `<button class="chip" type="button" data-act="ss-wp" data-v="${k}" aria-pressed="${ssWp() === k}">${w.ic} ${w.n}</button>`).join('')}</div></div>` : ''}
     <div class="ss-wrap">
-      ${inG ? `<div class="ss-stage" id="ss-stage"></div>` : `<div class="card ss-watch"><p class="muted">👀 Du schaust zu. Rechts siehst du live, wer wie viele Punkte hat.</p></div>`}
+      <div class="ss-stage" id="ss-stage"></div>
       ${ssSideHTML(M)}
     </div>
   </section>`;
@@ -11063,10 +11040,9 @@ function ssEndHTML(M) {
   return `<section class="section tsec"><div class="card k-end">
     <span class="eyebrow">🎯 Schießstand</span>
     ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Spiel beendet</h2>'}
-    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && r.sc > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)} <span title="${SS_WP[r.wp].n}">${SS_WP[r.wp].ic}</span></b><span class="k-rest">${r.sc} Punkte · ${r.h}/${r.s} Treffer${r.b ? ` · ${r.b}× Mitte` : ''}</span>${r.rank <= 3 && rows.length >= 2 && r.sc > 0 ? `<span class="g-pts">+${K_PLACE_PTS[r.rank - 1]}</span>` : ''}</li>`).join('')}</ol>
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && r.sc > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.sc} Punkte · ${r.h}/${r.s} Treffer${r.b ? ` · ${r.b}× Gold` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${ssTourPts(M, r, rows)} Turnierpunkte` : ''}</span>${r.rank <= 3 && rows.length >= 2 && r.sc > 0 ? `<span class="g-pts">+${K_PLACE_PTS[r.rank - 1]}</span>` : ''}</li>`).join('')}</ol>
     ${M.transferred && rows.length >= 2 ? `<p class="okline">✓ Platz 1 bis 3 stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="ss-start">Nochmal spielen</button><button class="btn" type="button" data-act="ss-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}
-    <span class="lbl">Deine Waffe für die nächste Runde</span>${ssWpHTML(ssWp())}
   </div>${lobbyHsHTML()}</section>`;
 }
 function viewSs() { const M = S.ss; if (!M) return ssSetupHTML(); return M.status === 'finished' ? ssEndHTML(M) : ssPlayHTML(M); }
@@ -11076,6 +11052,7 @@ function ssMount() {
   const stage = document.getElementById('ss-stage'); if (!stage || !M || M.status !== 'running') return;
   if (ssg.gid !== M.id) ssInit(M);
   const cv = ssEnsure(); if (cv.parentNode !== stage) stage.appendChild(cv);
+  cv.style.cursor = ssIn() ? 'none' : 'default';
   if (!ssg.raf) ssg.raf = requestAnimationFrame(ssLoop);
   if (Date.now() < M.startAt && ssg.preT !== M.id) { ssg.preT = M.id; setTimeout(() => { if (S.tab === 'ss') render(); }, M.startAt - Date.now() + 80); }
 }
