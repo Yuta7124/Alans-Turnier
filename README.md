@@ -322,7 +322,12 @@ In der Spielauswahl unter „👥 Für mehrere Spieler“. Alle schießen mit de
 - **Punkte:** äußerer Ring 1, dann 2, 3, roter Ring 4, der **gelbe Punkt in der Mitte 7**.
 - **Scheiben** stehen still, fahren links/rechts, hoch/runter, vor/zurück oder tauchen kurz aus dem Boden auf, in 9 bis 30 m Entfernung. Je weiter die Runde, desto weiter weg und schneller.
 - **Sniper:** Zielfernrohr zum Ranzoomen (leichtes Wackeln), Kugel trifft sofort, 1,1 s Nachladen, ohne Zielfernrohr große Streuung.
-- **Einstellungen (Host):** Dauer 1 / 1,5 / 2 / 3 Minuten, Schwierigkeit Leicht / Mittel / Schwer.
+- **Einstellungen (Host):** Dauer 1 / 1,5 / 2 / 3 Minuten; Zielscheiben bewegen sich oder stehen still (`cfg.mv`); Schwierigkeit:
+  - **Leicht:** freie Sicht, keine Hindernisse.
+  - **Mittel:** 4 bis 5 Hindernisse (Kisten, Mauern, Heuballen, Fässer), etwa jede dritte Scheibe steht halb dahinter.
+  - **Schwer:** 8 bis 10 Hindernisse, dazu hohe Bretterwände; viele Scheiben stehen dahinter, mit Bewegung verstecken sie sich und schauen nur kurz seitlich raus. Außerdem schneller und weiter weg.
+  - Hindernisse kommen aus demselben Zufallswert, sind also bei allen gleich. Ein Schuss ins Hindernis zählt als „Deckung“ (0 Punkte), auch Bots treffen verdeckte Stellen nicht.
+- **Anzeige:** nur die Punkte (Rangliste und Ergebnis), keine Treffer-Quote.
 - **Steuerung PC:** Maus zielt, rechte Maustaste oder Shift/Leertaste = Zielfernrohr, Linksklick = Schuss. **Handy:** Finger auflegen und ziehen (Zielen relativ, zoomt automatisch), loslassen schießt.
 - **Mitspieler sehen:** Treffer der anderen (auch Bots) erscheinen auf den eigenen Scheiben als farbiges Einschussloch mit Name und Punkten; rechts die Live-Rangliste. Jeder schreibt seinen Stand höchstens alle 1,4 s (`uno.p.<Spieler>`, mit den letzten Treffern `lh` als Liste von `{o, r, u, v}`).
 - **Bots:** Mit „🤖 Bot dazu“ in den Raum holen; der Host lässt sie mitschießen (Leicht/Mittel/Schwer = langsamer/ungenauer bis schnell/genau).

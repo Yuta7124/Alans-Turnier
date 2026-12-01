@@ -439,7 +439,6 @@ body.is-bday .tab[aria-selected="true"]{box-shadow:0 0 0 2px #ff6fb5,0 0 18px rg
 .ss-cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:none;touch-action:none}
 .ss-side{list-style:none;margin:0;padding:8px;display:flex;flex-direction:column;gap:6px;border-radius:14px;background:rgba(255,255,255,.04)}
 .ss-side li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 4px 0 0 var(--pc,transparent)}
-.ss-side li small{color:var(--muted);font-size:11px}
 .ss-side li.me{box-shadow:inset 4px 0 0 var(--pc,transparent),0 0 0 2px #ffcf3f}.ss-side li .ss-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .ss-side li i{font-style:normal}.ss-side li em{font-style:normal;font-weight:900;color:#ffcf3f;min-width:2.5ch;text-align:right}
 @media (max-width:900px){.ss-wrap{grid-template-columns:1fr}.ss-side{flex-direction:row;flex-wrap:wrap}.ss-side li{flex:1 1 140px}}
@@ -10530,7 +10529,8 @@ function dtOnSnap() { if (ctl()) dtHostTick(); }
    Die Szene ist leicht 3D: Weltkoordinaten in Metern (x seitlich, y Höhe, z Entfernung), Kamera fest in 1,6 m Höhe. */
 const SS_TIMES = [[60, '1 Min'], [90, '1,5 Min'], [120, '2 Min'], [180, '3 Min']];
 const SS_LVLS = [[1, '🙂 Leicht'], [2, '😎 Mittel'], [3, '🔥 Schwer']];
-const SS_DEF_CFG = {time:90, lvl:2};
+const SS_LVL_TXT = {1:'Freie Sicht auf alle Scheiben.', 2:'Ein paar Hindernisse: Manche Scheiben stehen halb hinter Kisten, Mauern oder Heuballen.', 3:'Viele Hindernisse, Scheiben verstecken sich dahinter und schauen nur kurz raus. Schneller und weiter weg.'};
+const SS_DEF_CFG = {time:90, lvl:2, mv:true};
 const SS_R = .7, SS_CAM = 1.6, SS_BACK = 34, SS_RELOAD = 1100;
 const SS_SYNC = 1400; // höchstens so oft (ms) schreibt ein Gerät seinen Stand, damit das Raum-Dokument nicht überlastet
 const SS_RING = ['', '#f4efe6', '#2b2b33', '#2a7de1', '#e8322f'];
@@ -10541,7 +10541,7 @@ const SS_OCOL = ['#39d6f2', '#ff7fc3', '#4ff08f', '#ff9f43', '#c493ff', '#ffcf3f
 const SS_BOT = {e:{gap:[2300, 3400], sd:.55}, m:{gap:[1600, 2500], sd:.36}, h:{gap:[1200, 1700], sd:.2}};
 /* Turnierpunkte: je 5 Schießstand-Punkte 1 Punkt, Platz 1 (ab 2 Spielern) 3 extra */
 function ssTourPts(M, r, rows) { return Math.round(r.sc / 5) + (r.rank === 1 && r.sc > 0 && rows.length >= 2 ? 3 : 0); }
-function ssNormCfg(c) { c = c && typeof c === 'object' ? c : {}; return {time:SS_TIMES.some(t => t[0] === Number(c.time)) ? Number(c.time) : 90, lvl:[1, 2, 3].includes(Number(c.lvl)) ? Number(c.lvl) : 2}; }
+function ssNormCfg(c) { c = c && typeof c === 'object' ? c : {}; return {time:SS_TIMES.some(t => t[0] === Number(c.time)) ? Number(c.time) : 90, lvl:[1, 2, 3].includes(Number(c.lvl)) ? Number(c.lvl) : 2, mv:c.mv !== false}; }
 function ssNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'ss' || !['running', 'finished'].includes(x.status)) return null;
   const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
@@ -10575,10 +10575,10 @@ function ssStart() {
   roomWrite({uno:M}); render();
 }
 /* Bots schießt der Host: dieselben Scheiben wie alle, Trefferbild je nach Stufe */
-const ssb = {gid:'', plan:[], st:{}, hit:{}, at:0};
+const ssb = {gid:'', plan:[], obs:[], st:{}, hit:{}, at:0};
 function ssBotTick(M, L) {
   const bots = M.players.filter(id => isBot(id) && L.members[id]); if (!bots.length) return;
-  if (ssb.gid !== M.id) { ssb.gid = M.id; ssb.plan = ssg.gid === M.id ? ssg.plan : ssPlan(M); ssb.st = {}; ssb.hit = {}; }
+  if (ssb.gid !== M.id) { ssb.gid = M.id; ssb.obs = ssg.gid === M.id ? ssg.obs : ssObs(M); ssb.plan = ssg.gid === M.id ? ssg.plan : ssPlan(M, ssb.obs); ssb.st = {}; ssb.hit = {}; }
   const t = ssT(M), now = Date.now(), patch = {};
   for (const id of bots) {
     const lv = SS_BOT[(botById(id) || {}).lvl] || SS_BOT.m, q = M.p[id] || {sc:0, h:0, s:0, b:0, lh:[]};
@@ -10587,14 +10587,15 @@ function ssBotTick(M, L) {
     if (t >= M.cfg.time) { if (!st.fin) { st.fin = true; st.dirty = true; } }
     else if (t >= st.next) {
       st.next = t + (lv.gap[0] + Math.random() * (lv.gap[1] - lv.gap[0])) / 1000;
-      const live = ssb.plan.filter(o => t > o.t0 + .35 && t < o.t0 + o.life - .2 && !hit.has(o.id) && ssPos(o, t).face > .6);
+      const live = ssb.plan.filter(o => { if (!(t > o.t0 + .35 && t < o.t0 + o.life - .2 && !hit.has(o.id))) return false; const p = ssPos(o, t); return p.face > .6 && !ssBlockedAt(ssb.obs, p.x, p.y, p.z); });
       if (live.length) {
         const o = live[Math.floor(Math.random() * live.length)];
         // weiter weg und beweglich = schwerer
         const sd = lv.sd * (1 + (o.z - 9) / 30 + (o.m === 'st' ? 0 : .35)), a = Math.random() * 6.283;
         const d = Math.abs(sd * Math.sqrt(-2 * Math.log(Math.random() || 1e-9)) * Math.cos(Math.random() * 6.283));
         st.s++;
-        if (d <= 1) { const ring = ssRingOf(d); hit.add(o.id); st.sc += ring; st.h++; if (ring === 7) st.b++; st.lh = [...st.lh, [o.id, ring, +(Math.cos(a) * d).toFixed(2), +(Math.sin(a) * d).toFixed(2)]].slice(-6); }
+        const pp = ssPos(o, t), blocked = ssBlockedAt(ssb.obs, pp.x + Math.cos(a) * d * SS_R, pp.y - Math.sin(a) * d * SS_R, pp.z);
+        if (d <= 1 && !blocked) { const ring = ssRingOf(d); hit.add(o.id); st.sc += ring; st.h++; if (ring === 7) st.b++; st.lh = [...st.lh, [o.id, ring, +(Math.cos(a) * d).toFixed(2), +(Math.sin(a) * d).toFixed(2)]].slice(-6); }
         st.dirty = true;
       }
     }
@@ -10621,10 +10622,45 @@ function ssTransfer() {
   lobbyAward({'uno.transferred':true}, entries);
 }
 
+/* ----- Hindernisse (für alle gleich): Kisten, Mauern, Heuballen, Fässer, Bretterwände -----
+   {k, x, z, w, h, d}: Vorderseite bei z, x = Mitte, w Breite, h Höhe, d Tiefe (Meter). Mittel: ein paar, Schwer: viele. */
+const SS_OBS_T = {crate:{w:1.1, h:1.1, d:1.1}, wall:{w:2.6, h:1.3, d:.45}, hay:{w:2, h:1, d:1.2}, barrel:{w:.85, h:1.25, d:.85}, board:{w:1.7, h:2.3, d:.2}};
+function ssObs(M) {
+  const lv = M.cfg.lvl; if (lv < 2) return [];
+  const R = rngFrom(((M.seed || 1) ^ 0x5bd1e995) >>> 0), out = [], n = lv === 2 ? 4 + Math.floor(R() * 2) : 8 + Math.floor(R() * 3);
+  const kinds = lv === 2 ? ['crate', 'wall', 'hay', 'barrel'] : ['crate', 'wall', 'hay', 'barrel', 'board', 'board'];
+  for (let i = 0, g = 0; out.length < n && g < 200; g++) {
+    const k = kinds[Math.floor(R() * kinds.length)], T = SS_OBS_T[k];
+    const o = {k, x:-6.5 + R() * 13, z:6.5 + R() * (lv === 2 ? 15 : 19), w:T.w * (.9 + R() * .25), h:T.h * (.9 + R() * .2), d:T.d};
+    if (out.some(q => Math.abs(q.x - o.x) < (q.w + o.w) / 2 + .6 && Math.abs(q.z - o.z) < 3)) continue;
+    out.push(o);
+  }
+  return out;
+}
+/* Liegt der Punkt (wx, wy) auf der Scheibe in Tiefe z hinter einem Hindernis? Strahl von der Kamera aus. */
+function ssBlockedAt(obs, wx, wy, z) {
+  for (const o of obs) {
+    if (o.z >= z) continue;
+    const k = o.z / z, x = wx * k, y = SS_CAM + (wy - SS_CAM) * k;
+    if (y >= 0 && y <= o.h && Math.abs(x - o.x) <= o.w / 2) return o;
+  }
+  return null;
+}
+/* Welches Hindernis trifft ein Schuss auf den Bildschirmpunkt (sx, sy) vor der Tiefe zMax? (das vorderste) */
+function ssObsHit(sx, sy, zMax) {
+  let best = null;
+  for (const o of ssg.obs) {
+    if (o.z >= zMax) continue;
+    const x = (sx - ssg.cx) / ssg.f * o.z, y = SS_CAM + (ssg.hy - sy) / ssg.f * o.z;
+    if (y >= 0 && y <= o.h && Math.abs(x - o.x) <= o.w / 2 && (!best || o.z < best.z)) best = o;
+  }
+  return best;
+}
+
 /* ----- Ablauf der Scheiben (für alle gleich) -----
    m: st = steht, lr = links/rechts, ud = hoch/runter, zz = vor/zurück, pop = taucht kurz aus dem Boden auf */
-function ssPlan(M) {
-  const R = rngFrom(M.seed || 1), T = M.cfg.time, lv = M.cfg.lvl, out = [];
+function ssPlan(M, obs = ssObs(M)) {
+  const R = rngFrom(M.seed || 1), T = M.cfg.time, lv = M.cfg.lvl, mv = M.cfg.mv, out = [];
   const lanes = [-6, -4, -2, 0, 2, 4, 6], zs = [9, 12, 15, 19, 23, 28], kinds = ['st', 'lr', 'ud', 'zz', 'pop'];
   let t = .5, id = 0, guard = 0;
   while (t < T - .8 && guard++ < 2000) {
@@ -10634,14 +10670,29 @@ function ssPlan(M) {
     if (!free.length) { t += .25; continue; }
     const lane = free[Math.floor(R() * free.length)];
     const zi = Math.min(zs.length - 1, Math.floor(R() * (2 + lv + pr * 2.5)));
-    const z = zs[zi] + (R() - .5) * 2;
+    let z = zs[zi] + (R() - .5) * 2, x = lanes[lane] + (R() - .5) * .8, y = 1.15 + R() * 1.1;
     const wts = [Math.max(.3, 2.6 - lv * .6 - pr), 1 + lv * .4 + pr, .9 + lv * .3 + pr, .6 + lv * .3 + pr, .7 + pr];
     let k = R() * wts.reduce((a, b) => a + b, 0), m = 'st';
     for (let i = 0; i < kinds.length; i++) { k -= wts[i]; if (k <= 0) { m = kinds[i]; break; } }
-    const life = Math.max(1.7, (5.4 - lv * .75 - pr * 1.2) * (.8 + R() * .4)) * (m === 'pop' ? .75 : 1);
+    if (!mv) m = 'st';
+    let a = m === 'lr' ? 1.4 + R() * 2.2 : m === 'ud' ? .45 + R() * .45 : m === 'zz' ? 3 + R() * 3 : 0, side = 0;
+    // Hinter ein Hindernis stellen: Mittel manchmal (halb verdeckt), Schwer oft (und mit Bewegung: versteckt, schaut nur kurz raus)
+    if (obs.length && R() < (lv === 2 ? .35 : .6)) {
+      const o = obs[Math.floor(R() * obs.length)];
+      z = o.z + o.d + 1.2 + R() * 2.5; side = R() < .5 ? -1 : 1;
+      if (mv && lv === 3 && R() < .65) { m = 'pk'; x = o.x; y = Math.min(y, Math.max(.95, o.h - .2)); a = o.w / 2 + SS_R + .15; }
+      else { m = 'st'; x = o.x + side * (o.w / 2) * (lv === 2 ? .9 : .55) * (.6 + R() * .6); y = Math.max(1.05, Math.min(y, o.h + (lv === 2 ? .35 : .05))); }
+    }
+    // nicht in einem Hindernis stehen oder durchfahren
+    for (const o of obs) {
+      const xr = m === 'lr' ? a : 0;
+      if (z > o.z - .6 && z < o.z + o.d + .8 && Math.abs(x - o.x) < o.w / 2 + SS_R + xr) { if (m === 'zz' || m === 'lr') m = 'st'; z = o.z + o.d + 1.2; }
+      if (m === 'zz' && Math.abs(x - o.x) < o.w / 2 + SS_R) m = 'st';
+    }
+    if (m === 'st' || m === 'pk' || m === 'pop') { if (m !== 'pk') a = 0; }
+    const life = Math.max(1.7, (5.4 - lv * .75 - pr * 1.2) * (.8 + R() * .4)) * (m === 'pop' ? .75 : m === 'pk' ? 1.25 : 1);
     const sp = (.8 + R() * .9) * (.65 + lv * .25 + pr * .5);
-    const a = m === 'lr' ? 1.4 + R() * 2.2 : m === 'ud' ? .45 + R() * .45 : m === 'zz' ? 3 + R() * 3 : 0;
-    out.push({id:id++, t0:t, life, lane, x:lanes[lane] + (R() - .5) * .8, y:1.15 + R() * 1.1, z, m, a, sp, ph:R() * 6.283});
+    out.push({id:id++, t0:t, life, lane, x, y, z, m, a, sp, ph:R() * 6.283, side});
     t += life / (2 + lv * .9 + pr * 2) * (.75 + R() * .5);
   }
   return out;
@@ -10650,6 +10701,7 @@ function ssPos(o, t) {
   const u = t - o.t0, s = Math.sin(o.sp * u + o.ph), left = o.t0 + o.life - t;
   let x = o.x, y = o.y, z = o.z;
   if (o.m === 'lr') x += o.a * s; else if (o.m === 'ud') y = Math.max(.95, y + o.a * s); else if (o.m === 'zz') z = Math.max(8, z + o.a * s);
+  else if (o.m === 'pk') x += (o.side || 1) * o.a * Math.max(0, Math.min(1, 1.6 * Math.sin(o.sp * .8 * u + o.ph)));
   let face = Math.max(0, Math.min(1, u / .28, left / .28));
   if (o.m === 'pop') { const e = Math.max(0, Math.min(1, u / .32, left / .32)); y -= (1 - e * (2 - e)) * (y + SS_R + .15); face = 1; }
   return {x, y, z, face};
@@ -10657,11 +10709,12 @@ function ssPos(o, t) {
 function ssRingOf(d) { return d <= SS_GOLD ? 7 : d <= .25 ? 4 : d <= .5 ? 3 : d <= .75 ? 2 : 1; }
 
 /* ----- Eigenes Spiel (nur auf diesem Gerät) ----- */
-const ssg = {gid:'', plan:[], hit:new Map(), marks:[], fx:[], seen:new Set(), sc:0, h:0, s:0, b:0, fin:false, lh:[], last:-1e9, zp:0, kick:0,
+const ssg = {gid:'', plan:[], obs:[], hit:new Map(), marks:[], fx:[], seen:new Set(), sc:0, h:0, s:0, b:0, fin:false, lh:[], last:-1e9, zp:0, kick:0,
   ax:0, ay:0, aimSet:false, mScope:false, kScope:false, tScope:false, touch:null, cv:null, ctx:null, raf:0, W:0, H:0, dpr:1, f:1, hy:0, cx:0, syncAt:0, syncDue:false, lastF:0, endSnd:'', preT:'', curT:0};
 function ssInit(M) {
   const q = M.p[myPid()];
-  Object.assign(ssg, {gid:M.id, plan:ssPlan(M), hit:new Map(), marks:[], fx:[], seen:new Set(), sc:q ? q.sc : 0, h:q ? q.h : 0, s:q ? q.s : 0, b:q ? q.b : 0,
+  const obs = ssObs(M);
+  Object.assign(ssg, {gid:M.id, obs, plan:ssPlan(M, obs), hit:new Map(), marks:[], fx:[], seen:new Set(), sc:q ? q.sc : 0, h:q ? q.h : 0, s:q ? q.s : 0, b:q ? q.b : 0,
     fin:q ? q.fin : false, lh:q ? q.lh.slice() : [], last:-1e9, zp:0, kick:0, aimSet:false, touch:null, syncDue:false});
   // Treffer der anderen, die schon da sind, nicht nochmal als neu zeigen
   for (const [id, r] of Object.entries(M.p)) if (id !== myPid()) for (const a of r.lh) ssg.seen.add(id + ':' + a[0]);
@@ -10750,7 +10803,15 @@ function ssShoot() {
   const x = ex + Math.cos(a) * r, y = ey + Math.sin(a) * r;
   ssSnd('shot');
   const hit = ssHitScreen(t, x, y);
-  if (hit) ssScore(hit, t, x, y); else ssMiss(x, y);
+  const ob = ssObsHit(x, y, hit ? hit.z : 1e9);
+  if (ob) ssCover(x, y); else if (hit) ssScore(hit, t, x, y); else ssMiss(x, y);
+}
+function ssCover(sx, sy) {
+  const now = performance.now();
+  ssg.fx.push({k:'puff', x:sx, y:sy, t0:now, wood:true});
+  ssg.fx.push({k:'txt', x:sx, y:sy - 10, txt:'Deckung', c:'#d9b38a', t0:now});
+  if (actx && !muted) { kNoise(.07, 1800, 600, .1, 0, 1.5); tone(180, .06, 'square', .03, 0); }
+  ssSync();
 }
 
 /* ----- Zeichnen ----- */
@@ -10831,10 +10892,32 @@ function ssTarget(c, o, t) {
   if (p.face < 1) { c.fillStyle = `rgba(0,0,0,${(1 - p.face) * .45})`; c.fillRect(-r * 1.15, -r * 1.15, r * 2.3, r * 2.3); }
   c.restore();
 }
+const SS_OBS_COL = {crate:['#a87442', '#7a5230', '#c48d58'], wall:['#8d8aa3', '#6a6780', '#a9a6bd'], hay:['#d8b450', '#a8892f', '#ead07a'], barrel:['#3f6fa8', '#2c4f7a', '#5b8bc4'], board:['#7a5536', '#573b25', '#94684a']};
+function ssObsDraw(c, o) {
+  const [f, sd, tp] = SS_OBS_COL[o.k] || SS_OBS_COL.crate, x0 = o.x - o.w / 2, x1 = o.x + o.w / 2, z0 = o.z, z1 = o.z + o.d;
+  // Seite (die zur Mitte zeigt) und Oberseite (liegt sie unter Augenhöhe)
+  if (x1 < 0) { ssPoly(c, [ssP(x1, 0, z0), ssP(x1, o.h, z0), ssP(x1, o.h, z1), ssP(x1, 0, z1)]); c.fillStyle = sd; c.fill(); }
+  if (x0 > 0) { ssPoly(c, [ssP(x0, 0, z0), ssP(x0, o.h, z0), ssP(x0, o.h, z1), ssP(x0, 0, z1)]); c.fillStyle = sd; c.fill(); }
+  if (o.h < SS_CAM) { ssPoly(c, [ssP(x0, o.h, z0), ssP(x1, o.h, z0), ssP(x1, o.h, z1), ssP(x0, o.h, z1)]); c.fillStyle = tp; c.fill(); }
+  const a = ssP(x0, o.h, z0), b = ssP(x1, 0, z0), w = b.x - a.x, h = b.y - a.y, s = a.s;
+  c.fillStyle = f; c.fillRect(a.x, a.y, w, h);
+  c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = Math.max(1, .03 * s);
+  c.beginPath();
+  if (o.k === 'crate') { c.rect(a.x + .06 * s, a.y + .06 * s, w - .12 * s, h - .12 * s); c.moveTo(a.x + .06 * s, a.y + .06 * s); c.lineTo(b.x - .06 * s, b.y - .06 * s); c.moveTo(b.x - .06 * s, a.y + .06 * s); c.lineTo(a.x + .06 * s, b.y - .06 * s); }
+  else if (o.k === 'wall') { for (let r = 1; r < 4; r++) { const y = a.y + h * r / 4; c.moveTo(a.x, y); c.lineTo(b.x, y); } for (let i = 0; i < 6; i++) for (let r = 0; r < 4; r++) { const x = a.x + w * ((i + (r % 2) * .5) / 6); c.moveTo(x, a.y + h * r / 4); c.lineTo(x, a.y + h * (r + 1) / 4); } }
+  else if (o.k === 'hay') { for (let i = 1; i < 8; i++) { const y = a.y + h * i / 8; c.moveTo(a.x, y); c.lineTo(b.x, y + (i % 2 ? 1 : -1)); } c.moveTo(a.x + w * .3, a.y); c.lineTo(a.x + w * .3, b.y); c.moveTo(a.x + w * .7, a.y); c.lineTo(a.x + w * .7, b.y); }
+  else if (o.k === 'barrel') { c.moveTo(a.x, a.y + h * .2); c.lineTo(b.x, a.y + h * .2); c.moveTo(a.x, a.y + h * .8); c.lineTo(b.x, a.y + h * .8); }
+  else { for (let i = 1; i < 6; i++) { const x = a.x + w * i / 6; c.moveTo(x, a.y); c.lineTo(x, b.y); } }
+  c.stroke();
+  if (o.k === 'barrel') { c.fillStyle = '#ff4f6d'; c.fillRect(a.x, a.y + h * .45, w, h * .1); }
+  c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(a.x, a.y, w, Math.max(1, .04 * s));
+}
 function ssScene(c, t, now) {
   ssBg(c);
-  const live = ssg.plan.filter(o => t >= o.t0 - .1 && (t <= o.t0 + o.life || ssg.hit.has(o.id) && t - ssg.hit.get(o.id) < .4)).map(o => ({o, z:ssPos(o, Math.min(t, o.t0 + o.life)).z})).sort((a, b) => b.z - a.z);
-  for (const {o} of live) ssTarget(c, o, t);
+  const live = ssg.plan.filter(o => t >= o.t0 - .1 && (t <= o.t0 + o.life || ssg.hit.has(o.id) && t - ssg.hit.get(o.id) < .4)).map(o => ({o, z:ssPos(o, Math.min(t, o.t0 + o.life)).z}));
+  for (const ob of ssg.obs) live.push({ob, z:ob.z});
+  live.sort((a, b) => b.z - a.z);
+  for (const it of live) if (it.ob) ssObsDraw(c, it.ob); else ssTarget(c, it.o, t);
   ssFg(c);
   // Effekte
   c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -10848,7 +10931,7 @@ function ssScene(c, t, now) {
       c.fillStyle = '#fff'; c.fillText(f.txt, f.x, y);
     }
     else if (f.k === 'ring') { c.globalAlpha = 1 - k; c.strokeStyle = f.c; c.lineWidth = f.small ? 2 : 3; c.beginPath(); c.arc(f.x, f.y, (f.small ? 3 : 6) + k * (f.small ? 14 : 26), 0, 6.283); c.stroke(); }
-    else { c.globalAlpha = (1 - k) * .7; c.fillStyle = '#d9c7a3'; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(f.x + Math.cos(i * 1.3) * k * 12, f.y - k * 10 + Math.sin(i * 2.1) * k * 6, 2 + k * 4, 0, 6.283); c.fill(); } }
+    else { c.globalAlpha = (1 - k) * .7; c.fillStyle = f.wood ? '#a8794a' : '#d9c7a3'; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(f.x + Math.cos(i * 1.3) * k * 12, f.y - k * 10 + Math.sin(i * 2.1) * k * 6, 2 + k * 4, 0, 6.283); c.fill(); } }
     c.globalAlpha = 1;
   }
 }
@@ -10872,7 +10955,6 @@ function ssHud(c, M, t) {
   const sec = Math.ceil(left); c.fillText(`⏱ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`, 18, 10 + fs);
   c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(10, 10 + fs * 2, fs * 6, 4); c.fillStyle = '#ffcf3f'; c.fillRect(10, 10 + fs * 2, fs * 6 * left / T, 4);
   c.textAlign = 'right'; c.fillStyle = '#ffcf3f'; c.fillText(`${ssg.sc} Pkt`, W - 18, 10 + fs);
-  if (ssIn()) { c.textAlign = 'center'; c.font = `700 ${fs * .7}px ${cssFont('body')}`; c.fillStyle = 'rgba(255,255,255,.75)'; c.fillText(`🎯 ${ssg.h}/${ssg.s} Treffer${ssg.b ? ` · ${ssg.b}× Gold` : ''}`, W / 2, 10 + fs * .6); }
   const big = (txt, sub) => { c.fillStyle = 'rgba(10,6,30,.55)'; c.fillRect(0, H * .32, W, H * .3); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .16}px ${fd}`; c.fillText(txt, W / 2, H * .45); if (sub) { c.font = `700 ${fs}px ${cssFont('body')}`; c.fillStyle = 'rgba(255,255,255,.85)'; c.fillText(sub, W / 2, H * .56); } };
   if (roomPaused()) big('⏸', 'Pause');
   else if (t < 0) big(String(Math.ceil(-t)), ssIn() ? (isTouch() ? 'Finger auflegen und ziehen zum Zielen, loslassen schießt' : 'Rechte Maustaste oder Shift: Zielfernrohr · Linksklick: Schuss') : '👀 Du schaust zu');
@@ -10984,7 +11066,7 @@ document.addEventListener('keyup', e => { if (e.code === 'Space' || e.key === 'S
 window.addEventListener('blur', () => { ssg.kScope = false; ssg.mScope = false; ssg.tScope = false; });
 
 const ssActions = {
-  'ss-cfg': b => { const c = ssNormCfg(D.sscfg || SS_DEF_CFG); c[b.dataset.k] = Number(b.dataset.v); D.sscfg = c; render(); },
+  'ss-cfg': b => { const c = ssNormCfg(D.sscfg || (S.ss && S.ss.cfg) || SS_DEF_CFG), k = b.dataset.k; c[k] = k === 'mv' ? b.dataset.v === '1' : Number(b.dataset.v); D.sscfg = c; render(); },
   'ss-start': () => ssStart(),
   'ss-end': () => confirmBox('Schießstand beenden?', 'Die Runde endet jetzt. Es zählen die Punkte, die jeder gerade hat.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.ss; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true}); }}]),
   'ss-setup': () => { if (!ctl()) return; if (S.ss && S.ss.status === 'finished' && !S.ss.transferred) ssTransfer(); S.ss = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
@@ -10994,7 +11076,8 @@ const ssActions = {
 const ssRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird gespielt</summary><ul>
   <li><b>Ziel:</b> Triff mit dem Sniper so viele Zielscheiben wie möglich, bevor die Zeit um ist. Alle schießen gleichzeitig auf dieselben Scheiben, jeder auf seinem eigenen Gerät. Treffer der anderen siehst du als farbiges Einschussloch mit Namen.</li>
   <li><b>Punkte:</b> Äußerer Ring 1, zweiter Ring 2, dritter Ring 3, roter Ring 4 Punkte. Der kleine gelbe Punkt ganz in der Mitte gibt 7 Punkte!</li>
-  <li><b>Scheiben:</b> Manche stehen still, andere fahren nach links und rechts, hoch und runter, vor und zurück oder tauchen nur kurz aus dem Boden auf. Weiter hinten sind sie kleiner. Jede Scheibe bleibt nur ein paar Sekunden.</li>
+  <li><b>Scheiben:</b> Je nach Einstellung stehen sie still oder fahren nach links und rechts, hoch und runter, vor und zurück und tauchen kurz aus dem Boden auf. Weiter hinten sind sie kleiner. Jede Scheibe bleibt nur ein paar Sekunden und fällt um, sobald du sie getroffen hast.</li>
+  <li><b>Schwierigkeit:</b> Leicht = freie Sicht. Mittel = ein paar Hindernisse, manche Scheiben stehen halb dahinter. Schwer = viele Hindernisse, Scheiben verstecken sich und schauen nur kurz raus. Wer ins Hindernis schießt, trifft nur die Deckung.</li>
   <li><b>PC:</b> Mit der Maus zielen, rechte Maustaste (oder Shift/Leertaste) halten zum Ranzoomen, Linksklick schießt. Ohne Zielfernrohr streut der Schuss stark. Nach jedem Schuss wird kurz nachgeladen.</li>
   <li><b>Handy:</b> Finger irgendwo aufs Bild legen und ziehen zum Zielen, dabei wird automatisch rangezoomt. Loslassen schießt.</li>
   <li><b>Bots:</b> Schießen mit, je nach Stufe mehr oder weniger genau.</li>
@@ -11005,19 +11088,21 @@ function ssSetupHTML() {
     <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Spiel gerade ein.` : 'Gerade ist niemand Host.'}</p>
     ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>${ssRulesHTML(false)}</section>`;
   const c = ssNormCfg(D.sscfg || (S.ss && S.ss.cfg) || SS_DEF_CFG), mem = roomMembers(L), n = mem.filter(id => !isBot(id)).length, nb = mem.length - n;
-  const chip = (k, v, label) => `<button class="chip" type="button" data-act="ss-cfg" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${label}</button>`;
+  const chip = (k, v, label) => `<button class="chip" type="button" data-act="ss-cfg" data-k="${k}" data-v="${v}" aria-pressed="${String(k === 'mv' ? +c.mv : c[k]) === String(v)}">${label}</button>`;
   return `<section class="section tsec"><div class="card k-setup">
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🎯 Schießstand</h2>
     <p class="muted">Zielscheiben auf Zeit mit dem Sniper: Alle schießen gleichzeitig auf dieselben Scheiben. Je näher an der Mitte, desto mehr Punkte, der gelbe Punkt gibt sogar 7. Manche Scheiben bewegen sich.</p>
     <span class="lbl">Dauer</span><div class="chips">${SS_TIMES.map(([v, l]) => chip('time', v, l)).join('')}</div>
     <span class="lbl">Schwierigkeit</span><div class="chips">${SS_LVLS.map(([v, l]) => chip('lvl', v, l)).join('')}</div>
+    <p class="muted ss-lvltxt">${SS_LVL_TXT[c.lvl]}</p>
+    <span class="lbl">Zielscheiben</span><div class="chips">${chip('mv', 1, '↔️ Bewegen sich')}${chip('mv', 0, '🧍 Stehen still')}</div>
     <button class="btn btn-gold btn-big" type="button" data-act="ss-start" ${n ? '' : 'disabled'}>Schießstand starten · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
     <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie schießen dann mit. Du kannst auch allein spielen, Punkte für den Raum-Highscore gibt es ab 2 Spielern.</p>
   </div>${ssRulesHTML(true)}</section>`;
 }
 function ssSideHTML(M) {
   const me = myPid();
-  return `<ol class="ss-side">${ssRank(M).map(r => { const p = ghost(r.id); return `<li class="${r.id === me ? 'me' : ''}" style="--pc:${ssCol(M, r.id)}"><b>${r.rank}.</b>${avatar(p, 26)}<span class="ss-nm">${esc(p.name)}</span><small>${r.h}/${r.s}</small><em>${r.sc}</em></li>`; }).join('')}</ol>`;
+  return `<ol class="ss-side">${ssRank(M).map(r => { const p = ghost(r.id); return `<li class="${r.id === me ? 'me' : ''}" style="--pc:${ssCol(M, r.id)}"><b>${r.rank}.</b>${avatar(p, 26)}<span class="ss-nm">${esc(p.name)}</span><em>${r.sc}</em></li>`; }).join('')}</ol>`;
 }
 function ssPlayHTML(M) {
   const inG = ssIn(), host = ctl(), L = lobby() || {}, pre = Date.now() < M.startAt;
@@ -11025,7 +11110,7 @@ function ssPlayHTML(M) {
   return `<section class="section tsec ssec">
     <div class="k-top">
       <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
-      <div class="k-head"><b>🎯 Schießstand</b><small>${esc(L.name || '')} · ${lvl} · ${tm}</small></div>
+      <div class="k-head"><b>🎯 Schießstand</b><small>${esc(L.name || '')} · ${lvl} · ${tm} · ${M.cfg.mv ? 'bewegliche Scheiben' : 'stehende Scheiben'}</small></div>
       ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="ss-end">Beenden</button>` : ''}
     </div>
     ${inG && pre && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
@@ -11040,7 +11125,7 @@ function ssEndHTML(M) {
   return `<section class="section tsec"><div class="card k-end">
     <span class="eyebrow">🎯 Schießstand</span>
     ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Spiel beendet</h2>'}
-    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && r.sc > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.sc} Punkte · ${r.h}/${r.s} Treffer${r.b ? ` · ${r.b}× Gold` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${ssTourPts(M, r, rows)} Turnierpunkte` : ''}</span>${r.rank <= 3 && rows.length >= 2 && r.sc > 0 ? `<span class="g-pts">+${K_PLACE_PTS[r.rank - 1]}</span>` : ''}</li>`).join('')}</ol>
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && r.sc > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.sc} Punkte${r.b ? ` · ${r.b}× Gold` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${ssTourPts(M, r, rows)} Turnierpunkte` : ''}</span>${r.rank <= 3 && rows.length >= 2 && r.sc > 0 ? `<span class="g-pts">+${K_PLACE_PTS[r.rank - 1]}</span>` : ''}</li>`).join('')}</ol>
     ${M.transferred && rows.length >= 2 ? `<p class="okline">✓ Platz 1 bis 3 stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="ss-start">Nochmal spielen</button><button class="btn" type="button" data-act="ss-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
