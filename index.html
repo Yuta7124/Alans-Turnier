@@ -10644,7 +10644,7 @@ function ssObs(M) {
   const kinds = lv === 2 ? ['crate', 'wall', 'hay', 'barrel'] : ['crate', 'wall', 'hay', 'barrel', 'board', 'board'];
   for (let i = 0, g = 0; out.length < n && g < 200; g++) {
     const k = kinds[Math.floor(R() * kinds.length)], T = SS_OBS_T[k];
-    const o = {k, x:-6.5 + R() * 13, z:6.5 + R() * (lv === 2 ? 15 : 19), w:T.w * (.9 + R() * .25), h:T.h * (.9 + R() * .2), d:T.d};
+    const o = {k, x:-5.5 + R() * 11, z:6.5 + R() * (lv === 2 ? 15 : 19), w:T.w * (.9 + R() * .25), h:T.h * (.9 + R() * .2), d:T.d};
     if (out.some(q => Math.abs(q.x - o.x) < (q.w + o.w) / 2 + .6 && Math.abs(q.z - o.z) < 3)) continue;
     out.push(o);
   }
@@ -10693,7 +10693,7 @@ function ssPlan(M, obs = ssObs(M)) {
     if (obs.length && R() < (lv === 2 ? .35 : .6)) {
       const o = obs[Math.floor(R() * obs.length)];
       z = o.z + o.d + 1.2 + R() * 2.5; side = R() < .5 ? -1 : 1;
-      if (mv && lv === 3 && R() < .65) { m = 'pk'; x = o.x; y = Math.min(y, Math.max(.95, o.h - .2)); a = o.w / 2 + SS_R + .15; }
+      if (mv && lv === 3 && R() < .65) { m = 'pk'; x = o.x; side = o.x > 0 ? -1 : 1; y = Math.min(y, Math.max(.95, o.h - .2)); a = o.w / 2 + SS_R + .15; }
       else { m = 'st'; x = o.x + side * (o.w / 2) * (lv === 2 ? .9 : .55) * (.6 + R() * .6); y = Math.max(1.05, Math.min(y, o.h + (lv === 2 ? .35 : .05))); }
     }
     // nicht in einem Hindernis stehen oder durchfahren
@@ -10703,6 +10703,9 @@ function ssPlan(M, obs = ssObs(M)) {
       if (m === 'zz' && Math.abs(x - o.x) < o.w / 2 + SS_R) m = 'st';
     }
     if (m === 'st' || m === 'pk' || m === 'pop') { if (m !== 'pk') a = 0; }
+    // alles bleibt innerhalb von ±6,5 m, damit keine Scheibe aus dem Bild ragt (ssResize passt die Brennweite darauf an)
+    if (m === 'lr') { a = Math.min(a, Math.max(0, 6.5 - Math.abs(x))); if (a < .6) m = 'st'; }
+    if (m !== 'pk') x = Math.max(-6.5, Math.min(6.5, x));
     const life = Math.max(1.7, (5.4 - lv * .75 - pr * 1.2) * (.8 + R() * .4)) * (m === 'pop' ? .75 : m === 'pk' ? 1.25 : 1);
     const sp = (.8 + R() * .9) * (.65 + lv * .25 + pr * .5);
     out.push({id:id++, t0:t, life, lane, x, y, z, m, a, sp, ph:R() * 6.283, side});
@@ -11010,7 +11013,7 @@ function ssResize() {
   if (w === ssg.W && h === ssg.H && dpr === ssg.dpr) return;
   if (ssg.W) { ssg.ax *= w / ssg.W; ssg.ay *= h / ssg.H; }
   ssg.W = w; ssg.H = h; ssg.dpr = dpr; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-  ssg.f = Math.min(w * .66, h * 1.05); ssg.hy = h * .42; ssg.cx = w / 2;
+  ssg.f = Math.min(w * .66, h * 1.05, (w / 2 - 6) * 8 / 7.4); ssg.hy = h * .42; ssg.cx = w / 2;
   if (!ssg.aimSet) { ssg.ax = w / 2; ssg.ay = ssP(0, 1.7, 15).y; ssg.aimSet = true; }
 }
 function ssLoop() {
