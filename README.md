@@ -300,6 +300,9 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 ## Trailer zu Ankündigungen
 
 - Jede Ankündigung kann einen Trailer-Link haben (beim Anlegen oder später über 🎬 an der Ankündigung). Dann steht dort „🎬 Trailer ansehen“, auch groß im Main-Menü-Countdown. YouTube-Links laufen direkt auf der Seite (youtube-nocookie), andere Links öffnen sich in einem neuen Tab. Feld `trailer` in `meta/news`.
+- **Am PC** klappt der Trailer groß direkt unter der Ankündigung auf (Knopf wird zu „✕ Trailer schließen“, Esc schließt auch). Der Player liegt über einem Platzhalter außerhalb von `#main`, damit das Video beim Neuzeichnen der Seite nicht neu startet.
+- **Am Handy** öffnet er sich im Vollbild und dreht quer (Android über die Bildschirm-Sperre; auf dem iPhone, wo das nicht geht, wird das Video im Hochformat um 90° gedreht). ✕ oben rechts schließt.
+- Solange ein Trailer läuft, ist die Hintergrundmusik aus.
 
 ## Main-Menü-Bild im Weihnachts-Look
 

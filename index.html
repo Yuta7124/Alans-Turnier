@@ -1368,7 +1368,15 @@ body.ingame.pv-on{padding-top:0}
 .news-card.is-cd{--e:var(--coin);background:linear-gradient(180deg,#2a1d0a,var(--panel) 60%)}
 .news-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .news-tools{display:flex;gap:4px}
-.news-trailer{margin-top:10px;align-self:flex-start}
+.news-trailer{margin-top:10px;align-self:flex-start}.news-trailer.on{background:#3a2a6a}
+.trailer-slot{width:100%;aspect-ratio:16/9;margin-top:12px;border-radius:14px;background:#000;box-shadow:0 0 0 2px rgba(196,147,255,.45),0 10px 30px rgba(0,0,0,.5)}
+.ev-slot{grid-column:1/-1;position:relative;z-index:1;margin:0;max-width:1100px;justify-self:center}
+#tr-inline{position:absolute;z-index:15;border-radius:14px;overflow:hidden;background:#000}
+#tr-inline iframe,#tr-full iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#tr-full{position:fixed;inset:0;z-index:2000;background:#000;overflow:hidden}
+#tr-full .tr-in{position:absolute;inset:0}
+@media (orientation:portrait){#tr-full:not(.locked) .tr-in{inset:auto;top:50%;left:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+.tr-x{position:absolute;top:10px;right:10px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .trailer-box{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.trailer-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .news-title{font-family:var(--display);font-weight:700;font-size:clamp(28px,4vw,42px);text-transform:uppercase;line-height:1;text-shadow:3px 3px 0 var(--shadow)}
 .news-text{margin:0;font-size:17px;white-space:pre-line}
@@ -17172,7 +17180,14 @@ const actions = {
   'set-lang': b => { if (b.dataset.l !== LANG) setLang(b.dataset.l); },
   'win-add': b => { const p = playerById(b.dataset.pid); if (!p) return; ops.savePlayer({...p, wins:Math.max(0, (p.wins || 0) + Number(b.dataset.d))}); },
   'news-open': () => { D.newsOpen = !D.newsOpen; render(); },
-  'news-trailer': b => { const it = (S.news.items || []).find(x => x.id === b.dataset.id); if (!it || !it.trailer) return; if (ytId(it.trailer)) openModal({type:'trailer', id:it.id}); else window.open(it.trailer, '_blank', 'noopener'); },
+  'news-trailer': b => {
+    const it = (S.news.items || []).find(x => x.id === b.dataset.id); if (!it || !it.trailer) return;
+    if (!ytId(it.trailer)) { window.open(it.trailer, '_blank', 'noopener'); return; }
+    const loc = b.dataset.loc || 'n';
+    if (trl.key === loc + ':' + it.id) { trlClose(); render(); return; }
+    trlOpen(it, loc);
+  },
+  'trailer-close': () => { trlClose(); render(); },
   'news-trailer-edit': b => { if (!S.admin) return; const it = (S.news.items || []).find(x => x.id === b.dataset.id); if (!it) return; D.trUrl = it.trailer || ''; openModal({type:'trailer-edit', id:it.id}); },
   'news-trailer-save': b => {
     if (!S.admin || !S.modal) return; const n = clone(S.news), it = n.items.find(x => x.id === S.modal.id); if (!it) return;
@@ -17780,7 +17795,53 @@ function updateCountdowns() {
 /* Trailer zu einer Ankündigung: Link (YouTube wird direkt auf der Seite abgespielt, andere Links öffnen sich in einem neuen Tab) */
 const trailerOk = u => /^https?:\/\/[^\s"'<>]{4,290}$/i.test(String(u || '').trim());
 const ytId = u => (String(u || '').match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/) || [])[1] || '';
-const trailerBtn = it => it.trailer ? `<button class="btn btn-sm news-trailer" type="button" data-act="news-trailer" data-id="${esc(it.id)}">🎬 Trailer ansehen</button>` : '';
+/* Trailer: am PC groß direkt unter der Ankündigung, am Handy quer im Vollbild.
+   Der Player liegt außerhalb von #main (sonst würde jedes Neuzeichnen das Video neu starten) und wird über seinen Platzhalter gelegt. */
+const trl = {key:'', el:null, raf:0, last:''};
+const trlMobile = () => matchMedia('(pointer:coarse)').matches || innerWidth < 760;
+const trailerBtn = (it, loc = 'n') => {
+  if (!it.trailer) return '';
+  const k = loc + ':' + it.id, open = trl.key === k && !trlMobile();
+  return `<button class="btn btn-sm news-trailer ${open ? 'on' : ''}" type="button" data-act="news-trailer" data-id="${esc(it.id)}" data-loc="${loc}">${open ? '✕ Trailer schließen' : '🎬 Trailer ansehen'}</button>${open ? `<div class="trailer-slot" data-tr="${esc(k)}"></div>` : ''}`;
+};
+const trlSrc = id => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
+function trlClose() {
+  const wasFull = trl.el && trl.el.id === 'tr-full';
+  if (trl.el) trl.el.remove();
+  trl.el = null; trl.key = ''; trl.last = ''; cancelAnimationFrame(trl.raf);
+  if (wasFull) { try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} try { screen.orientation.unlock(); } catch (e) {} }
+  try { bgmSync(); } catch (e) {}
+}
+function trlPlace() {
+  if (!trl.el || trl.el.id === 'tr-full') return;
+  const slot = document.querySelector(`.trailer-slot[data-tr="${CSS.escape(trl.key)}"]`);
+  if (!slot) { trlClose(); return; }
+  const r = slot.getBoundingClientRect(), k = [r.left + scrollX, r.top + scrollY, r.width, r.height].map(Math.round).join();
+  if (k !== trl.last) { trl.last = k; const [x, y, w, h] = k.split(',');
+    Object.assign(trl.el.style, {left:x + 'px', top:y + 'px', width:w + 'px', height:h + 'px'}); }
+  trl.raf = requestAnimationFrame(trlPlace);
+}
+function trlOpen(it, loc) {
+  const id = ytId(it.trailer); trlClose();
+  if (trlMobile()) {
+    const el = document.createElement('div'); el.id = 'tr-full';
+    el.innerHTML = `<div class="tr-in"><iframe src="${trlSrc(id)}" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><button class="tr-x" type="button" data-act="trailer-close" aria-label="Trailer schließen">✕</button></div>`;
+    document.body.appendChild(el); trl.el = el; trl.key = 'f:' + it.id;
+    // Echtes Vollbild und quer drehen (Android). Wo das nicht geht (iPhone), dreht CSS das Bild im Hochformat um 90°.
+    let p = null; try { p = el.requestFullscreen ? el.requestFullscreen({navigationUI:'hide'}) : el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null; } catch (e) {}
+    const lock = () => { try { const q = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (q && q.then) q.then(() => el.classList.add('locked'), () => {}); } catch (e) {} };
+    if (p && p.then) p.then(lock, () => {}); else lock();
+  } else {
+    const el = document.createElement('div'); el.id = 'tr-inline';
+    el.innerHTML = `<iframe src="${trlSrc(id)}" title="Trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    document.body.appendChild(el); trl.el = el; trl.key = loc + ':' + it.id;
+    render(); trlPlace();
+    setTimeout(() => { const s = document.querySelector('.trailer-slot'); if (s && s.scrollIntoView) { const r = s.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 80) s.scrollIntoView({behavior:'smooth', block:'center'}); } }, 60);
+  }
+  try { bgmSync(); } catch (e) {}
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && trl.key && !S.modal) { trlClose(); render(); } });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && trl.el && trl.el.id === 'tr-full') trlClose(); });
 function trailerModalHTML() {
   const it = (S.news.items || []).find(x => x.id === S.modal.id), id = it && ytId(it.trailer);
   return `<div class="m-head"><h2 id="m-title">🎬 ${esc(it ? it.title || 'Trailer' : 'Trailer')}</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div>
@@ -17826,8 +17887,9 @@ function eventHeroHTML() {
       <div class="cd-row ev-cd" data-cd="${it.at}">${cdInner(it.at)}</div>
       <p class="ev-when">${esc(fmtBerlin(it.at))} (deutsche Zeit)</p>
       ${it.text ? `<p class="ev-text">${esc(it.text)}</p>` : ''}
-      ${trailerBtn(it)}
+      ${trailerBtn(it, 'h').replace(/<div class="trailer-slot"[^>]*><\/div>/, '')}
     </div>
+    ${trl.key === 'h:' + it.id && !trlMobile() ? `<div class="trailer-slot ev-slot" data-tr="h:${esc(it.id)}"></div>` : ''}
   </div>`;
 }
 function newsCardsHTML() {
@@ -19262,6 +19324,7 @@ function bgmOn() {
 function bgmWanted() {
   if (!bgmOn() || bgm.vol <= 0 || document.hidden) return false;
   if (S.mode === 'setup') return false;
+  try { if (trl.key) return false; } catch (e) {}
   if (typeof music !== 'undefined' && music.el && !music.el.paused) return false;
   // Während eines Quiz (dort läuft die Quiz-Musik über die Lautsprecher) und während ApoRed mit eigener Musik: Hintergrundmusik aus
   if (S.quiz && S.quiz.status === 'running') return false;
