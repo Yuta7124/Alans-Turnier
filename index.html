@@ -1906,6 +1906,7 @@ body.is-nye header{box-shadow:inset 0 -3px 0 #ffcf3f}
 .ssn-gate-ban.ssn-nye{background:linear-gradient(90deg,#1a1450,#3b2a7a);box-shadow:0 0 0 2px #ffcf3f,0 0 24px rgba(255,207,63,.4)}
 @media (max-width:600px){.ssn-gate-ban{white-space:normal;text-align:center;width:90%;top:58px}}
 .rare-row{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}.rare-p{display:inline-flex;align-items:center;gap:6px}.rare-p .input{width:72px}
+.shop-sec{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}.shop-admin.is-on{box-shadow:0 0 0 2px #4ff08f}.shop-soon{text-align:center;padding:40px 20px}.shop-ico{font-size:64px;line-height:1;margin-bottom:8px}
 #ssn-banner{position:relative;z-index:5;margin:10px auto 0;width:min(1180px,calc(100% - 24px));padding:10px 16px;border-radius:14px;text-align:center;font-size:15px;color:#fff}
 #ssn-banner.ssn-xmas{background:linear-gradient(90deg,#9e1b2b,#1f6e43);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 22px rgba(214,40,57,.35)}
 #ssn-banner.ssn-nye{background:linear-gradient(90deg,#1a1450,#3b2a7a);box-shadow:0 0 0 2px #ffcf3f,0 0 24px rgba(255,207,63,.35)}
@@ -4518,7 +4519,7 @@ const DEFAULT_SETTINGS = {title:'Darkime Turnier', date:'', prize:100, places:3,
 const LS_KEY = 'spieleturnier-v1';
 const SHARE_URL = location.href.split('#')[0].split('?')[0];
 const RING = 2 * Math.PI * 44;
-const TABS = [['start', 'Main-Menü'], ['turnier', 'Turnier'], ['spiele', 'Spiele'], ['spieler', 'Spieler'], ['support', 'Support'], ['einstellungen', 'Optionen']];
+const TABS = [['start', 'Main-Menü'], ['turnier', 'Turnier'], ['shop', 'Shop'], ['spiele', 'Spiele'], ['spieler', 'Spieler'], ['support', 'Support'], ['einstellungen', 'Optionen']];
 const TAB_SHORT = {start:'Menü'};
 /* Ober-Tabs mit Unterseiten */
 const GROUPS = {
@@ -4530,7 +4531,7 @@ function groupPick(g) {
   return GROUPS[g].some(x => x[0] === last) ? last : GROUPS[g][0][0];
 }
 /* Ansichten: "Spiele" ist der Ober-Tab für Quiz und Malen */
-const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'support', 'einstellungen'];
+const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'support', 'einstellungen'];
 const HUB = ['quiz', 'malen'];
 const viewOk = t => VIEWS.includes(t);
 /* Im Turnier entscheidet nur der Spielleiter, ob alle den Highscore oder das Zufallsrad sehen (settings.tview) */
@@ -4538,7 +4539,10 @@ function tviewFollow() {
   if (S.admin || groupOf(S.tab) !== 'turnier' || S.tab === S.settings.tview) return;
   S.tab = S.settings.tview; render();
 }
+/* Shop: sieht erst jeder, wenn der Spielleiter ihn freischaltet (settings.shop); der Spielleiter sieht ihn immer */
+const shopVisible = () => !!S.admin || S.settings.shop === true;
 function viewFor(t) {
+  if (t === 'shop' && !shopVisible()) return 'start';
   if (t === 'vg') return 'spieler';
   if (t === 'liste') t = 'rad'; // Spieleliste gibt es im Turnier nicht mehr
   if (!S.admin && (t === 'turnier' || t === 'rangliste' || t === 'rad')) return S.settings.tview;
@@ -4893,6 +4897,7 @@ function normSettings(x) {
     liveAt: Number(x.liveAt) || 0,
     chk: str(x.chk, 40),
     tview: x.tview === 'rad' ? 'rad' : 'rangliste',
+    shop: x.shop === true,
     design: DESIGNS.some(d => d[0] === x.design) ? x.design : 'neon',
     season: x.season === 'off' ? 'off' : 'auto',
     prize, places, mode: x.mode === 'eur' ? 'eur' : 'pct', split, amounts,
@@ -5343,7 +5348,7 @@ function render() {
   else if (S.mode === 'lock') html = lockHTML();
   else if (blocked()) html = `<div style="min-height:70vh"></div>`;
   else if (S.tab === 'spiele-pick') html = `<div class="loading">${COIN(48, 'spin')}</div>`;
-  else html = ({start:viewStart, rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
+  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
   if (groupOf(S.tab) === 'turnier' && tourLocked()) html = tourCheckin() && !D.tourPeek ? tourCheckinHTML() : tourPreviewHTML();
   else if (groupOf(S.tab) === 'turnier' && tourKey() && !tourCheckin() && (D.tourIntro || lsGet('turnier-intro', '') !== tourKey())) html = tourIntroHTML();
   else if (groupOf(S.tab) === 'turnier' && S.admin && D.tourEdit && !['live', 'today'].includes(tourState().k)) html = `<div class="tour-editbar"><span>✏️ Bearbeitungsmodus: Nur du siehst das so. Für die Spieler ist das Turnier noch gesperrt.</span><button class="btn btn-sm" type="button" data-act="tour-preview">Zur Vorschau</button></div>` + html;
@@ -5489,7 +5494,7 @@ function renderHeader() {
   const bs = $('#brand-sub'); if (bs.innerHTML !== sub) bs.innerHTML = sub;
   document.title = SITE_NAME;
   const hideTabs = tabsHidden();
-  const tabs = hideTabs ? [] : TABS;
+  const tabs = hideTabs ? [] : TABS.filter(([k]) => k !== 'shop' || shopVisible());
   const live = roomLiveList().length > 0;
   const tabsHTML = H(tabs.map(([k, l]) => `<button class="tab" type="button" data-act="tab" data-tab="${k}" aria-selected="${S.tab === k || groupOf(S.tab) === k || (k === 'spiele' && roomTabs.includes(S.tab))}">${TAB_SHORT[k] ? `<span class="t-long">${l}</span><span class="t-short">${TAB_SHORT[k]}</span>` : l}${k === 'spiele' && live ? ' <span aria-hidden="true" style="color:var(--hp)">■</span><span class="vh">(läuft)</span>' : ''}${k === 'support' && S.mode === 'db' && tkBadge() ? `<i class="tab-badge" aria-label="${tkBadge()} neu">${tkBadge()}</i>` : ''}</button>`).join(''));
   if ($('#tabs').innerHTML !== tabsHTML) $('#tabs').innerHTML = tabsHTML;
@@ -5501,6 +5506,17 @@ function renderHeader() {
   else if (S.mode === 'setup') { txt = 'Nicht eingerichtet'; cls = 'is-warn'; }
   else if (S.mode === 'firstrun') txt = 'Einrichtung';
   pill.textContent = tx(txt); pill.className = 'pill ' + cls;
+}
+
+/* Shop (noch im Aufbau). Der Spielleiter schaltet ihn frei, vorher sehen ihn die Spieler nicht. */
+function viewShop() {
+  const on = S.settings.shop === true;
+  return `<section class="section shop-sec">
+    ${S.admin ? `<div class="card share-card shop-admin ${on ? 'is-on' : ''}"><h3>🛒 Shop freischalten</h3>
+      <p class="m-text">${on ? '<b>Der Shop ist für alle Spieler sichtbar.</b>' : '<b>Der Shop ist versteckt.</b> Nur du als Spielleiter siehst den Tab, die Spieler nicht.'}</p>
+      <label class="toggle"><input type="checkbox" id="shop-on" ${on ? 'checked' : ''}><span>Shop für alle Spieler anzeigen</span></label></div>` : ''}
+    <div class="card shop-soon"><div class="shop-ico" aria-hidden="true">🛒</div><h2>Shop</h2><p class="muted">Hier entsteht der Shop. Bald gibt es hier etwas zu holen.</p></div>
+  </section>`;
 }
 
 /* Rangliste */
@@ -17289,6 +17305,7 @@ document.addEventListener('change', async e => {
   if (t.id === 'dw-only') { if (t.checked && dOwnAll().length < 3) { t.checked = false; toast('Speicher zuerst mindestens 3 eigene Begriffe.'); return; } ops.saveDwords({...S.dwords, only:t.checked}); return; }
   if (t.id === 'w-remove') { const w = clone(S.wheel); w.removeDrawn = t.checked; ops.saveWheel(w); return; }
   if (t.id === 'pic-file') { const fs2 = t.files ? Array.from(t.files) : []; t.value = ''; if (fs2.length) addPics(fs2); return; }
+  if (t.id === 'shop-on') { if (S.admin) { ops.saveSettings(normSettings({...S.settings, shop:t.checked})); toast(t.checked ? '🛒 Der Shop ist jetzt für alle sichtbar.' : '🛒 Der Shop ist wieder versteckt. Nur du siehst ihn.'); } return; }
   if (t.id === 'season-auto') { if (S.admin) { ops.saveSettings(normSettings({...S.settings, season:t.checked ? 'auto' : 'off'})); toast(t.checked ? 'Weihnachten und Silvester kommen automatisch.' : 'Jahreszeiten-Look ist aus.'); } return; }
   if (t.id === 'deco-bgm' || t.id === 'deco-lobby' || t.id === 'deco-site') { const d = {...(S.deco || DEFAULT_DECO)}; d[{'deco-bgm':'bgm', 'deco-lobby':'flyLobby', 'deco-site':'flySite'}[t.id]] = t.checked; ops.saveDeco(d); return; }
   if (t.matches && t.matches('input[type=file][data-tk-img]')) {

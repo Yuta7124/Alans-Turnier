@@ -289,3 +289,8 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 - Trifft die Überraschung, wird die Musik für diesen Besuch automatisch angeschaltet (auch bei Spielern, die sie aus hatten; Lautstärke 0 wird auf 45 % gesetzt). Schaltet der Spieler sie danach über ♪ aus, bleibt sie aus.
 - Eine gemeinsame Chance (0,1–100 %, gespeichert in beiden Dokumenten), „Bei mir testen“ zeigt beides zusammen nur auf dem eigenen Gerät bis zum Neuladen.
 - Gespeichert in `media/rare_music` und `media/rare_bg` (Stücke wie die ApoRed-Musik), Chance im Feld `p`.
+
+## Shop
+
+- Ober-Tab „Shop“ zwischen Turnier und Spiele. Er ist versteckt, bis der Spielleiter ihn im Shop-Tab mit „Shop für alle Spieler anzeigen“ freischaltet (`meta/settings.shop`). Der Spielleiter sieht den Tab immer (in der Spieler-Ansicht nicht).
+- Inhalt noch im Aufbau (Platzhalter).
