@@ -296,3 +296,11 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 - Oben rechts „⭐ Deine Punkte“, darunter beliebig viele Reihen (Anzahl unter Optionen → Shop mit − / ＋, Reihenfolge mit ▲ ▼), jede mit optionalem Übertitel, und quadratischen Angeboten, die man nach links und rechts wischt (am PC mit Pfeilen).
 - Antippen öffnet das Angebot groß (Bild, Preis, Währung, Beschreibung) mit „Einlösen“. Einlösen schickt ein Ticket (Bereich „Shop“) an den Spielleiter; Punkte werden nicht automatisch abgezogen.
 - Alles wird unter Optionen → Shop eingestellt: Reihen anlegen, benennen, löschen; Angebote mit Bild, Name, Preis, Währung und Beschreibung, verschieben, löschen. Daten: `meta/shop`, Bilder in `shopimg/{id}` (quadratisch zugeschnitten), Originale fürs spätere Neu-Zuschneiden in `shopsrc/{id}`. Beim Hochladen öffnet sich der Zuschnitt (ziehen, rein- und rauszoomen, außerhalb des Bilds wird schwarz), später per „✂️ Zuschneiden“.
+
+## Trailer zu Ankündigungen
+
+- Jede Ankündigung kann einen Trailer-Link haben (beim Anlegen oder später über 🎬 an der Ankündigung). Dann steht dort „🎬 Trailer ansehen“, auch groß im Main-Menü-Countdown. YouTube-Links laufen direkt auf der Seite (youtube-nocookie), andere Links öffnen sich in einem neuen Tab. Feld `trailer` in `meta/news`.
+
+## Main-Menü-Bild im Weihnachts-Look
+
+- Solange der Weihnachts-Look aktiv ist (1.–30. Dezember oder Vorschau), wird das große DARKIME-Bild winterlich: Mond statt Sonne, Schneeboden, fallender Schnee, Lichterkette, Tannenbaum, Weihnachtsmützen für Mädchen und Katze und „🎄 Frohe Weihnachten“. Danach automatisch wieder normal.
