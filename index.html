@@ -1910,7 +1910,7 @@ body.is-nye header{box-shadow:inset 0 -3px 0 #ffcf3f}
 .shop-note{margin:0;padding:8px 12px;border-radius:12px;background:rgba(255,207,63,.12);font-size:14px}
 .shop-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.shop-head h2{margin:0}
 .shop-pts{padding:6px 14px;border-radius:99px;background:rgba(255,207,63,.15);box-shadow:inset 0 0 0 1px rgba(255,207,63,.4)}.shop-pts b{color:#ffcf3f}
-.shop-row h3{margin:0 0 8px;font-size:20px}
+.shop-row h3{margin:0;font-size:22px}.shop-row .shop-head{margin-bottom:10px}
 .shop-rail{position:relative}
 .shop-scroll{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .shop-item{flex:0 0 clamp(150px,40vw,210px);scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:8px;border:0;border-radius:16px;background:rgba(255,255,255,.06);color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .15s,box-shadow .15s}
@@ -1923,7 +1923,7 @@ body.is-nye header{box-shadow:inset 0 -3px 0 #ffcf3f}
 .shop-edit-items{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px}
 .shop-edit-item{flex:0 0 200px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:rgba(255,255,255,.05)}
 .shop-edit-img{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;background:#1b2036 center/cover no-repeat;cursor:pointer;font-size:30px;text-align:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}.shop-edit-img small{display:block;font-size:12px}
-.shop-edit-price{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.shop-edit-price{display:grid;grid-template-columns:1fr 1fr;gap:6px}.shop-edit-price label{display:flex;flex-direction:column;gap:2px;min-width:0}.shop-edit-price small{font-size:11px;color:var(--muted)}.shop-edit-price .input{min-width:0;width:100%}
 .shop-edit-add{flex:0 0 140px;display:grid;place-items:center;align-content:center;border:2px dashed rgba(255,255,255,.25);border-radius:14px;background:none;color:inherit;font-size:30px;cursor:pointer}.shop-edit-add small{font-size:13px}.shop-admin.is-on{box-shadow:0 0 0 2px #4ff08f}.shop-soon{text-align:center;padding:40px 20px}.shop-ico{font-size:64px;line-height:1;margin-bottom:8px}
 #ssn-banner{position:relative;z-index:5;margin:10px auto 0;width:min(1180px,calc(100% - 24px));padding:10px 16px;border-radius:14px;text-align:center;font-size:15px;color:#fff}
 #ssn-banner.ssn-xmas{background:linear-gradient(90deg,#9e1b2b,#1f6e43);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 22px rgba(214,40,57,.35)}
@@ -5534,8 +5534,9 @@ function renderHeader() {
 S.shop = {rows:[]}; S.shopImg = {};
 function shopNorm(x) {
   const rows = Array.isArray(x && x.rows) ? x.rows : [];
-  return {rows:rows.filter(r => r && typeof r === 'object').slice(0, 12).map(r => ({id:str(r.id, 20) || uid(), t:str(r.t, 60),
-    items:(Array.isArray(r.items) ? r.items : []).filter(i => i && typeof i === 'object').slice(0, 40).map(i => ({id:str(i.id, 20) || uid(), n:str(i.n, 60), p:Math.max(0, Math.round(+i.p || 0)), c:str(i.c, 20) || 'Punkte', d:str(i.d, 400)}))}))};
+  const out = rows.filter(r => r && typeof r === 'object').slice(0, 12).map(r => ({id:str(r.id, 20) || uid(), t:str(r.t, 60),
+    items:(Array.isArray(r.items) ? r.items : []).filter(i => i && typeof i === 'object').slice(0, 40).map(i => ({id:str(i.id, 20) || uid(), n:str(i.n, 60), p:Math.max(0, Math.round(+i.p || 0)), c:str(i.c, 20) || 'Punkte', d:str(i.d, 400)}))}));
+  return {rows:out.length ? out : [{id:'main', t:'Punkte einlösen', items:[]}]}; // erste Reihe gibt es immer
 }
 const shopItem = id => { for (const r of S.shop.rows) { const i = r.items.find(x => x.id === id); if (i) return {r, i}; } return null; };
 const shopPrice = i => `${i.p.toLocaleString('de-DE')} ${esc(i.c)}`;
@@ -5561,13 +5562,11 @@ function shopCardHTML(i) {
 function viewShop() {
   const me = playerById(myPid()), rows = S.shop.rows.map(r => ({...r, items:r.items.filter(i => i.n)})).filter(r => r.items.length);
   return `<section class="section shop-sec">
-    ${S.admin && S.settings.shop !== true ? `<p class="shop-note">🔒 Der Shop ist noch versteckt, nur du siehst ihn. Freischalten und Angebote einstellen: <button class="link" type="button" data-act="shop-opts">Optionen → Shop</button></p>` : ''}
-    <div class="shop-head"><h2>🛒 Shop</h2>${me ? `<span class="shop-pts">⭐ Deine Punkte: <b>${(me.pts || 0).toLocaleString('de-DE')}</b></span>` : ''}</div>
-    ${rows.length ? rows.map(r => `<div class="shop-row"><h3>${esc(r.t || 'Angebote')}</h3>
+    ${rows.length ? rows.map((r, ri) => `<div class="shop-row"><div class="shop-head"><h3>${esc(r.t || 'Punkte einlösen')}</h3>${ri === 0 && me ? `<span class="shop-pts">⭐ Deine Punkte: <b>${(me.pts || 0).toLocaleString('de-DE')}</b></span>` : ''}</div>
       <div class="shop-rail"><button class="shop-arr l" type="button" data-act="shop-scroll" data-d="-1" aria-label="Nach links">‹</button>
         <div class="shop-scroll">${r.items.map(shopCardHTML).join('')}</div>
         <button class="shop-arr r" type="button" data-act="shop-scroll" data-d="1" aria-label="Nach rechts">›</button></div></div>`).join('')
-      : `<div class="card shop-soon"><div class="shop-ico" aria-hidden="true">🛒</div><p class="muted">Noch keine Angebote. Schau bald wieder vorbei!</p></div>`}
+      : `<div class="shop-row"><div class="shop-head"><h3>${esc(S.shop.rows[0].t || 'Punkte einlösen')}</h3>${me ? `<span class="shop-pts">⭐ Deine Punkte: <b>${(me.pts || 0).toLocaleString('de-DE')}</b></span>` : ''}</div><div class="card shop-soon"><div class="shop-ico" aria-hidden="true">🛒</div><p class="muted">Noch keine Angebote. Schau bald wieder vorbei!</p></div></div>`}
   </section>`;
 }
 function shopModalHTML() {
@@ -5599,17 +5598,17 @@ async function shopRedeem() {
 /* Optionen → Shop */
 function shopOptsHTML() {
   const on = S.settings.shop === true, open = (S.tk || []).filter(t => t.area === 'shop' && t.status === 'open');
-  return `<div class="card share-card shop-admin ${on ? 'is-on' : ''}"><h3>🛒 Shop</h3>
+  return `<div class="card share-card shop-admin ${on ? 'is-on' : ''}"><h3>🛒 Shop · An / Aus</h3>
       <p class="m-text">${on ? '<b>Der Shop ist für alle Spieler sichtbar.</b>' : '<b>Der Shop ist versteckt.</b> Nur du siehst den Tab, die Spieler nicht.'}</p>
       <label class="toggle"><input type="checkbox" id="shop-on" ${on ? 'checked' : ''}><span>Shop für alle Spieler anzeigen</span></label>
       ${open.length ? `<p class="okline">🎁 ${open.length} offene Einlösung${open.length === 1 ? '' : 'en'} · <button class="link" type="button" data-act="tab" data-tab="support">im Support ansehen</button></p>` : '<p class="muted">Wenn jemand etwas einlöst, kommt ein Ticket im Support (Bereich „Shop“).</p>'}</div>
     ${S.shop.rows.map((r, ri) => `<div class="card share-card shop-edit">
-      <div class="field"><span class="lbl">Überschrift der Reihe ${ri + 1}</span><input class="input" id="shopr-t-${r.id}" value="${esc(r.t)}" maxlength="60" placeholder="z. B. Punkte"></div>
+      <div class="field"><span class="lbl">Überschrift der Reihe ${ri + 1}</span><input class="input" id="shopr-t-${r.id}" value="${esc(r.t)}" maxlength="60" placeholder="z. B. Punkte einlösen"></div>
       <div class="shop-edit-items">${r.items.map((i, ii) => `<div class="shop-edit-item">
         <label class="shop-edit-img" for="shopi-f-${i.id}" ${S.shopImg[i.id] ? `style="background-image:url('${S.shopImg[i.id]}')"` : ''} title="Bild wählen">${S.shopImg[i.id] ? '' : '📷<small>Bild wählen</small>'}</label>
         <input class="vh" type="file" accept="image/*" id="shopi-f-${i.id}">
         <input class="input" id="shopi-n-${i.id}" value="${esc(i.n)}" maxlength="60" placeholder="Name" aria-label="Name">
-        <div class="shop-edit-price"><input class="input" id="shopi-p-${i.id}" value="${i.p}" inputmode="numeric" aria-label="Preis" placeholder="Preis"><input class="input" id="shopi-c-${i.id}" value="${esc(i.c)}" maxlength="20" aria-label="Währung" placeholder="Währung"></div>
+        <div class="shop-edit-price"><label><small>Preis</small><input class="input" id="shopi-p-${i.id}" value="${i.p}" inputmode="numeric" placeholder="Preis"></label><label><small>Währung</small><input class="input" id="shopi-c-${i.id}" value="${esc(i.c)}" maxlength="20" placeholder="z. B. Punkte"></label></div>
         <textarea class="input" id="shopi-d-${i.id}" rows="2" maxlength="400" placeholder="Beschreibung (optional)" aria-label="Beschreibung">${esc(i.d)}</textarea>
         <div class="chips"><button class="btn btn-sm btn-ghost" type="button" data-act="shop-mv" data-id="${i.id}" data-d="-1" ${ii ? '' : 'disabled'} aria-label="Nach links">◀</button><button class="btn btn-sm btn-ghost" type="button" data-act="shop-mv" data-id="${i.id}" data-d="1" ${ii < r.items.length - 1 ? '' : 'disabled'} aria-label="Nach rechts">▶</button><button class="btn btn-sm btn-ghost danger" type="button" data-act="shop-del" data-id="${i.id}">Löschen</button></div>
       </div>`).join('')}
@@ -5623,7 +5622,7 @@ const shopActions = {
   'shop-redeem': () => shopRedeem(),
   'shop-opts': () => { D.optSec = 'shop'; setTab('einstellungen'); },
   'shop-scroll': b => { const sc = b.parentElement.querySelector('.shop-scroll'); if (sc) sc.scrollBy({left:(+b.dataset.d) * sc.clientWidth * .8, behavior:'smooth'}); },
-  'shop-row-add': () => { if (!S.admin) return; S.shop.rows.push({id:uid(), t:S.shop.rows.length ? '' : 'Punkte', items:[]}); shopSave(true); render(); },
+  'shop-row-add': () => { if (!S.admin) return; S.shop.rows.push({id:uid(), t:S.shop.rows.length ? '' : 'Punkte einlösen', items:[]}); shopSave(true); render(); },
   'shop-row-del': b => { if (!S.admin) return; const r = S.shop.rows.find(x => x.id === b.dataset.r); if (!r) return;
     confirmBox('Reihe löschen?', `„${r.t || 'Ohne Überschrift'}“ mit ${r.items.length} Angebot${r.items.length === 1 ? '' : 'en'} wird gelöscht.`, [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Löschen', cls:'btn-gold', fn:() => {
       S.shop.rows = S.shop.rows.filter(x => x !== r); r.items.forEach(i => db.collection('shopimg').doc(i.id).delete().catch(() => {})); shopSave(true); render(); }}]); },
@@ -6049,7 +6048,7 @@ function viewSettings() {
     ['turnier', '🏆', 'Turnier', 'Status, Start, Stopp, Passwort'],
     ['preis', '💰', 'Preisgeld', 'Name, Plätze, Aufteilung'],
     ['look', '🎨', 'Aussehen', 'Design und Hintergrund'],
-    ['shop', '🛒', 'Shop', S.settings.shop === true ? 'Für alle sichtbar' : 'Versteckt'],
+    ['shop', '🛒', 'Shop', `Angebote, Preise, Währung · ${S.settings.shop === true ? 'für alle sichtbar' : 'versteckt'}`],
     ['musik', '🎵', 'Musik und Sounds', 'Musik, Klick-Sounds'],
     ['spiele', '🎮', 'Spiele', 'Telefon-Joker bei ApoRed'],
     ['freunde', '🔗', 'Freunde einladen', 'Link und Einladung'],
