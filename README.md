@@ -304,3 +304,12 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 ## Main-Menü-Bild im Weihnachts-Look
 
 - Solange der Weihnachts-Look aktiv ist (1.–30. Dezember oder Vorschau), wird das große DARKIME-Bild winterlich: Mond statt Sonne, Schneeboden, fallender Schnee, Lichterkette, Tannenbaum, Weihnachtsmützen für Mädchen und Katze und „🎄 Frohe Weihnachten“. Danach automatisch wieder normal.
+
+## Chat (Global und privat)
+Unten rechts (über dem ♪-Knopf) sitzt immer ein kleiner 💬-Knopf, auch auf dem Handy. Er öffnet den Chat:
+- **🌍 Global**: alle sehen die Nachricht.
+- **＋ Privat**: Spieler suchen (oder „Spielleiter“) und nur dieser Person schreiben. Jede private Unterhaltung bekommt einen eigenen Reiter.
+- Neue Nachrichten zeigen eine rote Zahl am Knopf; private Nachrichten bei geschlossenem Chat zusätzlich einen kurzen Hinweis mit Ton.
+- Nachrichten bis 300 Zeichen, gezeigt werden die letzten 300. Der Spielleiter kann globale Nachrichten löschen.
+- Gespeichert in `rooms/{raum}/chat`. Schreiben darf nur der Spieler selbst (Spieler-Schlüssel) oder der Spielleiter, siehe `firestore.rules`.
+- Hinweis: Private Nachrichten sind im Chat nur für die beiden sichtbar, liegen aber ohne Verschlüsselung in der Datenbank. Wer sich technisch auskennt, könnte sie dort lesen. Für Geheimes also nicht nutzen.

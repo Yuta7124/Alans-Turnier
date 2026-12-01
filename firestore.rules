@@ -382,6 +382,19 @@ service cloud.firestore {
         allow delete: if isAdmin() || vgOwner(resource.data.by);
       }
 
+      // Chat (Global und privat): lesen alle, schreiben nur der Spieler selbst (Schlüssel) oder der Spielleiter, löschen nur der Spielleiter.
+      match /chat/{id} {
+        allow read: if true;
+        allow create: if request.resource.data.keys().hasOnly(['by', 'to', 't', 'ts'])
+          && request.resource.data.by is string && request.resource.data.by.size() >= 1 && request.resource.data.by.size() <= 40
+          && request.resource.data.to is string && request.resource.data.to.size() <= 40
+          && request.resource.data.t is string && request.resource.data.t.size() >= 1 && request.resource.data.t.size() <= 300
+          && request.resource.data.ts is number
+          && (isAdmin() || vgOwner(request.resource.data.by));
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+
       // Alles andere (Punkte, Einstellungen, Quiz, Rad, Ankündigungen): lesen alle, ändern nur der Spielleiter.
       // Ausnahme Videogames (vg, vgm, vgp): die ändert nur der Spieler selbst (siehe oben).
       match /{coll}/{id} {

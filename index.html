@@ -2916,6 +2916,31 @@ body.ingame .hub-rot{display:inline}
 .crop-zoom input{flex:1;accent-color:var(--coin)}
 .crop-tip{margin:0;text-align:center;font-size:13px}
 /* Hintergrundmusik */
+/* Chat */
+#chat-root{position:fixed;right:16px;bottom:84px;z-index:141}
+.chat-fab{position:relative;width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(180deg,#5b3fd6,#3a1f9a);color:#fff;font-size:24px;cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 6px 18px rgba(0,0,0,.45)}
+.chat-fab.on{box-shadow:0 0 0 3px #ffcf3f,0 6px 18px rgba(0,0,0,.45)}
+.chat-fab i,.chat-tab i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ff3b4e;color:#fff;font:800 12px/20px var(--sans,system-ui);font-style:normal;text-align:center;box-shadow:0 0 0 2px #0b0620}
+.chat-panel{position:fixed;right:16px;bottom:146px;width:min(380px,calc(100vw - 32px));height:min(540px,calc(100vh - 220px));display:flex;flex-direction:column;border-radius:18px;background:#120c2a;box-shadow:0 0 0 2px rgba(196,147,255,.45),0 18px 50px rgba(0,0,0,.6);overflow:hidden}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:rgba(255,255,255,.05)}.chat-head b{font-size:15px}
+.chat-tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.08);scrollbar-width:none}
+.chat-tab{position:relative;flex:none;padding:6px 12px;border-radius:99px;border:0;background:rgba(255,255,255,.07);color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.chat-tab[aria-pressed="true"]{background:#ffcf3f;color:#1b1030}.chat-tab i{top:-6px;right:-6px}
+.chat-new{background:rgba(79,240,143,.15)}
+.chat-list{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.chat-msg{display:flex;flex-direction:column;align-items:flex-start;position:relative}.chat-msg.me{align-items:flex-end}
+.chat-from{font-size:12px;color:#c493ff;margin:4px 0 1px 4px}
+.chat-bub{max-width:82%;padding:7px 11px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.09);line-height:1.35;overflow-wrap:anywhere}
+.chat-msg.me .chat-bub{border-radius:14px 14px 4px 14px;background:#4b35b8}
+.chat-bub small{display:block;font-size:10px;opacity:.6;margin-top:2px;text-align:right}
+.chat-del{border:0;background:none;color:#ff6b7a;cursor:pointer;font:inherit;font-size:11px;opacity:.65;padding:1px 4px}.chat-del:hover{opacity:1}
+.chat-empty{margin:auto;padding:16px;text-align:center;color:var(--muted);font-size:14px}
+.chat-form{display:flex;gap:6px;padding:8px;border-top:1px solid rgba(255,255,255,.08)}.chat-form .input{flex:1;min-width:0}.chat-form .btn{padding:0 16px}
+.chat-pick{flex:1;display:flex;flex-direction:column;gap:8px;padding:10px;min-height:0}
+.chat-plist{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.chat-plist button{display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left}.chat-plist button:hover{background:rgba(255,255,255,.12)}
+.chat-ava{width:28px;height:28px;display:grid;place-items:center;font-size:18px}
+@media (max-width:640px){#chat-root{right:10px;bottom:64px}.chat-fab{width:44px;height:44px;font-size:20px}.chat-panel{left:8px;right:8px;width:auto;bottom:118px;height:min(70vh,calc(100vh - 140px))}}
 #bgm-root{position:fixed;right:16px;bottom:16px;z-index:140;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 body.locked #bgm-root{bottom:96px}
 .bgm-btn{position:relative;width:52px;height:52px;border:0;background:var(--panel);color:var(--muted);font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 3px var(--shadow),0 0 0 5px var(--edge),0 8px 0 rgba(0,0,0,.4)}
@@ -5436,6 +5461,7 @@ function render() {
   if (S.tab === 'rad') ensureWheelLoop();
   if (S.tab === 'quiz') ensurePickLoop();
   syncMusic();
+  try { chatRender(); } catch (e) {}
 }
 function tabsHidden() { return S.mode === 'loading' || S.mode === 'setup' || S.mode === 'lock' || S.mode === 'firstrun' || (S.mode === 'db' && !S.loaded) || blocked(); }
 function inGame() {
@@ -18058,6 +18084,109 @@ function rareCardHTML() {
 }
 document.addEventListener('pointerdown', () => { if (rar.music.blocked) bgmSync(); }, true);
 Object.assign(actions, rareActions, shopActions);
+/* ---------- Chat: Global (alle sehen es) und privat (nur zwei Spieler) ----------
+   rooms/{raum}/chat/{id} {by, to ('' = Global, sonst Spieler-ID), t (Text), ts}. Schreiben darf nur, wer seinen Spieler hat (User-ID), der Spielleiter immer.
+   Der Chat-Knopf 💬 sitzt immer unten rechts über dem Musik-Knopf, mit Zähler für ungelesene Nachrichten. */
+const CHAT_ADMIN = '@admin';
+const chat = {list:[], open:false, conv:'g', pick:false, q:'', busy:false, started:false, lastToast:0, seen:null};
+const chatMe = () => myPid() || (S.admin ? CHAT_ADMIN : '');
+const chatName = id => id === CHAT_ADMIN ? 'Spielleiter' : (playerById(id) || {}).name || 'Unbekannt';
+function chatSeen() { if (!chat.seen) { try { chat.seen = JSON.parse(lsGet('turnier-chat-seen', '{}')) || {}; } catch (e) { chat.seen = {}; } } return chat.seen; }
+function chatMark(conv) { const s = chatSeen(), last = chatMsgs(conv).slice(-1)[0]; if (last && (s[conv] || 0) < last.ts) { s[conv] = last.ts; lsSet('turnier-chat-seen', JSON.stringify(s)); } }
+const chatConvOf = (m, me) => !m.to ? 'g' : 'p:' + (m.by === me ? m.to : m.by);
+function chatMsgs(conv) {
+  const me = chatMe();
+  return chat.list.filter(m => conv === 'g' ? !m.to : (m.to && (m.by === me || m.to === me) && chatConvOf(m, me) === conv));
+}
+function chatUnread(conv) { const me = chatMe(), s = chatSeen(); return chatMsgs(conv).filter(m => m.by !== me && m.ts > (s[conv] || 0)).length; }
+function chatConvs() {
+  const me = chatMe(), set = new Map();
+  chat.list.forEach(m => { if (m.to && (m.by === me || m.to === me)) { const c = chatConvOf(m, me); set.set(c, Math.max(set.get(c) || 0, m.ts)); } });
+  if (chat.conv.startsWith('p:') && !set.has(chat.conv)) set.set(chat.conv, Date.now());
+  return [...set.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c);
+}
+function chatStart() {
+  if (chat.started || !db) return; chat.started = true;
+  unsubs.push(db.collection('chat').orderBy('ts', 'desc').limit(300).onSnapshot(sn => {
+    const old = new Set(chat.list.map(m => m.id)), first = !chat.list.length && !chat.loaded;
+    chat.list = sn.docs.map(d => { const x = d.data() || {}; return {id:d.id, by:str(x.by, 40), to:str(x.to, 40), t:str(x.t, 300), ts:+x.ts || 0}; }).filter(m => m.by && m.t).sort((a, b) => a.ts - b.ts);
+    chat.loaded = true;
+    const me = chatMe(), fresh = first ? [] : chat.list.filter(m => !old.has(m.id) && m.by !== me);
+    if (chat.open) chatMark(chat.conv);
+    const dm = fresh.filter(m => m.to === me && !(chat.open && chat.conv === 'p:' + m.by));
+    if (dm.length && Date.now() - chat.lastToast > 2500) { chat.lastToast = Date.now(); toast(`💬 ${chatName(dm[dm.length - 1].by)}: ${dm[dm.length - 1].t.slice(0, 60)}`); try { kSnd('call', .4); } catch (e) {} }
+    chatRender();
+  }, () => {}));
+}
+async function chatSend() {
+  const inp = document.getElementById('chat-in'); if (!inp) return;
+  const t = str(inp.value.replace(/\s+/g, ' '), 300); if (!t || chat.busy) return;
+  const me = myPid(), to = chat.conv === 'g' ? '' : chat.conv.slice(2), id = uid(), doc = {by:me || CHAT_ADMIN, to, t, ts:Date.now()};
+  if (!me && !S.admin) { toast('Zum Schreiben brauchst du deinen eigenen Spieler.'); return; }
+  chat.busy = true; inp.value = ''; chat.list.push({id, ...doc}); chatRender(true);
+  try {
+    if (!me || S.admin) await db.collection('chat').doc(id).set(doc);
+    else await vgCommit(me, b => b.set(db.collection('chat').doc(id), doc));
+  } catch (e) {
+    chat.list = chat.list.filter(m => m.id !== id); inp.value = t; chatRender(true);
+    if (e && (e.code === 'pk-missing' || e.code === 'pk-changed')) { chat.open = false; chatRender(); vgErr(e); }
+    else toast('Nachricht nicht gesendet. Prüf die Verbindung.');
+  }
+  chat.busy = false;
+}
+const chatTime = ts => new Date(ts).toLocaleTimeString(LOC, {hour:'2-digit', minute:'2-digit'});
+function chatListHTML() {
+  const me = chatMe(), msgs = chatMsgs(chat.conv);
+  if (!msgs.length) return `<p class="chat-empty">${chat.conv === 'g' ? 'Noch keine Nachrichten. Schreib die erste! 👋' : `Schreib ${esc(chatName(chat.conv.slice(2)))} eine Nachricht. Nur ihr zwei seht sie.`}</p>`;
+  let last = '';
+  return msgs.map(m => {
+    const mine = m.by === me, showName = !mine && chat.conv === 'g' && last !== m.by; last = m.by;
+    return `<div class="chat-msg ${mine ? 'me' : ''}">${showName ? `<b class="chat-from">${esc(chatName(m.by))}</b>` : ''}<span class="chat-bub">${esc(m.t)}<small>${chatTime(m.ts)}</small></span>${S.admin && chat.conv === 'g' ? `<button class="chat-del" type="button" data-act="chat-del" data-id="${esc(m.id)}" aria-label="Nachricht löschen">× löschen</button>` : ''}</div>`;
+  }).join('');
+}
+function chatPickHTML() {
+  const me = chatMe(), q = chat.q.trim().toLowerCase();
+  const ps = S.players.filter(p => p.id !== me && (!q || p.name.toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  return `<div class="chat-pick"><input class="input" id="chat-q" placeholder="Spieler suchen …" value="${esc(chat.q)}" autocomplete="off">
+    <div class="chat-plist">${ps.length ? ps.map(p => `<button type="button" data-act="chat-to" data-pid="${esc(p.id)}">${avatar(p, 28)}<span>${esc(p.name)}</span></button>`).join('') : '<p class="chat-empty">Niemand gefunden.</p>'}
+    ${S.admin ? '' : `<button type="button" data-act="chat-to" data-pid="${CHAT_ADMIN}"><span class="chat-ava">👑</span><span>Spielleiter</span></button>`}</div></div>`;
+}
+function chatPanelHTML() {
+  const convs = chatConvs(), can = !!myPid() || S.admin, gU = chatUnread('g');
+  const tabs = `<div class="chat-tabs"><button type="button" class="chat-tab" data-act="chat-conv" data-c="g" aria-pressed="${chat.conv === 'g' && !chat.pick}">🌍 Global${gU ? `<i>${gU}</i>` : ''}</button>
+    ${convs.map(c => { const u = chatUnread(c), id = c.slice(2); return `<button type="button" class="chat-tab" data-act="chat-conv" data-c="${esc(c)}" aria-pressed="${chat.conv === c && !chat.pick}">👤 ${esc(chatName(id))}${u ? `<i>${u}</i>` : ''}</button>`; }).join('')}
+    <button type="button" class="chat-tab chat-new" data-act="chat-new" aria-pressed="${chat.pick}">＋ Privat</button></div>`;
+  const head = `<div class="chat-head"><b>💬 ${chat.pick ? 'Wem willst du schreiben?' : chat.conv === 'g' ? 'Global · alle sehen es' : `Privat mit ${esc(chatName(chat.conv.slice(2)))}`}</b><button class="x" type="button" data-act="chat-close" aria-label="Chat schließen">×</button></div>`;
+  const body = chat.pick ? chatPickHTML() : `<div class="chat-list" id="chat-list">${chatListHTML()}</div>
+    ${can ? `<form class="chat-form" data-form="chat-send"><input class="input" id="chat-in" maxlength="300" placeholder="${chat.conv === 'g' ? 'Nachricht an alle …' : 'Private Nachricht …'}" autocomplete="off" enterkeyhint="send"><button class="btn btn-gold" type="submit" aria-label="Senden">➤</button></form>`
+      : '<p class="chat-empty">Zum Schreiben brauchst du deinen eigenen Spieler (Tab „Spieler“).</p>'}`;
+  return `<div class="chat-panel" role="dialog" aria-label="Chat">${head}${tabs}${body}</div>`;
+}
+function chatRender(keepInput) {
+  let root = document.getElementById('chat-root');
+  if (!root) { root = document.createElement('div'); root.id = 'chat-root'; document.body.appendChild(root); }
+  if (!db || S.mode !== 'db') { root.innerHTML = ''; return; }
+  const total = ['g', ...chatConvs()].reduce((a, c) => a + chatUnread(c), 0);
+  const fab = `<button class="chat-fab ${chat.open ? 'on' : ''}" type="button" data-act="chat-toggle" aria-label="Chat${total ? `, ${total} neu` : ''}">💬${total ? `<i>${total > 99 ? '99+' : total}</i>` : ''}</button>`;
+  if (!chat.open) { root.innerHTML = fab; return; }
+  const inp = document.getElementById('chat-in'), val = inp ? inp.value : '', foc = document.activeElement && document.activeElement.id;
+  const listEl = document.getElementById('chat-list'), atBottom = !listEl || listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 60;
+  root.innerHTML = H(chatPanelHTML()) + fab;
+  const ni = document.getElementById('chat-in'); if (ni && val && !keepInput) ni.value = val;
+  if (foc) { const f = document.getElementById(foc); if (f) { f.focus(); if (f.setSelectionRange && f.value) f.setSelectionRange(f.value.length, f.value.length); } }
+  const l = document.getElementById('chat-list'); if (l && atBottom) l.scrollTop = l.scrollHeight;
+}
+const chatActions = {
+  'chat-toggle': () => { chat.open = !chat.open; chat.pick = false; if (chat.open) chatMark(chat.conv); chatRender(); if (chat.open) setTimeout(() => { const i = document.getElementById('chat-in'); if (i && matchMedia('(hover:hover)').matches) i.focus(); }, 30); },
+  'chat-close': () => { chat.open = false; chatRender(); },
+  'chat-conv': b => { chat.conv = b.dataset.c; chat.pick = false; chatMark(chat.conv); chatRender(); },
+  'chat-new': () => { chat.pick = !chat.pick; chat.q = ''; chatRender(); },
+  'chat-to': b => { chat.conv = 'p:' + b.dataset.pid; chat.pick = false; chatMark(chat.conv); chatRender(); setTimeout(() => { const i = document.getElementById('chat-in'); if (i) i.focus(); }, 30); },
+  'chat-del': b => { if (!S.admin) return; db.collection('chat').doc(b.dataset.id).delete().catch(() => toast('Löschen hat nicht geklappt.')); }
+};
+document.addEventListener('input', e => { if (e.target && e.target.id === 'chat-q') { chat.q = e.target.value; const l = document.querySelector('.chat-plist'); if (l) { const pos = e.target.selectionStart; chatRender(); const q = document.getElementById('chat-q'); if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (x) {} } } } });
+document.addEventListener('submit', e => { if (e.target && e.target.dataset && e.target.dataset.form === 'chat-send') { e.preventDefault(); e.stopImmediatePropagation(); chatSend(); } }, true);
+Object.assign(actions, chatActions);
 /* Eigene Sounds bei richtiger und falscher Antwort (bis 2 MB, sonst der Anfang). Ohne eigenen Sound kommt der eingebaute Ton. */
 const AP_FX = {ok:{doc:'ap_ok', label:'✅ Sound bei richtiger Antwort'}, bad:{doc:'ap_bad', label:'❌ Sound bei falscher Antwort (und wenn die Zeit abläuft)'}}, APFX_MAX = 2 * 1024 * 1024;
 apm.fx = {ok:{meta:null, v:'', url:'', loading:'', up:0}, bad:{meta:null, v:'', url:'', loading:'', up:0}};
@@ -18428,6 +18557,7 @@ function connectRoom(r) {
   db = {collection: p => fs.collection('rooms/' + r + '/' + p), doc: p => fs.doc('rooms/' + r + '/' + p)};
   S.mode = 'db'; S.loaded = false; S.synced = false; S.answers = []; S.quiz = null;
   subscribe();
+  chat.list = []; chat.loaded = false; chat.started = false; chatStart();
   S.presence = [];
   unsubs.push(db.collection('presence').onSnapshot(sn => {
     const all = sn.docs.map(d => ({id:d.id, ts:Number((d.data() || {}).ts) || 0, pid:str((d.data() || {}).pid, 40)}));
