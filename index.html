@@ -1786,6 +1786,8 @@ body.ah-locked .ah-lockhint{display:none}
 .cer-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,240,180,.95),rgba(255,207,63,.3) 40%,transparent 70%);opacity:0;pointer-events:none;z-index:1}
 .cer-flash.go{animation:cerFlash 1.2s ease-out forwards}
 @keyframes cerFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.cer-yt{position:absolute;left:0;bottom:0;width:200px;height:113px;opacity:.01;pointer-events:none;border:0}
+.cer-mus{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .cer-prev{position:absolute;top:10px;left:10px;font-size:12px;background:rgba(255,255,255,.12);padding:4px 8px;border-radius:8px;z-index:3}
 .cer~.ch-conf{z-index:410}
 @media (max-width:560px){.cer-stage{gap:4px}.cer-slot.s1.up .cer-pod{height:22vh}.cer-slot.s2.up .cer-pod{height:15vh}.cer-slot.s3.up .cer-pod{height:10vh}.cer-call{top:30%}}
@@ -5043,6 +5045,7 @@ function normSettings(x) {
     afk: Math.min(30, Math.max(1, Math.round(Number(x.afk)) || 30)),
     pshow: ['places', 'total', 'both'].includes(x.pshow) ? x.pshow : 'places',
     cer: Number(x.cer) || 0, // Zeitpunkt, an dem der Spielleiter die Siegerehrung für alle gestartet hat
+    cerMusic: /^https?:\/\//i.test(x.cerMusic || '') ? str(x.cerMusic, 400) : '', // Musik-Link für die Siegerehrung (YouTube oder MP3)
     tgo: x.tgo && typeof x.tgo === 'object' && ['r1', 'r2', 'r3', 'rt'].includes(x.tgo.room) ? {id:str(x.tgo.id, 40), room:x.tgo.room, kind:str(x.tgo.kind, 8), at:Number(x.tgo.at) || 0, go:Number(x.tgo.go) || 0} : null
   };
 }
@@ -5501,27 +5504,46 @@ function cerShow(preview, at = 0) {
   const q = c => el.querySelector(c), slot = k => el.querySelector(`.cer-slot[data-k="${k}"]`), T = [];
   const later = (ms, fn) => T.push(setTimeout(() => { if (el.isConnected) fn(); }, ms));
   const call = (txt, col) => { const c = q('.cer-call'); c.textContent = txt; c.style.color = col; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); };
-  const snd = fn => { try { if (actx && !muted) fn(); } catch (e) {} };
-  const roll = ms => snd(() => { for (let t = 0; t < ms; t += 55) kNoise(.06, 1400, 300, .05 + .06 * t / ms, t / 1000, .6); }); // Trommelwirbel, wird lauter
+  const tune = cerMusicStart(el), snd = fn => { if (tune) return; try { if (actx && !muted) fn(); } catch (e) {} }; // mit eigener Musik keine erzeugten Klänge
   const hit = f => snd(() => { kNoise(.35, 300, 60, .25, 0, .7); tone(f, .5, 'triangle', .09, 0); tone(f * 1.5, .5, 'triangle', .06, .05); });
   const fanfare = () => snd(() => [[523, 0], [659, .14], [784, .28], [1046, .42], [784, .62], [1046, .76], [1318, .9]].forEach(([f, w]) => { tone(f, .32, 'square', .05, w); tone(f / 2, .32, 'triangle', .05, w); }));
   const reveal = (k, f) => { const s2 = slot(k); s2.classList.add('up'); later(700, () => { s2.classList.add('on'); hit(f); }); };
   later(50, () => el.classList.add('on'));
-  later(600, () => roll(1900));
   later(2600, () => call('Platz 3', '#e59a5b')); later(3300, () => reveal(3, 392));
-  later(5600, () => roll(1700));
   later(7400, () => call('Platz 2', '#d8e2ee')); later(8100, () => reveal(2, 494));
-  later(10400, () => roll(3000));
   later(13500, () => call('Platz 1', '#ffcf3f'));
   later(14200, () => { reveal(1, 659); el.classList.add('gold'); q('.cer-flash').classList.add('go'); later(700, () => { fanfare(); try { chConfetti(); } catch (e) {} }); });
   later(16400, () => { try { chConfetti(); } catch (e) {} q('.cer-foot').classList.add('on'); });
   later(19000, () => { try { chConfetti(); } catch (e) {} });
-  el._stop = () => T.forEach(clearTimeout);
+  el._stop = () => { T.forEach(clearTimeout); cerMusicStop(el); };
+  try { bgmSync(); } catch (e) {}
 }
-function cerClose() { document.querySelectorAll('.cer').forEach(x => { if (x._stop) x._stop(); x.remove(); }); if (cerOpenAt) lsSet('cer-seen', String(cerOpenAt)); }
+function cerClose() { document.querySelectorAll('.cer').forEach(x => { if (x._stop) x._stop(); x.remove(); }); if (cerOpenAt) lsSet('cer-seen', String(cerOpenAt)); try { bgmSync(); } catch (e) {} }
+/* Musik der Siegerehrung: eine MP3 von diesem Gerät (nur hier) geht vor, sonst der Link aus den Einstellungen (läuft auf allen Geräten).
+   YouTube läuft über ein unsichtbares Video-Fenster, eine MP3 über einen Audio-Player. */
+const cerLocal = {name:'', url:''};
+async function cerLoadLocal() { try { const rec = await idbDo('readonly', st => st.get('cermusic')); if (cerLocal.url) URL.revokeObjectURL(cerLocal.url); cerLocal.url = rec && rec.blob ? URL.createObjectURL(rec.blob) : ''; cerLocal.name = rec && rec.blob ? rec.name || 'Musik' : ''; } catch (e) {} if (S.tab === 'einstellungen') render(); }
+async function cerSaveFile(f) {
+  if (!f) return; if (f.size > 40 * 1024 * 1024) { toast('Die Datei ist zu groß (höchstens 40 MB).'); return; }
+  try { await idbDo('readwrite', st => st.put({blob:f, name:f.name}, 'cermusic')); toast('Musik für die Siegerehrung gespeichert (auf diesem Gerät).'); } catch (e) { toast('Die Musik konnte auf diesem Gerät nicht gespeichert werden.'); }
+  cerLoadLocal();
+}
+function cerMusicStart(el) {
+  try {
+    const link = S.settings && S.settings.cerMusic, id = !cerLocal.url && link ? ytId(link) : '';
+    if (id) { const t = (link.match(/[?&](?:t|start)=(\d+)/) || [])[1] || 0; el.insertAdjacentHTML('beforeend', `<iframe class="cer-yt" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&start=${t}&controls=0&playsinline=1&rel=0" allow="autoplay; encrypted-media" title="Musik der Siegerehrung" tabindex="-1"></iframe>`); return true; }
+    const src = cerLocal.url || link; if (!src) return false;
+    const a = new Audio(src); a.volume = .9; a.play().catch(() => {}); el._audio = a; return true;
+  } catch (e) { return false; }
+}
+function cerMusicStop(el) { const a = el._audio; if (a) { let v = a.volume; const iv = setInterval(() => { v -= .1; if (v <= 0) { clearInterval(iv); a.pause(); } else a.volume = v; }, 60); } el.querySelectorAll('.cer-yt').forEach(f => f.remove()); }
+cerLoadLocal();
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.cer')) cerClose(); });
 const cerActions = {
   'cer-close': () => cerClose(),
+  'cer-link-save': () => { if (!S.admin) return; const v = String(D.cerLink ?? '').trim(); if (v && !/^https?:\/\//i.test(v)) { toast('Bitte einen Link einfügen, der mit https:// anfängt.'); return; } ops.saveSettings(normSettings({...S.settings, cerMusic:v})); D.cerLink = undefined; toast(v ? 'Musik-Link gespeichert. Er läuft bei der Siegerehrung auf allen Geräten.' : 'Musik-Link entfernt.'); },
+  'cer-link-del': () => { if (!S.admin) return; ops.saveSettings(normSettings({...S.settings, cerMusic:''})); D.cerLink = undefined; },
+  'cer-file-del': async () => { try { await idbDo('readwrite', st => st.delete('cermusic')); } catch (e) {} cerLoadLocal(); },
   'cer-again': () => cerShow(true),
   'cer-preview': () => cerShow(true),
   'cer-all': () => { if (!S.admin) return; confirmBox('Siegerehrung für alle zeigen?', 'Alle, die die Seite gerade offen haben, sehen jetzt groß erst Platz 3, dann Platz 2 und dann Platz 1 aus der Rangliste.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Jetzt zeigen', cls:'btn-gold', fn:() => { ops.saveSettings(normSettings({...S.settings, cer:Date.now()})); }}]); }
@@ -6295,6 +6317,10 @@ function viewSettings() {
       <div class="chips"><button class="btn btn-sm" type="button" data-act="gate-preview">Wartebildschirm ansehen</button></div>
       <div class="ts-run"><span><b>🏆 Siegerehrung</b><small>Große Animation zum Schluss: erst Platz 3, dann Platz 2, dann Platz 1 aus der Rangliste.</small></span>
         <div class="chips"><button class="btn btn-sm" type="button" data-act="cer-preview">👀 Vorschau ansehen</button><button class="btn btn-sm btn-gold" type="button" data-act="cer-all">📣 Für alle zeigen</button></div></div>
+      <div class="cer-mus"><span class="lbl">🎵 Musik für die Siegerehrung</span>
+        <div class="wadd"><input class="input" id="cer-link" data-draft="cerLink" value="${esc(D.cerLink ?? S.settings.cerMusic)}" maxlength="400" placeholder="YouTube-Link oder Link zu einer MP3" aria-label="Musik-Link für die Siegerehrung"><button class="btn" type="button" data-act="cer-link-save">Speichern</button></div>
+        <div class="chips"><label class="btn btn-sm" for="cer-file">📁 MP3 von diesem Gerät</label><input class="vh" type="file" id="cer-file" accept="audio/mpeg,audio/*,.mp3">${S.settings.cerMusic ? '<button class="btn btn-sm btn-ghost" type="button" data-act="cer-link-del">Link entfernen</button>' : ''}${cerLocal.name ? `<button class="btn btn-sm btn-ghost" type="button" data-act="cer-file-del">MP3 entfernen</button>` : ''}</div>
+        <p class="muted">${cerLocal.name ? `Spielt: <b>${esc(cerLocal.name)}</b> (MP3 von diesem Gerät, nur hier zu hören). ` : S.settings.cerMusic ? `Spielt: ${ytId(S.settings.cerMusic) ? 'YouTube-Video' : 'MP3-Link'} auf allen Geräten. ` : 'Noch keine Musik: Es gibt nur kurze Klänge. '}Ein Link läuft auf allen Geräten, eine MP3 von diesem Gerät nur hier (z. B. auf dem Fernseher). Manche Handys spielen Ton erst, wenn man vorher auf die Seite getippt hat.</p></div>
       ${tourKey() ? `<div class="ts-run"><span><b>🟢 Das Turnier läuft gerade</b><small>${tourCheckin() ? `Check-in läuft · ${tourIn().length} angemeldet` : 'Gestartet, alle sind drin.'}</small></span>
         <div class="chips"><button class="btn btn-sm btn-gold" type="button" data-act="tour-stop">⏹ Turnier stoppen</button><button class="btn btn-sm" type="button" data-act="tour-restart">↺ Neu starten mit Check-in</button></div></div>` : ''}</div>
     <div class="card share-card">
@@ -20077,6 +20103,7 @@ document.addEventListener('change', async e => {
     return;
   }
   if (t.id === 'vg-file') { const f = t.files && t.files[0]; t.value = ''; if (!f || !D.vgF) return; try { const b = await cropToBlob(f, {title:'Cover zuschneiden', aspects:[['Cover (3:4)', 3 / 4]], max:900}); if (!b) return; D.vgF.img = await toVgCover(b); renderModal(); } catch (err) { toast('Das Bild ließ sich nicht öffnen. Versuch ein JPG oder PNG.'); } return; }
+  if (t.id === 'cer-file') { const f = t.files && t.files[0]; t.value = ''; if (f) cerSaveFile(f); return; }
   if (t.id === 'music-file') { const f = t.files && t.files[0]; t.value = ''; if (f) saveMusicFile(f); return; }
   if (/^aph-img-(\d|b)$/.test(t.id)) { const f = t.files && t.files[0], k = t.id.slice(8); t.value = ''; if (f) aphUpload(k === 'b' ? 'b' : +k, f); return; }
   if (t.id === 'aph-vid') { const f = t.files && t.files[0]; t.value = ''; if (f) aphVidUpload(f); return; }
@@ -21879,6 +21906,7 @@ function bgmWanted() {
   if (S.mode === 'setup') return false;
   try { if (trl.key) return false; } catch (e) {}
   if (typeof music !== 'undefined' && music.el && !music.el.paused) return false;
+  if (document.querySelector('.cer')) return false; // Siegerehrung läuft
   // Während eines Quiz (dort läuft die Quiz-Musik über die Lautsprecher) und während ApoRed mit eigener Musik: Hintergrundmusik aus
   if (S.quiz && S.quiz.status === 'running') return false;
   if (typeof apm !== 'undefined' && ((apm.el && !apm.el.paused) || (apm.meta && S.tab === 'ap' && S.ap && S.ap.status === 'running'))) return false;
