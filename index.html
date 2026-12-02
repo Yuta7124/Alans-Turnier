@@ -11167,13 +11167,13 @@ function ssMount() {
    Strecke, Ringe und Felssäulen entstehen aus dem Zufallswert, sind also bei allen gleich. Jeder fliegt auf seinem Gerät und schreibt
    nur seinen eigenen Stand (alle 1,4 s und bei jedem Ring). Bots rechnet jedes Gerät selbst aus (feste Geschwindigkeit auf der Ideallinie).
    Welt: x seitlich, y Höhe, z nach vorn (Meter). */
-const FL_LENS = {k:[40, 'Kurz · 40 Ringe'], m:[70, 'Mittel · 70 Ringe'], l:[100, 'Lang · 100 Ringe']};
+const FL_LENS = {l:[100, '100 Ringe']};
 const FL_LVLS = [[1, '🙂 Leicht'], [2, '😎 Mittel'], [3, '🔥 Schwer']];
 const FL_LVL_TXT = {1:'Breiter Canyon mit sanften Kurven, große Ringe, kaum Felssäulen.', 2:'Mehr Kurven nach links und rechts, engerer Canyon und mehr Felssäulen im Weg.', 3:'Enges Zickzack links und rechts, kleine Ringe, viele Felssäulen, dazu Tunnel durch den Fels und Zugwaggons zum Durchfliegen.'};
 const FL_SPEED = 55, FL_BOOST = 82, FL_BOT_V = {e:40, m:46, h:52};
 const FL_TOUR = [10, 7, 5, 3, 2, 1]; // Turnierpunkte nach Platz (Bots bekommen keine)
 const FL_SYNC = 1400;
-function flNormCfg(c) { c = c && typeof c === 'object' ? c : {}; return {len:FL_LENS[c.len] ? c.len : 'm', lvl:[1, 2, 3].includes(Number(c.lvl)) ? Number(c.lvl) : 2}; }
+function flNormCfg() { return {len:'l', lvl:3}; } // nur noch eine Strecke: schwer, 100 Ringe
 function flNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'fl' || !['running', 'finished'].includes(x.status)) return null;
   const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
@@ -11187,31 +11187,60 @@ function flCol(M, id) { return SS_OCOL[Math.max(0, M.players.indexOf(id)) % SS_O
 
 /* ----- Strecke ----- */
 function flCourse(M) {
-  const R = rngFrom(M.seed || 1), lv = M.cfg.lvl, n = FL_LENS[M.cfg.len][0];
-  // Kurven je Stufe: Leicht sanft, Mittel mehr links/rechts, Schwer enges Zickzack
-  const Q = [null, {a1:[40, 25], f1:[240, 80], a2:[16, 12], f2:[95, 40], per:.4}, {a1:[60, 30], f1:[170, 60], a2:[20, 12], f2:[85, 30], per:1.0}, {a1:[80, 30], f1:[135, 40], a2:[22, 12], f2:[75, 20], per:1.2}][lv];
-  const a1 = Q.a1[0] + R() * Q.a1[1], f1 = Q.f1[0] + R() * Q.f1[1], p1 = R() * 6.28, a2 = Q.a2[0] + R() * Q.a2[1], f2 = Q.f2[0] + R() * Q.f2[1], p2 = R() * 6.28, p3 = R() * 6.28;
-  const W0 = [0, 46, 36, 27][lv], c0 = a1 * Math.sin(p1) + a2 * Math.sin(p2);
+  // Es gibt nur noch die schwere Strecke mit 100 Ringen (frühere Einstellungen werden ignoriert)
+  const R = rngFrom(M.seed || 1), n = 100;
+  const a1 = 80 + R() * 30, f1 = 135 + R() * 40, p1 = R() * 6.28, a2 = 22 + R() * 12, f2 = 75 + R() * 20, p2 = R() * 6.28, p3 = R() * 6.28;
+  const W0 = 27, c0 = a1 * Math.sin(p1) + a2 * Math.sin(p2), gap = 75, rr = 7.5;
   const xc = z => a1 * Math.sin(z / f1 + p1) + a2 * Math.sin(z / f2 + p2) - c0;
-  const hw = z => W0 + 8 * Math.sin(z / 170 + p3);
   const rim = z => 70 + 14 * Math.sin(z / 97 + p1 * 2);
-  const gap = [0, 175, 105, 75][lv], rr = [0, 12, 9.5, 7.5][lv], rings = [], tunK = new Set(), wagK = new Set();
-  // Schwer: ab und zu ein Tunnel (von Ring k bis k+1) und ein Zugwaggon (Ring k liegt mitten im Waggon)
-  if (lv === 3) for (let k = 3; k < n - 3; k++) { if (k % 12 === 6) tunK.add(k); else if (k % 9 === 4 && !tunK.has(k - 1)) wagK.add(k); }
-  for (let k = 0; k < n; k++) {
-    const z = 140 + k * gap, w = hw(z);
-    let off = lv === 1 ? (R() - .5) * w * .5 : lv === 2 ? (R() - .5) * w * .7 : (k % 2 ? 1 : -1) * (.3 + R() * .4) * w;
-    let y = lv === 1 ? 16 + R() * 14 : lv === 2 ? 12 + R() * 24 : 8 + R() * 40, r = rr;
+  /* Abzweigung (alle 15 Ringe): Ein Felsrücken teilt den Canyon. Auf der Seite side ist der enge Weg mit 3 Ringen,
+     auf der anderen Seite ein breiter Weg mit 1 Ring. Der Canyon ist dort 22 m breiter; Rücken und Verbreiterung laufen an den Enden weich aus. */
+  const forks = [];
+  const forkAt = z => { for (const f of forks) if (z > f.z0 && z < f.z1) { const e = Math.min(z - f.z0, f.z1 - z) / 70, k = e >= 1 ? 1 : e * e * (3 - 2 * e); return {f, k}; } return null; };
+  const hw0 = z => W0 + 8 * Math.sin(z / 170 + p3);
+  const hw = z => { const F = forkAt(z); return hw0(z) + (F ? 22 * F.k : 0); };
+  // Felsrücken: Außenkante immer 16 m vor der Wand (enger Weg), Innenkante möglichst 6 m neben der Mitte
+  const isle = z => { const F = forkAt(z); if (!F) return null; const oe = hw(z) - 16, iw = Math.max(0, (oe - 18) / 2); return {c:xc(z) + F.f.side * (oe - 6 - iw), iw, k:F.k, side:F.f.side}; };
+  // 1. Plan: normale Ringe und Abzweigungen (je 4 Ringe: 3 eng, 1 breit) entlang z
+  const plan = []; let z = 140, slot = 0, cnt = 0;
+  while (cnt < n) {
+    if (slot % 15 === 9 && n - cnt >= 6) { const side = R() < .5 ? -1 : 1, f = {id:forks.length, side, z0:z - gap * .9, z1:z + 2 * gap + gap * .9}; forks.push(f);
+      for (let j = 0; j < 3; j++) plan.push({z:z + j * gap, br:'h', fork:f.id}); plan.push({z:z + gap + 1, br:'e', fork:f.id}); cnt += 4; z += 4 * gap; slot += 4; continue; }
+    plan.push({z}); cnt++; z += gap; slot++;
+  }
+  plan.sort((a, b) => a.z - b.z);
+  // 2. Tunnel und Waggons nur zwischen normalen Ringen, mit Abstand zu Abzweigungen
+  const tunK = new Set(), wagK = new Set(), normal = i => plan[i] && plan[i].fork == null;
+  let c = 0;
+  for (let i = 0; i < plan.length; i++) {
+    if (!normal(i)) continue; c++;
+    const ok = j => [-1, 0, 1, 2].every(d => normal(j + d));
+    if (i > 3 && c % 12 === 6 && ok(i)) tunK.add(i); else if (i > 3 && c % 9 === 4 && ok(i) && !tunK.has(i - 1)) wagK.add(i);
+  }
+  // 3. Ringe
+  const rings = plan.map((q, k) => {
+    const z = q.z, w = hw(z);
+    if (q.fork != null) {
+      const f = forks[q.fork];
+      return q.br === 'h' ? {x:xc(z) + f.side * (w - 6), y:11 + R() * 4, z, r:5.5, fork:q.fork, br:'h'} : {x:xc(z) - f.side * 23, y:12 + R() * 14, z, r:9.5, fork:q.fork, br:'e'};
+    }
+    let off = (k % 2 ? 1 : -1) * (.3 + R() * .4) * w, y = 8 + R() * 40, r = rr;
     if (tunK.has(k) || tunK.has(k - 1)) { off = (R() - .5) * .3 * w; y = 12 + R() * 4; }
-    // Ring davor: gerade und flach, damit man sauber in Tunnel bzw. Waggon hineinkommt
+    // Ring direkt vor und nach einer Abzweigung mittig, damit man links oder rechts am Felsrücken vorbei kann
+    if ((plan[k + 1] && plan[k + 1].fork != null) || (plan[k - 1] && plan[k - 1].fork != null)) { off = (R() - .5) * .15 * w; y = 12 + R() * 8; }
     if (tunK.has(k + 1) || wagK.has(k + 1)) { off = (R() - .5) * .3 * w; y = wagK.has(k + 1) ? 9 + R() * 3 : 13 + R() * 4; }
     if (wagK.has(k)) { off = (R() - .5) * .3 * w; r = 4; }
     const x = xc(z) + off;
     if (wagK.has(k)) y = flH({xc, hw, rim}, x, z) + 6.8;
-    rings.push({x, y, z, r});
-  }
-  rings.forEach((g, k) => { const a = rings[k - 1] || {x:xc(-40), z:-40}, b = rings[k + 1] || {x:g.x + (g.x - a.x), z:g.z + (g.z - a.z)}; g.yaw = Math.atan2(b.x - a.x, b.z - a.z); });
-  // Tunnel: gerade Röhre durch einen Felsblock von Ring k zu Ring k+1 (die Ringe hängen vor den Öffnungen)
+    return {x, y, z, r};
+  });
+  const start = {x:xc(-40), y:25, z:-40};
+  // Zwei Wege: e = immer der breite Weg, h = immer der enge Weg. Kurs (yaw) der Ringe aus den Nachbarn auf ihrem Weg.
+  const routeIdx = br => rings.map((g, i) => i).filter(i => !rings[i].br || rings[i].br === br);
+  const routes = ['e', 'h'].map(br => ({br, idx:routeIdx(br)}));
+  for (const rt of routes) rt.idx.forEach((i, j) => { const g = rings[i]; if (g.yaw != null && !g.br && rt.br === 'h') return;
+    const a = j ? rings[rt.idx[j - 1]] : start, b = rings[rt.idx[j + 1]] || {x:g.x + (g.x - a.x), z:g.z + (g.z - a.z)}; g.yaw = Math.atan2(b.x - a.x, b.z - a.z); });
+  // Tunnel: gerade Röhre durch einen Felsblock von Ring k zu Ring k+1
   const tunnels = [...tunK].map(k => {
     const A = rings[k], B = rings[k + 1], d = [B.x - A.x, B.y - A.y, B.z - A.z], L = Math.hypot(...d), f = d.map(v => v / L);
     let rt = [f[2], 0, -f[0]]; const rl = Math.hypot(...rt); rt = rt.map(v => v / rl);
@@ -11219,48 +11248,51 @@ function flCourse(M) {
     const a = [A.x + f[0] * 8, A.y + f[1] * 8, A.z + f[2] * 8], mz = (A.z + B.z) / 2;
     return {a, f, rt, up, L:L - 16, R:10, S:hw(mz) + 26, top:rim(mz) - (A.y + B.y) / 2};
   });
-  // Zugwaggon: offene Röhre auf dem Canyonboden, Ring in der Mitte
   const wagons = [...wagK].map(k => { const g = rings[k]; return {x:g.x, z:g.z, yaw:g.yaw, y0:g.y - 6.8}; });
-  // Felssäulen zwischen den Ringen, nie direkt auf der Linie von Ring zu Ring, nicht bei Tunnel und Waggon
+  // Felssäulen zwischen normalen Ringen, nie auf der Linie, nicht bei Tunnel, Waggon und Abzweigung
   const pillars = [];
-  for (let k = 0; k < n; k++) {
-    if (tunK.has(k - 1) || wagK.has(k) || wagK.has(k - 1)) continue;
-    const A = k ? rings[k - 1] : {x:xc(-40), y:25, z:-40}, B = rings[k];
-    const cnt = Math.floor(Q.per + R());
-    for (let i = 0; i < cnt; i++) {
+  for (let k = 1; k < n; k++) {
+    if (!normal(k) || !normal(k - 1) || tunK.has(k - 1) || wagK.has(k) || wagK.has(k - 1)) continue;
+    const A = rings[k - 1], B = rings[k], cntP = Math.floor(1.2 + R());
+    for (let i = 0; i < cntP; i++) {
       const t = .25 + R() * .5, z = A.z + (B.z - A.z) * t, r = 4.5 + R() * 4, w = hw(z), lx = A.x + (B.x - A.x) * t;
+      if (forkAt(z - 40) || forkAt(z + 40)) continue;
       let x = xc(z) + (R() - .5) * 1.6 * w;
       if (Math.abs(x - lx) < r + 11) x = lx + (x >= lx ? 1 : -1) * (r + 11 + R() * 6);
       if (Math.abs(x - xc(z)) > w - r) continue;
       pillars.push({x, z, r, h:45 + R() * 45});
     }
   }
-  // Power-ups: alle 6 bis 7 Ringe eins, etwas abseits der Linie (nicht in Tunnel und Waggon, dann eine Lücke weiter)
+  // Power-ups: alle 6 bis 7 Ringe eins, etwas abseits der Linie (nicht in Tunnel, Waggon oder Abzweigung)
   const pups = [];
   for (let k = 4 + Math.floor(R() * 3); k < n; k += 6 + Math.floor(R() * 2)) {
-    while (k < n && (tunK.has(k - 1) || wagK.has(k) || wagK.has(k - 1))) k++;
+    while (k < n && (!normal(k) || !normal(k - 1) || tunK.has(k - 1) || wagK.has(k) || wagK.has(k - 1))) k++;
     if (k >= n) break;
     const A = rings[k - 1], B = rings[k], t = .35 + R() * .3, z = A.z + (B.z - A.z) * t, w = hw(z), lx = A.x + (B.x - A.x) * t;
     const x = Math.max(xc(z) - w + 6, Math.min(xc(z) + w - 6, lx + (R() < .5 ? -1 : 1) * (5 + R() * w * .45)));
-    if (pillars.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 6)) { k -= 5; continue; } // dann gleich im nächsten Abschnitt versuchen
+    if (pillars.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 6)) { k -= 5; continue; }
     pups.push({id:pups.length, x, y:A.y + (B.y - A.y) * t + (R() - .5) * 10, z});
   }
-  const zEnd = rings[n - 1].z + 200, start = {x:xc(-40), y:25, z:-40};
-  // Ideallinie (für die Bots): Catmull-Rom durch Start, alle Ringe und ein Stück hinter dem Ziel
-  const pts = [start, ...rings, {x:rings[n - 1].x, y:rings[n - 1].y, z:rings[n - 1].z + 80}], path = [], ringS = [];
-  let s = 0, prev = null;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-    for (let j = 0; j < 16; j++) {
-      const t = j / 16, t2 = t * t, t3 = t2 * t, f = (a, b, c, d) => .5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-      const q = {x:f(p0.x, p1.x, p2.x, p3.x), y:f(p0.y, p1.y, p2.y, p3.y), z:f(p0.z, p1.z, p2.z, p3.z)};
-      if (prev) s += Math.hypot(q.x - prev.x, q.y - prev.y, q.z - prev.z);
-      if (j === 0 && i > 0) ringS[i - 1] = s;
-      q.s = s; path.push(q); prev = q;
+  const zEnd = rings[n - 1].z + 200;
+  // Ideallinie je Weg (für die Bots): Catmull-Rom durch Start, die Ringe des Wegs und ein Stück hinter dem Ziel
+  for (const rt of routes) {
+    const rs = rt.idx.map(i => rings[i]), last = rs[rs.length - 1], pts = [start, ...rs, {x:last.x, y:last.y, z:last.z + 80}], path = [], ringS = new Map();
+    let s = 0, prev = null;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], q1 = pts[i], q2 = pts[i + 1], p3_ = pts[Math.min(pts.length - 1, i + 2)];
+      for (let j = 0; j < 16; j++) {
+        const t = j / 16, t2 = t * t, t3 = t2 * t, f = (a, b, c2, d) => .5 * (2 * b + (-a + c2) * t + (2 * a - 5 * b + 4 * c2 - d) * t2 + (-a + 3 * b - 3 * c2 + d) * t3);
+        const q = {x:f(p0.x, q1.x, q2.x, p3_.x), y:f(p0.y, q1.y, q2.y, p3_.y), z:f(p0.z, q1.z, q2.z, p3_.z)};
+        if (prev) s += Math.hypot(q.x - prev.x, q.y - prev.y, q.z - prev.z);
+        if (j === 0 && i > 0) ringS.set(rt.idx[i - 1], s);
+        q.s = s; path.push(q); prev = q;
+      }
     }
+    Object.assign(rt, {path, ringS, len:s, lastS:ringS.get(rt.idx[rt.idx.length - 1])});
   }
-  return {xc, hw, rim, rings, pillars, tunnels, wagons, pups, zEnd, path, ringS, pathLen:s, start};
+  return {xc, hw, rim, rings, pillars, tunnels, wagons, pups, forks, forkAt, isle, routes, zEnd, path:routes[0].path, pathLen:routes[0].len, start};
 }
+
 /* Lokale Koordinaten in einem Tunnel: lx seitlich, ly hoch, lz entlang der Röhre */
 function flTunLocal(T, x, y, z) { const p = [x - T.a[0], y - T.a[1], z - T.a[2]], dot = v => p[0] * v[0] + p[1] * v[1] + p[2] * v[2]; return [dot(T.rt), dot(T.up), dot(T.f)]; }
 function flWagLocal(W, x, y, z) { const dx = x - W.x, dz = z - W.z, c = Math.cos(W.yaw), s = Math.sin(W.yaw); return [dx * c - dz * s, y - W.y0, dx * s + dz * c]; }
@@ -11268,14 +11300,15 @@ const FL_WAG = {W:13.5, H:12, L:26, Wi:11.5, f0:2.6, f1:11};
 const flRiver = z => 4.5 + 1.5 * Math.sin(z / 60); // halbe Breite des Flusses
 function flH(C, x, z) {
   const d = Math.abs(x - C.xc(z)), w = C.hw(z), H = C.rim(z);
-  if (d < w) { const fl = 1.5 + 1.2 * Math.sin(x * .07) * Math.sin(z * .05), rw = flRiver(z), t = Math.max(0, Math.min(1, (d - rw + 1) / 4)); return .3 + (fl - .3) * t * t * (3 - 2 * t); }
-  const t = Math.min(1, (d - w) / 16), sm = t * t * (3 - 2 * t);
-  let h = 1.5 + sm * H + Math.sin(z * .03 + x * .02) * 3 * sm;
-  if (d > w + 50) h += 9 * Math.sin(x * .013) * Math.sin(z * .011) + 6;
+  let h;
+  if (d < w) { const fl = 1.5 + 1.2 * Math.sin(x * .07) * Math.sin(z * .05), rw = flRiver(z), t = Math.max(0, Math.min(1, (d - rw + 1) / 4)); h = .3 + (fl - .3) * t * t * (3 - 2 * t); }
+  else { const t = Math.min(1, (d - w) / 16), sm = t * t * (3 - 2 * t); h = 1.5 + sm * H + Math.sin(z * .03 + x * .02) * 3 * sm; if (d > w + 50) h += 9 * Math.sin(x * .013) * Math.sin(z * .011) + 6; }
+  const I = C.isle && C.isle(z);
+  if (I) { const di = Math.abs(x - I.c); if (di < I.iw + 6) { const t = Math.min(1, (I.iw + 6 - di) / 6), sm = t * t * (3 - 2 * t); const kk = Math.max(0, (I.k - .4) / .6); h = Math.max(h, 1.5 + sm * H * kk * kk + Math.sin(z * .05 + x * .03) * 2 * sm); } }
   return h;
 }
-function flPathAt(C, s) {
-  const P = C.path; s = Math.max(.01, Math.min(P[P.length - 1].s - .01, s));
+function flPathAt(P, s) {
+  s = Math.max(.01, Math.min(P[P.length - 1].s - .01, s));
   let lo = 0, hi = P.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].s <= s) lo = m; else hi = m; }
   const a = P[lo], b = P[hi], k = (s - a.s) / ((b.s - a.s) || 1);
   return {x:a.x + (b.x - a.x) * k, y:a.y + (b.y - a.y) * k, z:a.z + (b.z - a.z) * k, yw:Math.atan2(b.x - a.x, b.z - a.z), pt:Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z))};
@@ -11285,11 +11318,11 @@ function flPathAt(C, s) {
 const flLane = (M, id) => (M.players.indexOf(id) - (M.players.length - 1) / 2) * 9;
 function flBotV(M, id) { const lv = (botById(id) || {}).lvl, h = [...(id + M.seed)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); return (FL_BOT_V[lv] || FL_BOT_V.m) * (.96 + (h % 1000) / 1000 * .08); }
 function flBot(M, C, id, t) {
-  const v = flBotV(M, id), last = C.ringS[C.ringS.length - 1], ft = last / v * 1000, s = Math.max(0, t) * v;
-  const lim = flLimit(M), fin = ft <= lim && t * 1000 >= ft;
+  const lv = (botById(id) || {}).lvl, rt = C.routes[lv === 'h' ? 1 : 0], v = flBotV(M, id), last = rt.lastS, ft = last / v * 1000, s = Math.max(0, t) * v;
+  const lim = flLimit(M), fin = ft <= lim && t * 1000 >= ft, q = flPathAt(rt.path, s), pHit = {e:.62, m:.76, h:.88}[lv] || .76;
   // Bots treffen nicht jeden Ring: je Stufe eine feste Trefferquote, für jeden Ring einmal ausgewürfelt (auf allen Geräten gleich)
-  const ni = C.ringS.filter(x => x <= s).length, q = flPathAt(C, s), pHit = {e:.62, m:.76, h:.88}[(botById(id) || {}).lvl] || .76;
-  let cp = 0; for (let i = 0; i < ni; i++) { const h = [...(id + ':' + i + ':' + M.seed)].reduce((a, c) => (a * 33 + c.charCodeAt(0)) >>> 0, 5381); if ((h % 1000) / 1000 < pHit) cp++; }
+  let ni = 0; for (const g of C.rings) if (g.z <= q.z) ni++;
+  let cp = 0; for (const i of rt.idx) { if (rt.ringS.get(i) > s) break; const h = [...(id + ':' + i + ':' + M.seed)].reduce((a, c) => (a * 33 + c.charCodeAt(0)) >>> 0, 5381); if ((h % 1000) / 1000 < pHit) cp++; }
   return {cp, ni, fin, ft:fin ? Math.round(ft) : 0, pr:Math.min(s, last) / last * C.rings.length, x:q.x + flLane(M, id) * Math.max(0, 1 - s / 150), y:q.y + Math.sin(t * 1.7 + v) * 1.5, z:q.z, yw:q.yw, pt:q.pt};
 }
 
@@ -11455,10 +11488,11 @@ function flAddBox(A, x, y, z, sx, sy, sz, c, ry = 0, tl = 0) {
   }
 }
 /* Ideallinie bei Tiefe z (für Deko, die nicht im Weg stehen darf) */
-function flLineAt(C, z) { const P = C.path; let lo = 0, hi = P.length - 1; if (z <= P[0].z) return P[0]; if (z >= P[hi].z) return P[hi]; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].z <= z) lo = m; else hi = m; } const a = P[lo], b = P[hi], k = (z - a.z) / ((b.z - a.z) || 1); return {x:a.x + (b.x - a.x) * k, y:a.y + (b.y - a.y) * k}; }
+function flLineAt(P, z) { let lo = 0, hi = P.length - 1; if (z <= P[0].z) return P[0]; if (z >= P[hi].z) return P[hi]; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].z <= z) lo = m; else hi = m; } const a = P[lo], b = P[hi], k = (z - a.z) / ((b.z - a.z) || 1); return {x:a.x + (b.x - a.x) * k, y:a.y + (b.y - a.y) * k}; }
 function flDeco(G, C, ci, zA, zB) {
   const R = rngFrom(((ci + 1) * 2654435761) >>> 0), A = {pos:[], nor:[], col:[], idx:[]}, H = [], hb = (x, z, r, y0, y1, k) => H.push({x, z, r, y0, y1, k});
-  const free = (x, z, top) => { const L = flLineAt(C, z); return Math.abs(x - L.x) > 16 || flH(C, x, z) + top < L.y - 7; };
+  // im engen Weg einer Abzweigung gar keine Deko
+  const free = (x, z, top) => { const I = C.isle(z); return !(I && Math.sign(x - I.c) === I.side && Math.abs(x - C.xc(z)) < C.hw(z) + 4) && C.routes.every(rt => { const L = flLineAt(rt.path, z); return Math.abs(x - L.x) > 16 || flH(C, x, z) + top < L.y - 7; }); };
   const cactus = (x, z) => { const y = flH(C, x, z), h = 3.5 + R() * 3, g = [.27 + R() * .08, .5 + R() * .1, .25], ry = R() * 6.28;
     flAddBox(A, x, y + h / 2, z, .7, h, .7, g, ry); hb(x, z, 1.7, y, y + h + .9);
     for (const sd of [-1, 1]) if (R() < .8) { const ah = y + h * (.35 + R() * .25), c = Math.cos(ry), s2 = Math.sin(ry); flAddBox(A, x + sd * c * .9, ah, z - sd * s2 * .9, 1.2, .5, .5, g, ry); flAddBox(A, x + sd * c * 1.35, ah + .9, z - sd * s2 * 1.35, .5, 1.9, .5, g, ry); } };
@@ -11597,8 +11631,12 @@ function flReset(M) {
 }
 function flcCourse(M) { return flc.gid === M.id && flc.C ? flc.C : flCourse(M); }
 function flRespawn(cp) {
-  const C = flc.C, a = cp ? C.rings[cp - 1] : C.start, b = C.rings[cp] || a;
-  flc.x = a.x; flc.y = a.y; flc.z = a.z; flc.graceUntil = performance.now() + 1500; // Ringmitte ist immer frei (auch im Waggon) flc.yw = Math.atan2(b.x - a.x, b.z - a.z); flc.pt = 0; flc.rl = 0; flc.v = FL_SPEED; flc.cam = null;
+  // In einer Abzweigung: zurück zum letzten Ring auf dem Weg, auf dem man abgestürzt ist (Seite des Felsrückens)
+  const C = flc.C, I = C.isle(flc.z), br = I ? (Math.sign(flc.x - I.c) === I.side ? 'h' : 'e') : null, on = g => g && (!g.br || !br || g.br === br);
+  let i = cp - 1; while (i >= 0 && !on(C.rings[i])) i--;
+  let j = cp; while (C.rings[j] && !on(C.rings[j])) j++;
+  const a = i >= 0 ? C.rings[i] : C.start, b = C.rings[j] || a;
+  flc.x = a.x; flc.y = a.y; flc.z = a.z; flc.graceUntil = performance.now() + 1500; flc.yw = Math.atan2(b.x - a.x, b.z - a.z); flc.pt = 0; flc.rl = 0; flc.v = FL_SPEED; flc.cam = null; // Ringmitte ist immer frei (auch im Waggon)
 }
 function flT(M) { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - M.startAt) / 1000; }
 function flSync(force) {
@@ -11662,7 +11700,7 @@ function flStep(M, dt, t) {
     if (d0 < 0 && d1 >= 0) {
       const k2 = d0 / (d0 - d1), ix = px + (flc.x - px) * k2, iy = py + (flc.y - py) * k2, iz = pz + (flc.z - pz) * k2;
       flc.ni++;
-      if (Math.hypot(ix - g.x, iy - g.y, iz - g.z) <= g.r + .6) { flc.cp++; flSnd('ring'); flMsg(`◎ ${flc.cp} Ringe`); } else { flSnd('miss'); flMsg('Ring verpasst'); }
+      if (Math.hypot(ix - g.x, iy - g.y, iz - g.z) <= g.r + .6) { flc.cp++; flSnd('ring'); flMsg(`◎ ${flc.cp} Ringe`); } else if (g.fork == null || Math.hypot(ix - g.x, iz - g.z) < 22) { flSnd('miss'); flMsg('Ring verpasst'); }
       if (flc.ni >= C.rings.length) { flc.fin = true; flc.ft = Math.round(t * 1000); flSnd('fin'); flMsg('🏁 Ziel!'); }
       flSync(true);
     }
@@ -11751,7 +11789,7 @@ function flRender(M, t, dt) {
   }
   C.rings.forEach((g, i) => {
     if (i < flc.ni || g.z > flc.z + 1300) return;
-    const last = i === C.rings.length - 1, nxt = i === flc.ni;
+    const gn = C.rings[flc.ni], last = i === C.rings.length - 1, nxt = i === flc.ni || (gn && gn.fork != null && g.fork === gn.fork);
     flDraw(G, ms.ring, FLM.model(g.x, g.y, g.z, g.yaw, 0, 0, g.r), last ? [.3, 1, .5] : nxt ? [1, .82, .2] : [1, 1, 1], 1, nxt ? .55 + .45 * pulse : i === flc.ni + 1 ? .55 : .3);
   });
   if (flc.boom && now - flc.boom.at < 1600) {
@@ -11849,7 +11887,8 @@ const flRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Ziel:</b> Sammle so viele Ringe wie möglich, indem du durch sie hindurchfliegst. Wer am Ende die meisten Ringe hat, gewinnt. Bei Gleichstand gewinnt, wer schneller im Ziel war.</li>
   <li><b>Ringe:</b> Der nächste Ring leuchtet gelb, der letzte ist grün. Ist er nicht im Bild, zeigt ein gelber Pfeil die Richtung. Fliegst du an einem Ring vorbei, ist er weg, und du fliegst einfach weiter.</li>
   <li><b>Vorsicht:</b> Boden, Canyonwände, Felssäulen und auch Bäume, Palmen, Kakteen, Büsche und Felsbrocken. Wer dagegen fliegt, explodiert und startet nach 3 Sekunden am letzten Ring neu. Die Uhr läuft weiter.</li>
-  <li><b>Schwer:</b> Es gibt Tunnel durch den Fels und Zugwaggons, durch die du mittendurch fliegen musst. Die Ringe hängen genau davor bzw. mitten im Waggon.</li>
+  <li><b>Hindernisse:</b> Es gibt Tunnel durch den Fels und Zugwaggons, durch die du mittendurch fliegen musst. Die Ringe hängen genau davor bzw. mitten im Waggon.</li>
+  <li><b>Abzweigungen:</b> Etwa alle 15 Ringe teilt ein Felsrücken den Canyon. Der breite Weg ist einfach, hat aber nur 1 Ring. Der enge Weg ist schwer, hat aber 3 Ringe. Du entscheidest.</li>
   <li><b>PC:</b> Pfeiltasten oder WASD zum Lenken (hoch, runter, links, rechts), Leertaste oder Shift für Turbo.</li>
   <li><b>Handy:</b> Finger aufs Bild legen und ziehen, wie ein Joystick. Der Turbo-Knopf ist unten rechts. Quer halten gibt ein größeres Bild.</li>
   <li><b>Turbo:</b> macht schneller, ist aber nach ein paar Sekunden leer und lädt sich nicht von selbst auf. Fliegst du durch ein blaues ⚡ Power-up, füllt sich der Turbo wieder.</li>
@@ -11865,9 +11904,7 @@ function flSetupHTML() {
   return `<section class="section tsec"><div class="card k-setup">
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">✈️ Canyon-Flug</h2>
     <p class="muted">Ein Flugrennen in 3D durch einen Wüsten-Canyon: Alle fliegen gleichzeitig dieselbe Strecke. Wer die meisten Ringe einsammelt, gewinnt.</p>
-    <span class="lbl">Strecke</span><div class="chips">${Object.entries(FL_LENS).map(([k, v]) => chip('len', k, v[1])).join('')}</div>
-    <span class="lbl">Schwierigkeit</span><div class="chips">${FL_LVLS.map(([v, l]) => chip('lvl', v, l)).join('')}</div>
-    <p class="muted">${FL_LVL_TXT[c.lvl]}</p>
+    <p class="muted">100 Ringe durch einen engen Canyon im Zickzack, mit Felssäulen, Tunneln, Zugwaggons und Abzweigungen: Etwa alle 15 Ringe teilt sich der Canyon in einen breiten Weg mit 1 Ring und einen engen Weg mit 3 Ringen.</p>
     <button class="btn btn-gold btn-big" type="button" data-act="fl-start" ${n ? '' : 'disabled'}>Rennen starten · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
     <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie fliegen dann mit.</p>
   </div>${flRulesHTML(true)}</section>`;
