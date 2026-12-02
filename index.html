@@ -11697,7 +11697,7 @@ void main(){
       c *= (0.78 + 0.3 * fbm(q * 3.0)) * (0.6 + 0.4 * mix(1.0, mort, fade)) * (0.93 + 0.14 * h21(floor(vec2(q.x + mod(row, 2.0) * 0.5, row))));
     } else if (uTex < 9.5) { // Wolke: weich und hell
       c = mix(c, vec3(1.0), 0.25) * (0.86 + 0.2 * fbm(q * 0.4 + uTime * 0.02));
-    } else { // Papier/Akten: feine Linien, an den Seiten weiße Rückenschilder
+    } else if (uTex < 10.5) { // Papier/Akten: feine Linien, an den Seiten weiße Rückenschilder
       float ln = smoothstep(0.35, 0.5, abs(fract(q.y * 12.0) - 0.5)); c *= (0.86 + 0.16 * fbm(q * 4.0)) * (1.0 - 0.12 * ln * fade);
       float lab = step(0.3, fract(q.x * 0.5)) * step(fract(q.x * 0.5), 0.5) * step(0.3, fract(q.y * 0.3)) * step(fract(q.y * 0.3), 0.7); if (abs(n.y) < 0.5) c = mix(c, vec3(0.95, 0.94, 0.88), lab * 0.85);
     }
@@ -11708,6 +11708,11 @@ void main(){
   if (uTex > 2.5 && uTex < 3.5) { vec3 v = normalize(uCam - vW), hv = normalize(v + uSun); l += vec3(1.0, 0.95, 0.85) * pow(max(dot(n, hv), 0.0), 60.0) * 0.7; }
   if (uTex > 6.5 && uTex < 7.5) { vec3 v = normalize(uCam - vW), hv = normalize(v + uSun); l += vec3(1.0, 0.97, 0.9) * pow(max(dot(n, hv), 0.0), 30.0) * 0.35; } // Metall glänzt
   if (uTex > 8.5 && uTex < 9.5) l = mix(l, c, 0.35); // Wolken leuchten weich
+  if (uTex > 10.5) { // Autolack: Klarlack-Glanz, Himmel spiegelt sich am Rand
+    vec3 v = normalize(uCam - vW), hv = normalize(v + uSun), rf = reflect(-v, n); float fr = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+    vec3 sky = mix(vec3(0.75, 0.68, 0.6), vec3(0.45, 0.65, 0.95), clamp(rf.y * 0.8 + 0.5, 0.0, 1.0));
+    l = mix(l, sky, fr * 0.45) + vec3(1.0, 0.97, 0.92) * (pow(max(dot(n, hv), 0.0), 90.0) * 1.1 + pow(max(dot(n, hv), 0.0), 12.0) * 0.12);
+  }
   l = mix(l, c, uE);
   float f = smoothstep(uFR.x, uFR.y, dist); gl_FragColor = vec4(mix(l, uFog, f), uA);
 }`;
@@ -12528,10 +12533,28 @@ function rcGround(T, x, z) {
   return ty + (bg - ty) * e;
 }
 /* Strecke mit Höhen, Randsteine, Kiesbetten, Leitplanken, Tribünen mit Zuschauern, Boxengebäude, Startampel, Werbetafeln, Wälder, Berge */
+/* Berge rundherum als Höhenfeld (wie beim Klettern): Wald unten, Fels, Schnee auf den Gipfeln. In den Alpen höher und näher. */
+function rcMountains(G, T) {
+  const AT = T.map === 'at', cx = (T.x0 + T.x1) / 2, cz = (T.z0 + T.z1) / 2, Rin = Math.max(T.x1 - T.x0, T.z1 - T.z0) / 2 + (AT ? 520 : 780), NA = 220, NR = 70, pos = [], nor = [], col = [], idx = [];
+  const H = (x, z) => { const r = Math.hypot(x - cx, z - cz); if (r < Rin) return -6; let sm = 0, a = .5, f = 1 / 700; for (let o = 0; o < 5; o++) { sm += a * (1 - Math.abs(2 * lzN(x * f + o * 13.7 + T.seed % 97, z * f - o * 7.9) - 1)); a *= .5; f *= 2.1; }
+    const kk = Math.min(1, (r - Rin) / (AT ? 1700 : 2400)); return Math.pow(kk, 1.4) * ((AT ? 260 : 120) + (AT ? 3000 : 1900) * sm * sm) - 6; };
+  for (let i = 0; i <= NR; i++) { const r = Rin - 60 + 6500 * Math.pow(i / NR, 1.5);
+    for (let j = 0; j <= NA; j++) { const an = j / NA * 6.283, x = cx + Math.sin(an) * r, z = cz + Math.cos(an) * r, h = H(x, z), e = 3 + r * .004;
+      const nx = H(x - e, z) - H(x + e, z), nz = H(x, z - e) - H(x, z + e), l = Math.hypot(nx, 2 * e, nz), ny = 2 * e / l; pos.push(x, h, z); nor.push(nx / l, ny, nz / l);
+      const snow = (AT ? 1100 : 1300) + 300 * lzN(x * .004, z * .004), rk = Math.min(1, Math.max(0, (.86 - ny) * 4) + Math.max(0, (h - 850) / 400));
+      let c = h < 140 ? [.36, .56, .26] : h < 850 ? [.16, .32, .18] : [.42, .45, .32]; c = c.map((v, q) => v + ([.52, .5, .48][q] - v) * rk);
+      if (h > snow) { const sn = Math.min(1, (h - snow) / 140) * (ny > .55 ? 1 : .45); c = c.map(v => v + (.96 - v) * sn); } col.push(...c); } }
+  for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a2 = i * (NA + 1) + j, b2 = a2 + NA + 1; idx.push(a2, a2 + 1, b2, a2 + 1, b2 + 1, b2); }
+  return flMesh(G, pos, nor, col, idx);
+}
 function rcScene(G, T) {
   if (T.map === 'rb') return rcSpace(G, T);
   const RC_HW = T.hw, RC_BAR = T.bar, GP = T.map === 'gp', AT = T.map === 'at';
-  const R = rngFrom(T.seed ^ 0x5bd1e995), out = {g:[], a:[], m:[], o:[]}, g = rcBatch(G, out.g), a = rcBatch(G, out.a), m = rcBatch(G, out.m), o = rcBatch(G, out.o);
+  const R = rngFrom(T.seed ^ 0x5bd1e995), out = {g:[], a:[], m:[], o:[], wd:[], met:[], stn:[], cl:[]}, g = rcBatch(G, out.g), a = rcBatch(G, out.a), m = rcBatch(G, out.m), o0 = rcBatch(G, out.o);
+  // Kisten bekommen je nach Farbe eine Oberfläche: braun = Holz, grau = Metall, große weiße Flächen = Putz/Stein, sonst Körnung
+  const wd = rcBatch(G, out.wd), met = rcBatch(G, out.met), stn = rcBatch(G, out.stn), cl = rcBatch(G, out.cl);
+  const route = (c, v) => { const [r1, g1, b1] = c, mx = Math.max(r1, g1, b1), mn = Math.min(r1, g1, b1); return r1 > g1 * 1.15 && g1 > b1 * 1.15 && r1 < .72 ? wd : mx - mn < .07 && mx > .28 && mx < .86 ? met : mn > .84 && v > 1.5 ? stn : o0; };
+  const o = {get A() { return o0.A; }, quad:(...q) => o0.quad(...q), box:(x, y, z, sx, sy, sz, c, ...r) => route(c, sx * sy * sz).box(x, y, z, sx, sy, sz, c, ...r), end:() => { for (const b of [o0, wd, met, stn, cl]) b.end(); }};
   const N = T.N, P = T.P, pt = (q, lat, y) => [q.x + q.nx * lat, q.y + y, q.z + q.nz * lat];
   const grassC = (x, z) => { const v = .9 + .12 * Math.sin(x * .013 + z * .007) * Math.sin(z * .011 - x * .005); return AT ? [.3 * v, .56 * v, .2 * v] : [.34 * v, .54 * v, .22 * v]; };
   // Boden als Gitter (20 m), in Kacheln mit gemeinsamen Ecken
@@ -12622,15 +12645,9 @@ function rcScene(G, T) {
   for (let k = 0; k < (AT ? 1500 : 900); k++) tree(X0 + R() * XW, Z0 + R() * ZW);
   // dichter Baumgürtel links und rechts der Strecke (je näher an der Strecke, desto dichter)
   for (let i = 0; i < N; i += 4) for (const sd of [1, -1]) if (R() < (AT ? .9 : .75)) { const q = P[i], lat = sd * (RC_BAR + 12 + 240 * R() ** 1.7), sh = (R() - .5) * 8; tree(q.x + q.nx * lat + q.tx * sh, q.z + q.nz * lat + q.tz * sh); }
-  // Berge rundherum (mit Schnee oben)
-  const D = Math.max(T.x1 - T.x0, T.z1 - T.z0) / 2 + (AT ? 650 : 1050), mx = (T.x0 + T.x1) / 2, mz = (T.z0 + T.z1) / 2;
-  for (let k = 0; k < 34; k++) {
-    const an = k / 34 * 6.2832 + R() * .1, cx = mx + Math.cos(an) * D * (1 + R() * .3), cz = mz + Math.sin(an) * D * (1 + R() * .3), H = AT ? 520 + R() * 480 : 220 + R() * 320, Rr = AT ? 420 + R() * 300 : 320 + R() * 260, seg = 9;
-    const B = o.A, b = B.pos.length / 3;
-    for (let s2 = 0; s2 <= seg; s2++) for (const [lvl, rr] of (AT ? [[0, 1], [.5, .48], [1, 0]] : [[0, 1], [.72, .3], [1, 0]])) { const aa = s2 / seg * 6.2832, px = cx + Math.cos(aa) * Rr * rr, pz = cz + Math.sin(aa) * Rr * rr, nn = [Math.cos(aa) * .7, .7, Math.sin(aa) * .7];
-      B.pos.push(px, H * lvl - 30, pz); B.nor.push(...nn); B.col.push(...(lvl > (AT ? .45 : .6) ? [.95, .96, .98] : [.42, .46, .5])); }
-    for (let s2 = 0; s2 < seg; s2++) for (let l = 0; l < 2; l++) { const p0 = b + s2 * 3 + l, p1 = p0 + 3; B.idx.push(p0, p1, p0 + 1, p0 + 1, p1, p1 + 1); }
-  }
+  // Wolken
+  for (let k = 0; k < 40; k++) { const cx = X0 + R() * XW, cz = Z0 + R() * ZW, y = 260 + R() * 260; for (let q = 0; q < 5; q++) cl.box(cx + (R() - .5) * 70, y + (R() - .5) * 12, cz + (R() - .5) * 70, 40 + R() * 50, 10 + R() * 12, 40 + R() * 50, [.98, .98, 1], R() * 3); }
+  out.mtn = [rcMountains(G, T)];
   for (const x of [g, a, m, o]) x.end();
   return out;
 }
@@ -12730,34 +12747,42 @@ function rcSpace(G, T) {
 }
 /* Rennwagen: gleiche Maße für alle (4,7 m lang, 2 m breit), Farbe = Spielerfarbe. +z = vorn, Räder werden extra gezeichnet. */
 function rcCarMesh(G, hex) {
-  const c = flHex(hex), d = c.map(v => v * .55), w = [.95, .95, .97], k = [.08, .08, .09], gl2 = [.12, .17, .24], list = [], B = rcBatch(G, list);
-  const loft = (S, top, belly, N = 12) => { const A = B.A, o = A.pos.length / 3;
+  const c = flHex(hex), d = c.map(v => v * .5), w = [.95, .95, .97], k = [.06, .06, .07], cb = [.13, .13, .15], gl2 = [.08, .11, .16], list = [], lights = [], B = rcBatch(G, list), E = rcBatch(G, lights);
+  const loft = (S, top, belly, N = 24, xc = 0) => { const A = B.A, o = A.pos.length / 3;
     for (const [z, rx, ry, yc] of S) for (let i = 0; i <= N; i++) { const an = i / N * 6.283, ca = Math.cos(an), sa = Math.sin(an), l = Math.hypot(ca / rx, sa / ry) || 1;
-      A.pos.push(ca * rx, yc + sa * ry, z); A.nor.push(ca / rx / l, sa / ry / l, 0); A.col.push(...(sa < -.2 ? belly : top)); }
+      A.pos.push(xc + ca * rx, yc + sa * ry, z); A.nor.push(ca / rx / l, sa / ry / l, 0); A.col.push(...(sa < -.25 ? belly : top)); }
     for (let j = 0; j < S.length - 1; j++) for (let i = 0; i < N; i++) { const a2 = o + j * (N + 1) + i, b2 = a2 + N + 1; A.idx.push(a2, b2, a2 + 1, a2 + 1, b2, b2 + 1); } };
-  loft([[2.38, .62, .16, .42], [2.1, .9, .27, .48], [1.2, .98, .34, .55], [-.3, 1, .38, .58], [-1.7, .98, .37, .58], [-2.3, .86, .3, .56]], c, d);
-  loft([[1.05, .02, .02, .9], [.75, .62, .3, .92], [-.4, .66, .34, .95], [-1.15, .52, .25, .9], [-1.4, .05, .05, .85]], gl2, gl2, 10); // Kanzel (Glas)
-  B.box(0, 1.265, -.25, .9, .06, 1.1, c); // Dach
-  B.box(0, .85, 1.65, .34, .03, 1.2, w); B.box(0, 1.25, -.25, .36, .07, 1.12, w); // Streifen auf Haube und Dach
-  B.box(0, .22, 2.42, 1.9, .07, .35, k); B.box(0, .3, -2.3, 1.8, .2, .3, k); // Frontsplitter, Diffusor
+  // Karosserie: flache Schnauze, breite Mitte, kurzes Heck
+  loft([[2.44, .45, .08, .38], [2.34, .74, .17, .41], [2.08, .9, .25, .46], [1.5, .96, .3, .51], [.7, .98, .34, .55], [-.2, 1, .37, .58], [-1.1, 1, .38, .59], [-1.75, .98, .36, .59], [-2.18, .9, .31, .57], [-2.38, .72, .2, .55], [-2.42, .4, .08, .55]], c, d, 28);
+  for (const sx of [1, -1]) { // ausgestellte Kotflügel über den Rädern
+    loft([[2.1, .1, .08, .6], [1.9, .19, .19, .65], [1.45, .22, .26, .67], [1.0, .19, .19, .65], [.8, .1, .08, .6]], c, d, 14, sx * .82);
+    loft([[-.8, .1, .08, .61], [-1.0, .2, .2, .66], [-1.45, .24, .28, .69], [-1.9, .2, .2, .66], [-2.1, .1, .08, .61]], c, d, 14, sx * .82); }
+  loft([[1.08, .02, .02, .9], [.8, .6, .29, .92], [.2, .66, .34, .95], [-.5, .66, .34, .95], [-1.15, .52, .25, .9], [-1.42, .05, .05, .85]], gl2, gl2, 16); // Glaskanzel
+  B.box(0, 1.27, -.3, .9, .06, 1.1, c); B.box(0, 1.25, -.25, .36, .07, 1.14, w); B.box(0, .85, 1.65, .34, .03, 1.2, w); // Dach, Streifen
+  B.box(.27, 1.05, -.25, .34, .34, .36, [.96, .85, .2]); B.box(.27, 1.07, -.08, .28, .1, .03, k); // Fahrerhelm mit Visier
+  B.box(0, .22, 2.42, 1.9, .06, .38, k); B.box(0, .42, 2.39, .9, .15, .05, cb); B.box(0, .3, -2.32, 1.8, .22, .3, k); // Frontsplitter, Grill, Diffusor
   for (const sx of [1, -1]) {
-    B.box(sx * .62, .55, 2.32, .38, .12, .06, [1, .97, .8]); B.box(sx * .62, .62, -2.34, .42, .1, .05, [1, .1, .08]); // Scheinwerfer, Rücklichter
-    B.box(sx * .93, .98, .7, .22, .1, .14, c); B.box(sx * 1.01, .6, 0, .04, .1, 2.6, w); // Spiegel, Seitenstreifen
-    B.box(sx * .55, 1.05, -2.1, .06, .5, .1, k); B.box(sx * .98, 1.25, -2.12, .05, .32, .5, c); // Flügelstützen, Endplatten
-    B.box(sx * .96, .35, 1.45, .2, .5, 1.05, d); B.box(sx * .96, .35, -1.45, .2, .5, 1.05, d); // Radkästen
+    B.box(sx * .28, .88, 1.55, .26, .02, .55, cb); // Hutzen auf der Haube
+    B.box(sx * 1.0, .62, .35, .02, .46, .03, k); B.box(sx * 1.0, .62, -.95, .02, .46, .03, k); B.box(sx * .995, .56, -1.2, .04, .22, .55, k); // Türfugen, Lufteinlass
+    B.box(sx * 1.005, .66, -.3, .02, .44, .44, w); B.box(sx * 1.01, .66, -.3, .02, .3, .3, c); // Startnummer-Feld
+    B.box(sx * .93, .98, .7, .22, .1, .14, c); B.box(sx * 1.01, .52, 0, .04, .06, 2.6, w); B.box(sx * .98, .24, -.2, .06, .08, 2.2, k); // Spiegel, Seitenstreifen, Schweller
+    B.box(sx * .55, 1.05, -2.1, .06, .5, .1, k); B.box(sx * .98, 1.25, -2.12, .05, .34, .52, c); // Flügelstützen, Endplatten
+    B.box(sx * .35, .32, -2.4, .12, .12, .14, [.55, .55, .6]); // Auspuff
+    E.box(sx * .62, .55, 2.33, .4, .12, .06, [1, .97, .82]); E.box(sx * .62, .47, 2.33, .4, .03, .05, [.75, .9, 1]); E.box(sx * .62, .62, -2.36, .44, .1, .05, [1, .08, .06]); // Scheinwerfer, Tagfahrlicht, Rücklichter
   }
-  B.box(0, 1.32, -2.12, 1.95, .06, .5, k); // Heckflügel
-  B.end(); return list[0];
+  B.box(0, 1.33, -2.12, 1.95, .06, .52, k); E.box(0, .62, -2.37, .5, .04, .04, [1, .1, .08]); // Heckflügel, Bremslicht-Band
+  B.end(); E.end(); return {b:list, l:lights};
 }
 /* Rad: Reifen mit Lauffläche, Felge mit 5 Speichen. Achse = x */
 function rcWheelMesh(G) {
-  const list = [], B = rcBatch(G, list), A = B.A, Nn = 18, r = .36, wd = .3, o = A.pos.length / 3;
-  for (let i = 0; i <= Nn; i++) { const an = i / Nn * 6.283, cy = Math.cos(an), sz = Math.sin(an); for (const x of [-wd / 2, wd / 2]) { A.pos.push(x, cy * r, sz * r); A.nor.push(0, cy, sz); A.col.push(.07, .07, .08); } }
+  const list = [], B = rcBatch(G, list), A = B.A, Nn = 28, r = .36, wd = .3, o = A.pos.length / 3, tire = [.07, .07, .08];
+  for (let i = 0; i <= Nn; i++) { const an = i / Nn * 6.283, cy = Math.cos(an), sz = Math.sin(an), tc = i % 2 ? tire : [.1, .1, .11]; for (const x of [-wd / 2, wd / 2]) { A.pos.push(x, cy * r, sz * r); A.nor.push(0, cy, sz); A.col.push(...tc); } }
   for (let i = 0; i < Nn; i++) { const a2 = o + i * 2; A.idx.push(a2, a2 + 2, a2 + 1, a2 + 1, a2 + 2, a2 + 3); }
-  for (const sx of [1, -1]) { const c0 = A.pos.length / 3; A.pos.push(sx * wd / 2, 0, 0); A.nor.push(sx, 0, 0); A.col.push(.07, .07, .08);
-    for (let i = 0; i <= Nn; i++) { const an = i / Nn * 6.283; A.pos.push(sx * wd / 2, Math.cos(an) * r, Math.sin(an) * r); A.nor.push(sx, 0, 0); A.col.push(.07, .07, .08); }
-    for (let i = 0; i < Nn; i++) A.idx.push(c0, c0 + 1 + i, c0 + 2 + i); }
-  for (const sx of [1, -1]) { B.box(sx * .16, 0, 0, .03, .44, .44, [.75, .76, .8]); B.box(sx * .17, 0, 0, .035, .42, .06, [.9, .9, .93]); B.box(sx * .17, 0, 0, .035, .06, .42, [.9, .9, .93]); B.box(sx * .18, 0, 0, .04, .12, .12, [.3, .3, .32]); }
+  const disk = (x, rad, col, nx) => { const c0 = A.pos.length / 3; A.pos.push(x, 0, 0); A.nor.push(nx, 0, 0); A.col.push(...col); for (let i = 0; i <= Nn; i++) { const an = i / Nn * 6.283; A.pos.push(x, Math.cos(an) * rad, Math.sin(an) * rad); A.nor.push(nx, 0, 0); A.col.push(...col); } for (let i = 0; i < Nn; i++) A.idx.push(c0, c0 + 1 + i, c0 + 2 + i); };
+  for (const sx of [1, -1]) { disk(sx * wd / 2, r, tire, sx); disk(sx * (wd / 2 + .005), .25, [.32, .33, .36], sx); disk(sx * (wd / 2 + .006), .21, [.18, .18, .2], sx);
+    for (let k = 0; k < 5; k++) { const a1 = k / 5 * 6.283, ca = Math.cos(a1), sa = Math.sin(a1), px = -sa * .035, pz = ca * .035, x = sx * (wd / 2 + .012); // Speiche
+      B.quad([x, -px, -pz], [x, ca * .23 - px, sa * .23 - pz], [x, ca * .23 + px, sa * .23 + pz], [x, px, pz], [.88, .89, .92], [sx, 0, 0]); }
+    disk(sx * (wd / 2 + .014), .06, [.6, .6, .65], sx); }
   B.end(); return list[0];
 }
 
@@ -12918,14 +12943,14 @@ function rcRender(M, t, dt) {
   if (!rcc.meshes) rcc.meshes = {scene:rcScene(G, T), wheel:rcWheelMesh(G), disk:flDisk(G), lamp:flBoxes(G, [[0, 0, 0, .9, .9, .25, [1, 1, 1]]]), unit:flBoxes(G, [[0, 0, 0, 1, 1, 1, [1, 1, 1]]]), sun:flSun(G), cars:{}};
   const ms = rcc.meshes, car = hex => ms.cars[hex] || (ms.cars[hex] = rcCarMesh(G, hex));
   // Verfolgerkamera (hinter dem Wagen, etwas erhöht)
-  const fx = Math.sin(rcc.yw), fz = Math.cos(rcc.yw), cd = isTouch() ? 6.3 : 8.5, want = [rcc.x - fx * cd, rcc.fall && rcc.cam ? rcc.cam[1] : rcc.y + (isTouch() ? 2.5 : 3.1), rcc.z - fz * cd], space = T.map === 'rb', FR = space ? [1800, 7000] : [900, 3800];
+  const fx = Math.sin(rcc.yw), fz = Math.cos(rcc.yw), cd = isTouch() ? 6.3 : 8.5, want = [rcc.x - fx * cd, rcc.fall && rcc.cam ? rcc.cam[1] : rcc.y + (isTouch() ? 2.5 : 3.1), rcc.z - fz * cd], space = T.map === 'rb', FR = space ? [1800, 7000] : [1100, 6500];
   if (!rcc.cam) rcc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 7); for (let i = 0; i < 3; i++) rcc.cam[i] += (want[i] - rcc.cam[i]) * k; }
   const tgt = [rcc.x + fx * 9, rcc.y + Math.tan(rcc.slope || 0) * 9 + 1.1, rcc.z + fz * 9];
   gl.viewport(0, 0, rcc.cv.width, rcc.cv.height); if (space) gl.clearColor(.01, .005, .04, 1); else gl.clearColor(.97, .8, .62, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   if (!space) { gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
   gl.uniform1f(G.k.uH, -.05); gl.uniform3fv(G.k.uS0, [.97, .8, .62]); gl.uniform3fv(G.k.uS1, [.36, .6, .88]); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP); }
   gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
-  const VP = FLM.mul(FLM.persp(1.0, rcc.W / rcc.H, .4, space ? 9000 : 4800), FLM.look(rcc.cam, tgt, [0, 1, 0]));
+  const VP = FLM.mul(FLM.persp(1.0, rcc.W / rcc.H, .4, 9000), FLM.look(rcc.cam, tgt, [0, 1, 0]));
   gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, space ? [.03, .01, .08] : [.97, .8, .62]); gl.uniform3fv(G.u.uCam, rcc.cam); gl.uniform2fv(G.u.uFR, FR);
   const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], TX = v => gl.uniform1f(G.u.uTex, v);
   gl.uniform1f(G.u.uTime, (now / 1000) % 1000);
@@ -12935,6 +12960,7 @@ function rcRender(M, t, dt) {
     gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2fv(G.u.uFR, FR); }
   TX(5); for (const x of ms.scene.g) flDraw(G, x, I);
   TX(2); for (const x of ms.scene.o) flDraw(G, x, I);
+  if (ms.scene.mtn) { TX(1); for (const x of ms.scene.mtn) flDraw(G, x, I); TX(6); for (const x of ms.scene.wd) flDraw(G, x, I); TX(7); for (const x of ms.scene.met) flDraw(G, x, I); TX(8); for (const x of ms.scene.stn) flDraw(G, x, I); TX(9); for (const x of ms.scene.cl) flDraw(G, x, I); }
   TX(4); for (const x of ms.scene.a) flDraw(G, x, I);
   TX(0); for (const x of ms.scene.m) flDraw(G, x, I);
   if (ms.scene.e) { for (const x of ms.scene.e) flDraw(G, x, I, [1, 1, 1], .6); gl.uniform2fv(G.u.uFR, [1e5, 2e5]); for (const x of ms.scene.s) flDraw(G, x, I, [1, 1, 1], 1); gl.uniform2fv(G.u.uFR, FR); } // Regenbogen leuchtet, Sterne ohne Nebel
@@ -12944,7 +12970,7 @@ function rcRender(M, t, dt) {
     flDraw(G, ms.lamp, FLM.model(x, lp.y + 7.4, z, lp.yw), lt === 'g' ? [.2, 1, .35] : on ? [1, .12, .1] : [.15, .12, .12], on ? 1 : 0, 1); }
   // Wagen: Karosserie plus vier Räder (vorne mit Lenkeinschlag, alle drehen sich)
   const drawCar = (id, x, y, z, yw, v, st, pitch = 0, roll = 0, spin = 0) => {
-    const Mc = FLM.model(x, y + .02, z, yw, pitch, roll); flDraw(G, car(rcCol(M, id)), Mc);
+    const Mc = FLM.model(x, y + .02, z, yw, pitch, roll), cm = car(rcCol(M, id)); TX(11); for (const x2 of cm.b) flDraw(G, x2, Mc); TX(0); for (const x2 of cm.l) flDraw(G, x2, Mc, [1, 1, 1], .85);
     for (const [wx, wz] of [[.92, 1.45], [-.92, 1.45], [.92, -1.45], [-.92, -1.45]]) flDraw(G, ms.wheel, FLM.mul(Mc, FLM.model(wx, .36, wz, wz > 0 ? -st * .4 : 0, -spin)));
   };
   const ghosts = rcGhosts(M, t, dt), me = myPid();

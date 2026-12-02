@@ -425,3 +425,8 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Wertung nur nach Platz: wer oben ankommt, ist vorn (nach Zeit), sonst zählt die beste Höhe (nur im Stehen gezählt). Turnier: 10/7/5/3/2/1 nach Platz wie beim Autorennen (`lzTourPts`, Bots zählen beim Platz, bekommen aber nichts).
 - Schubsen (F / Knopf 👊, 1,5 s Pause): trifft den nächsten echten Spieler im Umkreis von 2,3 m. Der Schubser schreibt `ps = {to, at, x, z}` in seinen eigenen Stand, das Gerät des Getroffenen wendet den Stoß einmal an (10,5 m/s weg, 5,5 m/s hoch, kurz kaum Kontrolle). Bots kann man nicht schubsen.
 - Jedes Gerät schreibt nur seinen Stand `uno.p.{id}` = `{x, y, z, yw, b, fin, ft, sx, ps, ts}` (alle 0,7 s).
+
+### Autorennen: Grafik (Dezember 2026)
+- Autos (`rcCarMesh`): feinere Karosserie mit ausgestellten Kotflügeln, Glaskanzel, Fahrerhelm, Hutzen, Türfugen, Startnummer-Feld, Schweller, Auspuff, Heckflügel. Lack mit Glanz und Himmelsspiegelung (Shader-Modus `uTex 11`), Scheinwerfer und Rücklichter leuchten (eigenes Mesh). Räder (`rcWheelMesh`): runder, Felge mit 5 Speichen.
+- Strecke: Kisten bekommen je nach Farbe Holz-, Metall- oder Putz-Oberfläche (`route` in `rcScene`). Berge rundherum als Höhenfeld mit Wald, Fels und Schnee (`rcMountains`, in den Alpen höher). Wolken. Sichtweite 9 km.
+
