@@ -12075,14 +12075,14 @@ const rcLimit = M => (M.cfg.laps * rcTrackOf(M).L / 18 + 60) * 1000;
 function rcCol(M, id) { return SS_OCOL[Math.max(0, M.players.indexOf(id)) % SS_OCOL.length]; }
 const rcTime = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')},${Math.floor(ms / 100) % 10}`;
 
-/* ----- Strecke: geschlossene Kurve durch 8 bis 12 zufällige Punkte rund um die Mitte ----- */
+/* ----- Strecke: geschlossene Kurve durch 14 bis 19 zufällige Punkte rund um die Mitte ----- */
 const rcTrackCache = new Map();
 function rcTrackOf(M) { let T = rcTrackCache.get(M.seed); if (!T) { T = rcTrack(M.seed); rcTrackCache.clear(); rcTrackCache.set(M.seed, T); } return T; }
 function rcTrack(seed) { for (let k = 0; k < 60; k++) { const T = rcTry(seed + k * 7919, k === 59); if (T) return T; } return null; }
 function rcTry(seed, force) {
-  const R = rngFrom(seed), n = 8 + Math.floor(R() * 5), sx = 1.2 + R() * .5, C = [];
-  for (let i = 0; i < n; i++) { const a = (i + (R() - .5) * .5) / n * 6.2832, r = 210 + R() * 190; C.push([Math.cos(a) * r * sx, Math.sin(a) * r]); }
-  if (force) C.splice(0, C.length, ...Array.from({length:8}, (_, i) => [Math.cos(i / 8 * 6.2832) * 380, Math.sin(i / 8 * 6.2832) * 260]));
+  const R = rngFrom(seed), n = 14 + Math.floor(R() * 6), sx = 1.2 + R() * .5, C = [];
+  for (let i = 0; i < n; i++) { const a = (i + (R() - .5) * .5) / n * 6.2832, r = 430 + R() * 380; C.push([Math.cos(a) * r * sx, Math.sin(a) * r]); } // Runde etwa doppelt so lang wie früher
+  if (force) C.splice(0, C.length, ...Array.from({length:8}, (_, i) => [Math.cos(i / 8 * 6.2832) * 760, Math.sin(i / 8 * 6.2832) * 520]));
   // Catmull-Rom (geschlossen), fein abgetastet, dann in gleichen Abständen neu verteilt
   const F = [];
   for (let i = 0; i < C.length; i++) {
@@ -12324,12 +12324,12 @@ function rcWheelMesh(G) {
 }
 
 /* ----- Fahren (eigenes Gerät) ----- */
-const rcc = {gid:'', T:null, G:null, cv:null, hud:null, raf:0, x:0, z:0, yw:0, v:0, steer:0, spin:0, pitch:0, roll:0, pg:0, li:0, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, wrongAt:0, bumpAt:0,
+const rcc = {slip:0, gid:'', T:null, G:null, cv:null, hud:null, raf:0, x:0, z:0, yw:0, v:0, steer:0, spin:0, pitch:0, roll:0, pg:0, li:0, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, wrongAt:0, bumpAt:0,
   keys:{}, joy:null, jx:0, jy:0, cam:null, gh:{}, bots:{}, syncAt:0, syncDue:false, lastF:0, W:0, H:0, dpr:1, eng:null, endSnd:'', preT:'', tickN:-1, msg:'', msgAt:0, meshes:null};
 function rcReset(M) {
   const T = rcTrackOf(M), q = M.p[myPid()], g = rcGrid(M, myPid()), p = rcAt(T, g.pg, g.lat);
   if (rcc.meshes && rcc.T !== T) { const ms = rcc.meshes; for (const x of [...ms.scene.g, ...ms.scene.a, ...ms.scene.m, ...ms.scene.o]) flFree(rcc.G, x); rcc.meshes = null; } // alte Strecke freigeben
-  Object.assign(rcc, {sPrev:undefined, gid:M.id, T, x:p.x, z:p.z, yw:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
+  Object.assign(rcc, {slip:0, sPrev:undefined, gid:M.id, T, x:p.x, z:p.z, yw:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
   if (q && q.ts) { const r = rcNear(T, q.x, q.z, 0, T.N); Object.assign(rcc, {x:q.x, z:q.z, yw:q.yw, pg:q.pg, li:r.i, done:Math.max(0, Math.floor(q.pg / T.L)), bl:q.bl, fin:q.fin, ft:q.ft}); }
   if (!q) setTimeout(() => rcSync(true), 0);
 }
@@ -12378,9 +12378,15 @@ function rcStep(M, dt, t) {
     st = Math.max(-1, Math.min(1, -d * 3)); gas = rcc.v < 20; brake = rcc.v > 24;
   }
   rcc.gas = gas;
-  const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = Math.abs(n0.lat) > RC_HW + RC_KERB + .3, vmax = off ? RC_GRASS : RC_VMAX, v0 = rcc.v;
+  /* Windschatten: 4 bis 35 m direkt hinter einem anderen Auto (seitlich höchstens 2,6 m, gleiche Richtung). Je näher, desto stärker:
+     bis zu 8 m/s (29 km/h) mehr Höchsttempo und 40 % mehr Beschleunigung. Gilt für alle Autos vor dir, auch Bots. */
+  let sl = 0; const hx = Math.sin(rcc.yw), hz = Math.cos(rcc.yw);
+  for (const id in rcc.gh) { const g = rcc.gh[id]; if (!M.players.includes(id) || g.x == null) continue; const dx = g.x - rcc.x, dz = g.z - rcc.z, f = dx * hx + dz * hz, lat = dx * hz - dz * hx;
+    if (f > 4 && f < 35 && Math.abs(lat) < 2.6 && Math.cos(g.yw - rcc.yw) > .8) sl = Math.max(sl, 1 - (f - 4) / 31); }
+  rcc.slip += (sl - rcc.slip) * Math.min(1, dt * 4);
+  const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = Math.abs(n0.lat) > RC_HW + RC_KERB + .3, vmax = off ? RC_GRASS : RC_VMAX + 8 * rcc.slip, v0 = rcc.v;
   if (brake) rcc.v = rcc.v > .5 ? rcc.v - RC_BRAKE * dt : Math.max(-9, rcc.v - 7 * dt);
-  else if (gas) rcc.v += (rcc.v < 0 ? RC_BRAKE : RC_ACC * (1 - .55 * Math.max(0, rcc.v) / RC_VMAX)) * dt;
+  else if (gas) rcc.v += (rcc.v < 0 ? RC_BRAKE : RC_ACC * (1 + .4 * rcc.slip) * (1 - .55 * Math.max(0, rcc.v) / (RC_VMAX + 8 * rcc.slip))) * dt;
   else rcc.v -= Math.sign(rcc.v) * Math.min(Math.abs(rcc.v), (2 + .012 * rcc.v * rcc.v) * dt);
   if (rcc.v > vmax) rcc.v = Math.max(vmax, rcc.v - (off ? 26 : 10) * dt);
   // Lenken wirkt erst mit Tempo und wird bei hohem Tempo weniger. +x liegt links im Bild: rechts lenken = Kurswinkel kleiner.
@@ -12443,14 +12449,14 @@ function rcRender(M, t, dt) {
   gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
   gl.uniform1f(G.k.uH, -.05); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP);
   gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
-  const VP = FLM.mul(FLM.persp(1.0, rcc.W / rcc.H, .4, 3200), FLM.look(rcc.cam, tgt, [0, 1, 0]));
-  gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, [.97, .8, .62]); gl.uniform3fv(G.u.uCam, rcc.cam); gl.uniform2fv(G.u.uFR, [700, 2700]);
+  const VP = FLM.mul(FLM.persp(1.0, rcc.W / rcc.H, .4, 4800), FLM.look(rcc.cam, tgt, [0, 1, 0]));
+  gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, [.97, .8, .62]); gl.uniform3fv(G.u.uCam, rcc.cam); gl.uniform2fv(G.u.uFR, [900, 3800]);
   const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], TX = v => gl.uniform1f(G.u.uTex, v);
   gl.uniform1f(G.u.uTime, (now / 1000) % 1000);
-  { const sd = [-.42, .3, .86], sp = [rcc.cam[0] + sd[0] * 2600, rcc.cam[1] + sd[1] * 2600, rcc.cam[2] + sd[2] * 2600], yw = Math.atan2(-sd[0], -sd[2]), pt = Math.asin(-sd[1]);
+  { const sd = [-.42, .3, .86], sp = [rcc.cam[0] + sd[0] * 4000, rcc.cam[1] + sd[1] * 4000, rcc.cam[2] + sd[2] * 4000], yw = Math.atan2(-sd[0], -sd[2]), pt = Math.asin(-sd[1]);
     TX(0); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform2fv(G.u.uFR, [1e5, 2e5]);
-    flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 300), [1, .9, .6], 1, .18); flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 110), [1, .97, .8], 1, 1);
-    gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2fv(G.u.uFR, [700, 2700]); }
+    flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 460), [1, .9, .6], 1, .18); flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 170), [1, .97, .8], 1, 1);
+    gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2fv(G.u.uFR, [900, 3800]); }
   TX(5); for (const x of ms.scene.g) flDraw(G, x, I);
   TX(2); for (const x of ms.scene.o) flDraw(G, x, I);
   TX(4); for (const x of ms.scene.a) flDraw(G, x, I);
@@ -12487,6 +12493,12 @@ function rcHud(M, t) {
     const kmh = Math.round(Math.abs(rcc.v) * 3.6), bw = fs * 5.4;
     box(W - 10 - bw, H - 10 - fs * 2.6, bw, fs * 2.6); c.textAlign = 'right'; c.fillStyle = '#fff'; c.font = `900 ${fs * 1.5}px ${fd}`; c.fillText(String(kmh), W - 18 - fs * 2.2, H - 10 - fs * 1.3);
     c.font = `800 ${fs * .7}px ${cssFont('body')}`; c.fillStyle = '#ffcf3f'; c.fillText('km/h', W - 18, H - 10 - fs * 1.3);
+    if (rcc.slip > .08 && !rcc.fin) {
+      const y = H - 10 - fs * 2.6 - fs * 1.5; box(W - 10 - bw, y, bw, fs * 1.3); c.fillStyle = 'rgba(120,220,255,.35)'; c.fillRect(W - 10 - bw, y, bw * rcc.slip, fs * 1.3);
+      c.textAlign = 'center'; c.font = `800 ${fs * .7}px ${cssFont('body')}`; c.fillStyle = '#bff3ff'; c.fillText('💨 Windschatten', W - 10 - bw / 2, y + fs * .65);
+      c.strokeStyle = `rgba(255,255,255,${.35 * rcc.slip})`; c.lineWidth = 2; const ph = performance.now() / 90;
+      for (let i = 0; i < 10; i++) { const a = i * 2.4 + 1.1, r0 = m * (.32 + ((ph + i * 3.7) % 10) / 22), dx = Math.cos(a), dy = Math.sin(a) * .7; c.beginPath(); c.moveTo(W / 2 + dx * r0, H * .55 + dy * r0); c.lineTo(W / 2 + dx * (r0 + m * .08), H * .55 + dy * (r0 + m * .08)); c.stroke(); }
+    }
     if (rcc.bl) { c.textAlign = 'left'; c.font = `700 ${fs * .7}px ${cssFont('body')}`; c.fillStyle = '#fff'; box(10, 10 + fs * 2.2, fs * 6.2, fs * 1.3); c.fillText(`⭐ ${rcTime(rcc.bl)}`, 18, 10 + fs * 2.85); }
   }
   // Mini-Karte unten links: Strecke, alle Wagen als Punkte
@@ -12569,6 +12581,7 @@ const rcRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Strecke:</b> Jedes Rennen hat eine neue Rundstrecke mit Geraden, schnellen und engen Kurven. Neben der Fahrbahn bremst der Rasen, in engen Kurven liegt außen ein Kiesbett. Die Leitplanke bremst dich ab, explodieren kannst du nicht.</li>
   <li><b>PC:</b> W oder ↑ = Gas, S oder ↓ = Bremse (im Stand rückwärts), A/D oder ←/→ = lenken, R = zurück auf die Strecke.</li>
   <li><b>Handy:</b> Gas gibt das Auto von selbst. Finger aufs Bild legen und nach links oder rechts ziehen = lenken, nach unten ziehen = bremsen. Quer halten gibt ein größeres Bild. Knopf <b>↺ Reset</b> = zurück auf die Strecke.</li>
+  <li><b>Windschatten:</b> Fährst du dicht hinter einem anderen Auto, wirst du schneller (bis zu 29 km/h mehr) und beschleunigst besser. Rechts unten erscheint dann „💨 Windschatten“. Perfekt zum Überholen auf der Geraden.</li>
   <li><b>Tipp:</b> Vor engen Kurven bremsen. Unten links siehst du die Karte mit allen Autos, unten rechts dein Tempo. Deine schnellste Runde bekommt einen ⭐.</li>
   <li><b>Bots:</b> Fahren mit, je nach Stufe langsamer oder schneller.</li>
   <li><b>Ende:</b> Im Turnier gibt es Punkte nach Platz.</li></ul></details>`;
