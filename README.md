@@ -370,7 +370,7 @@ In der Spielauswahl unter „👥 Für mehrere Spieler“. Flugrennen in echtem 
 - Absturz (Boden, Wand, Säule, Tunnelfels, Waggon, Deko): Explosion an Ort und Stelle, nach **1,5 Sekunden** (`FL_WAIT`) Neustart am letzten Ring, die Zeit läuft weiter. **↺ Reset**-Knopf oben links im Bild (nur am Handy; am PC Taste R, steht auch beim Start-Countdown) macht dasselbe ohne Explosion, falls man sich verfliegt.
 - **Steuerung PC:** Pfeiltasten/WASD lenken, Leertaste/Shift Turbo. **Handy:** Finger aufs Bild und ziehen wie ein Joystick, Turbo-Knopf rechts über dem Chat-Knopf.
 - Jeder schreibt seine Position höchstens alle 1,4 s und bei jedem Ring (`uno.p.<Spieler>`). Bots fliegen die Ideallinie ihres Wegs mit fester Geschwindigkeit je Stufe und treffen je Stufe 62 / 76 / 88 % der Ringe (für jeden Ring fest ausgewürfelt, auf allen Geräten gleich, ohne Schreibzugriffe).
-- Zeitlimit: Ringe × 16 s + 40 s. **Wertung:** Raum-Highscore 3/2/1 für Platz 1–3 (ab 2 Spielern). Turnier: Platz 1–6 = 10/7/5/3/2/1 Punkte, Bots zählen bei den Plätzen, bekommen aber nichts.
+- Zeitlimit: Ringe × 16 s + 40 s. **Wertung:** Raum-Highscore 3/2/1 für Platz 1–3 (ab 2 Spielern). Turnier: je 5 Ringe 1 Punkt (gerundet) plus Platz 1/2/3 = 5/3/1 extra (`flTourPts`), Bots zählen bei den Plätzen, bekommen aber nichts.
 
 ## Keine Raum-Highscores mehr bei den Spielen
 Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highscore-Kasten unter dem Ergebnis, kein „🏆 Highscore“-Knopf im Raum, keine „+3/+2/+1“-Abzeichen und keine Hinweise darauf in Regeln und Texten. Im Turnier bleibt die Regelkarte mit den Turnierpunkten. Im Hintergrund wird das Feld `hs` im Raum weiter hochgezählt (`lobbyAward`), es wird nur nicht mehr angezeigt.

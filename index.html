@@ -7906,7 +7906,7 @@ const TOUR_RULES = {
   cn:['Jedes Wort, das dein Team findet = 1 Punkt für jeden im Team.', 'Das Siegerteam bekommt 5 Punkte extra.'],
   slf:['Deine Punkte im Spiel geteilt durch 10.', 'Beispiel: 230 Punkte = 23 Turnierpunkte.'],
   sv:['Jedes Schiff, das du versenkst = 2 Punkte.', 'Wer am Ende als Letzter noch Schiffe hat, bekommt 5 Punkte extra.'],
-  fl:['Platz 1 = 10, Platz 2 = 7, Platz 3 = 5, Platz 4 = 3, Platz 5 = 2, Platz 6 = 1 Turnierpunkt.', 'Bots fliegen mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
+  fl:['Je 5 Ringe = 1 Turnierpunkt.', 'Dazu für den Platz: 1. Platz 5 Punkte extra, 2. Platz 3, 3. Platz 1.', 'Beispiel: 60 Ringe als Erster = 12 + 5 = 17 Turnierpunkte.', 'Tipp: Die Tunnel an den Abzweigungen bringen 3 Ringe statt 1.', 'Bots fliegen mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   ss:['Je 5 Punkte am Schießstand = 1 Turnierpunkt.', 'Wer am Ende die meisten Punkte hat, bekommt 3 Turnierpunkte extra.', 'Beispiel: 60 Punkte geschossen = 12 Turnierpunkte, als Sieger 15.']
 };
 const tourRuleList = k => `<ul class="tour-rule-list">${(TOUR_RULES[k] || []).map(t => `<li>${t}</li>`).join('')}</ul>`;
@@ -7930,7 +7930,7 @@ function tourRows(kind, M) {
     case 'ch': return M.win < 0 ? null : M.p.map((id, i) => ({id, pts:M.win === 2 ? 5 : M.win === i ? 10 : 1}));
     case 'cn': return M.win < 0 ? null : [...M.teams[0], ...M.teams[1]].map(id => { const t = cnTeamOf(M, id); return {id, pts:cnFound(M, t) + (t === M.win ? 5 : 0)}; });
     case 'slf': { const t = slfTotals(M); return M.players.map(id => ({id, pts:Math.round(t[id] / 10)})); }
-    case 'fl': { const rows = flRank(M); return rows.filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:FL_TOUR[r.rank - 1] || 0})); }
+    case 'fl': { const rows = flRank(M); return rows.filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:flTourPts(r)})); }
     case 'ss': { const rows = ssRank(M); return rows.map(r => ({id:r.id, pts:ssTourPts(M, r, rows)})); }
     case 'sv': return M.win ? M.players.map(id => ({id, pts:svSunkBy(M, id) * 2 + (id === M.win ? 5 : 0)})) : null;
   }
@@ -11172,7 +11172,8 @@ const FL_LENS = {l:[100, '100 Ringe']};
 const FL_LVLS = [[1, '🙂 Leicht'], [2, '😎 Mittel'], [3, '🔥 Schwer']];
 const FL_LVL_TXT = {1:'Breiter Canyon mit sanften Kurven, große Ringe, kaum Felssäulen.', 2:'Mehr Kurven nach links und rechts, engerer Canyon und mehr Felssäulen im Weg.', 3:'Enges Zickzack links und rechts, kleine Ringe, viele Felssäulen, dazu Tunnel durch den Fels und Zugwaggons zum Durchfliegen.'};
 const FL_SPEED = 55, FL_BOOST = 82, FL_BOT_V = {e:40, m:46, h:52};
-const FL_TOUR = [10, 7, 5, 3, 2, 1]; // Turnierpunkte nach Platz (Bots bekommen keine)
+// Turnierpunkte: je 5 Ringe 1 Punkt (gerundet), dazu Platz 1/2/3 = 5/3/1 extra (Bots zählen bei den Plätzen, bekommen aber nichts)
+const flTourPts = r => Math.round(r.cp / 5) + (r.cp > 0 || r.fin ? [5, 3, 1][r.rank - 1] || 0 : 0);
 const FL_SYNC = 1400;
 function flNormCfg() { return {len:'l', lvl:3}; } // nur noch eine Strecke: schwer, 100 Ringe
 function flNorm(x) {
@@ -11389,7 +11390,7 @@ function flRank(M) {
 function flTransfer() {
   const M = S.fl; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
   const rows = flRank(M);
-  if (M.tour) rows.filter(r => !isBot(r.id)).forEach(r => tourPay(`tg_fl_${M.id}_${r.id}`, r.id, FL_TOUR[r.rank - 1] || 0, 'Canyon-Flug · Turnier'));
+  if (M.tour) rows.filter(r => !isBot(r.id)).forEach(r => tourPay(`tg_fl_${M.id}_${r.id}`, r.id, flTourPts(r), 'Canyon-Flug · Turnier'));
   const entries = rows.length >= 2 ? rows.filter(r => r.rank <= 3 && (r.fin || r.cp > 0) && playerById(r.id)).map(r => ({playerId:r.id, delta:K_PLACE_PTS[r.rank - 1]})) : [];
   lobbyAward({'uno.transferred':true}, entries);
 }
@@ -12021,7 +12022,7 @@ function flEndHTML(M) {
   return `<section class="section tsec"><div class="card k-end">
     <span class="eyebrow">✈️ Canyon-Flug</span>
     ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Rennen beendet</h2>'}
-    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && (r.fin || r.cp) ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">◎ ${r.cp} von ${N} Ringen${r.fin ? ` · 🏁 ${flTime(r.ft)}` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${FL_TOUR[r.rank - 1] || 0} Turnierpunkte` : ''}</span></li>`).join('')}</ol>
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && (r.fin || r.cp) ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">◎ ${r.cp} von ${N} Ringen${r.fin ? ` · 🏁 ${flTime(r.ft)}` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${flTourPts(r)} Turnierpunkte` : ''}</span></li>`).join('')}</ol>
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="fl-start">Nochmal fliegen</button><button class="btn" type="button" data-act="fl-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann ein neues Rennen starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
