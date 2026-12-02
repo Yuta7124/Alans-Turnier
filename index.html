@@ -11203,7 +11203,7 @@ function flCourse(M) {
   const hw0 = z => W0 + 8 * Math.sin(z / 170 + p3);
   const hw = z => { const F = forkAt(z); return F ? hw0(z) + (hw0(F.f.zc) + 22 - hw0(z)) * F.k : hw0(z); };
   // Felsrücken: Außenkante immer 16 m vor der Wand (enger Weg), Innenkante möglichst 6 m neben der Mitte
-  // Er steht nur von 30 m vor dem 1. bis 30 m nach dem 3. Ring (je 30 m Anstieg), damit man vorher und nachher in Ruhe die Seite wechseln kann
+  // Er steht nur von 30 m vor dem 1. bis 30 m nach dem 3. Ring (je 30 m Anstieg; dort steht dann der Berg mit dem Tunnel), damit man vorher und nachher in Ruhe die Seite wechseln kann
   const isle = z => { const F = forkAt(z); if (!F) return null; const Z = F.f.zc - gap, e = Math.min(z - Z + 30, Z + 2 * gap + 30 - z) / 30; if (e <= 0) return null;
     const oe = hw(z) - 16, iw = Math.max(0, (oe - 18) / 2); return {c:xc(z) + F.f.side * (oe - 6 - iw), iw, k:F.k, kr:e >= 1 ? 1 : e * e * (3 - 2 * e), side:F.f.side}; };
   // 1. Plan: normale Ringe und Abzweigungen (je 4 Ringe: 3 eng, 1 breit) entlang z
@@ -11262,12 +11262,12 @@ function flCourse(M) {
     const a = [A.x + f[0] * 8, A.y + f[1] * 8, A.z + f[2] * 8], mz = (A.z + B.z) / 2;
     return {a, f, rt, up, L:L - 16, R:10, S:hw(mz) + 26, top:rim(mz) - (A.y + B.y) / 2};
   });
-  /* Enger Weg: gerader Tunnel durch einen Berg (Röhre 5,4 m, enger als der Waggon), Eingang 25 m nach dem 1. Ring, der 2. Ring liegt
-     in der Röhre, Ausgang 20 m vor dem 3. Ring. Alle drei Ringe liegen auf einer Geraden (Canyon dort gerade, Breite fest). */
+  /* Enger Weg: gerader Tunnel durch einen Berg (Röhre 5,4 m, enger als der Waggon). Alle drei Ringe liegen in der Röhre auf einer Geraden
+     (Canyon dort gerade, Breite fest), Eingang 30 m vor dem 1. Ring, Ausgang 30 m nach dem 3. Ring. Ringe so groß wie die Röhre innen. */
   const htun = forks.map(f => {
-    const [P, A, B] = rings.filter(g => g.fork === f.id && g.br === 'h'); B.y = A.y; P.y = A.y + (R() - .5) * 3; A.r = 3.6;
-    const d = [B.x - A.x, 0, B.z - A.z], D = Math.hypot(...d), fv = d.map(v => v / D); P.yaw = A.yaw = B.yaw = Math.atan2(fv[0], fv[2]);
-    const s0 = [P.x + (A.x - P.x) / 3, P.z + (A.z - P.z) / 3], L = Math.hypot(A.x - s0[0], A.z - s0[1]) + D * 55 / 75;
+    const [P, A, B] = rings.filter(g => g.fork === f.id && g.br === 'h'); P.y = B.y = A.y; P.r = A.r = B.r = 3.6;
+    const d = [B.x - P.x, 0, B.z - P.z], D = Math.hypot(...d), fv = d.map(v => v / D); P.yaw = A.yaw = B.yaw = Math.atan2(fv[0], fv[2]);
+    const s0 = [P.x - fv[0] * 30, P.z - fv[2] * 30], L = D + 60;
     return {a:[s0[0], A.y, s0[1]], f:fv, rt:[fv[2], 0, -fv[0]], up:[0, 1, 0], L, R:5.4, S:11.4, top:rim(A.z) + 4 - A.y, warn:true};
   });
   tunnels.push(...htun);
@@ -11862,7 +11862,7 @@ function flHud(M, t, VP) {
   if (flc.joy) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(flc.joy.ox, flc.joy.oy, 60, 0, 6.283); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(flc.joy.ox + flc.jx * 60, flc.joy.oy - flc.jy * 60, 18, 0, 6.283); c.fill(); }
   const big = (txt, sub) => { box(0, H * .32, W, H * .28); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .14}px ${fd}`; c.fillText(txt, W / 2, H * .44); if (sub) { c.font = `700 ${fs}px ${cssFont('body')}`; c.fillStyle = 'rgba(255,255,255,.9)'; c.fillText(sub, W / 2, H * .54); } };
   if (roomPaused()) big('⏸', 'Pause');
-  else if (t < 0) big(String(Math.ceil(-t)), flIn() ? (isTouch() ? 'Finger aufs Bild und ziehen = lenken · Turbo-Knopf rechts' : 'Pfeiltasten oder WASD = lenken · Leertaste = Turbo') : '👀 Du schaust zu');
+  else if (t < 0) big(String(Math.ceil(-t)), flIn() ? (isTouch() ? 'Finger aufs Bild und ziehen = lenken · Turbo-Knopf rechts' : 'Pfeiltasten oder WASD = lenken · Leertaste = Turbo · R = zurücksetzen') : '👀 Du schaust zu');
   else if (t < .9) big('Los!', '');
   else if (flc.fin && flIn()) big('🏁 Ziel!', `${flTime(flc.ft)} · Platz ${my ? my.rank : '?'}`);
   else if (t >= lim && flIn()) big('Zeit!', '');
@@ -11922,10 +11922,10 @@ const flActions = {
 const flRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird geflogen</summary><ul>
   <li><b>Ziel:</b> Sammle so viele Ringe wie möglich, indem du durch sie hindurchfliegst. Wer am Ende die meisten Ringe hat, gewinnt. Bei Gleichstand gewinnt, wer schneller im Ziel war.</li>
   <li><b>Ringe:</b> Der nächste Ring leuchtet gelb, der letzte ist grün. Ist er nicht im Bild, zeigt ein gelber Pfeil die Richtung. Fliegst du an einem Ring vorbei, ist er weg, und du fliegst einfach weiter.</li>
-  <li><b>Vorsicht:</b> Boden, Canyonwände, Felssäulen und auch Bäume, Palmen, Kakteen, Büsche und Felsbrocken. Wer dagegen fliegt, explodiert und startet nach 1,5 Sekunden am letzten Ring neu. Verflogen? <b>↺ Reset</b> (oder Taste R) setzt dich genauso an den letzten Ring zurück. Die Uhr läuft weiter.</li>
+  <li><b>Vorsicht:</b> Boden, Canyonwände, Felssäulen und auch Bäume, Palmen, Kakteen, Büsche und Felsbrocken. Wer dagegen fliegt, explodiert und startet nach 1,5 Sekunden am letzten Ring neu. Verflogen? Taste <b>R</b> (Handy: Knopf <b>↺ Reset</b>) setzt dich genauso an den letzten Ring zurück. Die Uhr läuft weiter.</li>
   <li><b>Hindernisse:</b> Es gibt Tunnel durch den Fels und Zugwaggons, durch die du mittendurch fliegen musst. Die Ringe hängen genau davor bzw. mitten im Waggon.</li>
   <li><b>Abzweigungen:</b> Etwa alle 15 Ringe teilt ein Felsrücken den Canyon. Der breite Weg ist einfach, hat aber nur 1 Ring. Der enge Weg ist schwer, hat aber 3 Ringe. Du entscheidest.</li>
-  <li><b>PC:</b> Pfeiltasten oder WASD zum Lenken (hoch, runter, links, rechts), Leertaste oder Shift für Turbo.</li>
+  <li><b>PC:</b> Pfeiltasten oder WASD zum Lenken (hoch, runter, links, rechts), Leertaste oder Shift für Turbo, R setzt dich zum letzten Ring zurück.</li>
   <li><b>Handy:</b> Finger aufs Bild legen und ziehen, wie ein Joystick. Der Turbo-Knopf ist unten rechts. Quer halten gibt ein größeres Bild.</li>
   <li><b>Turbo:</b> macht schneller, ist aber nach ein paar Sekunden leer und lädt sich nicht von selbst auf. Fliegst du durch ein blaues ⚡ Power-up, füllt sich der Turbo wieder.</li>
   <li><b>Bots:</b> Fliegen mit, je nach Stufe langsamer oder schneller.</li>
@@ -11959,7 +11959,7 @@ function flPlayHTML(M) {
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
     <div class="ss-wrap">
-      <div class="ss-stage fl-stage" id="fl-stage">${inG ? `<button class="fl-reset" type="button" data-act="fl-reset" title="Zurück zum letzten Ring (R)">↺ Reset${isTouch() ? '' : ' (R)'}</button>` : ''}${inG && isTouch() ? '<button class="fl-boost" type="button" aria-label="Turbo">🔥<small>Turbo</small></button>' : ''}</div>
+      <div class="ss-stage fl-stage" id="fl-stage">${inG && isTouch() ? '<button class="fl-reset" type="button" data-act="fl-reset" title="Zurück zum letzten Ring">↺ Reset</button>' : ''}${inG && isTouch() ? '<button class="fl-boost" type="button" aria-label="Turbo">🔥<small>Turbo</small></button>' : ''}</div>
       <div id="fl-side">${flSideHTML(M)}</div>
     </div>
   </section>`;
