@@ -11181,7 +11181,20 @@ const FL_SPEED = 55, FL_BOOST = 82, FL_BOT_V = {e:40, m:46, h:52};
 // Turnierpunkte: je 5 Ringe 1 Punkt (gerundet), dazu Platz 1/2/3 = 5/3/1 extra (Bots zählen bei den Plätzen, bekommen aber nichts)
 const flTourPts = r => Math.round(r.cp / 5) + (r.cp > 0 || r.fin ? [5, 3, 1][r.rank - 1] || 0 : 0);
 const FL_SYNC = 1400;
-function flNormCfg() { return {len:'l', lvl:3}; } // nur noch eine Strecke: schwer, 100 Ringe
+/* Drei Welten für den Flug (gleiche Regeln, 100 Ringe, schwer): Wüsten-Canyon, Alpen-Tal mit Schneebergen, großes Höhlensystem mit Decke */
+const FL_MAPS = {
+  cy:{n:'Wüsten-Canyon', i:'🏜️', d:'Roter Canyon mit Fluss, Kakteen, Palmen und Felsenhäusern.'},
+  al:{n:'Alpen', i:'🏔️', d:'Grünes Tal zwischen hohen Schneebergen: Nadelwald, Bauernhäuser, Kühe und ein türkiser Gebirgsbach.'},
+  hl:{n:'Höhle', i:'🦇', d:'Riesiges Höhlensystem mit Decke: Tropfsteine hängen von oben und wachsen von unten, leuchtende Kristalle, unterirdischer Fluss. Nicht zu hoch fliegen!'}
+};
+function flNormCfg(c) { const m = c && c.map; return {len:'l', lvl:3, map:FL_MAPS[m] ? m : 'cy'}; } // nur noch eine Strecke: schwer, 100 Ringe
+/* Farben je Welt (Boden, Ufer, Hochfläche, Gesteinsschichten, Wasser, Säulen) */
+const FL_PAL = {
+  cy:{sand:[.88, .7, .47], grass:[.45, .6, .27], top:[.80, .62, .42], strata:[[.95, .82, .62], [.88, .55, .3], [.66, .3, .17], [.78, .44, .26], [.58, .32, .3], [.9, .66, .42]], water:[.25, .55, .72], pil:[[.68, .33, .18], [.18, .22, .14]], fog:[.97, .8, .62], sky:[[.97, .8, .62], [.36, .6, .88]]},
+  al:{sand:[.36, .56, .24], grass:[.28, .48, .2], top:[.94, .95, .97], strata:[[.62, .62, .64], [.52, .52, .55], [.45, .44, .46], [.58, .57, .56], [.4, .4, .43], [.66, .65, .66]], water:[.25, .62, .7], pil:[[.5, .5, .52], [.14, .14, .14]], fog:[.8, .87, .95], sky:[[.82, .89, .97], [.3, .55, .92]], snow:85},
+  hl:{sand:[.3, .26, .23], grass:[.2, .3, .22], top:[.25, .22, .2], strata:[[.36, .3, .27], [.28, .24, .22], [.42, .34, .28], [.24, .22, .25], [.33, .27, .3], [.4, .35, .3]], water:[.08, .3, .38], pil:[[.36, .3, .26], [.1, .08, .06]], fog:[.07, .05, .06], sky:null}
+};
+let flPal = FL_PAL.cy;
 function flNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'fl' || !['running', 'finished'].includes(x.status)) return null;
   const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
@@ -11203,7 +11216,9 @@ function flCourse(M) {
   // Canyon-Mitte als Tabelle (1 m Schritte), wird nach dem Plan gebaut: rund um jede Abzweigung läuft der Canyon gerade
   let XT = null; const XZ0 = -400;
   const xc = z => { if (!XT) return xb(z); const i = z - XZ0, k = Math.max(0, Math.min(XT.length - 2, Math.floor(i))); return XT[k] + (XT[k + 1] - XT[k]) * (i - k); };
-  const rim = z => 70 + 14 * Math.sin(z / 97 + p1 * 2);
+  const map = (M.cfg && M.cfg.map) || 'cy', rim = map === 'al' ? z => 100 + 22 * Math.sin(z / 97 + p1 * 2) : z => 70 + 14 * Math.sin(z / 97 + p1 * 2);
+  // Höhle: Decke etwa 64–80 m hoch, zu den Wänden hin tiefer (trifft die Wand)
+  const ceil = map === 'hl' ? (x, z) => { const d = Math.abs(x - xc(z)), w = hw(z); return 72 + 6 * Math.sin(z / 83 + p2) + 3 * Math.sin(x * .05 + z * .031) - Math.max(0, d - (w - 6)) * 1.15; } : null;
   /* Abzweigung (alle 15 Ringe): Ein Felsrücken teilt den Canyon. Auf der Seite side ist der enge Weg mit 3 Ringen,
      auf der anderen Seite ein breiter Weg mit 1 Ring. Der Canyon ist dort 22 m breiter; Rücken und Verbreiterung laufen an den Enden weich aus. */
   const forks = [];
@@ -11296,7 +11311,7 @@ function flCourse(M) {
       let x = xc(z) + (R() - .5) * 1.6 * w;
       if (Math.abs(x - lx) < r + 11) x = lx + (x >= lx ? 1 : -1) * (r + 11 + R() * 6);
       if (Math.abs(x - xc(z)) > w - r) continue;
-      pillars.push({x, z, r, h:45 + R() * 45});
+      pillars.push({x, z, r, h:map === 'hl' ? 110 : 45 + R() * 45});
     }
   }
   // Power-ups: alle 6 bis 7 Ringe eins, etwas abseits der Linie (nicht in Tunnel, Waggon oder Abzweigung)
@@ -11326,7 +11341,7 @@ function flCourse(M) {
     }
     Object.assign(rt, {path, ringS, len:s, lastS:ringS.get(rt.idx[rt.idx.length - 1])});
   }
-  return {xc, hw, rim, rings, pillars, tunnels, htun, wagons, pups, forks, forkAt, isle, routes, zEnd, path:routes[0].path, pathLen:routes[0].len, start};
+  return {map, ceil, xc, hw, rim, rings, pillars, tunnels, htun, wagons, pups, forks, forkAt, isle, routes, zEnd, path:routes[0].path, pathLen:routes[0].len, start};
 }
 
 /* Lokale Koordinaten in einem Tunnel: lx seitlich, ly hoch, lz entlang der Röhre */
@@ -11339,7 +11354,7 @@ function flH(C, x, z) {
   const d = Math.abs(x - C.xc(z)), w = C.hw(z), H = C.rim(z);
   let h;
   if (d < w) { const fl = 1.5 + 1.2 * Math.sin(x * .07) * Math.sin(z * .05), rw = flRiver(z), t = Math.max(0, Math.min(1, (d - rw + 1) / 4)); h = .3 + (fl - .3) * t * t * (3 - 2 * t); }
-  else { const t = Math.min(1, (d - w) / 16), sm = t * t * (3 - 2 * t); h = 1.5 + sm * H + Math.sin(z * .03 + x * .02) * 3 * sm; if (d > w + 50) h += 9 * Math.sin(x * .013) * Math.sin(z * .011) + 6; }
+  else { const t = Math.min(1, (d - w) / 16), sm = t * t * (3 - 2 * t); h = 1.5 + sm * H + Math.sin(z * .03 + x * .02) * 3 * sm; if (d > w + 50) h += C.map === 'al' ? 45 * Math.abs(Math.sin(x * .009) * Math.sin(z * .008)) + 15 : 9 * Math.sin(x * .013) * Math.sin(z * .011) + 6; }
   const I = C.isle && C.isle(z);
   if (I) { const di = Math.abs(x - I.c); if (di < I.iw + 6) { const t = Math.min(1, (I.iw + 6 - di) / 6), sm = t * t * (3 - 2 * t); h = Math.max(h, 1.5 + sm * H * I.kr + Math.sin(z * .05 + x * .03) * 2 * sm); } }
   // Berg über dem Tunnel (auf der Seite des engen Wegs, oben flach), die Röhre selbst wird ausgehöhlt (vom Felsblock verdeckt)
@@ -11469,13 +11484,13 @@ void main(){
   float f = smoothstep(uFR.x, uFR.y, dist); gl_FragColor = vec4(mix(l, uFog, f), uA);
 }`;
 const FL_SKY_VS = `attribute vec2 aP; varying float vY; void main(){ vY = aP.y; gl_Position = vec4(aP, 0.999, 1.0); }`;
-const FL_SKY_FS = `precision mediump float; varying float vY; uniform float uH; void main(){ float t = clamp((vY - uH) * 1.3, 0.0, 1.0); gl_FragColor = vec4(mix(vec3(0.97,0.80,0.62), vec3(0.36,0.60,0.88), t), 1.0); }`;
+const FL_SKY_FS = `precision mediump float; varying float vY; uniform float uH; uniform vec3 uS0; uniform vec3 uS1; void main(){ float t = clamp((vY - uH) * 1.3, 0.0, 1.0); gl_FragColor = vec4(mix(uS0, uS1, t), 1.0); }`;
 function flGL(cv) {
   const gl = cv.getContext('webgl', {antialias:true, alpha:false}) || cv.getContext('experimental-webgl'); if (!gl) return null;
   const prog = (vs, fs) => { const p = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); } gl.linkProgram(p); return p; };
   const P = prog(FL_VS, FL_FS), K = prog(FL_SKY_VS, FL_SKY_FS), u = {}, k = {};
   for (const n of ['uVP', 'uM', 'uT', 'uSun', 'uFog', 'uCam', 'uE', 'uA', 'uFR', 'uTex', 'uTime']) u[n] = gl.getUniformLocation(P, n);
-  k.uH = gl.getUniformLocation(K, 'uH');
+  k.uH = gl.getUniformLocation(K, 'uH'); k.uS0 = gl.getUniformLocation(K, 'uS0'); k.uS1 = gl.getUniformLocation(K, 'uS1');
   const sky = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sky); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   return {gl, P, K, u, k, sky, aP:gl.getAttribLocation(P, 'aP'), aN:gl.getAttribLocation(P, 'aN'), aC:gl.getAttribLocation(P, 'aC'), kP:gl.getAttribLocation(K, 'aP')};
 }
@@ -11496,8 +11511,7 @@ const FL_TER = {cols:131, du:3.5, dz:3, z0:-120, rows:120};
 function flChunk(G, C, ci) {
   const {cols, du, dz, z0} = FL_TER, total = Math.ceil((C.zEnd + 140 - z0) / dz), r0 = ci * FL_TER.rows, rN = Math.min(total, r0 + FL_TER.rows + 1);
   if (rN - r0 < 2) return null;
-  const sand = [.88, .7, .47], grass = [.45, .6, .27], top = [.80, .62, .42], pos = [], nor = [], col = [], idx = [];
-  const strata = [[.95, .82, .62], [.88, .55, .3], [.66, .3, .17], [.78, .44, .26], [.58, .32, .3], [.9, .66, .42]];
+  const {sand, grass, top, strata} = flPal, pos = [], nor = [], col = [], idx = [];
   for (let r = r0; r < rN; r++) {
     const z = z0 + r * dz, xc = C.xc(z);
     for (let c = 0; c < cols; c++) {
@@ -11507,7 +11521,8 @@ function flChunk(G, C, ci) {
       const ny = 2 / l, sb = (h + z * .015 + Math.sin(x * .05) * 1.5) / 4.5, i0 = ((Math.floor(sb) % 6) + 6) % 6, f = sb - Math.floor(sb), e = f > .82 ? (f - .82) / .18 : 0;
       const rock = strata[i0].map((v, i) => (v + (strata[(i0 + 1) % 6][i] - v) * e) * (.7 + .3 * Math.min(1, h / 28)));
       const d = Math.abs(x - xc), bank = d < flRiver(z) + 7;
-      const cc = h < 5 && ny > .8 ? (bank ? grass : sand) : h > C.rim(z) - 4 && ny > .75 ? top : rock, j = .95 + .1 * Math.sin(x * 1.7 + z * 2.3) * Math.sin(x * .9 - z * 1.3);
+      let cc = h < 5 && ny > .8 ? (bank ? grass : sand) : h > C.rim(z) - 4 && ny > .75 ? top : rock; const j = .95 + .1 * Math.sin(x * 1.7 + z * 2.3) * Math.sin(x * .9 - z * 1.3);
+      if (flPal.snow && h > flPal.snow) { const sn = Math.min(1, (h - flPal.snow) / 18) * (ny > .45 ? 1 : .5); cc = cc.map((v, q) => v + (flPal.top[q] - v) * sn); } // Schnee oben
       col.push(cc[0] * j, cc[1] * j, cc[2] * j);
     }
   }
@@ -11515,8 +11530,14 @@ function flChunk(G, C, ci) {
   const zA = z0 + r0 * dz, zB = z0 + (rN - 1) * dz;
   // Wasser: Band entlang der Canyonmitte
   const wp = [], wn = [], wc = [], wi = [];
-  for (let z = zA, i = 0; z <= zB; z += 8, i++) { const xc = C.xc(z), rw = flRiver(z) + 1.5; wp.push(xc - rw, 1.05, z, xc + rw, 1.05, z); wn.push(0, 1, 0, 0, 1, 0); wc.push(.25, .55, .72, .25, .55, .72); if (i) { const a = (i - 1) * 2; wi.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
-  return {m:flMesh(G, pos, nor, col, idx), w:flMesh(G, wp, wn, wc, wi), ...(dd => ({d:dd.m, hits:dd.H}))(flDeco(G, C, ci, zA, zB)), z0:zA, z1:zB};
+  for (let z = zA, i = 0; z <= zB; z += 8, i++) { const xc = C.xc(z), rw = flRiver(z) + 1.5; wp.push(xc - rw, 1.05, z, xc + rw, 1.05, z); wn.push(0, 1, 0, 0, 1, 0); wc.push(...flPal.water, ...flPal.water); if (i) { const a = (i - 1) * 2; wi.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+  // Höhlendecke: gleiches Gitter, Normalen nach unten
+  let cm = null;
+  if (C.ceil) { const cp = [], cn = [], cc2 = [];
+    for (let r = r0; r < rN; r++) { const z = z0 + r * dz, xc = C.xc(z); for (let c = 0; c < cols; c++) { const x = xc + (c - (cols - 1) / 2) * du, h = C.ceil(x, z), b = .5 + .5 * Math.sin(x * .11 + z * .07);
+      cp.push(x, h, z); cn.push((C.ceil(x + 1, z) - C.ceil(x - 1, z)) * .5, -1, (C.ceil(x, z + 1) - C.ceil(x, z - 1)) * .5); cc2.push(.3 + .08 * b, .25 + .06 * b, .23 + .05 * b); } }
+    cm = flMesh(G, cp, cn, cc2, idx); }
+  return {m:flMesh(G, pos, nor, col, idx), w:flMesh(G, wp, wn, wc, wi), c:cm, ...(dd => ({d:dd.m, e:dd.e, hits:dd.H}))(flDeco(G, C, ci, zA, zB)), z0:zA, z1:zB};
 }
 /* Deko je Geländestück: Kakteen, Büsche, Palmen und Bäume am Fluss, Felsbrocken am Wandfuß, Bäume und Büsche oben auf den Tafelbergen.
    Nur zum Anschauen (kein Absturz), deshalb nicht zu hoch. */
@@ -11533,6 +11554,7 @@ function flAddBox(A, x, y, z, sx, sy, sz, c, ry = 0, tl = 0) {
 /* Ideallinie bei Tiefe z (für Deko, die nicht im Weg stehen darf) */
 function flLineAt(P, z) { let lo = 0, hi = P.length - 1; if (z <= P[0].z) return P[0]; if (z >= P[hi].z) return P[hi]; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].z <= z) lo = m; else hi = m; } const a = P[lo], b = P[hi], k = (z - a.z) / ((b.z - a.z) || 1); return {x:a.x + (b.x - a.x) * k, y:a.y + (b.y - a.y) * k}; }
 function flDeco(G, C, ci, zA, zB) {
+  if (C.map === 'al' || C.map === 'hl') return flDeco2(G, C, ci, zA, zB);
   const R = rngFrom(((ci + 1) * 2654435761) >>> 0), A = {pos:[], nor:[], col:[], idx:[]}, H = [], hb = (x, z, r, y0, y1, k) => H.push({x, z, r, y0, y1, k});
   // im engen Weg einer Abzweigung gar keine Deko
   const free = (x, z, top) => { const I = C.isle(z); return !(I && Math.sign(x - I.c) === I.side && Math.abs(x - C.xc(z)) < C.hw(z) + 4) && C.routes.every(rt => { const L = flLineAt(rt.path, z); return Math.abs(x - L.x) > 16 || flH(C, x, z) + top < L.y - 7; }); };
@@ -11582,11 +11604,51 @@ function flDeco(G, C, ci, zA, zB) {
   }
   return {m:A.idx.length ? flMesh(G, A.pos, A.nor, A.col, A.idx) : null, H};
 }
+/* Deko für Alpen und Höhle. Alpen: Nadelbäume, Bauernhäuser (weiß unten, Holz oben, Satteldach), Kühe, graue Felsen, oben Wald und Schneefelsen.
+   Höhle: Tropfsteine von unten und von der Decke, leuchtende Kristalle (eigenes Mesh e, leuchtet), Pilze, Felsbrocken. Alles mit Trefferzonen. */
+function flDeco2(G, C, ci, zA, zB) {
+  const R = rngFrom(((ci + 1) * 2654435761) >>> 0), A = {pos:[], nor:[], col:[], idx:[]}, E = {pos:[], nor:[], col:[], idx:[]}, H = [], hb = (x, z, r, y0, y1, k) => H.push({x, z, r, y0, y1, k});
+  const free = (x, z, top) => { const I = C.isle(z); return !(I && Math.sign(x - I.c) === I.side && Math.abs(x - C.xc(z)) < C.hw(z) + 4) && C.routes.every(rt => { const L = flLineAt(rt.path, z); return Math.abs(x - L.x) > 16 || flH(C, x, z) + top < L.y - 7; }); };
+  const spot = (inner) => { const z = zA + R() * (zB - zA), w = C.hw(z), rw = flRiver(z), sd = R() < .5 ? -1 : 1, d = inner ? rw + 2 + R() * (w - rw - 4) : w + 22 + R() * 170; return {x:C.xc(z) + sd * d, z}; };
+  if (C.map === 'al') {
+    const pine = (x, z, s = 1) => { const y = flH(C, x, z), h = (7 + R() * 6) * s, ry = R() * 6.28; flAddBox(A, x, y + h * .15, z, .5, h * .3, .5, [.36, .24, .14], ry);
+      for (let l = 0; l < 3; l++) { const w = (1.2 - l * .32) * h * .38; flAddBox(A, x, y + h * (.32 + l * .22), z, w, h * .26, w, [.1, .28 + l * .04, .15], ry + l * .5); }
+      hb(x, z, h * .22, y, y + h); };
+    const cow = (x, z) => { const y = flH(C, x, z), ry = R() * 6.28, c = Math.cos(ry), s2 = Math.sin(ry);
+      flAddBox(A, x, y + 1.1, z, .75, .8, 1.7, [.97, .97, .95], ry); flAddBox(A, x + s2 * .3, y + 1.15, z + c * .3, .78, .5, .6, [.1, .1, .1], ry); flAddBox(A, x + s2 * 1.05, y + 1.35, z + c * 1.05, .45, .45, .55, [.95, .92, .9], ry);
+      for (const [lx, lz] of [[.25, .6], [-.25, .6], [.25, -.6], [-.25, -.6]]) flAddBox(A, x + lx * c + lz * s2, y + .45, z - lx * s2 + lz * c, .16, .8, .16, [.9, .88, .85], ry); hb(x, z, 1.2, y, y + 1.7); };
+    const house = (x, z) => { const y = flH(C, x, z), w = 7 + R() * 2, d = 6 + R() * 2;
+      flAddBox(A, x, y + 1.3, z, w, 3.6, d, [.95, .93, .88]); flAddBox(A, x, y + 4.2, z, w + .1, 2.2, d + .1, [.42, .25, .13]);
+      for (const sd of [1, -1]) flAddBox(A, x + sd * w / 4, y + 5.3 + Math.tan(.45) * w / 4, z, w / 2 / Math.cos(.45) + .5, .3, d + 1.4, [.3, .2, .15], 0, -sd * .45);
+      flAddBox(A, x, y + 3.2, z + d / 2 + .5, w + .4, .2, 1, [.58, .36, .18]); flAddBox(A, x, y + 3.6, z + d / 2 + 1, w + .4, .5, .15, [.58, .36, .18]); flAddBox(A, x, y + 3.95, z + d / 2 + 1, w + .4, .25, .3, [.84, .12, .16]);
+      hb(x, z, Math.max(w, d) * .62, y, y + 7.5, 'h'); };
+    const rock = (x, z) => { const y = flH(C, x, z), s2 = 1.5 + R() * 3; hb(x, z, s2 * .85, y, y + s2 * .75); flAddBox(A, x, y + s2 * .3, z, s2, s2 * .8, s2 * 1.2, [.55 + R() * .1, .55, .56], R() * 6.28, (R() - .5) * .4); };
+    for (let i = 0; i < 70; i++) { const p = spot(true); if (free(p.x, p.z, 13)) { const q = R(); q < .55 ? pine(p.x, p.z) : q < .7 ? rock(p.x, p.z) : q < .85 ? (free(p.x, p.z, 2) && cow(p.x, p.z)) : pine(p.x, p.z, .6); } }
+    for (let i = 0; i < 2; i++) { const p = spot(true); if (free(p.x, p.z, 9) && Math.abs(p.x - C.xc(p.z)) < C.hw(p.z) - 6) house(p.x, p.z); }
+    for (let i = 0; i < 70; i++) { const p = spot(false); R() < .8 ? pine(p.x, p.z, 1.2) : rock(p.x, p.z); }
+  } else {
+    // Höhle: Stalagmiten (von unten), Stalaktiten (von der Decke), Kristalle, Pilze
+    const dark = () => { const t = R(); return [.34 + t * .08, .29 + t * .06, .26 + t * .05]; };
+    const cone = (x, y, z, r, h, c, down) => { const n = 5; for (let k = 0; k < n; k++) { const t = k / n, rr = r * (1 - t * .85), yy = down ? y - h * (t + .5 / n) : y + h * (t + .5 / n); flAddBox(A, x, yy, z, rr * 2, h / n + .05, rr * 2, c.map(v => v * (1 - t * .15)), k * .7); } };
+    const stalag = (x, z) => { const y = flH(C, x, z), h = 6 + R() * 16, r = 1.2 + R() * 2.2; cone(x, y - .5, z, r, h, dark(), false); hb(x, z, r * .9, y, y + h); };
+    const stalac = (x, z) => { const top = C.ceil(x, z), h = 5 + R() * 14, r = 1 + R() * 2; cone(x, top + .5, z, r, h, dark(), true); hb(x, z, r * .9, top - h, top + 5); };
+    const crystal = (x, z, onCeil) => { const y = onCeil ? C.ceil(x, z) : flH(C, x, z), c = R() < .5 ? [.4, .9, 1] : R() < .5 ? [.85, .45, 1] : [.4, 1, .6];
+      for (let k = 0; k < 4; k++) { const h = 2 + R() * 4, s2 = .4 + R() * .5; flAddBox(E, x + (R() - .5) * 2, onCeil ? y - h / 2 : y + h / 2, z + (R() - .5) * 2, s2, h, s2, c, R() * 6.28, (R() - .5) * .6); }
+      hb(x, z, 2.2, onCeil ? y - 6 : y, onCeil ? y + 2 : y + 6); };
+    const shroom = (x, z) => { const y = flH(C, x, z), h = 1.5 + R() * 2.5; flAddBox(A, x, y + h / 2, z, .4, h, .4, [.8, .78, .7]); flAddBox(E, x, y + h + .2, z, 1.8 + R(), .5, 1.8 + R(), [.95, .55, .25]); hb(x, z, 1.2, y, y + h + .6); };
+    // Stalaktiten nur, wo sie nicht in die Flugbahn ragen
+    const freeTop = (x, z, len) => C.routes.every(rt => { const L = flLineAt(rt.path, z); return Math.abs(x - L.x) > 16 || C.ceil(x, z) - len > L.y + 8; });
+    for (let i = 0; i < 70; i++) { const p = spot(true), q = R(); if (q < .45) { if (free(p.x, p.z, 22)) stalag(p.x, p.z); } else if (q < .75) { if (freeTop(p.x, p.z, 19)) stalac(p.x, p.z); } else if (q < .88) { if (free(p.x, p.z, 6)) crystal(p.x, p.z, false); } else if (free(p.x, p.z, 4)) shroom(p.x, p.z); }
+    // an den Wänden und an der Decke über dem Rand leuchtende Kristalle
+    for (let i = 0; i < 26; i++) { const z = zA + R() * (zB - zA), sd = R() < .5 ? -1 : 1, x = C.xc(z) + sd * (C.hw(z) + 2 + R() * 6); if (R() < .5) { if (free(x, z, 6)) crystal(x, z, false); } else if (freeTop(x, z, 8)) crystal(x, z, true); }
+  }
+  return {m:A.idx.length ? flMesh(G, A.pos, A.nor, A.col, A.idx) : null, e:E.idx.length ? flMesh(G, E.pos, E.nor, E.col, E.idx) : null, H};
+}
 function flFree(G, m) { if (!m) return; const gl = G.gl; for (const b of [m.p, m.n, m.c, m.i]) gl.deleteBuffer(b); }
 /* Tunnel: Felsblock mit runder Röhre (innen dunkler Fels), Vorder- und Rückseite mit Loch */
 function flTunnelMesh(G, T) {
   const pos = [], nor = [], col = [], idx = [], N = 28, M = 10, R = T.R, S = T.S, top = T.top, L = T.L;
-  const rock = (y, k = 1) => { const b = .5 + .5 * Math.sin(y * .38); return [(.66 + .18 * b) * k, (.32 + .2 * b) * k, (.18 + .12 * b) * k]; };
+  const rock = (y, k = 1) => { const b = .5 + .5 * Math.sin(y * .38), pc = flPal.pil; return [(pc[0][0] + pc[1][0] * b) * k, (pc[0][1] + pc[1][1] * b) * k, (pc[0][2] + pc[1][2] * b) * k]; };
   const quad = (a, b, c, d, n, cc) => { const o = pos.length / 3; for (const v of [a, b, c, d]) { pos.push(...v); nor.push(...n); col.push(...cc); } idx.push(o, o + 1, o + 2, o, o + 2, o + 3); };
   for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) {
     const a0 = i / N * 6.283, a1 = (i + 1) / N * 6.283, z0 = j / M * L, z1 = (j + 1) / M * L, c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
@@ -11600,7 +11662,7 @@ function flTunnelMesh(G, T) {
     if (T.warn) quad(c(a0, R), c(a0, Ri), c(a1, Ri), c(a1, R), [0, 0, nz], i % 2 ? [.95, .93, .9] : [.85, .1, .08]);
     quad(c(a0, Ri), o0, o1, c(a1, Ri), [0, 0, nz], rock(o0[1] * .5));
   }
-  quad([-S, top, 0], [-S, top, L], [S, top, L], [S, top, 0], [0, 1, 0], [.80, .62, .42]);
+  quad([-S, top, 0], [-S, top, L], [S, top, L], [S, top, 0], [0, 1, 0], flPal.top);
   return flMesh(G, pos, nor, col, idx);
 }
 function flWagonMesh(G) {
@@ -11682,10 +11744,10 @@ function flPillar(G) {
   const pos = [], nor = [], col = [], idx = [], N = 12, Hs = 8;
   for (let j = 0; j <= Hs; j++) for (let i = 0; i <= N; i++) {
     const a = i / N * 6.283, y = j / Hs, rad = 1 - .25 * y + .06 * Math.sin(a * 3 + y * 7), b = .5 + .5 * Math.sin(y * 18);
-    pos.push(Math.cos(a) * rad, y, Math.sin(a) * rad); nor.push(Math.cos(a), .15, Math.sin(a)); col.push(.68 + .18 * b, .33 + .22 * b, .18 + .14 * b);
+    pos.push(Math.cos(a) * rad, y, Math.sin(a) * rad); nor.push(Math.cos(a), .15, Math.sin(a)); const pc = flPal.pil; col.push(pc[0][0] + pc[1][0] * b, pc[0][1] + pc[1][1] * b, pc[0][2] + pc[1][2] * b);
   }
   for (let j = 0; j < Hs; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-  const top = pos.length / 3; pos.push(0, 1, 0); nor.push(0, 1, 0); col.push(.8, .62, .42);
+  const top = pos.length / 3; pos.push(0, 1, 0); nor.push(0, 1, 0); col.push(...flPal.top);
   for (let i = 0; i < N; i++) idx.push(top, Hs * (N + 1) + i + 1, Hs * (N + 1) + i);
   return flMesh(G, pos, nor, col, idx);
 }
@@ -11710,6 +11772,7 @@ function flDisk(G) {
 const flc = {ni:0, got:new Set(), boosting:false, gid:'', C:null, G:null, cv:null, hud:null, raf:0, x:0, y:25, z:-40, yw:0, pt:0, rl:0, v:FL_SPEED, cp:0, pr:0, fin:false, ft:0, boost:100, crash:0, msg:'', msgAt:0,
   keys:{}, joy:null, jx:0, jy:0, bBtn:false, cam:null, gh:{}, syncAt:0, syncDue:false, lastF:0, W:0, H:0, dpr:1, eng:null, endSnd:'', preT:'', tickN:-1};
 function flReset(M) {
+  flPal = FL_PAL[(M.cfg && M.cfg.map) || 'cy'] || FL_PAL.cy; if (flc.meshes && flc.gid !== M.id) flc.meshes = null; // neue Welt: Modelle neu bauen
   const C = flcCourse(M), q = M.p[myPid()], start = C.start;
   Object.assign(flc, {gid:M.id, C, x:start.x, y:start.y, z:start.z, yw:Math.atan2(C.rings[0].x - start.x, C.rings[0].z - start.z), pt:0, rl:0, v:FL_SPEED, cp:q ? q.cp : 0, ni:q ? q.ni : 0, got:new Set(), pr:q ? q.pr : 0, fin:q ? q.fin : false, ft:q ? q.ft : 0,
     boost:100, crash:0, msg:'', cam:null, gh:{}, syncDue:false, tickN:-1, meshes:null});
@@ -11800,7 +11863,7 @@ function flStep(M, dt, t) {
   // Power-ups: füllen den Turbo um die Hälfte auf
   for (const u of C.pups) if (!flc.got.has(u.id) && Math.abs(u.z - flc.z) < 8 && Math.hypot(u.x - flc.x, u.y - flc.y, u.z - flc.z) < 5.5) { flc.got.add(u.id); flc.boost = Math.min(100, flc.boost + 50); flSnd('pup'); flMsg('⚡ Turbo +50'); }
   // Absturz: Boden, Canyonwand, Felssäule oder zu weit weg
-  let hit = flc.y < flH(C, flc.x, flc.z) + 1.4 || Math.abs(flc.x - C.xc(flc.z)) > 200;
+  let hit = flc.y < flH(C, flc.x, flc.z) + 1.4 || Math.abs(flc.x - C.xc(flc.z)) > 200 || (C.ceil && flc.y > C.ceil(flc.x, flc.z) - 1.4);
   for (const p of C.pillars) if (Math.abs(p.z - flc.z) < 12 && Math.hypot(p.x - flc.x, p.z - flc.z) < p.r + 1.2 && flc.y < p.h) { hit = true; break; }
   // Deko hat eine Trefferzone (Flügel mitgerechnet: seitlich 2 m Spielraum)
   if (!hit && flc.meshes && performance.now() > (flc.graceUntil || 0)) for (const ch of flc.meshes.ter.values()) if (ch && flc.z >= ch.z0 - 10 && flc.z <= ch.z1 + 10) for (const o of ch.hits) if (Math.abs(o.z - flc.z) < o.r + 2 && flc.y > o.y0 - .8 && flc.y < o.y1 + .8 && Math.hypot(o.x - flc.x, o.z - flc.z) < o.r + 2) { hit = true; break; }
@@ -11843,24 +11906,25 @@ function flRender(M, t, dt) {
   const fx = Math.sin(flc.yw), fz = Math.cos(flc.yw), want = [flc.x - fx * cd, flc.y + ch - Math.sin(flc.pt) * 6 * cd / 15, flc.z - fz * cd];
   if (!flc.cam) flc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 6); for (let i = 0; i < 3; i++) flc.cam[i] += (want[i] - flc.cam[i]) * k; }
   const camH = flH(C, flc.cam[0], flc.cam[2]) + 2; if (flc.cam[1] < camH) flc.cam[1] = camH;
-  const tgt = [flc.x + fx * 25, flc.y + Math.sin(flc.pt) * 25 + 1.5, flc.z + fz * 25];
+  if (C.ceil) { const cH = C.ceil(flc.cam[0], flc.cam[2]) - 2.5; if (flc.cam[1] > cH) flc.cam[1] = Math.max(camH, cH); } // Höhle: Kamera bleibt unter der Decke
+  const tgt = [flc.x + fx * 25, flc.y + Math.sin(flc.pt) * 25 + 1.5, flc.z + fz * 25], pal = flPal, FR = C.ceil ? [90, 520] : [380, 1150];
   gl.viewport(0, 0, flc.cv.width, flc.cv.height);
-  gl.clearColor(.97, .8, .62, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  // Himmel
-  gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
-  gl.uniform1f(G.k.uH, -Math.sin(flc.pt) * 1.2 - .1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP);
+  gl.clearColor(...pal.fog, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  // Himmel (nicht in der Höhle)
+  if (pal.sky) { gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1f(G.k.uH, -Math.sin(flc.pt) * 1.2 - .1); gl.uniform3fv(G.k.uS0, pal.sky[0]); gl.uniform3fv(G.k.uS1, pal.sky[1]); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP); }
   gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
   const VP = FLM.mul(FLM.persp(1.05, flc.W / flc.H, .5, 1400), FLM.look(flc.cam, tgt, [0, 1, 0]));
-  gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, [.97, .8, .62]); gl.uniform3fv(G.u.uCam, flc.cam); gl.uniform2fv(G.u.uFR, [380, 1150]);
+  gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, pal.fog); gl.uniform3fv(G.u.uCam, flc.cam); gl.uniform2fv(G.u.uFR, FR);
   const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], TX = v => gl.uniform1f(G.u.uTex, v);
   gl.uniform1f(G.u.uTime, (now / 1000) % 1000); TX(0);
-  { const sd = [-.42, .3, .86], sp = [flc.cam[0] + sd[0] * 1250, flc.cam[1] + sd[1] * 1250, flc.cam[2] + sd[2] * 1250], yw = Math.atan2(-sd[0], -sd[2]), pt = Math.asin(-sd[1]);
+  if (pal.sky) { const sd = [-.42, .3, .86], sp = [flc.cam[0] + sd[0] * 1250, flc.cam[1] + sd[1] * 1250, flc.cam[2] + sd[2] * 1250], yw = Math.atan2(-sd[0], -sd[2]), pt = Math.asin(-sd[1]);
     gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform2fv(G.u.uFR, [1e5, 2e5]);
     flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 170), [1, .9, .6], 1, .18); flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 60), [1, .97, .8], 1, 1);
-    gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2fv(G.u.uFR, [380, 1150]); }
+    gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2fv(G.u.uFR, FR); }
   const cz = flc.z, span = FL_TER.rows * FL_TER.dz, c0 = Math.max(0, Math.floor((cz - 280 - FL_TER.z0) / span)), c1 = Math.floor((cz + 1350 - FL_TER.z0) / span);
-  for (const [ci, ch] of ms.ter) if (ci < c0 - 1 || ci > c1 + 1) { if (ch) { flFree(G, ch.m); flFree(G, ch.w); flFree(G, ch.d); } ms.ter.delete(ci); }
-  for (let ci = c0; ci <= c1; ci++) { if (!ms.ter.has(ci)) ms.ter.set(ci, flChunk(G, C, ci)); const ch = ms.ter.get(ci); if (ch) { TX(1); flDraw(G, ch.m, I); if (ch.d) { TX(2); flDraw(G, ch.d, I); } } }
+  for (const [ci, ch] of ms.ter) if (ci < c0 - 1 || ci > c1 + 1) { if (ch) { flFree(G, ch.m); flFree(G, ch.w); flFree(G, ch.d); flFree(G, ch.c); flFree(G, ch.e); } ms.ter.delete(ci); }
+  for (let ci = c0; ci <= c1; ci++) { if (!ms.ter.has(ci)) ms.ter.set(ci, flChunk(G, C, ci)); const ch = ms.ter.get(ci); if (ch) { TX(1); flDraw(G, ch.m, I); if (ch.c) flDraw(G, ch.c, I); if (ch.d) { TX(2); flDraw(G, ch.d, I); } if (ch.e) { TX(0); flDraw(G, ch.e, I, [1, 1, 1], .85); } } }
   TX(1);
   C.tunnels.forEach((T, i) => { if (T.a[2] < cz + 1350 && T.a[2] + T.L > cz - 200) flDraw(G, ms.tun[i], [T.rt[0], T.rt[1], T.rt[2], 0, T.up[0], T.up[1], T.up[2], 0, T.f[0], T.f[1], T.f[2], 0, T.a[0], T.a[1], T.a[2], 1]); });
   TX(2); for (const W of C.wagons) if (W.z < cz + 1350 && W.z > cz - 200) flDraw(G, ms.wag, FLM.model(W.x, W.y0, W.z, W.yaw));
@@ -11975,7 +12039,7 @@ document.addEventListener('keyup', e => { flc.keys[e.code] = false; });
 window.addEventListener('blur', () => { flc.keys = {}; flc.bBtn = false; });
 
 const flActions = {
-  'fl-cfg': b => { const c = flNormCfg(D.flcfg || (S.fl && S.fl.cfg) || {}), k = b.dataset.k; c[k] = k === 'lvl' ? Number(b.dataset.v) : b.dataset.v; D.flcfg = c; render(); },
+  'fl-cfg': b => { const c = flNormCfg(D.flcfg || (S.fl && S.fl.cfg) || {}), k = b.dataset.k; c[k] = k === 'lvl' ? Number(b.dataset.v) : b.dataset.v; D.flcfg = flNormCfg(c); render(); },
   'fl-start': () => flStart(),
   'fl-reset': () => flResetMe(),
   'fl-end': () => confirmBox('Rennen beenden?', 'Das Rennen endet jetzt. Es zählt, wie weit jeder gerade ist.', [{label:'Weiterfliegen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.fl; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true}); }}]),
@@ -11986,7 +12050,8 @@ const flActions = {
 const flRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird geflogen</summary><ul>
   <li><b>Ziel:</b> Sammle so viele Ringe wie möglich, indem du durch sie hindurchfliegst. Wer am Ende die meisten Ringe hat, gewinnt. Bei Gleichstand gewinnt, wer schneller im Ziel war.</li>
   <li><b>Ringe:</b> Der nächste Ring leuchtet gelb, der letzte ist grün. Ist er nicht im Bild, zeigt ein gelber Pfeil die Richtung. Fliegst du an einem Ring vorbei, ist er weg, und du fliegst einfach weiter.</li>
-  <li><b>Vorsicht:</b> Boden, Canyonwände, Felssäulen und auch Bäume, Palmen, Kakteen, Büsche und Felsbrocken. Wer dagegen fliegt, explodiert und startet nach 1,5 Sekunden am letzten Ring neu. Verflogen? Taste <b>R</b> (Handy: Knopf <b>↺ Reset</b>) setzt dich genauso an den letzten Ring zurück. Die Uhr läuft weiter.</li>
+  <li><b>Welten:</b> 🏜️ Wüsten-Canyon, 🏔️ Alpen (Tal zwischen Schneebergen, Nadelwald, Bauernhäuser, Kühe) und 🦇 Höhle (mit Decke: Tropfsteine oben und unten, leuchtende Kristalle, nicht zu hoch fliegen).</li>
+  <li><b>Vorsicht:</b> Boden, Wände, Höhlendecke, Felssäulen, Tropfsteine und auch Bäume, Palmen, Kakteen, Büsche und Felsbrocken. Wer dagegen fliegt, explodiert und startet nach 1,5 Sekunden am letzten Ring neu. Verflogen? Taste <b>R</b> (Handy: Knopf <b>↺ Reset</b>) setzt dich genauso an den letzten Ring zurück. Die Uhr läuft weiter.</li>
   <li><b>Hindernisse:</b> Es gibt Tunnel durch den Fels und Zugwaggons, durch die du mittendurch fliegen musst. Die Ringe hängen genau davor bzw. mitten im Waggon.</li>
   <li><b>Abzweigungen:</b> Etwa alle 15 Ringe teilt ein Felsrücken den Canyon. Der breite Weg ist einfach, hat aber nur 1 Ring. Der enge Weg ist schwer, hat aber 3 Ringe. Du entscheidest.</li>
   <li><b>Doppelringe:</b> Ab und zu hängen zwei Ringe weit auseinander nebeneinander (einer oben, einer unten). Nur einen davon schaffst du. Alle 100 Ringe bekommt also niemand.</li>
@@ -12004,7 +12069,8 @@ function flSetupHTML() {
   const chip = (k, v, label) => `<button class="chip" type="button" data-act="fl-cfg" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${label}</button>`;
   return `<section class="section tsec"><div class="card k-setup">
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">✈️ Canyon-Flug</h2>
-    <p class="muted">Ein Flugrennen in 3D durch einen Wüsten-Canyon: Alle fliegen gleichzeitig dieselbe Strecke. Wer die meisten Ringe einsammelt, gewinnt.</p>
+    <div class="field"><span class="lbl">Welche Welt?</span><div class="chips">${Object.entries(FL_MAPS).map(([k, m]) => `<button class="chip" type="button" data-act="fl-cfg" data-k="map" data-v="${k}" aria-pressed="${c.map === k}">${m.i} ${m.n}</button>`).join('')}</div><p class="muted">${esc(FL_MAPS[c.map].d)}</p></div>
+    <p class="muted">Ein Flugrennen in 3D: Alle fliegen gleichzeitig dieselbe Strecke. Wer die meisten Ringe einsammelt, gewinnt.</p>
     <p class="muted">100 Ringe durch einen engen Canyon im Zickzack, mit Felssäulen, Tunneln, Zugwaggons und Abzweigungen: Etwa alle 15 Ringe teilt sich der Canyon in einen breiten Weg mit 1 Ring und einen engen Weg mit 3 Ringen. Dazu Doppelringe, von denen man nur einen schafft: Alle 100 bekommt niemand.</p>
     <button class="btn btn-gold btn-big" type="button" data-act="fl-start" ${n ? '' : 'disabled'}>Rennen starten · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
     <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie fliegen dann mit.</p>
@@ -12019,7 +12085,7 @@ function flPlayHTML(M) {
   return `<section class="section tsec flsec">
     <div class="k-top">
       <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
-      <div class="k-head"><b>✈️ Canyon-Flug</b><small>${esc(L.name || '')} · ${FL_LENS[M.cfg.len][1]} · ${(FL_LVLS.find(x => x[0] === M.cfg.lvl) || [0, ''])[1]}</small></div>
+      <div class="k-head"><b>✈️ Canyon-Flug</b><small>${esc(L.name || '')} · ${FL_MAPS[M.cfg.map].i} ${FL_MAPS[M.cfg.map].n} · ${FL_LENS[M.cfg.len][1]}</small></div>
       ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="fl-end">Beenden</button>` : ''}
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
@@ -12032,7 +12098,7 @@ function flPlayHTML(M) {
 function flEndHTML(M) {
   const rows = flRank(M), host = ctl(), w = rows[0] && (rows[0].fin || rows[0].cp) && ghost(rows[0].id), N = FL_LENS[M.cfg.len][0];
   return `<section class="section tsec"><div class="card k-end">
-    <span class="eyebrow">✈️ Canyon-Flug</span>
+    <span class="eyebrow">✈️ Canyon-Flug · ${FL_MAPS[M.cfg.map].i} ${FL_MAPS[M.cfg.map].n}</span>
     ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Rennen beendet</h2>'}
     <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && (r.fin || r.cp) ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">◎ ${r.cp} von ${N} Ringen${r.fin ? ` · 🏁 ${flTime(r.ft)}` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${flTourPts(r)} Turnierpunkte` : ''}</span></li>`).join('')}</ol>
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="fl-start">Nochmal fliegen</button><button class="btn" type="button" data-act="fl-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann ein neues Rennen starten.</p>'}
@@ -12629,7 +12695,7 @@ function rcRender(M, t, dt) {
   const tgt = [rcc.x + fx * 9, rcc.y + Math.tan(rcc.slope || 0) * 9 + 1.1, rcc.z + fz * 9];
   gl.viewport(0, 0, rcc.cv.width, rcc.cv.height); if (space) gl.clearColor(.01, .005, .04, 1); else gl.clearColor(.97, .8, .62, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   if (!space) { gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
-  gl.uniform1f(G.k.uH, -.05); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP); }
+  gl.uniform1f(G.k.uH, -.05); gl.uniform3fv(G.k.uS0, [.97, .8, .62]); gl.uniform3fv(G.k.uS1, [.36, .6, .88]); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP); }
   gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
   const VP = FLM.mul(FLM.persp(1.0, rcc.W / rcc.H, .4, space ? 9000 : 4800), FLM.look(rcc.cam, tgt, [0, 1, 0]));
   gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, space ? [.03, .01, .08] : [.97, .8, .62]); gl.uniform3fv(G.u.uCam, rcc.cam); gl.uniform2fv(G.u.uFR, FR);
