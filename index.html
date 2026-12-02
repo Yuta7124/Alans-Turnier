@@ -11938,7 +11938,7 @@ function flPlayHTML(M) {
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
     <div class="ss-wrap">
-      <div class="ss-stage fl-stage" id="fl-stage">${inG ? '<button class="fl-reset" type="button" data-act="fl-reset" title="Zurück zum letzten Ring (R)">↺ Reset</button>' : ''}${inG && isTouch() ? '<button class="fl-boost" type="button" aria-label="Turbo">🔥<small>Turbo</small></button>' : ''}</div>
+      <div class="ss-stage fl-stage" id="fl-stage">${inG ? '<button class="fl-reset" type="button" data-act="fl-reset" title="Zurück zum letzten Ring (R)">↺ Reset${isTouch() ? '' : ' (R)'}</button>' : ''}${inG && isTouch() ? '<button class="fl-boost" type="button" aria-label="Turbo">🔥<small>Turbo</small></button>' : ''}</div>
       <div id="fl-side">${flSideHTML(M)}</div>
     </div>
   </section>`;
