@@ -13015,8 +13015,8 @@ function rcHud(M, t) {
     }
     if (rcc.bl) { c.textAlign = 'left'; c.font = `700 ${fs * .7}px ${cssFont('body')}`; c.fillStyle = '#fff'; box(10, 10 + fs * 2.2, fs * 6.2, fs * 1.3); c.fillText(`⭐ ${rcTime(rcc.bl)}`, 18, 10 + fs * 2.85); }
   }
-  // Mini-Karte unten links: Strecke, alle Wagen als Punkte
-  { const sz = Math.min(150, m * .3), x0 = 10, y0 = H - 10 - sz, sc = (sz - 16) / Math.max(T.x1 - T.x0, T.z1 - T.z0), ox = x0 + sz / 2, oy = y0 + sz / 2, mx = (T.x0 + T.x1) / 2, mz = (T.z0 + T.z1) / 2;
+  // Mini-Karte (PC unten links, Handy Mitte links): Strecke, alle Wagen als Punkte
+  { const sz = Math.min(150, m * .3), x0 = 10, y0 = isTouch() ? Math.max(100, H * .4 - sz / 2) : H - 10 - sz, sc = (sz - 16) / Math.max(T.x1 - T.x0, T.z1 - T.z0), ox = x0 + sz / 2, oy = y0 + sz / 2, mx = (T.x0 + T.x1) / 2, mz = (T.z0 + T.z1) / 2;
     const mp = (x, z) => [ox - (x - mx) * sc, oy - (z - mz) * sc]; // +x links, +z oben (wie aus der Luft in Fahrtrichtung)
     box(x0, y0, sz, sz); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.beginPath();
     for (let i = 0; i <= T.N; i += 4) { const q = T.P[i % T.N], [px, py] = mp(q.x, q.z); i ? c.lineTo(px, py) : c.moveTo(px, py); } c.closePath(); c.stroke();
