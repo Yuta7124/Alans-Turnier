@@ -12821,20 +12821,21 @@ function rcEngine(on, v, gas, drift = 0) {
   try {
     if (on && actx && !muted) {
       if (!rcc.eng) {
-        const o = actx.createOscillator(), o2 = actx.createOscillator(), lp = actx.createBiquadFilter(), g = actx.createGain();
-        o.type = 'sawtooth'; o2.type = 'square'; lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = 3; g.gain.value = 0;
-        o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(actx.destination); o.start(); o2.start();
+        // Motor: weicher Grundton (Dreieck) + tiefes, stark gefiltertes Brummen (Sägezahn eine Oktave tiefer) + leiser Oberton, dazu ein Pulsieren wie Zündtakte
+        const o = actx.createOscillator(), o2 = actx.createOscillator(), o3 = actx.createOscillator(), lfo = actx.createOscillator(), lp = actx.createBiquadFilter(), g = actx.createGain(), pul = actx.createGain(), lg = actx.createGain(), g3 = actx.createGain();
+        o.type = 'triangle'; o2.type = 'sawtooth'; o3.type = 'sine'; lfo.type = 'sine'; lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = .8; g.gain.value = 0; pul.gain.value = .75; lg.gain.value = .25; g3.gain.value = .18;
+        o2.connect(lp); o.connect(pul); lp.connect(pul); o3.connect(g3); g3.connect(pul); lfo.connect(lg); lg.connect(pul.gain); pul.connect(g); g.connect(actx.destination); for (const x of [o, o2, o3, lfo]) x.start();
         // Quietschen beim Driften: Rauschen durch einen engen Bandpass
         const len = actx.sampleRate, buf = actx.createBuffer(1, len, actx.sampleRate), dd = buf.getChannelData(0); for (let i = 0; i < len; i++) dd[i] = Math.random() * 2 - 1;
         const ns = actx.createBufferSource(), bp = actx.createBiquadFilter(), sg = actx.createGain(); ns.buffer = buf; ns.loop = true; bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 7; sg.gain.value = 0;
         ns.connect(bp); bp.connect(sg); sg.connect(actx.destination); ns.start();
-        rcc.eng = {o, o2, lp, g, ns, sg};
+        rcc.eng = {o, o2, o3, lfo, lp, g, ns, sg};
       }
       const e = rcc.eng, t = actx.currentTime, sp = Math.abs(v), gears = [0, 12, 22, 31, 40, 49, 70];
       let gi = 1; while (gi < gears.length - 1 && sp > gears[gi]) gi++;
       const fr = Math.min(1, (sp - gears[gi - 1]) / (gears[gi] - gears[gi - 1])), f = 48 + fr * 85 + gi * 6;
-      e.o.frequency.setTargetAtTime(f, t, .05); e.o2.frequency.setTargetAtTime(f / 2, t, .05); e.lp.frequency.setTargetAtTime(500 + fr * 900 + (gas ? 400 : 0), t, .1); e.g.gain.setTargetAtTime(gas ? .035 : .02, t, .15); e.sg.gain.setTargetAtTime(drift > .3 && sp > 10 ? .05 * drift : 0, t, .06);
-    } else if (rcc.eng) { const e = rcc.eng; rcc.eng = null; e.g.gain.setTargetAtTime(0, actx.currentTime, .1); e.sg.gain.setTargetAtTime(0, actx.currentTime, .05); setTimeout(() => { try { e.o.stop(); e.o2.stop(); e.ns.stop(); } catch (_) {} }, 500); }
+      e.o.frequency.setTargetAtTime(f, t, .05); e.o2.frequency.setTargetAtTime(f / 2, t, .05); e.o3.frequency.setTargetAtTime(f * 2, t, .05); e.lfo.frequency.setTargetAtTime(f / 4, t, .05); e.lp.frequency.setTargetAtTime(260 + fr * 420 + (gas ? 220 : 0), t, .1); e.g.gain.setTargetAtTime(gas ? .017 : .01, t, .15); e.sg.gain.setTargetAtTime(drift > .3 && sp > 10 ? .05 * drift : 0, t, .06);
+    } else if (rcc.eng) { const e = rcc.eng; rcc.eng = null; e.g.gain.setTargetAtTime(0, actx.currentTime, .1); e.sg.gain.setTargetAtTime(0, actx.currentTime, .05); setTimeout(() => { try { for (const x of [e.o, e.o2, e.o3, e.lfo, e.ns]) x.stop(); } catch (_) {} }, 500); }
   } catch (e) {}
 }
 function rcStep(M, dt, t) {
