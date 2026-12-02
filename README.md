@@ -409,3 +409,13 @@ In der Spielauswahl unter „👥 Für mehrere Spieler“. Autorennen in 3D mit 
 
 ## Keine Raum-Highscores mehr bei den Spielen
 Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highscore-Kasten unter dem Ergebnis, kein „🏆 Highscore“-Knopf im Raum, keine „+3/+2/+1“-Abzeichen und keine Hinweise darauf in Regeln und Texten. Im Turnier bleibt die Regelkarte mit den Turnierpunkten. Im Hintergrund wird das Feld `hs` im Raum weiter hochgezählt (`lobbyAward`), es wird nur nicht mehr angezeigt.
+
+## Ich habe die Lizenz nicht bezahlt (Kletterspiel)
+
+- Raum-Spiel (`kind:'lz'`, Daten in `uno` mit `g:'lz'`), 3D wie bei „Only Up“, mit derselben WebGL-Technik wie Flugrennen und Autorennen. Alle klettern gleichzeitig, Bots klettern mit.
+- Story: Vor dem Start erzählen vier Texte (13 s Countdown) und vier Schilder am Startplatz die Geschichte: Limo-Stand ohne Lizenz, das Finanzamt (Gebäude mit Klötzchen-Schriftzug, drei Beamte) steht vor dir, also nach oben flüchten.
+- Kurs (`lzCourse`, aus dem Zufallswert, auf allen Geräten gleich): rund 1.100 Plattformen in einer Spirale bis 1000 m. Unten große Flächen und kurze Lücken, oben kleine Klötze, schmale Balken, gedrehte Plattformen und Sprünge bis knapp 86 % der maximalen Weite. Dazu Treppen und rote Sprungkissen (ca. 6 m hoch). Themen: Stadt, Aktenarchiv, Baustelle, Wolken, Weltraumschrott, oben die „Steueroase“ mit Palmen und ZIEL-Schrift. Ein fehlerfreier Lauf dauert geschätzt 15 bis 20 Minuten.
+- Host wählt Zeit (15/30/45/60 Min.) und Checkpoints: keine (echt hart, man fällt so tief es geht) oder alle 100 m (grüne Fahne; wer 30 m darunter fällt, startet dort neu, R = zurück).
+- Steuerung PC: WASD, Leertaste, Maus (Pointer Lock), Q/E bzw. ←/→. Handy: links ziehen = laufen, rechts ziehen = Kamera, Knopf ⤒ = springen.
+- Wertung: wer zuerst oben ist, sonst beste Höhe (nur im Stehen gezählt). Turnier: 1 Punkt pro 50 m (max. 20) + 5/3/1 für Platz 1–3 (`lzTourPts`).
+- Jedes Gerät schreibt nur seinen Stand `uno.p.{id}` = `{x, y, z, yw, b, fin, ft, ts}` (jede Sekunde).

@@ -4648,7 +4648,7 @@ function normTicker(x) {
   };
 }
 const COLORS = ['#f5b83d', '#3fd49c', '#ff8080', '#6ea8ff', '#c493ff', '#ff9f5a', '#5fdde3', '#f58fb8'];
-const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢', ss:'🎯', fl:'✈️', rc:'🏎️'};
+const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢', ss:'🎯', fl:'✈️', rc:'🏎️', lz:'🧗'};
 const FMTS = [[1, 'Alle gegen alle', '⚔️'], [2, 'Duos', '👥'], [3, 'Trios', '👥'], [4, 'Squads', '👥']];
 const TEAM_COLS = ['#ffcf3f', '#39d6f2', '#ff4f6d', '#4ff08f', '#c493ff', '#ff9f5a', '#6ea8ff', '#f58fb8'];
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -4672,7 +4672,7 @@ function groupPick(g) {
   return GROUPS[g].some(x => x[0] === last) ? last : GROUPS[g][0][0];
 }
 /* Ansichten: "Spiele" ist der Ober-Tab für Quiz und Malen */
-const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'support', 'einstellungen'];
+const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'support', 'einstellungen'];
 const HUB = ['quiz', 'malen'];
 const viewOk = t => VIEWS.includes(t);
 /* Im Turnier entscheidet nur der Spielleiter, ob alle den Highscore oder das Zufallsrad sehen (settings.tview) */
@@ -4687,7 +4687,7 @@ function viewFor(t) {
   if (t === 'vg') return 'spieler';
   if (t === 'liste') t = 'rad'; // Spieleliste gibt es im Turnier nicht mehr
   if (!S.admin && (t === 'turnier' || t === 'rangliste' || t === 'rad')) return S.settings.tview;
-  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss' || t === 'fl' || t === 'rc') return S.room ? roomView() : 'spiele';
+  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss' || t === 'fl' || t === 'rc' || t === 'lz') return S.room ? roomView() : 'spiele';
   return GROUPS[t] ? groupPick(t) : viewOk(t) ? t : 'start';
 }
 
@@ -5583,6 +5583,7 @@ function lvWinners(kind, M, rows) {
       case 'mad': return [madRank(M.s)[0].id];
       case 'fl': return [flRank(M)[0].id];
       case 'rc': return [rcRank(M)[0].id];
+      case 'lz': return [lzRank(M)[0].id];
       case 'ss': return [ssRank(M)[0].id];
       case 'dt': return [dtRank(M)[0].id];
       case 'bw': return [bwRank(M)[0].id];
@@ -5642,7 +5643,7 @@ function render() {
   else if (S.mode === 'lock') html = lockHTML();
   else if (blocked()) html = `<div style="min-height:70vh"></div>`;
   else if (S.tab === 'spiele-pick') html = `<div class="loading">${COIN(48, 'spin')}</div>`;
-  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, fl:viewFl, rc:viewRc, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
+  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, fl:viewFl, rc:viewRc, lz:viewLz, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
   if (groupOf(S.tab) === 'turnier' && tourLocked()) html = tourCheckin() && !D.tourPeek ? tourCheckinHTML() : tourPreviewHTML();
   else if (groupOf(S.tab) === 'turnier' && tourKey() && !tourCheckin() && (D.tourIntro || lsGet('turnier-intro', '') !== tourKey())) html = tourIntroHTML();
   else if (groupOf(S.tab) === 'turnier' && S.admin && D.tourEdit && !['live', 'today'].includes(tourState().k)) html = `<div class="tour-editbar"><span>✏️ Bearbeitungsmodus: Nur du siehst das so. Für die Spieler ist das Turnier noch gesperrt.</span><button class="btn btn-sm" type="button" data-act="tour-preview">Zur Vorschau</button></div>` + html;
@@ -5668,6 +5669,7 @@ function render() {
   try { ssMount(); } catch (e) { console.error(e); }
   try { flMount(); } catch (e) { console.error(e); }
   try { rcMount(); } catch (e) { console.error(e); }
+  try { lzMount(); } catch (e) { console.error(e); }
   ttMount();
   ahMount();
   bwMount();
@@ -5694,7 +5696,7 @@ function render() {
 function tabsHidden() { return S.mode === 'loading' || S.mode === 'setup' || S.mode === 'lock' || S.mode === 'firstrun' || (S.mode === 'db' && !S.loaded) || blocked(); }
 function inGame() {
   if (tabsHidden() || S.mode !== 'db') return false;
-  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running') || (S.tab === 'fl' && !!S.fl && S.fl.status === 'running') || (S.tab === 'rc' && !!S.rc && S.rc.status === 'running');
+  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running') || (S.tab === 'fl' && !!S.fl && S.fl.status === 'running') || (S.tab === 'rc' && !!S.rc && S.rc.status === 'running') || (S.tab === 'lz' && !!S.lz && S.lz.status === 'running');
 }
 const isTouch = () => { try { return matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } };
 const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -5722,7 +5724,7 @@ function renderSubnav() {
     if (S.admin && tourKey()) h += `<div class="hub-admin"><button class="btn btn-sm hub-stop" type="button" data-act="tour-stop">⏹ Turnier stoppen</button></div>`;
   } else if (!hide && inRoom) {
     h = roomBarHTML();
-    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl' && S.tab !== 'rc') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
+    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl' && S.tab !== 'rc' && S.tab !== 'lz') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
   }
   el.setAttribute('aria-label', tx(inRoom ? 'Raum' : 'Turnier'));
   el.classList.toggle('wide', (!!grp || inRoom) && $('#main').classList.contains('wide'));
@@ -6595,7 +6597,7 @@ function wheelFollow() {
   else if (sp.id === wheelSeenSpin) return;
   wheelSeenSpin = sp.id;
   if (!wheelSpinning(w) || S.tab === 'rad') return;
-  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.fl && S.fl.status === 'running') || (S.rc && S.rc.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
+  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.fl && S.fl.status === 'running') || (S.rc && S.rc.status === 'running') || (S.lz && S.lz.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
   if (busy) { toast('🎡 Das Zufallsrad dreht sich! Schau im Turnier vorbei.'); return; }
   if (S.modal) closeModal();
   setTab('rad');
@@ -8064,7 +8066,7 @@ function normLobby(id, x) {
   const host = x.host && typeof x.host === 'object' && x.host.dev ? {pid:str(x.host.pid, 40), dev:str(x.host.dev, 60)} : null;
   const inv = Object.fromEntries(Object.keys(x.inv && typeof x.inv === 'object' && !Array.isArray(x.inv) ? x.inv : {}).filter(k => k && k.length <= 40).slice(0, 40).map(k => [k, true]));
   const tour = id === 'rt' || x.name === TOUR_ROOM || x.tour === true;
-  return {id, name:tour ? '🏆 Turnier-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc'].includes(x.kind) ? x.kind : '',
+  return {id, name:tour ? '🏆 Turnier-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz'].includes(x.kind) ? x.kind : '',
     quiz:x.quiz && typeof x.quiz === 'object' ? x.quiz : null, draw:x.draw && typeof x.draw === 'object' ? x.draw : null, golf:x.golf && typeof x.golf === 'object' ? x.golf : null, uno:x.uno && typeof x.uno === 'object' ? x.uno : null,
     hs:Object.fromEntries(Object.entries(x.hs && typeof x.hs === 'object' && !Array.isArray(x.hs) ? x.hs : {}).filter(([pid, v]) => pid.length <= 40 && Number.isFinite(Number(v))).map(([pid, v]) => [pid, Math.round(Number(v))])),
     bots:Object.fromEntries(Object.entries(x.bots && typeof x.bots === 'object' && !Array.isArray(x.bots) ? x.bots : {}).filter(([id, b]) => id.startsWith('bot_') && id.length <= 40 && b && typeof b === 'object').slice(0, ROOM_MAX)
@@ -8108,11 +8110,12 @@ const TOUR_RULES = {
   slf:['Deine Punkte im Spiel geteilt durch 10.', 'Beispiel: 230 Punkte = 23 Turnierpunkte.'],
   sv:['Jedes Schiff, das du versenkst = 2 Punkte.', 'Wer am Ende als Letzter noch Schiffe hat, bekommt 5 Punkte extra.'],
   fl:['Je 5 Ringe = 1 Turnierpunkt.', 'Dazu für den Platz: 1. Platz 5 Punkte extra, 2. Platz 3, 3. Platz 1.', 'Beispiel: 60 Ringe als Erster = 12 + 5 = 17 Turnierpunkte.', 'Tipp: Die Tunnel an den Abzweigungen bringen 3 Ringe statt 1.', 'Bots fliegen mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
+  lz:['1 Punkt pro 50 m deiner besten Höhe (höchstens 20), dazu 5 / 3 / 1 Punkte für Platz 1 / 2 / 3.', 'Bots klettern mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   rc:['Es zählt dein Platz: 1. Platz = 10 Punkte, 2. = 7, 3. = 5, 4. = 3, 5. = 2, 6. = 1.', 'Bots fahren mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   ss:['Je 5 Punkte am Schießstand = 1 Turnierpunkt.', 'Wer am Ende die meisten Punkte hat, bekommt 3 Turnierpunkte extra.', 'Beispiel: 60 Punkte geschossen = 12 Turnierpunkte, als Sieger 15.']
 };
 const tourRuleList = k => `<ul class="tour-rule-list">${(TOUR_RULES[k] || []).map(t => `<li>${t}</li>`).join('')}</ul>`;
-function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss, fl:S.fl, rc:S.rc})[kind] || null; }
+function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss, fl:S.fl, rc:S.rc, lz:S.lz})[kind] || null; }
 /* Turnierpunkte eines Spiels: [{id, pts}] (bei Quiz auch während des Spiels), sonst null */
 function tourRows(kind, M) {
   if (!M) return null;
@@ -8134,6 +8137,7 @@ function tourRows(kind, M) {
     case 'slf': { const t = slfTotals(M); return M.players.map(id => ({id, pts:Math.round(t[id] / 10)})); }
     case 'fl': { const rows = flRank(M); return rows.filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:flTourPts(r)})); }
     case 'rc': return rcRank(M).filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:RC_TOUR[r.rank - 1] || 0}));
+    case 'lz': return lzRank(M).filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:lzTourPts(r)}));
     case 'ss': { const rows = ssRank(M); return rows.map(r => ({id:r.id, pts:ssTourPts(M, r, rows)})); }
     case 'sv': return M.win ? M.players.map(id => ({id, pts:svSunkBy(M, id) * 2 + (id === M.win ? 5 : 0)})) : null;
   }
@@ -8189,6 +8193,7 @@ function lobbyAutoAward() {
   if (S.ss && S.ss.status === 'finished' && !S.ss.transferred && !lhsDone.has('x' + S.ss.id)) { lhsDone.add('x' + S.ss.id); ssTransfer(); }
   if (S.fl && S.fl.status === 'finished' && !S.fl.transferred && !lhsDone.has('f' + S.fl.id)) { lhsDone.add('f' + S.fl.id); flTransfer(); }
   if (S.rc && S.rc.status === 'finished' && !S.rc.transferred && !lhsDone.has('r' + S.rc.id)) { lhsDone.add('r' + S.rc.id); rcTransfer(); }
+  if (S.lz && S.lz.status === 'finished' && !S.lz.transferred && !lhsDone.has('z' + S.lz.id)) { lhsDone.add('z' + S.lz.id); lzTransfer(); }
   const APM = S.ap;
   if (APM && APM.status === 'finished' && !APM.transferred && !lhsDone.has('a' + APM.id)) { lhsDone.add('a' + APM.id); apTransfer(); }
 }
@@ -8242,19 +8247,19 @@ function roomInviteModalHTML() {
 function hostStale(L) { return !L || !L.host || Date.now() - (L.hostSeen || 0) > HOST_STALE_MS; }
 function roomState(L) {
   if (!L) return 'free';
-  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : L.kind === 'fl' ? (L.uno && L.uno.g === 'fl' ? L.uno : null) : L.kind === 'rc' ? (L.uno && L.uno.g === 'rc' ? L.uno : null) : null;
+  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : L.kind === 'fl' ? (L.uno && L.uno.g === 'fl' ? L.uno : null) : L.kind === 'rc' ? (L.uno && L.uno.g === 'rc' ? L.uno : null) : L.kind === 'lz' ? (L.uno && L.uno.g === 'lz' ? L.uno : null) : null;
   if (g && (g.status === 'running' || g.status === 'place')) return 'running';
   if (g && g.status === 'finished') return 'finished';
   return roomMembers(L).length ? 'waiting' : 'free';
 }
-function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : L.kind === 'fl' ? 'fl' : L.kind === 'rc' ? 'rc' : 'raum'; }
-const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc'];
+function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : L.kind === 'fl' ? 'fl' : L.kind === 'rc' ? 'rc' : L.kind === 'lz' ? 'lz' : 'raum'; }
+const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz'];
 const FV = () => window.firebase && firebase.firestore && firebase.firestore.FieldValue;
 function roomRef(r = S.room) { return db.collection('lobbies').doc(r); }
 function roomSet(r, spectate = false) {
   if (S.room === r && S.spectate === spectate) return;
   S.room = r; S.spectate = !!(r && spectate);
-  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; S.fl = null; S.rc = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
+  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; S.fl = null; S.rc = null; S.lz = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
   roomApply();
 }
 /* ---------- Pause für alle Raum-Spiele ----------
@@ -8262,7 +8267,7 @@ function roomSet(r, spectate = false) {
    Während der Pause laufen keine Zeiten, Host-Abläufe und Bots. Beim Weiterspielen schiebt der, der „Weiter“ drückt,
    die gespeicherten Zeitpunkte um die Pausenlänge nach hinten; jedes Gerät verschiebt seine eigenen Zähler genauso.
    Spielt man allein (nur Bots oder niemand sonst), pausiert das Spiel automatisch, wenn man die Seite verlässt. */
-const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno', fl:'uno', rc:'uno'};
+const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno', fl:'uno', rc:'uno', lz:'uno'};
 function pzField(L = lobby()) { return (L && PZ_FIELD[L.kind]) || ''; }
 function pzGame(L = lobby()) { const f = pzField(L), g = f && L[f]; return g && g.status === 'running' && (L.kind !== 'karten' || !g.g) ? g : null; }
 function roomPaused(L = lobby()) { const g = pzGame(L); return g && g.pz && g.pz.at ? g.pz : null; }
@@ -8287,7 +8292,7 @@ function pzSet(on, auto = false) {
   else if (L.kind === 'slf' && g.ph === 'write') sh('at', g.at);
   else if (L.kind === 'sv') { sh('at', g.at); sh('placeAt', g.placeAt); sh('ph.at', g.ph && g.ph.at); }
   else if (L.kind === 'ap' && g.pr) for (const [pid, r] of Object.entries(g.pr)) if (r && r.st === 'play') sh('pr.' + pid + '.at', r.at);
-  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah' || L.kind === 'ss' || L.kind === 'fl' || L.kind === 'rc') sh('startAt', g.startAt);
+  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah' || L.kind === 'ss' || L.kind === 'fl' || L.kind === 'rc' || L.kind === 'lz') sh('startAt', g.startAt);
   else if (L.kind === 'golf') sh('holeAt', g.holeAt);
   const ng = clone(g); delete ng.pz;
   for (const [k, v] of Object.entries(patch)) { const path = k.split('.').slice(1); if (!path.length || path[0] === 'pz') continue; let o = ng; for (const q of path.slice(0, -1)) o = o[q] = o[q] && typeof o[q] === 'object' ? o[q] : {}; o[path[path.length - 1]] = v; }
@@ -8430,6 +8435,7 @@ function roomApply() {
   S.ss = L && L.kind === 'ss' && L.uno ? ssNorm(L.uno) : null;
   S.fl = L && L.kind === 'fl' && L.uno ? flNorm(L.uno) : null;
   S.rc = L && L.kind === 'rc' && L.uno ? rcNorm(L.uno) : null;
+  S.lz = L && L.kind === 'lz' && L.uno ? lzNorm(L.uno) : null;
   handleAnswers();
   if (S.room && roomTabs.includes(S.tab)) { const v = roomView(); if (S.tab !== v) { S.tab = v; try { history.replaceState(null, '', '#' + v); } catch (e) {} } }
   if (!S.room && roomTabs.includes(S.tab)) S.tab = 'spiele';
@@ -8532,7 +8538,7 @@ const ROOM_STATE = {free:['Frei', '#4ff08f'], waiting:['Wartet', '#ffcf3f'], run
 function roomCardHTML(r) {
   const L = lobby(r), mem = roomMembers(L), n = mem.length, me = myPid(), mine = !!(me && L.members[me]);
   const st = roomState(L), sl = ROOM_STATE[st];
-  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Flugrennen'] : L.kind === 'rc' ? ['🏎️', 'Autorennen'] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
+  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Flugrennen'] : L.kind === 'rc' ? ['🏎️', 'Autorennen'] : L.kind === 'lz' ? ['🧗', 'Lizenz-Klettern'] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
   const hostP = L.host && playerById(L.host.pid);
   const slots = Array.from({length:roomMax(L)}, (_, i) => mem[i] ? `<span class="rc-slot" title="${esc(ghost(mem[i]).name)}">${avatar(ghost(mem[i]), 34)}</span>` : '<span class="rc-slot empty"></span>').join('');
   const priv = roomPriv(L), invd = !mine && priv && !!(me && L.inv[me]);
@@ -8573,6 +8579,7 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="slf" style="--tc:#4ff08f"><span aria-hidden="true">🏙️</span><b>Stadt, Land, Fluss</b><small>Ein Buchstabe, alle schreiben gleichzeitig. Wer fertig ist, ruft STOPP.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="fl" style="--tc:#ffb347"><span aria-hidden="true">✈️</span><b>Flugrennen</b><small>In 3D durch Canyon, Alpen oder Höhle: Ringe einsammeln, Turbo-Power-ups schnappen, an Felssäulen vorbei. Alle fliegen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="rc" style="--tc:#ff4f6d"><span aria-hidden="true">🏎️</span><b>Autorennen</b><small>In 3D auf einer Rundstrecke mit Startampel, Tribünen und Boxengasse. Runden wählst du vorher. Alle fahren gleichzeitig.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="lz" style="--tc:#7bd389"><span aria-hidden="true">🧗</span><b>Ich habe die Lizenz nicht bezahlt</b><small>Klettern in 3D wie „Only Up“: 1000 m nach oben, weg vom Finanzamt. Unten leicht, oben richtig schwer.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schieß&shy;stand</b><small>Zielscheiben auf Zeit mit dem Sniper. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sv" data-m="multi" style="--tc:#3f8cff"><span aria-hidden="true">🚢</span><b>Schiffe versenken Krieg</b><small>Jeder gegen jeden, 3 bis 7 Spieler. Du suchst dir aus, auf wen du schießt, und siehst nur deine eigenen Schüsse.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="malen" style="--tc:#ff7fc3"><span aria-hidden="true">🎨</span><b>Malen</b><small>Einer malt, alle anderen raten. Wie skribbl.io.</small></button>
@@ -8606,7 +8613,7 @@ function roomBarHTML() {
   const L = lobby(); if (!L) return '';
   const mem = roomMembers(L), me = myPid(), member = !!(me && L.members[me]), host = ctl();
   const st = roomState(L);
-  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Flugrennen' : L.kind === 'rc' ? '🏎️ Autorennen' : 'Spiel wird gewählt';
+  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Flugrennen' : L.kind === 'rc' ? '🏎️ Autorennen' : L.kind === 'lz' ? '🧗 Lizenz-Klettern' : 'Spiel wird gewählt';
   const chips = mem.map(pid => { const p = ghost(pid), isHost = L.host && L.host.pid === pid, bot = isBot(pid);
     return `<span class="rb-mem ${pid === me ? 'me' : ''} ${bot ? 'bot' : ''}">${avatar(p, 26)}<span>${esc(p.name)}</span>${bot ? `<small class="rb-lvl">${botLvlName(p.lvl)}</small>` : ''}${isHost ? '<i title="Host" aria-label="Host">👑</i>' : ''}${(host || S.admin) && !bot && !isHost && pid !== me ? `<button class="rb-crown" type="button" data-act="room-host" data-pid="${esc(pid)}" aria-label="${esc(p.name)} zum Host machen" title="Zum Host machen">👑<b>+</b></button>` : ''}${(host || S.admin) && pid !== me ? `<button class="x" type="button" data-act="room-kick" data-pid="${esc(pid)}" aria-label="${esc(p.name)} aus dem Raum werfen" title="Rauswerfen">×</button>` : ''}</span>`; }).join('');
   return `<div class="roombar">
@@ -13107,6 +13114,527 @@ function rcMount() {
 }
 setInterval(() => { const M = S.rc, el = document.getElementById('rc-side'); if (M && M.status === 'running' && S.tab === 'rc' && el) el.innerHTML = rcSideHTML(M); }, 1000);
 
+/* ---------- „Ich habe die Lizenz nicht bezahlt“: 3D-Klettern nach oben (1000 m) wie bei „Only Up“, alle gleichzeitig, auch mit Bots ----------
+   Raum-Feld uno (g:'lz'): {g, id, status, cfg:{min, cp}, players, startAt, seed, endAt, p:{Spieler:{x, y, z, yw, b, fin, ft, ts}}, transferred, early, tour}.
+   b = beste Höhe (m, nur im Stehen gezählt), fin/ft = oben angekommen und wann (ms nach Start). Der Kurs entsteht aus dem Zufallswert und ist auf
+   allen Geräten gleich. Jeder klettert auf seinem Gerät und schreibt nur seinen eigenen Stand (jede Sekunde). Bots rechnet jedes Gerät selbst aus.
+   Welt: x/z Boden, y Höhe, +z = vom Startplatz weg, +x liegt aus Sicht der Kamera links. */
+const LZ_NAME = 'Ich habe die Lizenz nicht bezahlt', LZ_MIN = [15, 30, 45, 60], LZ_TOUR = [5, 3, 1], LZ_SYNC = 1000, LZ_PRE = 13000;
+/* ----- Kurs: Plattformen von 0 bis 1000 m, in einer lockeren Spirale nach oben. Unten leicht (große Flächen, kleine Lücken), oben schwer
+   (winzige Klötze, schmale Balken, weite Sprünge). Dazwischen Treppen und Sprungkissen. Jede Box: {x, y, z, hx, hy, hz, ry, c, k}
+   (Mitte, halbe Größe, Drehung um y, Farbe, Art). Begehbare Oberseiten landen in P (Reihenfolge = Weg nach oben, für Bots). */
+const LZ_TOP = 1000, LZ_G = 26, LZ_JV = 10, LZ_RUN = 7.2, LZ_PADV = 19.5, LZ_R = .32, LZ_HGT = 1.8;
+const LZ_THEMES = [
+  {to:150, n:'Stadt', c:[[.75, .3, .25], [.3, .45, .7], [.85, .7, .3], [.45, .6, .4], [.6, .6, .62]], sky:[[.55, .75, .95], [.3, .55, .9]]},
+  {to:350, n:'Aktenarchiv', c:[[.2, .4, .75], [.8, .25, .25], [.25, .6, .35], [.9, .75, .2], [.55, .35, .65]], sky:[[.6, .78, .95], [.32, .5, .88]]},
+  {to:550, n:'Baustelle', c:[[.95, .55, .1], [.8, .2, .15], [.55, .55, .58], [.95, .8, .15]], sky:[[.95, .75, .6], [.35, .5, .85]]},
+  {to:750, n:'Wolken', c:[[.95, .96, 1], [.85, .88, .95], [.98, .9, .95]], sky:[[.75, .85, 1], [.25, .4, .85]]},
+  {to:950, n:'Weltraumschrott', c:[[.55, .57, .62], [.2, .35, .75], [.8, .7, .3], [.4, .42, .48]], sky:[[.15, .18, .4], [.02, .02, .08]]},
+  {to:1e9, n:'Steueroase', c:[[.93, .82, .55], [.4, .7, .3]], sky:[[.1, .1, .3], [.01, .01, .05]]}
+];
+const lzTheme = y => LZ_THEMES.find(t => y < t.to) || LZ_THEMES[LZ_THEMES.length - 1];
+/* Wie weit kommt man mit einem Sprung waagerecht, wenn das Ziel dh Meter höher liegt? */
+function lzReach(dh, vy = LZ_JV) { const d = vy * vy - 2 * LZ_G * dh; return d < 0 ? 0 : LZ_RUN * (vy + Math.sqrt(d)) / LZ_G; }
+function lzCourse(seed) {
+  const R = rngFrom(seed >>> 0), B = [], P = [], cps = [], deco = [];
+  const box = (x, y, z, hx, hy, hz, ry, c, k = 'p') => { const b = {x, y, z, hx, hy, hz, ry, c, k, cy:Math.cos(ry), sy:Math.sin(ry)}; B.push(b); return b; };
+  const walk = (b, ex) => { b.pi = P.length; P.push({x:b.x, y:b.y + b.hy, z:b.z, b, ...ex}); };
+  const CX = 0, CZ = 42;
+  // Start: Paletten-Stapel vor dem Stand
+  let cur = box(0, .5, 12, 3, .5, 3, 0, [.62, .45, .28], 'p'); walk(cur, {});
+  let hd = 0, nextCp = 100, padNext = false, i = 0;
+  const ext = (b, a) => Math.abs(b.hz * Math.cos(a - b.ry)) + Math.abs(b.hx * Math.sin(a - b.ry)); // Ausdehnung einer Box in Richtung a
+  while (cur.y + cur.hy < LZ_TOP - 1 && i++ < 5000) {
+    const top = cur.y + cur.hy, f = Math.min(1, top / LZ_TOP), th = lzTheme(top), col = () => th.c[Math.floor(R() * th.c.length)];
+    // Richtung: um die Mitte herum (gegen den Uhrzeigersinn), Abstand 22 bis 60 m, mit Zufall
+    const ax = cur.x - CX, az = cur.z - CZ, rad = Math.hypot(ax, az), tang = Math.atan2(ax, az) + Math.PI / 2, want = 26 + 26 * (.5 + .5 * Math.sin(top * .021));
+    let tgt = tang + Math.max(-.7, Math.min(.7, (rad - want) * .03)), d = tgt - hd; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283;
+    hd += d * .45 + (R() - .5) * (.5 + .9 * f);
+    const fx = Math.sin(hd), fz = Math.cos(hd);
+    if (padNext) { // nach einem Sprungkissen: Ziel ca. 6 m höher, 3 bis 5 m weiter
+      padNext = false; const s = Math.max(1.6, 4 - 2.4 * f), dist = ext(cur, hd) + s / 2 + 1 + R() * 1.2 + f, rise = 5.2 + R() * .8; // seitlich versetzt, damit man nicht unten anstößt
+      cur = box(cur.x + fx * dist, top + rise - .35, cur.z + fz * dist, s / 2, .35, s / 2, hd, col()); walk(cur, {}); continue;
+    }
+    const q = R();
+    if (top > 15 && q < .14 && f < .97) { // Sprungkissen auf einer eigenen Plattform
+      const s = Math.max(1.8, 3.2 - f), rise = -.2 + R() * .9, gap = Math.max(.6, lzReach(rise) * (.18 + .45 * f)), dist = ext(cur, hd) + gap + s / 2;
+      cur = box(cur.x + fx * dist, top + rise - .3, cur.z + fz * dist, s / 2, .3, s / 2, hd, [.35, .35, .38]); walk(cur, {pad:true});
+      deco.push({k:'pad', x:cur.x, y:cur.y + cur.hy, z:cur.z, r:s * .45, ry:hd}); cur.pad = true; padNext = true; continue;
+    }
+    if (q < .27) { // Treppe aus 5 bis 9 Stufen
+      const n = 4 + Math.floor(R() * (5 - 2 * f)), w = Math.max(.7, 2.6 - 1.9 * f), dep = .95, gap = Math.max(.5, lzReach(.4) * (.15 + .4 * f));
+      let x = cur.x + fx * (ext(cur, hd) + gap + dep / 2), z = cur.z + fz * (ext(cur, hd) + gap + dep / 2), y = top + .4, c = col();
+      for (let s = 0; s < n; s++) { cur = box(x, y - .25, z, w / 2, .25, dep / 2, hd, c, 's'); walk(cur, {}); x += fx * dep; z += fz * dep; y += .42; }
+      continue;
+    }
+    // normaler Sprung: Größe und Lücke werden nach oben schwieriger, manchmal ein schmaler Balken oder ein schräg gedrehter Klotz
+    const beam = R() < .12 + .35 * f, rise = Math.min(1.45, -.25 + R() * 1.75), k = .16 + .62 * f * (.85 + .3 * R());
+    let hx, hz, ry = hd;
+    if (beam) { hx = Math.max(.18, .7 - .5 * f) ; hz = 2.5 + R() * 2.5; }
+    else { const s = Math.max(.75, (5.2 - 4.3 * Math.pow(f, .75)) * (.75 + .5 * R())); hx = s / 2; hz = s / 2 * (.7 + .6 * R()); if (f > .35 && R() < .4) ry = hd + (R() - .5) * 1.4; }
+    const thick = th.n === 'Wolken' ? .5 : .25 + R() * .5, nb = {hx, hz, ry};
+    const gap = Math.max(.5, lzReach(rise) * k), dist = ext(cur, hd) + gap + ext(nb, hd);
+    cur = box(cur.x + fx * dist, top + rise - thick, cur.z + fz * dist, hx, thick, hz, ry, col(), beam ? 'b' : 'p'); walk(cur, {});
+    if (top + rise >= nextCp) { // Checkpoint: Fahne auf dieser Plattform, Plattform etwas größer
+      cur.hx = Math.max(cur.hx, 1.5); cur.hz = Math.max(cur.hz, 1.5); cps.push({y:top + rise, x:cur.x, z:cur.z, i:P.length - 1}); P[P.length - 1].cp = true; deco.push({k:'cp', x:cur.x, y:top + rise, z:cur.z}); nextCp += 100;
+    }
+  }
+  // Ziel: Steueroase, eine Insel mit Palmen
+  const fx = Math.sin(hd), fz = Math.cos(hd), top = cur.y + cur.hy, dist = ext(cur, hd) + 2.6 + 7;
+  const isle = box(cur.x + fx * dist, Math.max(LZ_TOP, top + .8) - 1.2, cur.z + fz * dist, 7, 1.2, 7, hd, [.93, .82, .55], 'goal'); walk(isle, {goal:true});
+  deco.push({k:'goal', x:isle.x, y:isle.y + isle.hy, z:isle.z, ry:hd});
+  return {B, P, cps, deco, goal:isle, top:isle.y + isle.hy};
+}
+function lzNormCfg(c) { const m = Math.round(Number(c && c.min)); return {min:LZ_MIN.includes(m) ? m : 30, cp:!!(c && c.cp)}; }
+function lzNorm(x) {
+  if (!x || typeof x !== 'object' || x.g !== 'lz' || !['running', 'finished'].includes(x.status)) return null;
+  const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
+  const p = {}, n = v => Number(v) || 0;
+  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {x:n(q.x), y:n(q.y), z:n(q.z), yw:n(q.yw), b:Math.max(0, n(q.b)), fin:q.fin === true, ft:Math.max(0, n(q.ft)), ts:n(q.ts)}; }
+  return {g:'lz', id:str(x.id, 40), status:x.status, cfg:lzNormCfg(x.cfg), players, startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
+}
+const lzIn = () => { const M = S.lz, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
+const lzLimit = M => M.cfg.min * 60000;
+const lzCol = (M, id) => SS_OCOL[Math.max(0, M.players.indexOf(id)) % SS_OCOL.length];
+const lzClock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const lzCourseCache = new Map();
+function lzCourseOf(M) { let C = lzCourseCache.get(M.seed); if (!C) { C = lzCourse(M.seed); lzGrid(C); lzCourseCache.clear(); lzCourseCache.set(M.seed, C); } return C; }
+/* Raster für die Kollision: Zellen zu 6 m, jede Box steht in allen Zellen, die sie berührt */
+function lzGrid(C) {
+  const g = new Map(), k = (a, b, c) => a + ',' + b + ',' + c;
+  for (const b of C.B) { const ex = Math.abs(b.hx * b.cy) + Math.abs(b.hz * b.sy) + 1, ez = Math.abs(b.hx * b.sy) + Math.abs(b.hz * b.cy) + 1;
+    for (let i = Math.floor((b.x - ex) / 6); i <= Math.floor((b.x + ex) / 6); i++) for (let j = Math.floor((b.y - b.hy - 2) / 6); j <= Math.floor((b.y + b.hy + 1) / 6); j++) for (let l = Math.floor((b.z - ez) / 6); l <= Math.floor((b.z + ez) / 6); l++) { const key = k(i, j, l); let a = g.get(key); if (!a) g.set(key, a = []); a.push(b); } }
+  C.grid = g; C.near = (x, y, z) => { const out = new Set(), i0 = Math.floor(x / 6), j0 = Math.floor(y / 6), l0 = Math.floor(z / 6); for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) for (let l = l0 - 1; l <= l0 + 1; l++) { const a = g.get(k(i, j, l)); if (a) for (const b of a) out.add(b); } return out; };
+}
+const lzLocal = (b, x, z) => { const dx = x - b.x, dz = z - b.z; return [dx * b.cy - dz * b.sy, dx * b.sy + dz * b.cy]; };
+/* Höchste Oberfläche unter einem Punkt (für den Schatten) */
+function lzBelow(C, x, y, z) {
+  const i = Math.floor(x / 6), l = Math.floor(z / 6); let best = 0;
+  for (let j = Math.floor(y / 6); j >= Math.max(-1, Math.floor(y / 6) - 10); j--) { const a = C.grid.get(i + ',' + j + ',' + l); if (a) for (const b of a) { const t = b.y + b.hy, [lx, lz] = lzLocal(b, x, z); if (t <= y + .05 && t > best && Math.abs(lx) <= b.hx && Math.abs(lz) <= b.hz) best = t; } if (best > 0 && best > (j - 1) * 6) break; }
+  return best;
+}
+/* Story-Schilder am Start (Text erscheint, wenn man davorsteht) */
+const LZ_SIGNS = [
+  {x:-4.5, z:-3, t:'🍋 Dein kleiner Limo-Stand: 1 € pro Becher. Das Geschäft läuft super!'},
+  {x:-4.5, z:1.5, t:'🕴️ Plötzlich steht ein Mann im Anzug da: „Guten Tag, Finanzamt. Haben Sie für diesen Stand eine Lizenz?“'},
+  {x:-4.5, z:6, t:'😰 Eine Lizenz? Die hast du nie bezahlt …'},
+  {x:4, z:7, t:'🏃 Also nichts wie weg! Klettere 1000 m nach oben bis zur Steueroase. Da oben findet dich kein Finanzamt.'}
+];
+const LZ_STORY = ['🍋 Du hast einen kleinen Limo-Stand. Das Geschäft läuft super!', '🕴️ „Guten Tag, Finanzamt. Haben Sie dafür eine Lizenz?“', '😰 Eine Lizenz? … Die hast du nie bezahlt.', '🏃 Lauf! 1000 m nach oben, bis zur Steueroase!'];
+function lzSpawn(M, id) { const i = Math.max(0, M.players.indexOf(id)), n = M.players.length; return {x:(i - (n - 1) / 2) * 1.4, y:0, z:-3.5 - (i % 2) * 1.2}; }
+
+/* ----- Bots: klettern den Weg entlang, rutschen ab und zu ab (oben öfter, je nach Stufe) ----- */
+function lzBotPlan(M, id) {
+  const key = M.id + ':' + id; if (lzc.bots[key]) return lzc.bots[key];
+  const C = lzCourseOf(M), P = C.P, lv = botLvl(id), sp = {e:1.45, m:1.15, h:.98}[lv] || 1.15, pf = {e:1.9, m:1, h:.45}[lv] || 1;
+  const R = rngFrom([...(id + M.seed)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)), lim = lzLimit(M) / 1000, s0 = lzSpawn(M, id);
+  const arr = [{t:0, i:-1}], cps = [-1]; let t = .4 + R() * .8, i = -1, best = 0, ft = 0;
+  while (t < lim && !ft) {
+    const a = i < 0 ? {x:s0.x, y:0, z:s0.z} : P[i], b = P[i + 1], f = b.y / LZ_TOP, d = Math.hypot(b.x - a.x, b.z - a.z);
+    t += (b.b.k === 's' ? .34 : a.pad ? 1.7 : 1.05 + d / LZ_RUN * .5) * sp * (.85 + .3 * R());
+    if (b.b.k !== 's' && i >= 0 && R() < (.012 + .1 * f) * pf) { // daneben: runterfallen
+      let j = i; if (M.cfg.cp) j = cps[cps.length - 1]; else { const tgt = P[i].y - 8 - R() * 70; while (j > 0 && P[j].y > tgt) j--; if (j <= 0) j = -1; }
+      arr.push({t, i, jump:true}); t += 1.2 + (P[i].y - (j < 0 ? 0 : P[j].y)) / 40; arr.push({t, i:j, fall:true}); i = j; t += .8; arr.push({t, i}); continue;
+    }
+    i++; best = Math.max(best, b.y); if (b.cp) cps.push(i); arr.push({t, i, best}); if (b.goal) ft = t * 1000;
+  }
+  return lzc.bots[key] = {arr, ft, s0};
+}
+function lzBot(M, id, t) {
+  const B = lzBotPlan(M, id), P = lzCourseOf(M).P, A = B.arr, pos = i => i < 0 ? {x:B.s0.x, y:0, z:B.s0.z} : P[i];
+  let k = 0; while (k < A.length - 1 && A[k + 1].t <= t) k++;
+  let best = 0; for (let j = 0; j <= k; j++) if (A[j].best) best = Math.max(best, A[j].best);
+  const a = A[k], n = A[k + 1], pa = pos(a.i);
+  if (!n || t < 0) return {x:pa.x, y:pa.y, z:pa.z, yw:0, b:best, fin:!!B.ft && t * 1000 >= B.ft, ft:B.ft, mv:0};
+  const pb = pos(n.i), u = Math.max(0, Math.min(1, (t - a.t) / Math.max(.01, n.t - a.t)));
+  let y = pa.y + (pb.y - pa.y) * u;
+  if (n.fall) y = pa.y + (pb.y - pa.y) * u * u; else if (a.i !== n.i) y += 4 * u * (1 - u) * (pa.pad ? 7 : pb.b && pb.b.k === 's' ? .25 : 1.3);
+  return {x:pa.x + (pb.x - pa.x) * u, y, z:pa.z + (pb.z - pa.z) * u, yw:Math.atan2(pb.x - pa.x, pb.z - pa.z) || 0, b:best, fin:!!B.ft && t * 1000 >= B.ft, ft:B.ft, mv:a.i !== n.i ? 1 : 0};
+}
+
+/* ----- Host ----- */
+function lzStart() {
+  if (!ctl()) return;
+  if (S.lz && S.lz.status === 'finished' && !S.lz.transferred) lzTransfer();
+  const L = lobby(), mem = roomMembers(L);
+  if (!mem.some(id => !isBot(id))) { toast('Es braucht mindestens einen echten Spieler.'); return; }
+  const cfg = lzNormCfg(D.lzcfg || (S.lz && S.lz.cfg) || {});
+  const M = {g:'lz', id:uid(), status:'running', cfg, players:mem.slice(0, ROOM_MAX), startAt:Date.now() + LZ_PRE, seed:Math.floor(Math.random() * 1e9), endAt:0, p:{}, transferred:false, early:false, tour:!!(L && L.tour)};
+  S.lobbies[S.room] = {...L, uno:M}; S.lz = lzNorm(M);
+  roomWrite({uno:M}); render();
+}
+function lzHostTick() {
+  const M = S.lz, L = lobby(); if (!M || M.status !== 'running' || !ctl() || !L || roomPaused()) return;
+  const now = Date.now(), hum = M.players.filter(id => !isBot(id) && L.members[id]);
+  if (now > M.startAt + lzLimit(M) + 2000 || (hum.length && hum.every(id => M.p[id] && M.p[id].fin)) || (now > M.startAt + 3000 && !hum.length)) {
+    M.status = 'finished'; roomWrite({'uno.status':'finished', 'uno.endAt':now}); render();
+  }
+}
+function lzRank(M) {
+  const t = ((M.status === 'finished' ? M.endAt || Date.now() : Date.now()) - M.startAt) / 1000, me = myPid();
+  return M.players.map(id => {
+    const q = isBot(id) ? lzBot(M, id, t) : id === me && lzc.gid === M.id && lzIn() ? {b:lzc.b, fin:lzc.fin, ft:lzc.ft, y:lzc.y} : M.p[id] || {b:0, fin:false, ft:0, y:0};
+    return {id, b:Math.round(q.b || 0), y:q.y || 0, fin:!!q.fin, ft:q.ft || 0};
+  }).sort((a, b) => (b.fin - a.fin) || (a.fin ? a.ft - b.ft : b.b - a.b)).map((r, i) => ({...r, rank:i + 1}));
+}
+const lzTourPts = r => Math.min(20, Math.floor(r.b / 50)) + (r.b > 0 || r.fin ? LZ_TOUR[r.rank - 1] || 0 : 0);
+function lzTransfer() {
+  const M = S.lz; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
+  const rows = lzRank(M);
+  if (M.tour) rows.filter(r => !isBot(r.id)).forEach(r => tourPay(`tg_lz_${M.id}_${r.id}`, r.id, lzTourPts(r), 'Lizenz-Klettern · Turnier'));
+  const entries = rows.length >= 2 ? rows.filter(r => r.rank <= 3 && r.b > 0 && playerById(r.id)).map(r => ({playerId:r.id, delta:K_PLACE_PTS[r.rank - 1]})) : [];
+  lobbyAward({'uno.transferred':true}, entries);
+}
+
+/* ----- Spieler am Gerät ----- */
+const lzc = {gid:'', C:null, G:null, cv:null, hud:null, raf:0, x:0, y:0, z:0, vx:0, vy:0, vz:0, yw:0, gr:false, on:null, co:0, jb:0, b:0, fin:false, ft:0, cam:null, cy:0, cp:.32, an:0, keys:{}, joy:null, look:null, jx:0, jy:0, syncAt:0, gh:{}, bots:{}, meshes:null, msg:'', msgAt:0, cpAt:null, camT:0, W:0, H:0, dpr:1, lastF:0};
+function lzReset(M) {
+  const C = lzCourseOf(M), q = M.p[myPid()], s = lzSpawn(M, myPid());
+  if (lzc.meshes && lzc.C !== C) { for (const x of lzc.meshes.all) flFree(lzc.G, x); lzc.meshes = null; }
+  Object.assign(lzc, {gid:M.id, C, x:s.x, y:0, z:s.z, vx:0, vy:0, vz:0, yw:0, gr:true, on:null, co:0, jb:0, b:0, fin:false, ft:0, cam:null, cy:0, cp:.32, an:0, gh:{}, bots:{}, msg:'', cpAt:null, syncAt:0});
+  if (q && q.ts) Object.assign(lzc, {x:q.x, y:q.y, z:q.z, yw:q.yw, cy:q.yw, b:q.b, fin:q.fin, ft:q.ft, gr:false});
+  if (!q) setTimeout(() => lzSync(true), 0);
+}
+const lzT = M => { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - M.startAt) / 1000; };
+function lzSync(force) {
+  const M = S.lz, me = myPid(); if (!M || !lzIn() || lzc.gid !== M.id) return;
+  const now = Date.now(); if (!force && now - lzc.syncAt < LZ_SYNC) return; lzc.syncAt = now;
+  const r1 = v => Math.round(v * 10) / 10, v = {x:r1(lzc.x), y:r1(lzc.y), z:r1(lzc.z), yw:Math.round(lzc.yw * 100) / 100, b:Math.round(lzc.b), fin:lzc.fin, ft:lzc.ft, ts:now};
+  M.p[me] = v; roomWrite({['uno.p.' + me]:v});
+}
+function lzMsg(t) { lzc.msg = t; lzc.msgAt = performance.now(); }
+function lzSnd(n) {
+  if (!actx || muted) return;
+  if (n === 'jump') tone(520, .09, 'triangle', .05, 0);
+  else if (n === 'pad') { tone(300, .1, 'sine', .1, 0); tone(700, .2, 'sine', .08, .06); }
+  else if (n === 'land') tone(140, .06, 'sine', .07, 0);
+  else if (n === 'cp') { tone(660, .12, 'triangle', .08, 0); tone(990, .2, 'triangle', .08, .1); }
+  else if (n === 'win') [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, 'triangle', .09, i * .12));
+}
+/* Zurück zum letzten Checkpoint (nur wenn der Host Checkpoints eingeschaltet hat) */
+function lzToCp() { const M = S.lz; if (!M || !lzIn() || !M.cfg.cp || lzc.fin || lzT(M) < 0) return; const c = lzc.cpAt; Object.assign(lzc, c ? {x:c.x, y:c.y + .05, z:c.z} : {...lzSpawn(M, myPid())}, {vx:0, vy:0, vz:0, gr:false}); lzMsg(c ? '🚩 Zurück zum Checkpoint' : 'Zurück zum Start'); }
+function lzInput() {
+  const k = lzc.keys; let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), s = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0);
+  if (lzc.joy) { f = lzc.jy; s = lzc.jx; }
+  const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
+  const fx = Math.sin(lzc.cy), fz = Math.cos(lzc.cy); // Kamera schaut in Richtung cy; rechts im Bild = (-cos, sin)
+  return [fx * f - Math.cos(lzc.cy) * s, fz * f + Math.sin(lzc.cy) * s];
+}
+function lzStep(M, h, t) {
+  const s = lzc, C = s.C, [mx, mz] = lzInput(), wasGr = s.gr, py = s.y;
+  const acc = s.gr ? 48 : 15, tx = mx * LZ_RUN, tz = mz * LZ_RUN, dx = tx - s.vx, dz = tz - s.vz, dl = Math.hypot(dx, dz), st = Math.min(dl, acc * h);
+  if (dl > 1e-6) { s.vx += dx / dl * st; s.vz += dz / dl * st; }
+  s.co -= h; s.jb -= h;
+  if (s.jb > 0 && s.co > 0) { s.vy = LZ_JV; s.co = 0; s.jb = 0; s.gr = false; lzSnd('jump'); }
+  s.vy = Math.max(-55, s.vy - LZ_G * h);
+  const vyPre = s.vy; s.x += s.vx * h; s.z += s.vz * h; s.y += s.vy * h;
+  s.gr = false; let on = null;
+  for (const b of C.near(s.x, s.y, s.z)) {
+    const [lx, lz] = lzLocal(b, s.x, s.z), ox = b.hx + LZ_R - Math.abs(lx), oz = b.hz + LZ_R - Math.abs(lz); if (ox <= 0 || oz <= 0) continue;
+    const top = b.y + b.hy, bot = b.y - b.hy, foot = Math.abs(lx) <= b.hx + LZ_R * .5 && Math.abs(lz) <= b.hz + LZ_R * .5;
+    if (s.vy <= 0 && py >= top - .06 && s.y <= top + 1e-3 && foot) { s.y = top; s.vy = 0; s.gr = true; on = b; continue; }
+    if (s.y >= top || s.y + LZ_HGT <= bot) continue;
+    if ((wasGr || s.vy <= 0) && top - s.y <= .46) { s.y = top; s.vy = 0; s.gr = true; on = b; continue; } // Stufe hoch
+    if (s.vy > 0 && py + LZ_HGT <= bot + .08) { s.y = bot - LZ_HGT; s.vy = 0; continue; } // Kopf stößt an
+    let px = 0, pz = 0; if (ox < oz) px = Math.sign(lx) * ox; else pz = Math.sign(lz) * oz;
+    const wx = px * b.cy + pz * b.sy, wz = -px * b.sy + pz * b.cy, wl = Math.hypot(wx, wz) || 1; s.x += wx; s.z += wz;
+    const vn = (s.vx * wx + s.vz * wz) / wl; if (vn < 0) { s.vx -= vn * wx / wl; s.vz -= vn * wz / wl; }
+  }
+  if (s.y <= 0) { s.y = 0; s.vy = 0; s.gr = true; on = {ground:true}; }
+  if (s.gr) {
+    s.co = .11; if (!wasGr && vyPre < -14) lzSnd('land');
+    if (on && on.pad && !wasGr) { s.vy = LZ_PADV; s.gr = false; s.co = 0; lzSnd('pad'); }
+  }
+  s.on = on;
+  if (s.gr) {
+    s.b = Math.max(s.b, s.y);
+    if (on && on.k === 'goal' && !s.fin) { s.fin = true; s.ft = Math.round(t * 1000); lzSnd('win'); lzSync(true); }
+    if (on && !on.ground) { const pi = on.pi ?? -1; if (pi >= 0 && C.P[pi].cp && (!s.cpAt || s.cpAt.y < C.P[pi].y)) { s.cpAt = {x:on.x, y:C.P[pi].y, z:on.z}; lzSnd('cp'); lzMsg(`🚩 Checkpoint ${Math.round(C.P[pi].y)} m`); } }
+  }
+  if (M.cfg.cp && s.cpAt && s.y < s.cpAt.y - 30) lzToCp();
+  const sp = Math.hypot(s.vx, s.vz);
+  if (sp > .6) { let d = Math.atan2(s.vx, s.vz) - s.yw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.yw += d * Math.min(1, h * 12); }
+  s.an += (s.gr ? sp : 0) * h * 1.6;
+  if (isTouch() && !lzc.look && sp > 1) { let d = s.yw - s.cy; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.cy += d * Math.min(1, h * 1.1); } // Handy: Kamera dreht langsam mit
+}
+
+/* ----- 3D-Modelle ----- */
+const LZ_FONT = {F:['11111', '10000', '10000', '11110', '10000', '10000', '10000'], I:['11111', '00100', '00100', '00100', '00100', '00100', '11111'], N:['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
+  A:['01110', '10001', '10001', '11111', '10001', '10001', '10001'], Z:['11111', '00001', '00010', '00100', '01000', '10000', '11111'], M:['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
+  T:['11111', '00100', '00100', '00100', '00100', '00100', '00100'], E:['11111', '10000', '10000', '11110', '10000', '10000', '11111'], L:['10000', '10000', '10000', '10000', '10000', '10000', '11111']};
+/* Text aus Klötzchen: läuft entlang der lokalen +x-Achse und zeigt nach lokal +z (wer davor steht, liest ihn richtig) */
+function lzText(out, txt, x, y, z, ry, ps, c) {
+  const w = (txt.length * 6 - 1) * ps, cy = Math.cos(ry), sy = Math.sin(ry);
+  [...txt].forEach((ch, ci) => (LZ_FONT[ch] || []).forEach((row, r) => [...row].forEach((v, col) => { if (v !== '1') return; const lx = (ci * 6 + col) * ps - w / 2 + ps / 2, ly = (6 - r) * ps;
+    out.push([x + lx * cy, y + ly, z - lx * sy, ps, ps, ps * .5, c, ry]); })));
+}
+function lzBuild(G, C, cp) {
+  const L = []; // [x, y, z, sx, sy, sz, Farbe, Drehung]
+  const add = (x, y, z, sx, sy, sz, c, ry = 0) => L.push([x, y, z, sx, sy, sz, c, ry]);
+  for (const b of C.B) { const j = .92 + .16 * ((Math.sin(b.x * 12.9 + b.z * 7.3) + 1) / 2), c = b.c.map(v => v * j); add(b.x, b.y, b.z, b.hx * 2, b.hy * 2, b.hz * 2, c, b.ry);
+    if (b.k === 'p' && b.hy > .3 && b.hx > .6) add(b.x, b.y - b.hy * .35, b.z, b.hx * 2 + .06, b.hy * .3, b.hz * 2 + .06, c.map(v => v * .7), b.ry); } // Zierstreifen
+  for (const d of C.deco) {
+    if (d.k === 'pad') { add(d.x, d.y + .03, d.z, d.r * 2, .06, d.r * 2, [1, .2, .25], d.ry); add(d.x, d.y + .065, d.z, d.r * 1.1, .02, d.r * 1.1, [1, .85, .2], d.ry); }
+    else if (d.k === 'cp') { if (cp) add(d.x, d.y + 1.6, d.z, .12, 3.2, .12, [.95, .95, .95]); if (cp) add(d.x + .65, d.y + 2.8, d.z, 1.2, .75, .06, [.2, .85, .35]); }
+    else if (d.k === 'goal') { for (const [px, pz] of [[-4, -3], [4.5, -1], [-2, 4.5]]) { const x = d.x + px * Math.cos(d.ry) + pz * Math.sin(d.ry), z = d.z - px * Math.sin(d.ry) + pz * Math.cos(d.ry);
+        for (let k = 0; k < 6; k++) add(x + k * .08, d.y + .6 + k * 1.1, z, .45, 1.15, .45, [.55, .38, .22]);
+        for (let k = 0; k < 5; k++) add(x + .4 + Math.cos(k * 1.26) * 1.4, d.y + 7, z + Math.sin(k * 1.26) * 1.4, 2.6, .18, .9, [.2, .65, .25], k * 1.26); }
+      add(d.x, d.y + .5, d.z - 1, 1.6, 1, 1.1, [.6, .4, .2], d.ry); add(d.x, d.y + 1.1, d.z - 1, 1.7, .25, 1.2, [1, .8, .2], d.ry); // Schatzkiste
+      lzText(L, 'ZIEL', d.x, d.y + 3.5, d.z, d.ry + Math.PI, .45, [1, .85, .2]); }
+  }
+  // Startplatz: Wiese, Straße, Finanzamt, Limo-Stand, Schilder
+  const G0 = [[0, -.5, 0, 5000, 1, 5000, [.36, .62, .3]]], W = [], E = [];
+  W.push([0, .02, -30, 9, .04, 40, [.32, .32, .35]]);
+  W.push([0, 10, -62, 42, 20, 16, [.82, .78, .7]]); W.push([0, 20.4, -62, 43, .8, 17, [.55, .5, .45]]); // Finanzamt
+  for (const yy of [4.5, 9.5, 14.5]) for (let xx = -18; xx <= 18; xx += 4) if (!(yy < 6 && Math.abs(xx) < 3)) W.push([xx, yy, -53.95, 2.2, 2.4, .1, [.25, .35, .5]]);
+  W.push([0, 2.3, -53.95, 3.4, 4.6, .12, [.3, .22, .15]]); W.push([0, 5, -52.6, 6, .3, 2.8, [.6, .58, .55]]);
+  lzText(W, 'FINANZAMT', 0, 13.2, -53.8, 0, .62, [.95, .95, .98]);
+  for (const sx of [-14, 14]) { W.push([sx, 6, -50, .18, 12, .18, [.85, .85, .85]]); W.push([sx + .8, 11, -50, 1.5, .9, .05, [.15, .15, .15]]); W.push([sx + .8, 10.4, -50, 1.5, .3, .05, [.85, .1, .1]]); W.push([sx + .8, 10.1, -50, 1.5, .3, .05, [1, .8, .1]]); }
+  // Limo-Stand
+  W.push([6, .55, -6, 3, 1.1, 1.2, [.95, .9, .75]]); W.push([6, 1.15, -6, 3.1, .1, 1.3, [.6, .4, .2]]);
+  for (const sx of [4.6, 7.4]) W.push([sx, 1.6, -6.5, .1, 3.2, .1, [.6, .4, .2]]);
+  for (let k = 0; k < 6; k++) W.push([4.75 + k * .5, 3.25, -6.2, .5, .12, 1.9, k % 2 ? [1, 1, 1] : [1, .85, .1]]);
+  for (let k = 0; k < 4; k++) W.push([5 + k * .6, 1.35, -5.8, .18, .3, .18, [1, .9, .2]]); // Becher
+  E.push([6, 2.2, -5.4, 2.2, .5, .06, [1, .9, .15]]); // Schild über dem Stand
+  for (const sg of LZ_SIGNS) { W.push([sg.x, .8, sg.z, .12, 1.6, .12, [.5, .35, .2]]); W.push([sg.x, 1.75, sg.z, .1, 1.1, 1.8, [.75, .58, .35]]); W.push([sg.x + (sg.x < 0 ? .07 : -.07), 1.75, sg.z, .02, .9, 1.6, [.95, .92, .85]]); }
+  // Wolken und Sterne (nur Deko)
+  const R = rngFrom(C.B.length * 977 + 5);
+  for (let i = 0; i < 70; i++) { const a = R() * 6.283, r = 110 + R() * 160, y = 380 + R() * 380, x = Math.sin(a) * r, z = 42 + Math.cos(a) * r; for (let k = 0; k < 4; k++) W.push([x + (R() - .5) * 14, y + (R() - .5) * 3, z + (R() - .5) * 14, 8 + R() * 10, 3 + R() * 3, 8 + R() * 10, [.97, .97, 1]]); }
+  const ST = []; for (let i = 0; i < 260; i++) { const a = R() * 6.283, e = .05 + R() * 1.3, r = 1400; ST.push([Math.sin(a) * Math.cos(e) * r, 700 + Math.sin(e) * r, 42 + Math.cos(a) * Math.cos(e) * r, 3 + R() * 3, 3 + R() * 3, 3 + R() * 3, [1, 1, .95]]); }
+  const mk = list => { const out = []; let A = {pos:[], nor:[], col:[], idx:[]}; for (const p of list) { if (A.pos.length / 3 > 60000) { out.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); A = {pos:[], nor:[], col:[], idx:[]}; } flAddBox(A, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7] || 0); } if (A.idx.length) out.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); return out; };
+  const m = {plat:mk(L), ground:mk(G0), world:mk(W), glow:mk(E), stars:mk(ST)};
+  m.all = [...m.plat, ...m.ground, ...m.world, ...m.glow, ...m.stars];
+  return m;
+}
+/* Figur: Körper und Kopf als ein Teil, Beine und Arme einzeln (schwingen beim Laufen). +z = vorn. */
+function lzBody(G, hex, suit) {
+  const c = flHex(hex), skin = [.95, .78, .62], pants = suit ? [.16, .17, .2] : [.2, .25, .45], hair = [.25, .16, .1];
+  const top = suit ? [.2, .21, .25] : c;
+  const body = flBoxes(G, [[0, 1.17, 0, .52, .62, .3, top], [0, .88, 0, .5, .1, .3, pants], [0, 1.62, 0, .32, .32, .32, skin], [0, 1.8, -.02, .34, .09, .34, hair], [.08, 1.64, .165, .05, .05, .01, [.1, .1, .1]], [-.08, 1.64, .165, .05, .05, .01, [.1, .1, .1]], ...(suit ? [[0, 1.3, .16, .1, .34, .02, [.8, .1, .1]], [0, 1.43, .155, .3, .08, .02, [.95, .95, .95]]] : [])]);
+  const leg = flBoxes(G, [[0, -.42, 0, .2, .84, .24, pants], [0, -.82, .05, .22, .1, .34, [.12, .12, .12]]]);
+  const arm = flBoxes(G, [[0, -.3, 0, .15, .6, .17, top], [0, -.64, 0, .14, .12, .14, skin]]);
+  return {body, leg, arm};
+}
+function lzDrawPerson(G, P, x, y, z, yw, an, air, A = 1, extra) {
+  const Mb = FLM.model(x, y, z, yw), sw = air ? .6 : Math.sin(an * 3.2) * .7;
+  flDraw(G, P.body, Mb, [1, 1, 1], 0, A);
+  for (const [sx, k] of [[.13, 1], [-.13, -1]]) flDraw(G, P.leg, FLM.mul(Mb, FLM.model(sx, .86, 0, 0, sw * k * (air ? .5 : 1))), [1, 1, 1], 0, A);
+  for (const [sx, k] of [[.34, -1], [-.34, 1]]) flDraw(G, P.arm, FLM.mul(Mb, FLM.model(sx, 1.44, 0, 0, air ? 2.6 : sw * k * .8, k * .08)), [1, 1, 1], 0, A);
+  if (extra) flDraw(G, extra, FLM.mul(Mb, FLM.model(.36, .65, .05, 0)), [1, 1, 1], 0, A);
+}
+function lzResize() {
+  const st = lzc.cv.parentNode, w = st.clientWidth, h = st.clientHeight, dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  if (w === lzc.W && h === lzc.H && dpr === lzc.dpr) return;
+  lzc.W = w; lzc.H = h; lzc.dpr = dpr; for (const c of [lzc.cv, lzc.hud]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+}
+const LZ_SKY = [[0, [.72, .86, .98], [.32, .58, .92]], [300, [.7, .82, .96], [.3, .5, .9]], [550, [.98, .8, .62], [.34, .48, .86]], [750, [.6, .7, .95], [.16, .24, .62]], [900, [.12, .12, .34], [.02, .02, .08]], [2000, [.08, .06, .22], [.01, .01, .04]]];
+function lzSky(y) { let i = 0; while (i < LZ_SKY.length - 2 && y > LZ_SKY[i + 1][0]) i++; const a = LZ_SKY[i], b = LZ_SKY[i + 1], k = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0]))); return [0, 1].map(j => a[j + 1].map((v, q) => v + (b[j + 1][q] - v) * k)); }
+function lzGhosts(M, t, dt) {
+  const me = myPid(), now = performance.now(), out = [];
+  for (const id of M.players) {
+    if (id === me) continue;
+    if (isBot(id)) { const b = lzBot(M, id, t), g0 = lzc.gh[id] || {an:0}; g0.an += b.mv ? dt * 7 : 0; lzc.gh[id] = g0; out.push({id, ...b, an:g0.an, air:b.mv && b.y > (g0.py ?? b.y) + .05}); g0.py = b.y; continue; }
+    const r = M.p[id]; if (!r || !r.ts) continue;
+    let g = lzc.gh[id]; if (!g) g = lzc.gh[id] = {x:r.x, y:r.y, z:r.z, yw:r.yw, an:0};
+    const k = 1 - Math.exp(-dt * 6), ox = g.x, oz = g.z, oy = g.y; g.x += (r.x - g.x) * k; g.y += (r.y - g.y) * k; g.z += (r.z - g.z) * k;
+    let dy = r.yw - g.yw; while (dy > Math.PI) dy -= 6.283; while (dy < -Math.PI) dy += 6.283; g.yw += dy * k;
+    const sp = Math.hypot(g.x - ox, g.z - oz) / Math.max(dt, .001); g.an += sp * dt * 1.6;
+    out.push({id, x:g.x, y:g.y, z:g.z, yw:g.yw, an:g.an, air:Math.abs(g.y - oy) / Math.max(dt, .001) > 1.5, b:r.b, fin:r.fin});
+  }
+  return out;
+}
+function lzRender(M, t, dt) {
+  const G = lzc.G, gl = G.gl, C = lzc.C;
+  if (!lzc.meshes) lzc.meshes = {...lzBuild(G, C, M.cfg.cp), disk:flDisk(G), ppl:{}, suit:lzBody(G, '#333333', true), case:flBoxes(G, [[0, 0, 0, .12, .34, .44, [.3, .2, .12]]])};
+  const ms = lzc.meshes, ppl = hex => ms.ppl[hex] || (ms.ppl[hex] = lzBody(G, hex, false));
+  // Kamera: kreist hinter der Figur (Maus/Finger drehen), etwas erhöht
+  const d = isTouch() ? 5.2 : 6.2, cp = lzc.cp, want = [lzc.x - Math.sin(lzc.cy) * Math.cos(cp) * d, lzc.y + 1.5 + Math.sin(cp) * d, lzc.z - Math.cos(lzc.cy) * Math.cos(cp) * d];
+  if (!lzc.cam) lzc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 12); for (let i = 0; i < 3; i++) lzc.cam[i] += (want[i] - lzc.cam[i]) * k; }
+  lzc.cam[1] = Math.max(.4, lzc.cam[1]);
+  const tgt = [lzc.x, lzc.y + 1.4, lzc.z], [s0, s1] = lzSky(lzc.cam[1]), FR = [260, 1100];
+  gl.viewport(0, 0, lzc.cv.width, lzc.cv.height); gl.clearColor(...s0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform1f(G.k.uH, -.1); gl.uniform3fv(G.k.uS0, s0); gl.uniform3fv(G.k.uS1, s1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP);
+  gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
+  const VP = FLM.mul(FLM.persp(1.05, lzc.W / lzc.H, .2, 3000), FLM.look(lzc.cam, tgt, [0, 1, 0]));
+  gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, s0); gl.uniform3fv(G.u.uCam, lzc.cam); gl.uniform2fv(G.u.uFR, FR);
+  gl.uniform1f(G.u.uTime, (performance.now() / 1000) % 1000);
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], TX = v => gl.uniform1f(G.u.uTex, v);
+  TX(5); for (const x of ms.ground) flDraw(G, x, I);
+  TX(2); for (const x of ms.plat) flDraw(G, x, I); for (const x of ms.world) flDraw(G, x, I);
+  TX(0); gl.uniform2fv(G.u.uFR, [1e5, 2e5]); for (const x of ms.glow) flDraw(G, x, I, [1, 1, 1], 1); if (lzc.cam[1] > 650) for (const x of ms.stars) flDraw(G, x, I, [1, 1, 1], 1, Math.min(1, (lzc.cam[1] - 650) / 200)); gl.uniform2fv(G.u.uFR, FR);
+  // Finanzamt-Leute am Start (schauen dem Spieler hinterher)
+  for (const [x, z] of [[4, -12], [6.5, -11.5], [2.2, -13]]) lzDrawPerson(G, ms.suit, x, 0, z, Math.atan2(lzc.x - x, lzc.z - z), 0, false, 1, x === 4 ? ms.case : null);
+  // andere Spieler halb durchsichtig (keine Kollision), dann ich
+  const gh = lzGhosts(M, t, dt);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  for (const g of gh) lzDrawPerson(G, ppl(lzCol(M, g.id)), g.x, g.y, g.z, g.yw, g.an, g.air, .5);
+  if (lzIn()) { gl.depthMask(false); const by = lzBelow(C, lzc.x, lzc.y + .02, lzc.z), sc = Math.max(.18, .42 - (lzc.y - by) * .01); flDraw(G, ms.disk, [sc, 0, 0, 0, 0, 1, 0, 0, 0, 0, sc, 0, lzc.x, by + .03, lzc.z, 1], [1, 1, 1], 1, .35); gl.depthMask(true); }
+  gl.disable(gl.BLEND);
+  if (lzIn()) lzDrawPerson(G, ppl(lzCol(M, myPid())), lzc.x, lzc.y, lzc.z, lzc.yw, lzc.an, !lzc.gr);
+  lzc.ghosts = gh;
+}
+function lzHud(M, t) {
+  const c = lzc.hud.getContext('2d'), W = lzc.W, H = lzc.H, m = Math.min(W, H), fs = Math.max(13, Math.min(22, m * .045)), fd = cssFont('display'), fb = cssFont('body');
+  c.setTransform(lzc.dpr, 0, 0, lzc.dpr, 0, 0); c.clearRect(0, 0, W, H); c.textBaseline = 'middle';
+  const box = (x, y, w, h, a = .62) => { c.fillStyle = `rgba(10,6,30,${a})`; c.fillRect(x, y, w, h); };
+  const wrap = (txt, maxW) => { const out = []; let line = ''; for (const w of txt.split(' ')) { const tt = line ? line + ' ' + w : w; if (c.measureText(tt).width > maxW && line) { out.push(line); line = w; } else line = tt; } if (line) out.push(line); return out; };
+  const mine = lzIn(), rows = lzRank(M), my = rows.find(r => r.id === myPid());
+  // oben links: Höhe, darunter Bestwert
+  box(10, 10, fs * 7.4, fs * 2.9); c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = `900 ${fs * 1.2}px ${fd}`;
+  c.fillText(`↑ ${Math.max(0, Math.round(mine ? lzc.y : (rows[0] ? rows[0].y : 0)))} m`, 18, 10 + fs * .95);
+  c.font = `700 ${fs * .7}px ${fb}`; c.fillStyle = '#ffcf3f'; c.fillText(mine ? `Bestwert ${Math.round(lzc.b)} m von ${LZ_TOP}` : '👀 Du schaust zu', 18, 10 + fs * 2.15);
+  // oben rechts: Restzeit
+  const left = lzLimit(M) - Math.max(0, t) * 1000;
+  box(W - 10 - fs * 4.6, 10, fs * 4.6, fs * 1.9); c.textAlign = 'right'; c.font = `800 ${fs}px ${fd}`; c.fillStyle = left < 60000 ? '#ff6b6b' : '#fff'; c.fillText(`⏱ ${lzClock(Math.min(lzLimit(M), left))}`, W - 18, 10 + fs * .95);
+  if (my && mine) { c.textAlign = 'center'; c.font = `900 ${fs}px ${fd}`; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 4; const s = `Platz ${my.rank}/${rows.length}`; c.strokeText(s, W / 2, 10 + fs); c.fillText(s, W / 2, 10 + fs); }
+  // rechts: Höhenleiste mit allen Spielern
+  { const x = W - 22, y0 = H - 70, y1 = 10 + fs * 2.6, yy = h => y0 - (y1 - y0) * -Math.min(1, Math.max(0, h) / LZ_TOP);
+    c.fillStyle = 'rgba(10,6,30,.55)'; c.fillRect(x - 5, y1 - 4, 10, y0 - y1 + 8); c.fillStyle = 'rgba(255,255,255,.35)'; for (let h = 100; h < LZ_TOP; h += 100) c.fillRect(x - 5, yy(h), 10, 1);
+    const dot = (h, col, big) => { c.fillStyle = col; c.beginPath(); c.arc(x, yy(h), big ? 7 : 5, 0, 6.283); c.fill(); if (big) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); } };
+    for (const g of lzc.ghosts || []) dot(g.y, lzCol(M, g.id)); if (mine) dot(lzc.y, lzCol(M, myPid()), true);
+    c.textAlign = 'right'; c.font = `700 ${fs * .55}px ${fb}`; c.fillStyle = '#fff'; c.fillText('🏝️', x + 6, y1 - 12); }
+  if (lzc.joy) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(lzc.joy.ox, lzc.joy.oy, 55, 0, 6.283); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(lzc.joy.ox + lzc.jx * 55, lzc.joy.oy - lzc.jy * 55, 18, 0, 6.283); c.fill(); }
+  const big = (txt, sub) => { box(0, H * .3, W, H * .3); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .11}px ${fd}`; c.fillText(txt, W / 2, H * .42); if (sub) { c.font = `700 ${fs}px ${fb}`; c.fillStyle = 'rgba(255,255,255,.92)'; c.fillText(sub, W / 2, H * .53); } };
+  const story = txt => { c.font = `800 ${fs * 1.05}px ${fb}`; const ls = wrap(txt, Math.min(W - 40, 640)), lh = fs * 1.45, h = ls.length * lh + fs * 1.4, y = H * .62 - h / 2; box(W / 2 - Math.min(W - 20, 680) / 2, y, Math.min(W - 20, 680), h, .78); c.textAlign = 'center'; c.fillStyle = '#fff'; ls.forEach((l, i) => c.fillText(l, W / 2, y + fs * .7 + lh * (i + .5))); };
+  if (roomPaused()) big('⏸', 'Pause');
+  else if (t < 0) { // Vorgeschichte, dann Countdown
+    const ph = Math.min(3, Math.max(0, Math.floor((t + LZ_PRE / 1000) / 3.1)));
+    story(LZ_STORY[ph]);
+    c.textAlign = 'center'; c.font = `900 ${m * .1}px ${fd}`; c.fillStyle = '#ffcf3f'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 6; const n = String(Math.ceil(-t)); c.strokeText(n, W / 2, H * .3); c.fillText(n, W / 2, H * .3);
+    c.font = `700 ${fs * .85}px ${fb}`; c.fillStyle = '#fff'; c.fillText(mine ? (isTouch() ? 'Links ziehen = laufen · rechts ziehen = Kamera · ⤒ = springen' : 'WASD = laufen · Leertaste = springen · Maus = Kamera (ins Bild klicken)' + (M.cfg.cp ? ' · R = Checkpoint' : '')) : '👀 Du schaust zu', W / 2, H * .3 + m * .08);
+  }
+  else if (lzc.fin && mine) big('🏝️ Steueroase!', `Geschafft in ${lzClock(lzc.ft)} · Platz ${my ? my.rank : '?'}`);
+  else if (t >= lzLimit(M) / 1000 && mine) big('Zeit!', '');
+  else {
+    if (mine && t < 40) { const near = LZ_SIGNS.find(s => Math.hypot(s.x - lzc.x, s.z - lzc.z) < 3.2 && lzc.y < 2); if (near) story(near.t); }
+    if (lzc.msg && performance.now() - lzc.msgAt < 2200) { c.textAlign = 'center'; c.font = `900 ${fs * 1.2}px ${fd}`; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffcf3f'; c.strokeText(lzc.msg, W / 2, H * .28); c.fillText(lzc.msg, W / 2, H * .28); }
+    if (mine && !isTouch() && !document.pointerLockElement && t < 20) { c.textAlign = 'center'; c.font = `700 ${fs * .75}px ${fb}`; const ht = '🖱️ Ins Bild klicken: Maus steuert die Kamera (Esc = Maus frei)', hw = c.measureText(ht).width + 24; box(W / 2 - hw / 2, H - 44, hw, 30); c.fillStyle = '#fff'; c.fillText(ht, W / 2, H - 29); }
+  }
+}
+function lzLoop() {
+  lzc.raf = 0;
+  const M = S.lz;
+  if (!M || M.status !== 'running' || S.tab !== 'lz' || !lzc.cv || !lzc.cv.isConnected) { if (document.pointerLockElement === lzc.hud) document.exitPointerLock(); return; }
+  lzc.raf = requestAnimationFrame(lzLoop);
+  lzResize(); if (!lzc.W || !lzc.G) return;
+  const now = performance.now(), dt = Math.min(.25, (now - (lzc.lastF || now)) / 1000), t = lzT(M), mine = lzIn();
+  lzc.lastF = now;
+  const k = lzc.keys; if (k.ArrowLeft || k.KeyQ) lzc.cy += dt * 2.2; if (k.ArrowRight || k.KeyE) lzc.cy -= dt * 2.2;
+  if (mine) {
+    if (t >= 0 && !roomPaused() && t < lzLimit(M) / 1000 && !lzc.fin) for (let left = dt; left > 1e-4;) { const h = Math.min(1 / 120, left); left -= h; lzStep(M, h, t); }
+    if (Date.now() - lzc.syncAt > LZ_SYNC) lzSync(true);
+  } else { const r = lzRank(M)[0], q = r && (isBot(r.id) ? lzBot(M, r.id, t) : M.p[r.id]); if (q) { lzc.x = q.x; lzc.y = q.y; lzc.z = q.z; lzc.cy += dt * .15; } }
+  lzRender(M, t, dt);
+  lzHud(M, t);
+}
+function lzEnsure() {
+  if (lzc.cv) return;
+  const cv = document.createElement('canvas'), hud = document.createElement('canvas');
+  cv.className = 'fl-cv'; hud.className = 'fl-hud'; cv.setAttribute('aria-label', LZ_NAME); lzc.cv = cv; lzc.hud = hud;
+  try { lzc.G = flGL(cv); } catch (e) { console.error(e); lzc.G = null; }
+  hud.addEventListener('pointerdown', e => {
+    ensureAudio(); if (!lzIn()) return;
+    if (e.pointerType === 'mouse') { if (!document.pointerLockElement) try { hud.requestPointerLock(); } catch (_) {} return; }
+    e.preventDefault(); try { hud.setPointerCapture(e.pointerId); } catch (_) {} const r = hud.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (x < r.width / 2 && !lzc.joy) lzc.joy = {id:e.pointerId, ox:x, oy:y}; else if (!lzc.look) lzc.look = {id:e.pointerId, x:e.clientX, y:e.clientY};
+  });
+  hud.addEventListener('pointermove', e => {
+    const j = lzc.joy, l = lzc.look;
+    if (j && j.id === e.pointerId) { e.preventDefault(); const r = hud.getBoundingClientRect(); lzc.jx = Math.max(-1, Math.min(1, (e.clientX - r.left - j.ox) / 55)); lzc.jy = Math.max(-1, Math.min(1, -(e.clientY - r.top - j.oy) / 55)); }
+    else if (l && l.id === e.pointerId) { e.preventDefault(); lzc.cy -= (e.clientX - l.x) * .006; lzc.cp = Math.max(-.25, Math.min(1.25, lzc.cp + (e.clientY - l.y) * .005)); l.x = e.clientX; l.y = e.clientY; }
+  });
+  const up = e => { if (lzc.joy && lzc.joy.id === e.pointerId) { lzc.joy = null; lzc.jx = 0; lzc.jy = 0; } if (lzc.look && lzc.look.id === e.pointerId) lzc.look = null; };
+  hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up);
+}
+document.addEventListener('mousemove', e => { if (document.pointerLockElement !== lzc.hud || S.tab !== 'lz') return; lzc.cy -= e.movementX * .0028; lzc.cp = Math.max(-.25, Math.min(1.25, lzc.cp + e.movementY * .0024)); });
+document.addEventListener('keydown', e => {
+  if (S.tab !== 'lz' || !lzIn() || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'Space'].includes(e.code)) { lzc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
+  if (e.code === 'Space' && !e.repeat) lzc.jb = .14;
+  if (e.code === 'KeyR' && !e.repeat) lzToCp();
+});
+document.addEventListener('keyup', e => { lzc.keys[e.code] = false; });
+window.addEventListener('blur', () => { lzc.keys = {}; });
+
+const lzActions = {
+  'lz-cfg': b => { const c = lzNormCfg(D.lzcfg || (S.lz && S.lz.cfg) || {}); if (b.dataset.k === 'cp') c.cp = b.dataset.v === '1'; else c.min = +b.dataset.v; D.lzcfg = lzNormCfg(c); render(); },
+  'lz-start': () => lzStart(),
+  'lz-cp': () => lzToCp(),
+  'lz-end': () => confirmBox('Klettern beenden?', 'Das Spiel endet jetzt. Es zählt, wie hoch jeder bisher gekommen ist.', [{label:'Weiterklettern', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.lz; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true}); }}]),
+  'lz-setup': () => { if (!ctl()) return; if (S.lz && S.lz.status === 'finished' && !S.lz.transferred) lzTransfer(); S.lz = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
+};
+
+/* ----- Ansichten ----- */
+const lzRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird geklettert</summary><ul>
+  <li><b>Story:</b> Du hast einen Limo-Stand, aber nie die Lizenz bezahlt. Das Finanzamt steht vor dir. Also: weg, und zwar nach oben!</li>
+  <li><b>Ziel:</b> 1000 Meter nach oben bis zur Steueroase. Wer zuerst oben ist, gewinnt. Ist die Zeit um, gewinnt, wer am höchsten gekommen ist (deine beste Höhe zählt).</li>
+  <li><b>Schwierigkeit:</b> Unten große Flächen und kurze Sprünge. Je höher, desto kleiner die Klötze, desto schmaler die Balken und desto weiter die Sprünge. Ein fehlerfreier Lauf dauert etwa eine Viertelstunde.</li>
+  <li><b>Runterfallen:</b> Ohne Checkpoints fällst du so tief, wie es eben geht, notfalls bis ganz unten (wie bei „Only Up“). Mit Checkpoints gibt es alle 100 m eine grüne Fahne: Fällst du tiefer als 30 m darunter, geht es dort weiter.</li>
+  <li><b>Sprungkissen:</b> Rote Kissen schleudern dich ca. 6 m nach oben. Treppen läufst du einfach hoch.</li>
+  <li><b>PC:</b> WASD = laufen, Leertaste = springen, Maus = Kamera (einmal ins Bild klicken, Esc gibt die Maus frei), Q/E oder Pfeiltasten ←/→ = Kamera drehen, R = zurück zum Checkpoint (nur mit Checkpoints).</li>
+  <li><b>Handy:</b> Links aufs Bild tippen und ziehen = laufen, rechts ziehen = Kamera drehen, Knopf <b>⤒</b> = springen. Quer halten gibt ein größeres Bild.</li>
+  <li><b>Andere Spieler</b> siehst du halb durchsichtig, ihr stoßt nicht zusammen. Rechts zeigt die Leiste, wie hoch alle gerade sind.</li>
+  <li><b>Turnier:</b> 1 Punkt pro 50 m deiner besten Höhe (höchstens 20), dazu 5 / 3 / 1 für Platz 1 / 2 / 3.</li></ul></details>`;
+function lzSetupHTML() {
+  const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
+  if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🧗 ${LZ_NAME}</span><h2>Gleich geht's los</h2>
+    <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Spiel gerade ein.` : 'Gerade ist niemand Host.'}</p>
+    ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>${lzRulesHTML(false)}</section>`;
+  const c = lzNormCfg(D.lzcfg || (S.lz && S.lz.cfg) || {}), mem = roomMembers(L), n = mem.filter(id => !isBot(id)).length, nb = mem.length - n;
+  return `<section class="section tsec"><div class="card k-setup">
+    <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🧗 ${LZ_NAME}</h2>
+    <p class="muted">Kletter-Spiel in 3D: 1000 m nach oben, weg vom Finanzamt. Alle klettern gleichzeitig, jedes Spiel hat einen neuen Kurs.</p>
+    <div class="field"><span class="lbl">Wie lange?</span><div class="chips">${LZ_MIN.map(v => `<button class="chip" type="button" data-act="lz-cfg" data-v="${v}" aria-pressed="${c.min === v}">${v} Minuten</button>`).join('')}</div></div>
+    <div class="field"><span class="lbl">Checkpoints?</span><div class="chips"><button class="chip" type="button" data-act="lz-cfg" data-k="cp" data-v="0" aria-pressed="${!c.cp}">💀 Keine (echt hart)</button><button class="chip" type="button" data-act="lz-cfg" data-k="cp" data-v="1" aria-pressed="${c.cp}">🚩 Alle 100 m</button></div></div>
+    <button class="btn btn-gold btn-big" type="button" data-act="lz-start" ${n ? '' : 'disabled'}>Klettern starten · ${c.min} Min. · ${c.cp ? 'mit' : 'ohne'} Checkpoints · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
+    <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie klettern dann mit.</p>
+  </div>${lzRulesHTML(true)}</section>`;
+}
+function lzSideHTML(M) {
+  const me = myPid();
+  return `<ol class="ss-side">${lzRank(M).map(r => { const p = ghost(r.id); return `<li class="${r.id === me ? 'me' : ''}" style="--pc:${lzCol(M, r.id)}"><b>${r.rank}.</b>${avatar(p, 26)}<span class="ss-nm">${esc(p.name)}</span><em>${r.fin ? '🏝️' : `${r.b} m`}</em></li>`; }).join('')}</ol>`;
+}
+function lzPlayHTML(M) {
+  const host = ctl(), L = lobby() || {}, inG = lzIn();
+  return `<section class="section tsec flsec">
+    <div class="k-top">
+      <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
+      <div class="k-head"><b>🧗 ${LZ_NAME}</b><small>${esc(L.name || '')} · ${M.cfg.min} Min. · ${M.cfg.cp ? '🚩 mit Checkpoints' : '💀 ohne Checkpoints'}</small></div>
+      ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="lz-end">Beenden</button>` : ''}
+    </div>
+    ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
+    <div class="ss-wrap">
+      <div class="ss-stage fl-stage" id="lz-stage">${inG && isTouch() ? `${M.cfg.cp ? '<button class="fl-reset" type="button" data-act="lz-cp" title="Zurück zum Checkpoint">🚩 Checkpoint</button>' : ''}<button class="fl-boost lz-jump" type="button" aria-label="Springen">⤒<small>Springen</small></button>` : ''}</div>
+      <div id="lz-side">${lzSideHTML(M)}</div>
+    </div>
+  </section>`;
+}
+function lzEndHTML(M) {
+  const rows = lzRank(M), host = ctl(), w = rows[0] && (rows[0].fin || rows[0].b > 0) && ghost(rows[0].id);
+  return `<section class="section tsec"><div class="card k-end">
+    <span class="eyebrow">🧗 ${LZ_NAME} · ${M.cfg.min} Min.</span>
+    ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} ${rows[0].fin ? 'hat die Steueroase erreicht!' : 'ist am höchsten gekommen!'}</h2></div>` : '<h2>Spiel beendet</h2>'}
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && (r.fin || r.b > 0) ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.fin ? `🏝️ oben nach ${lzClock(r.ft)}` : `${r.b} m`}${M.tour && !isBot(r.id) ? ` · +${lzTourPts(r)} Turnierpunkte` : ''}</span></li>`).join('')}</ol>
+    ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="lz-start">Nochmal klettern</button><button class="btn" type="button" data-act="lz-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann ein neues Spiel starten.</p>'}
+  </div>${lobbyHsHTML()}</section>`;
+}
+function viewLz() { const M = S.lz; if (!M) return lzSetupHTML(); return M.status === 'finished' ? lzEndHTML(M) : lzPlayHTML(M); }
+function lzMount() {
+  const M = S.lz;
+  if (M && M.status === 'finished' && S.tab === 'lz' && lzc.endSnd !== M.id) { lzc.endSnd = M.id; if (document.pointerLockElement === lzc.hud) document.exitPointerLock(); if (M.players.includes(myPid())) { const r = lzRank(M); kSnd(r[0] && r[0].id === myPid() ? 'win' : 'lose', .3); } }
+  const stage = document.getElementById('lz-stage'); if (!stage || !M || M.status !== 'running') return;
+  lzEnsure();
+  if (!lzc.G) { if (!stage.querySelector('.fl-nogl')) stage.insertAdjacentHTML('beforeend', '<p class="fl-nogl">Dein Gerät oder Browser kann leider kein 3D (WebGL). Probier einen anderen Browser.</p>'); return; }
+  if (lzc.gid !== M.id) lzReset(M);
+  if (lzc.cv.parentNode !== stage) { stage.prepend(lzc.hud); stage.prepend(lzc.cv); }
+  const jb = stage.querySelector('.lz-jump');
+  if (jb && !jb.dataset.on) { jb.dataset.on = 1; jb.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); lzc.jb = .14; }); }
+  if (!lzc.raf) lzc.raf = requestAnimationFrame(lzLoop);
+  if (Date.now() < M.startAt && lzc.preT !== M.id) { lzc.preT = M.id; setTimeout(() => { if (S.tab === 'lz') render(); }, M.startAt - Date.now() + 80); }
+}
+setInterval(() => { const M = S.lz, el = document.getElementById('lz-side'); if (M && M.status === 'running' && S.tab === 'lz' && el) el.innerHTML = lzSideHTML(M); }, 1000);
+
 /* ---------- Tischtennis: 1 gegen 1 im Raum (auch gegen einen Bot) ----------
    Gespeichert im Raum-Feld uno (mit g:'tt'): {g, id, status, to, p:[A, B], sc:[a, b], s0, ball, pt, n, rally, best, startAt, win, transferred}.
    ball = {n, by, x, tx, dur, sm}: by (0/1) hat geschlagen, x = Abschlagstelle, tx = Zielstelle am anderen Tischende
@@ -17564,7 +18092,7 @@ async function vgmLinkSubmit() {
 /* ---------- Spieler-Profile im Steam-Stil ----------
    Der Tab „Spieler“ zeigt alle Spieler. Ein Tipp auf einen Spieler öffnet sein Profil: Kopfbereich mit Level und Status,
    Lieblingsspiel, Screenshots, kürzliche Aktivität, Spielebibliothek; daneben Abzeichen, Zahlen und die anderen Spieler. */
-const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen'};
+const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen', lz:'Ich habe die Lizenz nicht bezahlt'};
 /* Status wie bei Steam: im Spiel (in einem Raum mit laufendem Spiel), online oder offline */
 function spStatus(pid) {
   const now = Date.now();
@@ -17840,7 +18368,7 @@ const TK_TYPES = [
 ];
 const TK_AREAS = [
   ['menu', 'Main-Menü', '🏠'], ['turnier', 'Turnier', '🏆'], ['raeume', 'Spiele-Räume', '🚪'], ['quiz', 'Quiz', '❔'], ['malen', 'Malen', '🎨'],
-  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Flugrennen', '✈️'], ['rc', 'Autorennen', '🏎️'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
+  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Flugrennen', '✈️'], ['rc', 'Autorennen', '🏎️'], ['lz', 'Ich habe die Lizenz nicht bezahlt', '🧗'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
   ['shop', 'Shop', '🛒'], ['support', 'Support', '🛟'], ['musik', 'Musik und Sound', '🎵'], ['optionen', 'Optionen', '⚙️'], ['login', 'Login und Einladungen', '🔑'], ['handy', 'Handy-Ansicht', '📱'], ['other', 'Sonstiges', '🧩']
 ];
 const TK_SUB = {
@@ -17913,7 +18441,7 @@ function tkContext() {
   const t = S.tab, L = typeof lobby === 'function' ? lobby() : null, me = myPid();
   const map = {start:'menu', turnier:'turnier', rangliste:'turnier', rad:'turnier', liste:'turnier', spiele:'raeume', raum:'raeume', spieler:'profile', einstellungen:'optionen'};
   let area = map[t] || '', hole = 0, sub = '';
-  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc'].includes(t)) area = t;
+  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz'].includes(t)) area = t;
   if (t === 'spieler' && D.vgP) area = 'games';
   if (area === 'golf' && S.golf && S.golf.status === 'running') { const p = S.golf.pos && S.golf.pos[me]; hole = (Array.isArray(p) ? p[3] : S.golf.hi) + 1 || 0; }
   if (area === 'turnier') sub = {rangliste:'Rangliste', rad:'Glücksrad', liste:'Spieleliste'}[t] || '';
@@ -19496,6 +20024,7 @@ function tick() {
     try { ssHostTick(); } catch (e) {}
     try { flHostTick(); } catch (e) {}
     try { rcHostTick(); } catch (e) {}
+    try { lzHostTick(); } catch (e) {}
     try { cnLogic(); } catch (e) {}
     botTick();
   }
@@ -20103,7 +20632,7 @@ const actions = {
   'quiz-again': () => { const base = clone(S.quiz); withPending(() => quizStart(base)); },
   'quiz-new': () => withPending(() => quizDiscard())
 };
-Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, bjActions, dtActions, ssActions, flActions, rcActions, cerActions, ttActions, ahActions, bwActions);
+Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, bjActions, dtActions, ssActions, flActions, rcActions, lzActions, cerActions, ttActions, ahActions, bwActions);
 document.addEventListener('click', e => {
   if (bgm.open && !(e.target.closest && e.target.closest('#bgm-root'))) { bgm.open = false; renderBgm(); }
   if (e.target.classList && e.target.classList.contains('scrim')) { if (!(S.modal && S.modal.type === 'bday-ask')) closeModal(); return; }
@@ -22183,7 +22712,7 @@ function boot() {
   if (!S.deco) S.deco = normDeco(null);
   renderBgm();
   const h = (location.hash || '').slice(1);
-  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc'].includes(h) ? 'spiele-pick' : viewFor(h);
+  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz'].includes(h) ? 'spiele-pick' : viewFor(h);
   const fc = CFG && CFG.firebase;
   if (!fc || !fc.apiKey || /HIER_EINTRAGEN/.test(fc.apiKey) || /DEIN-PROJEKT/.test(fc.projectId || '') || !window.firebase) {
     S.mode = 'setup'; S.loaded = true;
