@@ -11241,13 +11241,14 @@ function flCourse(M) {
       pillars.push({x, z, r, h:45 + R() * 45});
     }
   }
-  // Power-ups: etwa jede zweite Lücke eins, etwas abseits der Linie (nicht in Tunnel und Waggon)
+  // Power-ups: alle 6 bis 7 Ringe eins, etwas abseits der Linie (nicht in Tunnel und Waggon, dann eine Lücke weiter)
   const pups = [];
-  for (let k = 1; k < n; k++) {
-    if (R() > [0, .55, .45, .33][lv] || tunK.has(k - 1) || wagK.has(k) || wagK.has(k - 1)) continue;
+  for (let k = 4 + Math.floor(R() * 3); k < n; k += 6 + Math.floor(R() * 2)) {
+    while (k < n && (tunK.has(k - 1) || wagK.has(k) || wagK.has(k - 1))) k++;
+    if (k >= n) break;
     const A = rings[k - 1], B = rings[k], t = .35 + R() * .3, z = A.z + (B.z - A.z) * t, w = hw(z), lx = A.x + (B.x - A.x) * t;
     const x = Math.max(xc(z) - w + 6, Math.min(xc(z) + w - 6, lx + (R() < .5 ? -1 : 1) * (5 + R() * w * .45)));
-    if (pillars.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 6)) continue;
+    if (pillars.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 6)) { k -= 5; continue; } // dann gleich im nächsten Abschnitt versuchen
     pups.push({id:pups.length, x, y:A.y + (B.y - A.y) * t + (R() - .5) * 10, z});
   }
   const zEnd = rings[n - 1].z + 200, start = {x:xc(-40), y:25, z:-40};
@@ -11462,7 +11463,7 @@ function flAddBox(A, x, y, z, sx, sy, sz, c, ry = 0, tl = 0) {
 /* Ideallinie bei Tiefe z (für Deko, die nicht im Weg stehen darf) */
 function flLineAt(C, z) { const P = C.path; let lo = 0, hi = P.length - 1; if (z <= P[0].z) return P[0]; if (z >= P[hi].z) return P[hi]; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].z <= z) lo = m; else hi = m; } const a = P[lo], b = P[hi], k = (z - a.z) / ((b.z - a.z) || 1); return {x:a.x + (b.x - a.x) * k, y:a.y + (b.y - a.y) * k}; }
 function flDeco(G, C, ci, zA, zB) {
-  const R = rngFrom(((ci + 1) * 2654435761) >>> 0), A = {pos:[], nor:[], col:[], idx:[]}, H = [], hb = (x, z, r, y0, y1) => H.push({x, z, r, y0, y1});
+  const R = rngFrom(((ci + 1) * 2654435761) >>> 0), A = {pos:[], nor:[], col:[], idx:[]}, H = [], hb = (x, z, r, y0, y1, k) => H.push({x, z, r, y0, y1, k});
   const free = (x, z, top) => { const L = flLineAt(C, z); return Math.abs(x - L.x) > 16 || flH(C, x, z) + top < L.y - 7; };
   const cactus = (x, z) => { const y = flH(C, x, z), h = 3.5 + R() * 3, g = [.27 + R() * .08, .5 + R() * .1, .25], ry = R() * 6.28;
     flAddBox(A, x, y + h / 2, z, .7, h, .7, g, ry); hb(x, z, 1.7, y, y + h + .9);
@@ -11483,6 +11484,26 @@ function flDeco(G, C, ci, zA, zB) {
     if (d < rw + 8) { const q = R(); if (q < .3) { if (free(x, z, 11)) palm(x, z); } else if (q < .55) { if (free(x, z, 8)) tree(x, z); } else if (free(x, z, 2.5)) bush(x, z, false); }
     else { const q = R(); if (q < .35) { if (free(x, z, 7.5)) cactus(x, z); } else if (q < .75) { if (free(x, z, 2.5)) bush(x, z, true); } else if (free(x, z, 4)) rock(x, z); }
   }
+  const adobe = () => { const t = R(); return [.84 + t * .08, .62 + t * .08, .42 + t * .06]; }, dark = [.16, .1, .08], wood = [.42, .28, .16];
+  // Fassade zeigt zur Canyonmitte (fx = Richtung in x), Türen/Fenster als dunkle Platten davor, Holzbalken unter dem Dach
+  const block = (x, y, z, w, h, d, fx, door) => { const c = adobe(); flAddBox(A, x, y + h / 2, z, w, h, d, c); flAddBox(A, x, y + h + .15, z, w + .3, .3, d + .3, c.map(v => v * 1.06));
+    const fxp = x + fx * (w / 2 + .04);
+    if (door) flAddBox(A, fxp, y + .9, z, .1, 1.8, .9, dark);
+    for (const oz of [-d * .3, d * .3]) if (!door || Math.abs(oz) > .6) flAddBox(A, fxp, y + h * .62, z + oz, .1, .7, .6, dark);
+    for (let i = 0; i < Math.max(2, Math.round(d / 1.6)); i++) flAddBox(A, fxp + fx * .35, y + h - .25, z - d / 2 + .6 + i * (d - 1.2) / Math.max(1, Math.round(d / 1.6) - 1), .8, .18, .18, wood);
+    hb(x, z, Math.max(w, d) * .6, y, y + h + .4, 'h'); };
+  const house = (x, z) => { const y = flH(C, x, z), fx = Math.sign(C.xc(z) - x) || 1, w = 5 + R() * 2, d = 5 + R() * 3, h = 3 + R();
+    block(x, y, z, w, h, d, fx, true); if (R() < .5) block(x - fx * w * .15, y + h + .3, z + (R() - .5) * 1.5, w * .6, 2.6, d * .55, fx, true);
+    if (R() < .6) flAddBox(A, x + fx * (w / 2 + 1.2), y + .5, z + d / 2 - .5, 1.2, 1, 1.2, wood); };
+  const cliff = (z, sd) => { // Felsenhäuser: kleine Lehmbauten in Stufen an der Canyonwand, auf einem Felsvorsprung
+    const xc = C.xc(z), w0 = C.hw(z), fx = -sd, n2 = 2 + Math.floor(R() * 3);
+    let x = xc + sd * (w0 + 4 + R() * 3); const y0 = flH(C, x, z);
+    flAddBox(A, x + fx * 1.5, y0 - .2, z, 8, .6, n2 * 5 + 2, [.6, .4, .28]);
+    for (let i = 0; i < n2; i++) { const bw = 4 + R() * 2, bh = 3.2 + R() * 1.6, bd = 4 + R() * 1.5, oz = (i - (n2 - 1) / 2) * 5; block(x + fx * (R() * .8), y0, z + oz, bw, bh, bd, fx, R() < .6);
+      if (R() < .4) block(x - fx * .6, y0 + bh + .3, z + oz, bw * .7, 2.2, bd * .8, fx, R() < .5); }
+    if (R() < .7) for (let j = 0; j < 2; j++) flAddBox(A, x + fx * (4.6 + j * .6), y0 - 1.5, z + n2 * 2.5 + 1, .15, 6, .15, wood); };
+  for (let i = 0; i < 3; i++) { const z = zA + R() * (zB - zA), sd = R() < .5 ? -1 : 1, x = C.xc(z) + sd * (flRiver(z) + 9 + R() * (C.hw(z) - flRiver(z) - 15)); if (free(x, z, 8) && Math.abs(x - C.xc(z)) < C.hw(z) - 4) house(x, z); }
+  for (let i = 0; i < 4; i++) { const z = zA + R() * (zB - zA), sd = R() < .5 ? -1 : 1; if (free(C.xc(z) + sd * (C.hw(z) + 5), z, 9)) cliff(z, sd); }
   for (let i = 0; i < 22; i++) { const z = zA + R() * (zB - zA), sd = R() < .5 ? -1 : 1; rock(C.xc(z) + sd * (C.hw(z) + 1 + R() * 5), z); }
   for (let i = 0; i < 55; i++) {
     const z = zA + R() * (zB - zA), sd = R() < .5 ? -1 : 1, x = C.xc(z) + sd * (C.hw(z) + 22 + R() * 180), q = R();

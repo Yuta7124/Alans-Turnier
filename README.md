@@ -349,7 +349,8 @@ Liste aller Schiffe des Gegners (bzw. des angesehenen Gegners im Krieg-Modus): v
 ## Canyon-Flug (Raum-Spiel, alle gleichzeitig, 3D)
 In der Spielauswahl unter „👥 Für mehrere Spieler“. Flugrennen in echtem 3D (eigener kleiner WebGL-Renderer, keine Bibliothek) durch einen Wüsten-Canyon mit Fluss. Feld `uno` mit `g:'fl'`.
 - **Ziel:** so viele Ringe wie möglich einsammeln (durch die Mitte fliegen). Wer an einem Ring vorbeifliegt, verliert ihn und fliegt einfach weiter (kein Zurücksetzen). Am Ende zählen die gesammelten Ringe, bei Gleichstand die Zielzeit. Im Spielstand: `cp` = gesammelte Ringe, `ni` = nächster Ring.
-- **Turbo** lädt sich nicht von selbst auf. Blaue ⚡-Power-ups auf der Strecke (etwa in jeder zweiten Lücke, etwas abseits der Linie) füllen ihn um 50 auf. Jeder sammelt seine Power-ups für sich.
+- **Turbo** lädt sich nicht von selbst auf. Blaue ⚡-Power-ups auf der Strecke (alle 6 bis 7 Ringe eins, etwas abseits der Linie) füllen ihn um 50 auf. Jeder sammelt seine Power-ups für sich.
+- **Häuser:** Lehmhäuser (mit Tür, Fenstern, Holzbalken, teils zweistöckig) unten im Canyon und Felsenhäuser in Stufen an den Canyonwänden auf einem Felsvorsprung mit Leiter. Sie haben Trefferzonen wie die übrige Deko.
 - **Strecke** (Host): Kurz 40 / Mittel 70 / Lang 100 Ringe. Das Gelände wird stückweise gebaut, wenn man in die Nähe kommt, und hinter einem wieder freigegeben.
 - **Schwierigkeit:** Leicht = breiter Canyon, sanfte Kurven, große Ringe (175 m Abstand), kaum Felssäulen. Mittel = mehr Kurven links/rechts, engerer Canyon, Ringe alle 105 m. Schwer = enges Zickzack (Ringe abwechselnd weit links und rechts, alle 75 m), kleine Ringe auf allen Höhen, alle 12 Ringe ein **Tunnel** durch einen Felsblock und alle 9 Ringe ein **Zugwaggon**, durch den man fliegen muss. Der Ring vor Tunnel und Waggon liegt gerade und flach davor.
 - Hohe Deko steht nie auf der Linie zwischen den Ringen; nach einem Neustart zählt Deko 1,5 s lang noch nicht.
