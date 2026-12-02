@@ -13235,12 +13235,6 @@ function lzBelow(C, x, y, z) {
   return best;
 }
 /* Story-Schilder am Start (Text erscheint, wenn man davorsteht) */
-const LZ_SIGNS = [
-  {x:-4.5, z:-3, t:'🍋 Dein Limonadenstand. Das Geschäft läuft super!'},
-  {x:-4.5, z:1.5, t:'🕴️ Finanzamt: „Guten Tag, hier ist das Finanzamt.“ · 😳 Du: „Das Finanzamt? Habe ich gewisse Sachen nicht bezahlt?“'},
-  {x:-4.5, z:6, t:'🕴️ Finanzamt: „Sie haben keine Lizenz für Ihren Limonadenstand.“'},
-  {x:4, z:7, t:'😏 Du: „Doch, natürlich habe ich eine. Hinter Ihnen liegt sie!“ … und weg! Hoch zur Steueroase!'}
-];
 const LZ_STORY = ['🕴️ Finanzamt: „Guten Tag, hier ist das Finanzamt.“', '😳 Du: „Das Finanzamt? Habe ich gewisse Sachen nicht bezahlt?“', '🕴️ Finanzamt: „Sie haben keine Lizenz für Ihren Limonadenstand.“', '😏 Du: „Doch, natürlich habe ich eine. Hinter Ihnen liegt sie!“', '🏃 Der Beamte dreht sich um … und du rennst los! Hoch zur Steueroase!'];
 function lzSpawn(M, id) { const i = Math.max(0, M.players.indexOf(id)), n = M.players.length; return {x:(i - (n - 1) / 2) * 1.4, y:0, z:-3.5 - (i % 2) * 1.2}; }
 
@@ -13472,7 +13466,6 @@ function lzBuild(G, C, cp) {
   for (let k = 0; k < 6; k++) add(4.75 + k * .5, 3.25, -6.2, .5, .12, 1.9, k % 2 ? [1, 1, 1] : [1, .85, .1], 0, 2);
   for (let k = 0; k < 4; k++) add(5 + k * .6, 1.35, -5.8, .18, .3, .18, [1, .9, .2], 0, 0); // Becher
   for (let k = 0; k < 5; k++) add(4.2 + (k % 3) * .35, .25 + Math.floor(k / 3) * .5, -7.3, .32, .5, .32, [.95, .85, .2], 0, 0); // Zitronenkisten
-  for (const sg of LZ_SIGNS) { add(sg.x, .8, sg.z, .12, 1.6, .12, [.5, .35, .2], 0, 6); add(sg.x, 1.75, sg.z, .1, 1.1, 1.8, [.75, .58, .35], 0, 6); add(sg.x + (sg.x < 0 ? .07 : -.07), 1.75, sg.z, .02, .9, 1.6, [.95, .92, .85], 0, 10); }
   // Wolken (nur Deko), Leuchtschild, Sterne
   const R = rngFrom(C.B.length * 977 + 5), E = [[6, 2.2, -5.4, 2.2, .5, .06, [1, .9, .15]]], ST = [];
   for (let i = 0; i < 70; i++) { const a = R() * 6.283, r = 110 + R() * 160, y = 380 + R() * 380, x = Math.sin(a) * r, z = 42 + Math.cos(a) * r; for (let k = 0; k < 4; k++) add(x + (R() - .5) * 14, y + (R() - .5) * 3, z + (R() - .5) * 14, 8 + R() * 10, 3 + R() * 3, 8 + R() * 10, [.97, .97, 1], 0, 9); }
@@ -13565,10 +13558,10 @@ function lzRender(M, t, dt) {
   if (!lzc.meshes) lzc.meshes = {...lzBuild(G, C, M.cfg.cp), disk:flDisk(G), ppl:{}, suit:lzBody(G, '#333333', true), case:flBoxes(G, [[0, 0, 0, .12, .34, .44, [.3, .2, .12]]])};
   const ms = lzc.meshes, ppl = (hex, fem) => ms.ppl[hex + fem] || (ms.ppl[hex + fem] = lzBody(G, hex, false, fem)), pic = id => ({tex:lzPicTex(G, id), fem:lzFem(M, id)}); lzc.pics = [];
   // Kamera: kreist hinter der Figur (Maus/Finger drehen), etwas erhöht
-  const d = lzc.H > lzc.W ? 7.4 : isTouch() ? 5.4 : 6.2, cp = lzc.cp, want = [lzc.x - Math.sin(lzc.cy) * Math.cos(cp) * d, lzc.y + 1.5 + Math.sin(cp) * d, lzc.z - Math.cos(lzc.cy) * Math.cos(cp) * d];
+  const d = lzc.H > lzc.W ? 7.4 : isTouch() ? 5.4 : 6.2, cp = Math.max(lzc.cp, -.15), up = Math.max(0, -.15 - lzc.cp), want = [lzc.x - Math.sin(lzc.cy) * Math.cos(cp) * d, lzc.y + 1.5 + Math.sin(cp) * d, lzc.z - Math.cos(lzc.cy) * Math.cos(cp) * d];
   if (!lzc.cam) lzc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 12); for (let i = 0; i < 3; i++) lzc.cam[i] += (want[i] - lzc.cam[i]) * k; }
   lzc.cam[1] = Math.max(.4, lzc.cam[1]);
-  const tgt = [lzc.x, lzc.y + 1.4, lzc.z], [s0, s1] = lzSky(lzc.cam[1]), FR = [500, 6800];
+  const tgt = [lzc.x, lzc.y + 1.4 + Math.tan(Math.min(1.3, up)) * d * Math.cos(cp), lzc.z], [s0, s1] = lzSky(lzc.cam[1]), FR = [500, 6800]; // nach oben schauen: Kamera bleibt hinter der Figur, der Blick kippt hoch
   gl.viewport(0, 0, lzc.cv.width, lzc.cv.height); gl.clearColor(...s0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
   gl.uniform1f(G.k.uH, -.1); gl.uniform3fv(G.k.uS0, s0); gl.uniform3fv(G.k.uS1, s1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP);
@@ -13626,7 +13619,6 @@ function lzHud(M, t) {
   else if (lzc.fin && mine) big('🏝️ Steueroase!', `Geschafft in ${lzClock(lzc.ft)} · Platz ${my ? my.rank : '?'}`);
   else if (t >= lzLimit(M) / 1000 && mine) big('Zeit!', '');
   else {
-    if (mine && t < 40) { const near = LZ_SIGNS.find(s => Math.hypot(s.x - lzc.x, s.z - lzc.z) < 3.2 && lzc.y < 2); if (near) story(near.t); }
     if (lzc.msg && performance.now() - lzc.msgAt < 2200) { c.textAlign = 'center'; c.font = `900 ${fs * 1.2}px ${fd}`; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffcf3f'; c.strokeText(lzc.msg, W / 2, H * .28); c.fillText(lzc.msg, W / 2, H * .28); }
     if (mine && !isTouch() && !document.pointerLockElement && t < 20) { c.textAlign = 'center'; c.font = `700 ${fs * .75}px ${fb}`; const ht = '🖱️ Ins Bild klicken: Maus steuert die Kamera (Esc = Maus frei)', hw = c.measureText(ht).width + 24; box(W / 2 - hw / 2, H - 44, hw, 30); c.fillStyle = '#fff'; c.fillText(ht, W / 2, H - 29); }
   }
@@ -13662,12 +13654,12 @@ function lzEnsure() {
   hud.addEventListener('pointermove', e => {
     const j = lzc.joy, l = lzc.look;
     if (j && j.id === e.pointerId) { e.preventDefault(); const r = hud.getBoundingClientRect(); lzc.jx = Math.max(-1, Math.min(1, (e.clientX - r.left - j.ox) / 55)); lzc.jy = Math.max(-1, Math.min(1, -(e.clientY - r.top - j.oy) / 55)); }
-    else if (l && l.id === e.pointerId) { e.preventDefault(); lzc.cy -= (e.clientX - l.x) * .009; lzc.cp = Math.max(-.25, Math.min(1.25, lzc.cp + (e.clientY - l.y) * .005)); lzc.lookAt = performance.now(); l.x = e.clientX; l.y = e.clientY; }
+    else if (l && l.id === e.pointerId) { e.preventDefault(); lzc.cy -= (e.clientX - l.x) * .009; lzc.cp = Math.max(-1.4, Math.min(1.25, lzc.cp + (e.clientY - l.y) * .006)); lzc.lookAt = performance.now(); l.x = e.clientX; l.y = e.clientY; }
   });
   const up = e => { if (lzc.joy && lzc.joy.id === e.pointerId) { lzc.joy = null; lzc.jx = 0; lzc.jy = 0; } if (lzc.look && lzc.look.id === e.pointerId) lzc.look = null; };
-  hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up); hud.addEventListener('lostpointercapture', up);
+  hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up);
 }
-document.addEventListener('mousemove', e => { if (document.pointerLockElement !== lzc.hud || S.tab !== 'lz') return; lzc.cy -= e.movementX * .0028; lzc.cp = Math.max(-.25, Math.min(1.25, lzc.cp + e.movementY * .0024)); });
+document.addEventListener('mousemove', e => { if (document.pointerLockElement !== lzc.hud || S.tab !== 'lz') return; lzc.cy -= e.movementX * .0028; lzc.cp = Math.max(-1.4, Math.min(1.25, lzc.cp + e.movementY * .0024)); });
 document.addEventListener('keydown', e => {
   if (S.tab !== 'lz' || !lzIn() || e.target.closest('input,textarea,select,[contenteditable]')) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'Space'].includes(e.code)) { lzc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
