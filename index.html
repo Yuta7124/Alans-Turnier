@@ -6839,7 +6839,6 @@ function quizFinished(q) {
     <div class="sec-head"><h2 class="h">Runde ${q.round || 1} geschafft!</h2><span class="muted">${q.board.filter(c => c.used).length} Felder gespielt</span></div>
     <div class="card result">
       <ol class="qres">${rows.map(x => `<li><span class="rank">${x.rank}.</span><span class="who">${avatar(x.p, 40)}<span class="nm">${nameHTML(x.p)}</span>${x.rank === 1 && (x.r.pts || 0) > 0 ? CROWN(22, 16) : ''}</span><span class="score">${x.r.right} von ${x.r.asked} richtig</span><span class="gain">+${x.r.pts || 0}</span></li>`).join('')}</ol>
-      ${q.transferred && total > 0 ? `<p class="ok-note">Die Punkte stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
       ${host ? `<div class="chips"><button class="btn" type="button" data-act="quiz-again">Nächste Runde mit neuen Fragen</button><button class="btn btn-ghost" type="button" data-act="quiz-new">Zur Vorbereitung</button></div>` : `<p class="m-text">Der Host startet gleich die nächste Runde.</p>`}
     </div>
     ${lobbyHsHTML()}
@@ -7815,7 +7814,7 @@ function golfEndHTML(G) {
   const rows = gRank(G), host = ctl(), end = G.end;
   const fmtDiff = d => d === 0 ? '±0' : d > 0 ? '+' + d : String(d);
   const list = rows.map(r => { const p = ghost(r.id);
-    return `<li class="g-r${r.rank}">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : `<span class="g-num">${r.rank}</span>`}${avatar(p, 40)}<b>${esc(p.name)}</b><span class="g-tot">${r.tot} <small>${r.tot === 1 ? 'Schlag' : 'Schläge'} · ${fmtDiff(r.tot - r.par)}</small></span>${r.rank <= 3 ? `<span class="g-pts">+${GOLF_PLACE_PTS[r.rank - 1]}</span>` : ''}</li>`; }).join('');
+    return `<li class="g-r${r.rank}">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : `<span class="g-num">${r.rank}</span>`}${avatar(p, 40)}<b>${esc(p.name)}</b><span class="g-tot">${r.tot} <small>${r.tot === 1 ? 'Schlag' : 'Schläge'} · ${fmtDiff(r.tot - r.par)}</small></span></li>`; }).join('');
   const holes = G.holes.slice(0, end);
   const table = holes.length ? `<div class="g-tablewrap"><table class="g-table"><thead><tr><th>Bahn</th>${holes.map((_, j) => `<th>${j + 1}</th>`).join('')}<th>Σ</th></tr>
     <tr class="g-parrow"><td>Par</td>${holes.map(i => `<td>${GOLF_HOLES[i].par}</td>`).join('')}<td>${holes.reduce((s, i) => s + GOLF_HOLES[i].par, 0)}</td></tr></thead>
@@ -7824,7 +7823,6 @@ function golfEndHTML(G) {
     <span class="eyebrow">⛳ Minigolf · ${end} ${end === 1 ? 'Bahn' : 'Bahnen'}</span><h2>Ergebnis</h2>
     <ol class="g-rank">${list}</ol>
     ${table}
-    ${G.transferred && end ? `<p class="okline">✓ Platz 1 bis 3 stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="golf-again">Nochmal spielen</button><button class="btn" type="button" data-act="golf-setup">Andere Bahnen</button></div>` : '<p class="muted">Der Host startet gleich die nächste Runde.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
@@ -7992,6 +7990,8 @@ function lobbyAutoAward() {
 function lobbyHsHTML(L = lobby(), max = 10, inModal = false) {
   if (!L) return '';
   const tc = !inModal && L.tour ? tourCardHTML(L) : '';
+  // Raum-Highscores werden bei den normalen Spielen nicht mehr angezeigt (nur noch die Turnier-Regeln im Turnier)
+  if (!inModal) return tc;
   const rows = Object.entries(L.hs || {}).filter(([id, v]) => v > 0 && playerById(id)).sort((a, b) => b[1] - a[1]).slice(0, max);
   let rank = 0;
   return tc + `<div class="card lhs">${inModal && !(S.admin && rows.length) ? '' : `<div class="lhs-head">${inModal ? '<span></span>' : `<h3>🏆 Highscore · ${esc(L.name)}</h3>`}${S.admin && rows.length ? '<button class="btn btn-sm btn-ghost" type="button" data-act="lhs-reset">Zurücksetzen</button>' : ''}</div>`}
@@ -8412,7 +8412,6 @@ function roomBarHTML() {
         ${host && L.id !== TOUR_ID ? `<button class="btn btn-sm ${L.priv ? 'btn-gold' : ''}" type="button" data-act="room-priv" aria-pressed="${L.priv}">${L.priv ? '🔒 Privat' : '🔓 Öffentlich'}</button>` : ''}
         ${host && L.priv ? `<button class="btn btn-sm" type="button" data-act="room-invite-open">💌 Einladen</button>` : ''}
         ${!host && (member || S.admin) && (hostStale(L) || S.admin) ? `<button class="btn btn-sm btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}
-        <button class="btn btn-sm" type="button" data-act="lhs-open">🏆 Highscore</button>
         <button class="btn btn-sm" type="button" data-act="rooms">Alle Räume</button>
         ${member ? `<button class="btn btn-sm btn-ghost" type="button" data-act="room-leave" data-room="${S.room}">Verlassen</button>` : `<button class="btn btn-sm btn-ghost" type="button" data-act="room-unview">Zurück</button>`}
       </span>
@@ -8842,7 +8841,7 @@ function kRulesHTML(open) {
       <li><b>Farbwahl:</b> Passt immer. Du bestimmst die neue Farbe.</li>
       <li><b>Farbwahl +4:</b> Du bestimmst die Farbe, der Nächste zieht 4 Karten und setzt aus.</li>
       <li><b>Letzte Karte:</b> Legst du deine vorletzte Karte, musst du „Letzte Karte!“ drücken: vorher oder innerhalb von 3 Sekunden danach. Vergisst du das, ziehst du automatisch 2 Karten.</li>
-      <li><b>Sieg:</b> Wer zuerst keine Karte mehr hat, gewinnt. Die anderen werden nach den Punkten auf der Hand sortiert (Zahl = Wert, Aktion = 20, Farbwahl = 50). Platz 1 bis 3 bekommen 3, 2 und 1 Punkt im Raum-Highscore.</li>
+      <li><b>Sieg:</b> Wer zuerst keine Karte mehr hat, gewinnt. Die anderen werden nach den Punkten auf der Hand sortiert (Zahl = Wert, Aktion = 20, Farbwahl = 50).</li>
     </ul></details>`;
 }
 function kOppsHTML(U, many) {
@@ -8922,13 +8921,12 @@ function kEndHTML(U) {
   const s = U.s, rows = kRank(s), host = ctl(), wp = s.win && ghost(s.win);
   const list = rows.map(r => { const p = ghost(r.id);
     return `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && s.win ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(p, 40)}</span><b>${esc(p.name)}</b>
-      <span class="k-rest">${r.win ? 'Keine Karte mehr' : `${r.n} ${r.n === 1 ? 'Karte' : 'Karten'} · ${r.pts} ${r.pts === 1 ? 'Punkt' : 'Punkte'}`}</span>${r.rank <= 3 && s.win ? `<span class="g-pts">+${K_PLACE_PTS[r.rank - 1]}</span>` : ''}
+      <span class="k-rest">${r.win ? 'Keine Karte mehr' : `${r.n} ${r.n === 1 ? 'Karte' : 'Karten'} · ${r.pts} ${r.pts === 1 ? 'Punkt' : 'Punkte'}`}</span>
       <span class="k-rest-cards" aria-hidden="true">${kSort(s.hands[r.id] || []).slice(0, 12).map(c => kCardHTML(c, 'mini')).join('')}</span></li>`; }).join('');
   return `<section class="section ksec"><div class="card k-end">
     <span class="eyebrow">🃏 Kartenwahn</span>
     ${wp ? `<div class="k-winner">${avatar(wp, 72)}<h2>${esc(wp.name)} gewinnt!</h2></div>` : `<h2>Spiel beendet</h2>`}
     <ol class="k-rank">${list}</ol>
-    ${U.transferred && s.win ? `<p class="okline">✓ Platz 1 bis 3 stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="k-again">Nochmal spielen</button><button class="btn" type="button" data-act="k-setup">Einstellungen</button></div>` : '<p class="muted">Der Host startet gleich die nächste Runde.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
@@ -8954,7 +8952,7 @@ const kActions = {
   'k-start': () => kStart(),
   'k-again': () => kStart(),
   'k-setup': () => { if (!ctl()) return; if (S.uno && S.uno.status === 'finished' && !S.uno.transferred) kTransfer(); S.uno = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); },
-  'k-end': () => confirmBox('Kartenwahn beenden?', 'Die Runde wird ohne Sieger abgebrochen. Es gibt keine Punkte für den Raum-Highscore.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:kEnd}]),
+  'k-end': () => confirmBox('Kartenwahn beenden?', 'Die Runde wird ohne Sieger abgebrochen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:kEnd}]),
   'k-play': b => {
     const U = S.uno, c = b.dataset.c; if (!U || !kMyTurn() || kl.pend) return;
     if (!kPlayable(U.s, U.cfg, myPid()).includes(c) || (U.s.drewN && c !== U.s.drew)) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); tone(180, .08, 'square', .03); return; }
@@ -9449,7 +9447,7 @@ function madRulesHTML(open) {
       <li><b>Rauswerfen:</b> Landest du auf einem Gegner, muss er zurück ins Haus. Auf eigene Figuren darfst du nicht ziehen.</li>
       <li><b>Ziel:</b> Ins Ziel nur mit passender Zahl. Im Ziel darfst du nicht über eigene Figuren springen.</li>
       <li><b>Fairer Würfel:</b> Jede Zahl von 1 bis 6 kommt gleich oft. In je 6 Würfen hat jeder Spieler jede Zahl genau einmal.</li>
-      <li><b>Punkte:</b> Platz 1 bis 3 bekommen 3, 2 und 1 Punkt im Raum-Highscore. Die anderen werden nach ihrem Weg sortiert.</li>
+      <li><b>Punkte:</b> Die anderen werden nach ihrem Weg sortiert.</li>
     </ul></details>`;
 }
 function madSetupHTML() {
@@ -9508,12 +9506,11 @@ function madPlayHTML(M) {
 }
 function madEndHTML(M) {
   const s = M.s, rows = madRank(s), host = ctl(), wp = s.win && ghost(s.win);
-  const list = rows.map(r => `<li class="${r.win ? 'win' : ''}" style="--mc:${MAD_HEX[s.col[r.id]]}"><b>${r.rank}.</b>${avatar(ghost(r.id), 34)}<span>${esc(ghost(r.id).name)}</span><small>${r.goal} im Ziel</small>${r.rank <= 3 && s.win ? `<em>+${K_PLACE_PTS[r.rank - 1]}</em>` : ''}</li>`).join('');
+  const list = rows.map(r => `<li class="${r.win ? 'win' : ''}" style="--mc:${MAD_HEX[s.col[r.id]]}"><b>${r.rank}.</b>${avatar(ghost(r.id), 34)}<span>${esc(ghost(r.id).name)}</span><small>${r.goal} im Ziel</small></li>`).join('');
   return `<section class="section msec"><div class="card k-end">
     <span class="eyebrow">🎲 Uncle Grandpa ärgere dich</span>
     ${wp ? `<div class="k-winner">${avatar(wp, 72)}<h2>${esc(wp.name)} gewinnt!</h2></div>` : `<h2>Spiel beendet</h2>`}
     <ol class="k-rank">${list}</ol>
-    ${M.transferred && s.win ? `<p class="okline">✓ Platz 1 bis 3 stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="mad-start">Nochmal spielen</button><button class="btn" type="button" data-act="mad-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
@@ -9664,7 +9661,7 @@ const madActions = {
   'mad-start': () => madStart(),
   'mad-roll': () => { if (madMyTurn() && !S.mad.s.rolled) madSend('roll'); },
   'mad-move': b => { if (madMyTurn() && S.mad.s.rolled) madSend('move', {i:Number(b.dataset.i)}); },
-  'mad-end': () => confirmBox('Spiel beenden?', 'Die Runde wird ohne Sieger abgebrochen. Es gibt keine Punkte für den Raum-Highscore.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.mad; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.early':true}); }}]),
+  'mad-end': () => confirmBox('Spiel beenden?', 'Die Runde wird ohne Sieger abgebrochen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.mad; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.early':true}); }}]),
   'mad-setup': () => { if (!ctl()) return; if (S.mad && S.mad.status === 'finished' && !S.mad.transferred) madTransfer(); S.mad = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
 };
 document.addEventListener('change', e => {
@@ -10007,7 +10004,7 @@ function bjSetupHTML() {
     <span class="lbl">Runden</span><div class="chips">${BJ_ROUNDS.map(v => chip('rounds', v, v)).join('')}</div>
     <span class="lbl">Zeit pro Zug</span><div class="chips">${K_TIMES.map(([v, l]) => chip('time', v, l)).join('')}</div>
     <button class="btn btn-gold btn-big" type="button" data-act="bj-start" ${n < 1 ? 'disabled' : ''}>Blackjack starten · ${n} Spieler</button>
-    <p class="muted">Du kannst auch allein gegen die Bank spielen. Punkte für den Raum-Highscore gibt es ab 2 Spielern.</p>
+    <p class="muted">Du kannst auch allein gegen die Bank spielen.</p>
   </div>${bjRulesHTML(true)}</section>`;
 }
 function bjRulesHTML(open) {
@@ -10020,7 +10017,7 @@ function bjRulesHTML(open) {
       <li><b>Teilen:</b> Zwei Karten mit gleichem Wert teilst du in zwei Hände, jede mit eigenem Einsatz. Geteilte Asse bekommen nur noch eine Karte.</li>
       <li><b>Bank:</b> Zieht bis 16 und bleibt ab 17.</li>
       <li><b>Gewinn:</b> Sieg zahlt 1:1, Blackjack (Ass und 10 mit den ersten 2 Karten) zahlt 3:2, Gleichstand gibt den Einsatz zurück.</li>
-      <li><b>Ende:</b> Nach den eingestellten Runden gewinnt, wer die meisten Chips hat. Platz 1 bis 3 bekommen 3, 2 und 1 Punkt im Raum-Highscore.</li>
+      <li><b>Ende:</b> Nach den eingestellten Runden gewinnt, wer die meisten Chips hat.</li>
     </ul></details>`;
 }
 function bjLogText(e) {
@@ -10097,12 +10094,11 @@ function bjPlayHTML(B) {
 }
 function bjEndHTML(B) {
   const s = B.s, rows = bjRank2(s), host = ctl(), wp = s.win && ghost(s.win);
-  const list = rows.map(r => `<li class="${r.rank === 1 ? 'win' : ''}"><b>${r.rank}.</b>${avatar(ghost(r.id), 34)}<span>${esc(ghost(r.id).name)}</span><small>🪙 ${r.chips}</small>${r.rank <= 3 && rows.length >= 2 && s.win ? `<em>+${K_PLACE_PTS[r.rank - 1]}</em>` : ''}</li>`).join('');
+  const list = rows.map(r => `<li class="${r.rank === 1 ? 'win' : ''}"><b>${r.rank}.</b>${avatar(ghost(r.id), 34)}<span>${esc(ghost(r.id).name)}</span><small>🪙 ${r.chips}</small></li>`).join('');
   return `<section class="section bsec"><div class="card k-end">
     <span class="eyebrow">🂡 Blackjack</span>
     ${wp ? `<div class="k-winner">${avatar(wp, 72)}<h2>${esc(wp.name)} gewinnt!</h2></div>` : `<h2>Spiel beendet</h2>`}
     <ol class="k-rank">${list}</ol>
-    ${B.transferred && s.win && rows.length >= 2 ? `<p class="okline">✓ Platz 1 bis 3 stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="bj-start">Nochmal spielen</button><button class="btn" type="button" data-act="bj-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
@@ -10480,7 +10476,7 @@ function dtSetupHTML() {
     <li><b>Handy:</b> Auf dem Feld wischen zum Schieben, tippen zum Drehen, schnell nach unten wischen zum Fallenlassen. Oder die Knöpfe darunter.</li>
     <li><b>Tempo:</b> Alle 20 Sekunden und alle 10 Reihen fallen die Blöcke schneller.</li>
     <li><b>Battle:</b> Räumst du 2 oder mehr Reihen auf einmal, bekommen alle anderen graue Müllzeilen von unten.</li>
-    <li><b>Ende:</b> Wenn die Zeit um ist oder alle raus sind. Platz 1 bis 3 nach Punkten bekommen 3, 2 und 1 Punkt im Raum-Highscore.</li></ul></details>`;
+    <li><b>Ende:</b> Wenn die Zeit um ist oder alle raus sind.</li></ul></details>`;
   if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🧱 Dicktris</span><h2>Gleich geht's los</h2>
     <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Spiel gerade ein.` : 'Gerade ist niemand Host.'}</p>
     ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>${rules(false)}</section>`;
@@ -10494,7 +10490,7 @@ function dtSetupHTML() {
     <span class="lbl">Dauer</span><div class="chips">${DT_TIMES.map(([v, l]) => chip('time', v, l)).join('')}</div>
     <span class="lbl">Start-Level (Tempo)</span><div class="chips">${[1, 3, 5, 8].map(v => chip('lvl', v, v)).join('')}</div>
     <button class="btn btn-gold btn-big" type="button" data-act="dt-start" ${n ? '' : 'disabled'}>Dicktris starten · ${n} Spieler</button>
-    <p class="muted">Bots spielen hier nicht mit. Du kannst auch allein spielen, Punkte für den Raum-Highscore gibt es ab 2 Spielern.</p>
+    <p class="muted">Bots spielen hier nicht mit. Du kannst auch allein spielen,</p>
   </div>${rules(true)}</section>`;
 }
 function dtPlayHTML(M) {
@@ -10529,8 +10525,7 @@ function dtEndHTML(M) {
   return `<section class="section tsec"><div class="card k-end">
     <span class="eyebrow">🧱 Dicktris</span>
     ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Spiel beendet</h2>'}
-    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && r.sc > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.sc.toLocaleString('de-DE')} Punkte · ${r.ln} Reihen</span>${r.rank <= 3 && rows.length >= 2 && r.sc > 0 ? `<span class="g-pts">+${K_PLACE_PTS[r.rank - 1]}</span>` : ''}</li>`).join('')}</ol>
-    ${M.transferred && rows.length >= 2 ? `<p class="okline">✓ Platz 1 bis 3 stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && r.sc > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.sc.toLocaleString('de-DE')} Punkte · ${r.ln} Reihen</span></li>`).join('')}</ol>
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="dt-start">Nochmal spielen</button><button class="btn" type="button" data-act="dt-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
@@ -11107,7 +11102,7 @@ const ssRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>PC:</b> Mit der Maus zielen, rechte Maustaste (oder Shift/Leertaste) halten zum Ranzoomen, Linksklick schießt. Ohne Zielfernrohr streut der Schuss stark. Nach jedem Schuss wird kurz nachgeladen.</li>
   <li><b>Handy:</b> Finger irgendwo aufs Bild legen und ziehen zum Zielen, dabei wird automatisch rangezoomt. Loslassen schießt.</li>
   <li><b>Bots:</b> Schießen mit, je nach Stufe mehr oder weniger genau.</li>
-  <li><b>Ende:</b> Wer nach Ablauf der Zeit die meisten Punkte hat, gewinnt. Platz 1 bis 3 bekommen 3, 2 und 1 Punkt im Raum-Highscore.</li></ul></details>`;
+  <li><b>Ende:</b> Wer nach Ablauf der Zeit die meisten Punkte hat, gewinnt.</li></ul></details>`;
 function ssSetupHTML() {
   const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
   if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🎯 Schießstand</span><h2>Gleich geht's los</h2>
@@ -11123,7 +11118,7 @@ function ssSetupHTML() {
     <p class="muted ss-lvltxt">${SS_LVL_TXT[c.lvl]}</p>
     <span class="lbl">Zielscheiben</span><div class="chips">${chip('mv', 1, '↔️ Bewegen sich')}${chip('mv', 0, '🧍 Stehen still')}</div>
     <button class="btn btn-gold btn-big" type="button" data-act="ss-start" ${n ? '' : 'disabled'}>Schießstand starten · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
-    <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie schießen dann mit. Du kannst auch allein spielen, Punkte für den Raum-Highscore gibt es ab 2 Spielern.</p>
+    <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie schießen dann mit. Du kannst auch allein spielen,</p>
   </div>${ssRulesHTML(true)}</section>`;
 }
 function ssSideHTML(M) {
@@ -11151,8 +11146,7 @@ function ssEndHTML(M) {
   return `<section class="section tsec"><div class="card k-end">
     <span class="eyebrow">🎯 Schießstand</span>
     ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Spiel beendet</h2>'}
-    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && r.sc > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.sc} Punkte${r.b ? ` · ${r.b}× Gold` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${ssTourPts(M, r, rows)} Turnierpunkte` : ''}</span>${r.rank <= 3 && rows.length >= 2 && r.sc > 0 ? `<span class="g-pts">+${K_PLACE_PTS[r.rank - 1]}</span>` : ''}</li>`).join('')}</ol>
-    ${M.transferred && rows.length >= 2 ? `<p class="okline">✓ Platz 1 bis 3 stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && r.sc > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.sc} Punkte${r.b ? ` · ${r.b}× Gold` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${ssTourPts(M, r, rows)} Turnierpunkte` : ''}</span></li>`).join('')}</ol>
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="ss-start">Nochmal spielen</button><button class="btn" type="button" data-act="ss-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
@@ -11860,7 +11854,7 @@ const flRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Handy:</b> Finger aufs Bild legen und ziehen, wie ein Joystick. Der Turbo-Knopf ist unten rechts. Quer halten gibt ein größeres Bild.</li>
   <li><b>Turbo:</b> macht schneller, ist aber nach ein paar Sekunden leer und lädt sich nicht von selbst auf. Fliegst du durch ein blaues ⚡ Power-up, füllt sich der Turbo wieder.</li>
   <li><b>Bots:</b> Fliegen mit, je nach Stufe langsamer oder schneller.</li>
-  <li><b>Ende:</b> Platz 1 bis 3 bekommen 3, 2 und 1 Punkt im Raum-Highscore. Im Turnier gibt es Punkte nach Platz.</li></ul></details>`;
+  <li><b>Ende:</b> Im Turnier gibt es Punkte nach Platz.</li></ul></details>`;
 function flSetupHTML() {
   const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
   if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · ✈️ Canyon-Flug</span><h2>Gleich geht's los</h2>
@@ -11902,8 +11896,7 @@ function flEndHTML(M) {
   return `<section class="section tsec"><div class="card k-end">
     <span class="eyebrow">✈️ Canyon-Flug</span>
     ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Rennen beendet</h2>'}
-    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && (r.fin || r.cp) ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">◎ ${r.cp} von ${N} Ringen${r.fin ? ` · 🏁 ${flTime(r.ft)}` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${FL_TOUR[r.rank - 1] || 0} Turnierpunkte` : ''}</span>${r.rank <= 3 && rows.length >= 2 && (r.fin || r.cp) ? `<span class="g-pts">+${K_PLACE_PTS[r.rank - 1]}</span>` : ''}</li>`).join('')}</ol>
-    ${M.transferred && rows.length >= 2 ? `<p class="okline">✓ Platz 1 bis 3 stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && (r.fin || r.cp) ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">◎ ${r.cp} von ${N} Ringen${r.fin ? ` · 🏁 ${flTime(r.ft)}` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${FL_TOUR[r.rank - 1] || 0} Turnierpunkte` : ''}</span></li>`).join('')}</ol>
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="fl-start">Nochmal fliegen</button><button class="btn" type="button" data-act="fl-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann ein neues Rennen starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
@@ -12274,7 +12267,7 @@ const ttActions = {
   'tt-to': b => { D.ttTo = Number(b.dataset.v); render(); },
   'tt-start': () => ttStart(),
   'tt-again': () => { const M = S.tt; ttStart(M ? M.p : null); },
-  'tt-end': () => confirmBox('Tischtennis beenden?', 'Das Match wird abgebrochen. Es gibt keine Punkte für den Raum-Highscore.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl()) return; S.tt = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }}]),
+  'tt-end': () => confirmBox('Tischtennis beenden?', 'Das Match wird abgebrochen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl()) return; S.tt = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }}]),
   'tt-setup': () => { if (!ctl()) return; if (S.tt && S.tt.status === 'finished' && !S.tt.transferred) ttTransfer(); S.tt = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
 };
 
@@ -12285,8 +12278,7 @@ function ttRulesHTML(open) {
     <li><b>Schlagen:</b> Du schlägst selbst! Stell den Schläger unter den Ball und tippe (Handy) bzw. klicke oder drück die Leertaste (PC), kurz bevor der Ball bei dir ankommt. Perfekt getroffen wird oft ein Schmetterball.</li>
     <li><b>Bewegen:</b> Handy: Finger nach links und rechts ziehen. PC: Maus oder ← →. Tippen/Klicken ohne Ball schlägt auf.</li>
     <li><b>Tipp:</b> Triffst du den Ball mit dem Rand vom Schläger, fliegt er schräg und oft als schneller Schmetterball. Mit jedem Schlag wird der Ball schneller.</li>
-    <li><b>Aufschlag:</b> wechselt alle 2 Punkte, ab Gleichstand jeden Punkt.</li>
-    <li><b>Highscore:</b> Der Sieger bekommt 3 Punkte im Raum-Highscore, der Verlierer 1.</li></ul></details>`;
+    <li><b>Aufschlag:</b> wechselt alle 2 Punkte, ab Gleichstand jeden Punkt.</li></ul></details>`;
 }
 function ttSetupHTML() {
   const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
@@ -12325,7 +12317,6 @@ function ttEndHTML(M) {
     <div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>
     <p class="tt-final"><b>${M.sc[M.win]}</b> : <b>${M.sc[1 - M.win]}</b> gegen ${esc(l.name)}</p>
     ${M.best ? `<p class="muted">Längster Ballwechsel: ${M.best} Schläge</p>` : ''}
-    ${M.transferred ? `<p class="okline">✓ Steht im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}: ${esc(w.name)} +3, ${esc(l.name)} +1.</p>` : ''}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="tt-again">Revanche</button><button class="btn" type="button" data-act="tt-setup">Andere Spieler</button></div>` : '<p class="muted">Der Host kann ein neues Match starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
@@ -12712,7 +12703,7 @@ const ahActions = {
   'ah-to': b => { D.ahTo = Number(b.dataset.v); render(); },
   'ah-start': () => ahStart(),
   'duo-sel': b => { const id = b.dataset.pid; let s2 = (D.duoSel || []).slice(); s2 = s2.includes(id) ? s2.filter(x => x !== id) : [...s2, id].slice(-2); D.duoSel = s2; render(); },
-  'ah-end': () => confirmBox('Air-Hockey beenden?', 'Das Match wird abgebrochen. Es gibt keine Punkte für den Raum-Highscore.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl()) return; S.ah = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }}]),
+  'ah-end': () => confirmBox('Air-Hockey beenden?', 'Das Match wird abgebrochen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl()) return; S.ah = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }}]),
   'ah-setup': () => { if (!ctl()) return; if (S.ah && S.ah.status === 'finished' && !S.ah.transferred) ahTransfer(); S.ah = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
 };
 
@@ -12723,8 +12714,7 @@ function ahRulesHTML(open) {
     <li><b>Handy:</b> Finger auf deiner Hälfte bewegen, der Schläger folgt (er sitzt etwas über dem Finger, damit du ihn siehst).</li>
     <li><b>PC:</b> Maus über deine Hälfte bewegen oder Pfeiltasten / WASD.</li>
     <li><b>Tipp:</b> Je schneller du in den Puck fährst, desto härter der Schuss. Über die Bande spielen lohnt sich.</li>
-    <li><b>Nach einem Tor</b> liegt der Puck bei dem, der das Tor bekommen hat.</li>
-    <li><b>Highscore:</b> Sieger +3, Verlierer +1 im Raum-Highscore.</li></ul></details>`;
+    <li><b>Nach einem Tor</b> liegt der Puck bei dem, der das Tor bekommen hat.</li></ul></details>`;
 }
 function duoSetupHTML(kind) {
   const L = lobby(), hostP = L && L.host && playerById(L.host.pid), mem = roomMembers(L), nm = kind === 'ah' ? '🏒 Air-Hockey' : kind === 'ch' ? '♟️ Schach' : '🏓 Tischtennis';
@@ -12767,7 +12757,6 @@ function ahEndHTML(M) {
     <span class="eyebrow">🏒 Air-Hockey</span>
     <div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>
     <p class="tt-final"><b>${M.sc[M.win]}</b> : <b>${M.sc[1 - M.win]}</b> gegen ${esc(l.name)}</p>
-    ${M.transferred ? `<p class="okline">✓ Steht im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}: ${esc(w.name)} +3, ${esc(l.name)} +1.</p>` : ''}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="ah-start">Revanche</button><button class="btn" type="button" data-act="ah-setup">Zurück</button></div>` : '<p class="muted">Der Host kann ein neues Match starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
@@ -13073,7 +13062,7 @@ const chActions = {
   'ch-start': () => chStart(),
   'ch-again': () => { const M = S.ch; chStart(M ? [M.p[1], M.p[0]] : null); },
   'ch-setup': () => { if (!ctl()) return; if (S.ch && S.ch.status === 'finished' && !S.ch.transferred) chTransfer(); S.ch = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); },
-  'ch-end': () => confirmBox('Schach beenden?', 'Die Partie wird abgebrochen. Es gibt keine Punkte für den Raum-Highscore.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl()) return; S.ch = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }}]),
+  'ch-end': () => confirmBox('Schach beenden?', 'Die Partie wird abgebrochen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl()) return; S.ch = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }}]),
   'ch-sq': b => {
     const M = S.ch, me = chMeIdx(M); if (!M || M.status !== 'running' || me < 0 || roomPaused()) return;
     const i = Number(b.dataset.i), pos = chPos(M), mine = M.t === (me ? 'b' : 'w');
@@ -13099,8 +13088,7 @@ function chRulesHTML(open) {
     <li><b>Ziehen:</b> Tipp auf eine deiner Figuren, die möglichen Felder leuchten. Dann tippst du auf das Zielfeld.</li>
     <li><b>Alle Regeln:</b> Rochade, en passant, Umwandlung (du wählst die Figur), Schach und Matt.</li>
     <li><b>Remis:</b> Patt, dreimal dieselbe Stellung, 50 Züge ohne Schlag oder Bauernzug, zu wenig Material oder wenn beide zustimmen.</li>
-    <li><b>Uhr:</b> Mit Bedenkzeit verliert, wessen Zeit zuerst abläuft.</li>
-    <li><b>Highscore:</b> Sieg +3, Niederlage +1, Remis je +2 im Raum-Highscore.</li></ul></details>`;
+    <li><b>Uhr:</b> Mit Bedenkzeit verliert, wessen Zeit zuerst abläuft.</li></ul></details>`;
 }
 const chFmt = ms => { if (!isFinite(ms)) return ''; const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function chPlayerBar(M, i) {
@@ -13171,7 +13159,6 @@ function chEndHTML(M) {
     <span class="eyebrow">♟️ Schach · ${esc(CH_WHY[M.why] || '')}</span>
     ${draw ? `<div class="k-winner"><div class="ch-drawav">${avatar(ghost(M.p[0]), 64)}${avatar(ghost(M.p[1]), 64)}</div><h2>Remis!</h2></div>` : `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div><p class="muted">gegen ${esc(l.name)} · ${M.h.length ? Math.ceil(M.h.length / 2) + ' Züge' : ''}</p>`}
     <div class="ch-endboard">${chBoardHTML(M)}</div>
-    ${M.transferred ? `<p class="okline">✓ Steht im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}: ${draw ? 'beide +2' : `${esc(w.name)} +3, ${esc(l.name)} +1`}.</p>` : ''}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="ch-again">Revanche (Farben getauscht)</button><button class="btn" type="button" data-act="ch-setup">Andere Spieler</button></div>` : '<p class="muted">Der Host kann eine neue Partie starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
@@ -13432,7 +13419,7 @@ const apActions = {
   'ap-start': () => apStart(),
   'ap-again': () => apStart(),
   'ap-watch': b => { apl.watch = b.dataset.id; render(); },
-  'ap-end': () => confirmBox('Spiel beenden?', 'Die Runde wird abgebrochen. Es gibt keine Punkte für den Raum-Highscore.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl()) return; S.ap = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }}]),
+  'ap-end': () => confirmBox('Spiel beenden?', 'Die Runde wird abgebrochen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl()) return; S.ap = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }}]),
   'ap-setup': () => { if (!ctl()) return; if (S.ap && S.ap.status === 'finished' && !S.ap.transferred) apTransfer(); S.ap = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); },
   'ap-pick': b => { const M = S.ap, me = apMe(M); if (!me || M.pr[me].st !== 'play' || apl.lock >= 0 || roomPaused()) return; const i = Number(b.dataset.i), now = performance.now();
     // Doppelklick / doppelt tippen auf dieselbe Antwort = endgültige Antwort
@@ -13494,8 +13481,7 @@ function apRulesHTML(open) {
     <li><b>Schwierigkeit:</b> Alle 5 Fragen wird es schwerer: sehr leicht, leicht, mittel, schwer, sehr schwer und zum Schluss Profi.</li>
     <li><b>Sicherheitsstufen:</b> Bei 1.000 € und 32.000 €. Bei einer falschen Antwort fällst du auf die letzte Sicherheitsstufe zurück.</li>
     <li><b>Aussteigen:</b> Nur auf den Sicherheitsstufen 1.000 € und 32.000 €. Wer die Million gewinnt, ist automatisch fertig.</li>
-    <li><b>Joker (je einmal):</b> 50:50 streicht zwei falsche Antworten, Publikum zeigt eine Umfrage, Telefon fragt jemanden um Rat.</li>
-    <li><b>Highscore:</b> Wer am meisten gewinnt +3, Zweiter +2, alle anderen mit Gewinn +1.</li></ul></details>`;
+    <li><b>Joker (je einmal):</b> 50:50 streicht zwei falsche Antworten, Publikum zeigt eine Umfrage, Telefon fragt jemanden um Rat.</li></ul></details>`;
 }
 function apSetupHTML() {
   const L = lobby(), hostP = L && L.host && playerById(L.host.pid), mem = roomMembers(L);
@@ -13602,7 +13588,6 @@ function apEndHTML(M) {
     <span class="eyebrow">💰 ${AP_NAME}</span>
     <div class="k-winner">${avatar(ghost(w.id), 72)}<h2>${w.v ? `${esc(ghost(w.id).name)} gewinnt ${M.tour ? `mit ${w.v} ${w.v === 1 ? 'Punkt' : 'Punkten'}` : apEur(w.v)}!` : 'Niemand hat etwas gewonnen'}</h2></div>
     <ol class="ap-res">${rows.map((x, i) => `<li>${avatar(ghost(x.id), 30)}<b>${esc(ghost(x.id).name)}</b><span class="muted">${stat(x.r)}</span><span class="ap-rv">${val(x.v)}</span></li>`).join('')}</ol>
-    ${M.transferred ? `<p class="okline">✓ Steht im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="ap-again">Neue Runde</button><button class="btn" type="button" data-act="ap-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
@@ -13861,7 +13846,6 @@ function cnPlayHTML(M) {
   const side = t => `<div class="cn-side" style="--tc:${CN_TEAM[t].c}"><h3>${CN_TEAM[t].e} ${CN_TEAM[t].n} <span class="cn-left">${cnLeft(M, t)}</span></h3>
     <ul>${M.teams[t].map(id => `<li class="${id === me ? 'me' : ''}">${avatar(ghost(id), 24)}<b>${esc(ghost(id).name)}</b>${M.spy[t].includes(id) ? ' 🕵️' : ''}</li>`).join('')}</ul></div>`;
   const win = M.status === 'finished' ? `<div class="cn-win" style="--tc:${CN_TEAM[M.win].c}"><h2>${CN_TEAM[M.win].e} Team ${CN_TEAM[M.win].n} gewinnt!</h2><p>${M.why === 'killer' ? `Team ${CN_TEAM[1 - M.win].n} hat den 💀 Attentäter erwischt.` : 'Alle Wörter gefunden.'}</p>
-    ${M.transferred ? `<p class="okline">✓ Steht im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${ctl() ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="cn-again">Neue Runde (Spione wechseln)</button><button class="btn" type="button" data-act="cn-setup">Teams ändern</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}</div>` : '';
   return `<section class="section tsec cn-wrap">
     <div class="cn-top" style="--tc:${T.c}">${M.status === 'running' ? `<span class="cn-turn">${T.e} Team ${T.n} ist dran</span>` : ''}${myT >= 0 ? `<span class="muted">Du: ${CN_TEAM[myT].e} ${CN_TEAM[myT].n}${cnIsSpy(M, me) ? ' · 🕵️ Spion' : ''}</span>` : '<span class="muted">Du schaust zu.</span>'}
@@ -14603,7 +14587,6 @@ function svPlayHTML(M) {
   }
   const win = fin ? `<div class="card sv-win"><h2>🏆 ${M.win === me ? 'Du gewinnst!' : `${esc(ghost(M.win).name)} gewinnt!`}</h2>
     <ol class="sv-rank">${svRank(M).map(p => `<li class="${p === me ? 'me' : ''}">${avatar(ghost(p), 24)}<b>${esc(ghost(p).name)}</b><span>💥 ${svSunkBy(M, p)} versenkt</span></li>`).join('')}</ol>
-    ${M.transferred ? `<p class="okline">✓ Steht im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${ctl() ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="sv-again">Nochmal spielen</button><button class="btn" type="button" data-act="sv-setup">Spieler ändern</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}</div>` : '';
   const info = war ? svWarInfoHTML(M, me) : svLastHTML(M, me);
   return `<section class="section tsec sv-wrap">${top}${win}${info}<div class="sv-play">${svSideHTML(M, me, tgt, view)}${main}${svFleetHTML(M, me, tgt)}</div>${fin ? lobbyHsHTML() : svRulesHTML(false)}</section>`;
@@ -14925,7 +14908,6 @@ function slfEndHTML(M) {
   return `<section class="section tsec"><div class="card k-end"><span class="eyebrow">🏙️ Stadt, Land, Fluss</span>
     <div class="k-winner">${avatar(ghost(w), 72)}<h2>${esc(ghost(w).name)} gewinnt mit ${t[w]} Punkten!</h2></div>
     <ol class="ap-res">${rows.map(id => `<li>${avatar(ghost(id), 30)}<b>${esc(ghost(id).name)}</b><span class="muted">${M.rounds} Runden</span><span class="ap-rv">${t[id]} Punkte</span></li>`).join('')}</ol>
-    ${M.transferred ? `<p class="okline">✓ Steht im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${ctl() ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="slf-again">Neues Spiel</button><button class="btn" type="button" data-act="slf-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann ein neues Spiel starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
@@ -15381,7 +15363,7 @@ const bwActions = {
     const M = {g:'bw', id:uid(), status:'running', cfg:{fr}, players, transferred:false, s:{seq:0, turn:0, fr:0, roll:0, pins:BW_ALL, rolls, th:null, turnAt:Date.now()}};
     S.lobbies[S.room] = {...L, uno:M}; S.bw = bwNorm(M); roomWrite({uno:{...M, s:bwDbS(M.s)}}); render();
   },
-  'bw-end': () => confirmBox('Bowling beenden?', 'Das Spiel wird abgebrochen. Es gibt keine Punkte für den Raum-Highscore.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl()) return; S.bw = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }}]),
+  'bw-end': () => confirmBox('Bowling beenden?', 'Das Spiel wird abgebrochen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl()) return; S.bw = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }}]),
   'bw-setup': () => { if (!ctl()) return; if (S.bw && S.bw.status === 'finished' && !S.bw.transferred) bwTransfer(); S.bw = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
 };
 function bwRank(M) {
@@ -15403,8 +15385,7 @@ function bwRulesHTML(open) {
     <li><b>Kugel verschieben:</b> Neben die Kugel auf die Bahn tippen oder ziehen.</li>
     <li><b>Effet:</b> Unter der Bahn einstellen (↶ links, ↷ rechts). Die Kugel hakt dann hinten auf der Bahn ein.</li>
     <li><b>Tipp:</b> Die meisten Strikes gibt es, wenn die Kugel knapp neben dem vordersten Pin in die „Tasche“ trifft.</li>
-    <li><b>Punkte:</b> Pro Frame 2 Würfe. Strike (alle 10 im ersten Wurf) = 10 + die nächsten 2 Würfe, Spare (alle 10 mit 2 Würfen) = 10 + der nächste Wurf. Im letzten Frame gibt es nach Strike oder Spare einen Extrawurf.</li>
-    <li><b>Highscore:</b> Platz 1 bekommt 3 Punkte im Raum-Highscore, Platz 2 bekommt 2, Platz 3 bekommt 1.</li></ul></details>`;
+    <li><b>Punkte:</b> Pro Frame 2 Würfe. Strike (alle 10 im ersten Wurf) = 10 + die nächsten 2 Würfe, Spare (alle 10 mit 2 Würfen) = 10 + der nächste Wurf. Im letzten Frame gibt es nach Strike oder Spare einen Extrawurf.</li></ul></details>`;
 }
 function bwBoardHTML(M) {
   const A = bwAnimating(M) ? bl.anim : null, n = M.cfg.fr;
@@ -15456,7 +15437,6 @@ function bwEndHTML(M) {
     <span class="eyebrow">🎳 Bowling</span>
     <div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>
     <p class="tt-final"><b>${rows[0].sc}</b> Punkte</p>
-    ${M.transferred ? `<p class="okline">✓ Steht im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="bw-start">Nochmal</button><button class="btn" type="button" data-act="bw-setup">Zurück</button></div>` : '<p class="muted">Der Host kann ein neues Spiel starten.</p>'}
   </div>${bwBoardHTML(M)}${lobbyHsHTML()}</section>`;
 }
@@ -15529,7 +15509,7 @@ function botRemove(id) {
 function botAddModalHTML() {
   const L = lobby(), free = L ? roomMax(L) - roomMembers(L).length : 0;
   return `<div class="m-head"><h2 id="m-title">🤖 Bot dazuholen</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div>
-    <p class="m-text">Ein Bot spielt wie ein echter Mitspieler mit: bei Kartenwahn, Uncle Grandpa ärgere dich, Blackjack, Golf, Quiz und beim Raten im Malspiel (malen tun Bots nicht). Er belegt einen Platz im Raum und bekommt keine Punkte im Raum-Highscore. Noch ${free} ${free === 1 ? 'Platz' : 'Plätze'} frei.</p>
+    <p class="m-text">Ein Bot spielt wie ein echter Mitspieler mit: bei Kartenwahn, Uncle Grandpa ärgere dich, Blackjack, Golf, Quiz und beim Raten im Malspiel (malen tun Bots nicht). Er belegt einen Platz im Raum. Noch ${free} ${free === 1 ? 'Platz' : 'Plätze'} frei.</p>
     <div class="bot-lvls">${BOT_LVLS.map(([k, n, d]) => `<button class="pick-big" type="button" data-act="bot-add" data-v="${k}" ${free > 0 ? '' : 'disabled'}><span aria-hidden="true">${k === 'e' ? '🙂' : k === 'm' ? '😎' : '🧠'}</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
 }
 
@@ -16693,7 +16673,7 @@ const TK_AREAS = [
 const TK_SUB = {
   menu:['Ankündigungen', 'Countdown', 'Online-Anzeige', 'Event-Look'],
   turnier:['Rangliste', 'Glücksrad', 'Highscore', 'Turnier-Start'],
-  raeume:['Raum beitreten', 'Raum verlassen', 'Spiel starten', 'Lobby-Highscore', 'Zuschauen', 'Menü im Spiel'],
+  raeume:['Raum beitreten', 'Raum verlassen', 'Spiel starten', 'Zuschauen', 'Menü im Spiel'],
   quiz:['Fragen', 'Antworten', 'Punkte', 'Spielfeld', 'Schätzfragen', 'Timer'],
   malen:['Stift', 'Formen', 'Radierer', 'Rückgängig / Wiederholen', 'Wort raten', 'Bild speichern'],
   golf:['Ball schießen', 'Kamera', 'Hindernisse', 'Wasser / Loch im Boden', 'Drehscheibe', 'Zuschauen', 'Countdown', 'Punkte'],
@@ -18180,8 +18160,7 @@ function drawFinished(st) {
     <div class="dfin">
       <div class="card dres">
         ${top && top.pts > 0 ? `<div class="dwin">${CROWN(44, 32)}${avatar(top.p, 96, 'avbig')}<span class="eyebrow">Bester Künstler</span><b class="slot-name">${nameHTML(top.p)}</b><span class="turn-pts"><b>${top.pts}</b> Punkte</span></div>` : ''}
-        <ol class="dplist">${rows.map(r => `<li class="dprow"><span class="st-rank">${r.rank}</span>${avatar(r.p, 34)}<span class="st-name"><b>${nameHTML(r.p)}</b><small>${r.rank <= 3 && r.pts > 0 ? `${D_PLACE_PTS[r.rank - 1]} ${ptsWord(D_PLACE_PTS[r.rank - 1])} für den Raum-Highscore` : ''}</small></span><span class="st-pts">${r.pts}</span></li>`).join('')}</ol>
-        <p class="kbd">${st.transferred ? '✓ ' : ''}Raum-Highscore: 1. Platz ${D_PLACE_PTS[0]} Punkte, 2. Platz ${D_PLACE_PTS[1]}, 3. Platz ${D_PLACE_PTS[2]}.</p>
+        <ol class="dplist">${rows.map(r => `<li class="dprow"><span class="st-rank">${r.rank}</span>${avatar(r.p, 34)}<span class="st-name"><b>${nameHTML(r.p)}</b></span><span class="st-pts">${r.pts}</span></li>`).join('')}</ol>
         ${host ? `<div class="chips"><button class="btn" type="button" data-act="draw-again">Nochmal spielen</button><button class="btn btn-ghost" type="button" data-act="draw-new">Einstellungen ändern</button></div>` : `<p class="m-text">Der Host startet gleich die nächste Runde.</p>`}
       </div>
       ${drawGalleryHTML(st) || `<div class="card"><h3>Galerie</h3><p class="m-text">Hier erscheinen die Bilder der Runde.</p></div>`}
