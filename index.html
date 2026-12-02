@@ -1786,7 +1786,7 @@ body.ah-locked .ah-lockhint{display:none}
 .cer-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,240,180,.95),rgba(255,207,63,.3) 40%,transparent 70%);opacity:0;pointer-events:none;z-index:1}
 .cer-flash.go{animation:cerFlash 1.2s ease-out forwards}
 @keyframes cerFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
-.lv-st{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;font-weight:800;font-size:13px;color:var(--lc);box-shadow:inset 0 0 0 2px var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent)}.lv-pts{font-weight:800;color:#ffcf3f;margin-top:6px}.lv-how{margin-top:6px;font-size:13px}.lv-how ul{margin:6px 0 0;padding-left:18px}.lv-box .muted{font-size:12px;margin:6px 0 0}
+.shop-low{color:#ff8a8a}.lv-st{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;font-weight:800;font-size:13px;color:var(--lc);box-shadow:inset 0 0 0 2px var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent)}.lv-pts{font-weight:800;color:#ffcf3f;margin-top:6px}.lv-how{margin-top:6px;font-size:13px}.lv-how ul{margin:6px 0 0;padding-left:18px}.lv-box .muted{font-size:12px;margin:6px 0 0}
 .cer-yt{position:absolute;left:0;bottom:0;width:200px;height:113px;opacity:.01;pointer-events:none;border:0}
 .cer-mus{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .cer-prev{position:absolute;top:10px;left:10px;font-size:12px;background:rgba(255,255,255,.12);padding:4px 8px;border-radius:8px;z-index:3}
@@ -5818,6 +5818,7 @@ function shopNorm(x) {
 }
 const shopItem = id => { for (const r of S.shop.rows) { const i = r.items.find(x => x.id === id); if (i) return {r, i}; } return null; };
 const shopPrice = i => `${i.p.toLocaleString('de-DE')} ${esc(i.c)}`;
+const shopPts = i => /^(punkte?|⭐)$/i.test(i.c.trim()); // in Punkten bezahlt: wird vom Level-Konto abgezogen
 let shopT = 0;
 function shopSave(now) { clearTimeout(shopT); const go = () => write('meta/shop', S.shop).catch(() => toast('Speichern hat nicht geklappt.')); if (now) go(); else shopT = setTimeout(go, 800); }
 /* Bild fürs Angebot: erst zuschneiden (quadratisch, wie das Kästchen), dann speichern. Das Original liegt in shopsrc/{id}, damit man später neu zuschneiden kann. */
@@ -5865,26 +5866,30 @@ function viewShop() {
 }
 function shopModalHTML() {
   const f = shopItem(S.modal.id); if (!f) return `<div class="m-head"><h2 id="m-title">Shop</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div><p class="muted">Dieses Angebot gibt es nicht mehr.</p>`;
-  const i = f.i, img = S.shopImg[i.id], ask = S.modal.ask;
+  const i = f.i, img = S.shopImg[i.id], ask = S.modal.ask, me = playerById(myPid()), have = me ? lvOf(me.id).pts : 0, low = shopPts(i) && have < i.p;
   return `<div class="m-head"><h2 id="m-title">${esc(i.n)}</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div>
     <div class="shop-big" ${img ? `style="background-image:url('${img}')"` : ''}>${img ? '' : '🎁'}</div>
     <p class="shop-mprice">${shopPrice(i)}</p>${i.d ? `<p class="m-text">${esc(i.d)}</p>` : ''}
-    ${ask ? `<p class="m-text"><b>Wirklich einlösen?</b> Der Spielleiter bekommt Bescheid und meldet sich bei dir.</p>` : ''}
+    ${shopPts(i) && me ? `<p class="m-text ${low ? 'shop-low' : ''}">⭐ Du hast <b>${have.toLocaleString('de-DE')}</b> Punkte${low ? ` · dir fehlen noch ${(i.p - have).toLocaleString('de-DE')}` : ''}.</p>` : ''}
+    ${ask && !low ? `<p class="m-text"><b>Wirklich einlösen?</b> ${shopPts(i) ? `${i.p.toLocaleString('de-DE')} Punkte werden abgezogen. ` : ''}Der Spielleiter bekommt Bescheid und meldet sich bei dir.</p>` : ''}
     <div class="m-foot"><button class="btn btn-ghost" type="button" data-act="modal-close">${ask ? 'Abbrechen' : 'Schließen'}</button>
-      <button class="btn btn-gold" type="button" data-act="${ask ? 'shop-redeem' : 'shop-ask'}" ${shopBusy ? 'disabled' : ''}>${ask ? 'Ja, einlösen' : '🎁 Einlösen'}</button></div>`;
+      <button class="btn btn-gold" type="button" data-act="${ask ? 'shop-redeem' : 'shop-ask'}" ${shopBusy || low ? 'disabled' : ''}>${ask ? 'Ja, einlösen' : '🎁 Einlösen'}</button></div>`;
 }
 let shopBusy = false;
 async function shopRedeem() {
   const f = S.modal && shopItem(S.modal.id), me = playerById(myPid()); if (!f || shopBusy) return;
   if (!me || !vgCan(me)) { toast('Zum Einlösen brauchst du deinen eigenen Spieler.'); return; }
-  const id = uid(), now = Date.now(), i = f.i;
-  const doc = {by:me.id, type:'other', area:'shop', title:str(`🛒 Einlösen: ${i.n}`, 100), desc:str(`${me.name} möchte „${i.n}“ für ${i.p} ${i.c} einlösen.${f.r.t ? ` (Reihe: ${f.r.t})` : ''}`, 2000), status:'open', msgs:[], votes:{}, nimg:0, ts:now, up:now, lastBy:'player'};
+  const id = uid(), now = Date.now(), i = f.i, pay = shopPts(i) && i.p > 0, cur = lvOf(me.id);
+  if (pay && (!S.lvlReady || cur.pts < i.p)) { toast(`Dafür reichen deine Punkte nicht (${cur.pts.toLocaleString('de-DE')} von ${i.p.toLocaleString('de-DE')}).`); return; }
+  const doc = {by:me.id, type:'other', area:'shop', title:str(`🛒 Einlösen: ${i.n}`, 100), desc:str(`${me.name} möchte „${i.n}“ für ${i.p} ${i.c} einlösen.${pay ? ' Die Punkte sind schon abgezogen.' : ''}${f.r.t ? ` (Reihe: ${f.r.t})` : ''}`, 2000), status:'open', msgs:[], votes:{}, nimg:0, ts:now, up:now, lastBy:'player'};
   shopBusy = true; renderModal();
   try {
-    await vgCommit(me.id, b => b.set(db.collection('tickets').doc(id), doc));
+    const left = {xp:cur.xp, pts:cur.pts - i.p, day:cur.day, g:cur.g, ts:now};
+    await vgCommit(me.id, b => { b.set(db.collection('tickets').doc(id), doc); if (pay) b.set(db.collection('lvl').doc(me.id), left); }); // Ticket und Abzug zusammen, damit nichts halb passiert
+    if (pay) S.lvl = {...(S.lvl || {}), [me.id]:lvNorm(left)};
     try { tkMarkSeen({id, up:now}); } catch (e) {}
     closeModal(); sfx('chosen');
-    toast(`🎁 Eingelöst! Der Spielleiter hat dein Ticket ${tkCode(id)} bekommen.`);
+    toast(`🎁 Eingelöst!${pay ? ` −${i.p.toLocaleString('de-DE')} Punkte.` : ''} Der Spielleiter hat dein Ticket ${tkCode(id)} bekommen.`);
   } catch (e) {
     if (e && (e.code === 'pk-missing' || e.code === 'pk-changed')) vgErr(e); else toast('Einlösen hat nicht geklappt. Prüf die Verbindung.');
   } finally { shopBusy = false; if (S.modal && S.modal.type === 'shop') renderModal(); }
@@ -8527,7 +8532,7 @@ const ROOM_STATE = {free:['Frei', '#4ff08f'], waiting:['Wartet', '#ffcf3f'], run
 function roomCardHTML(r) {
   const L = lobby(r), mem = roomMembers(L), n = mem.length, me = myPid(), mine = !!(me && L.members[me]);
   const st = roomState(L), sl = ROOM_STATE[st];
-  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Canyon-Flug'] : L.kind === 'rc' ? ['🏎️', 'Grand Prix'] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
+  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Flugrennen'] : L.kind === 'rc' ? ['🏎️', 'Autorennen'] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
   const hostP = L.host && playerById(L.host.pid);
   const slots = Array.from({length:roomMax(L)}, (_, i) => mem[i] ? `<span class="rc-slot" title="${esc(ghost(mem[i]).name)}">${avatar(ghost(mem[i]), 34)}</span>` : '<span class="rc-slot empty"></span>').join('');
   const priv = roomPriv(L), invd = !mine && priv && !!(me && L.inv[me]);
@@ -8566,8 +8571,8 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="quiz" style="--tc:#39d6f2"><span aria-hidden="true">🧠</span><b>Quiz</b><small>Spielbrett mit Fragen aus 9 Themen. Wer dran ist, wählt Feld und Antwort.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="ap" style="--tc:#ffb52e"><span aria-hidden="true">💰</span><b>Wer wird der nächste ApoRed?</b><small>30 Fragen bis zur Million, mit Jokern. Alle spielen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="slf" style="--tc:#4ff08f"><span aria-hidden="true">🏙️</span><b>Stadt, Land, Fluss</b><small>Ein Buchstabe, alle schreiben gleichzeitig. Wer fertig ist, ruft STOPP.</small></button>
-        <button class="pick-big" type="button" data-act="room-kind" data-v="fl" style="--tc:#ffb347"><span aria-hidden="true">✈️</span><b>Canyon-Flug</b><small>Flugrennen in 3D durch einen Wüsten-Canyon: Ringe einsammeln, Turbo-Power-ups schnappen, an Felssäulen vorbei. Alle fliegen gleichzeitig.</small></button>
-        <button class="pick-big" type="button" data-act="room-kind" data-v="rc" style="--tc:#ff4f6d"><span aria-hidden="true">🏎️</span><b>Grand Prix</b><small>Autorennen in 3D auf einer Rundstrecke mit Startampel, Tribünen und Boxengasse. Runden wählst du vorher. Alle fahren gleichzeitig.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="fl" style="--tc:#ffb347"><span aria-hidden="true">✈️</span><b>Flugrennen</b><small>In 3D durch Canyon, Alpen oder Höhle: Ringe einsammeln, Turbo-Power-ups schnappen, an Felssäulen vorbei. Alle fliegen gleichzeitig.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="rc" style="--tc:#ff4f6d"><span aria-hidden="true">🏎️</span><b>Autorennen</b><small>In 3D auf einer Rundstrecke mit Startampel, Tribünen und Boxengasse. Runden wählst du vorher. Alle fahren gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schieß&shy;stand</b><small>Zielscheiben auf Zeit mit dem Sniper. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sv" data-m="multi" style="--tc:#3f8cff"><span aria-hidden="true">🚢</span><b>Schiffe versenken Krieg</b><small>Jeder gegen jeden, 3 bis 7 Spieler. Du suchst dir aus, auf wen du schießt, und siehst nur deine eigenen Schüsse.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="malen" style="--tc:#ff7fc3"><span aria-hidden="true">🎨</span><b>Malen</b><small>Einer malt, alle anderen raten. Wie skribbl.io.</small></button>
@@ -8601,7 +8606,7 @@ function roomBarHTML() {
   const L = lobby(); if (!L) return '';
   const mem = roomMembers(L), me = myPid(), member = !!(me && L.members[me]), host = ctl();
   const st = roomState(L);
-  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Canyon-Flug' : L.kind === 'rc' ? '🏎️ Grand Prix' : 'Spiel wird gewählt';
+  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Flugrennen' : L.kind === 'rc' ? '🏎️ Autorennen' : 'Spiel wird gewählt';
   const chips = mem.map(pid => { const p = ghost(pid), isHost = L.host && L.host.pid === pid, bot = isBot(pid);
     return `<span class="rb-mem ${pid === me ? 'me' : ''} ${bot ? 'bot' : ''}">${avatar(p, 26)}<span>${esc(p.name)}</span>${bot ? `<small class="rb-lvl">${botLvlName(p.lvl)}</small>` : ''}${isHost ? '<i title="Host" aria-label="Host">👑</i>' : ''}${(host || S.admin) && !bot && !isHost && pid !== me ? `<button class="rb-crown" type="button" data-act="room-host" data-pid="${esc(pid)}" aria-label="${esc(p.name)} zum Host machen" title="Zum Host machen">👑<b>+</b></button>` : ''}${(host || S.admin) && pid !== me ? `<button class="x" type="button" data-act="room-kick" data-pid="${esc(pid)}" aria-label="${esc(p.name)} aus dem Raum werfen" title="Rauswerfen">×</button>` : ''}</span>`; }).join('');
   return `<div class="roombar">
@@ -11364,7 +11369,7 @@ function ssMount() {
   if (Date.now() < M.startAt && ssg.preT !== M.id) { ssg.preT = M.id; setTimeout(() => { if (S.tab === 'ss') render(); }, M.startAt - Date.now() + 80); }
 }
 
-/* ---------- Canyon-Flug: 3D-Flugrennen durch einen Wüsten-Canyon (WebGL, alle gleichzeitig, auch mit Bots) ----------
+/* ---------- Flugrennen: 3D-Flugrennen durch einen Wüsten-Canyon (WebGL, alle gleichzeitig, auch mit Bots) ----------
    Raum-Feld uno (g:'fl'): {g, id, status, cfg:{len, lvl}, players, startAt, seed, p:{Spieler:{cp, pr, fin, ft, x, y, z, yw, pt, ts}}, transferred, early, tour}.
    Strecke, Ringe und Felssäulen entstehen aus dem Zufallswert, sind also bei allen gleich. Jeder fliegt auf seinem Gerät und schreibt
    nur seinen eigenen Stand (alle 1,4 s und bei jedem Ring). Bots rechnet jedes Gerät selbst aus (feste Geschwindigkeit auf der Ideallinie).
@@ -11606,7 +11611,7 @@ function flRank(M) {
 function flTransfer() {
   const M = S.fl; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
   const rows = flRank(M);
-  if (M.tour) rows.filter(r => !isBot(r.id)).forEach(r => tourPay(`tg_fl_${M.id}_${r.id}`, r.id, flTourPts(r), 'Canyon-Flug · Turnier'));
+  if (M.tour) rows.filter(r => !isBot(r.id)).forEach(r => tourPay(`tg_fl_${M.id}_${r.id}`, r.id, flTourPts(r), 'Flugrennen · Turnier'));
   const entries = rows.length >= 2 ? rows.filter(r => r.rank <= 3 && (r.fin || r.cp > 0) && playerById(r.id)).map(r => ({playerId:r.id, delta:K_PLACE_PTS[r.rank - 1]})) : [];
   lobbyAward({'uno.transferred':true}, entries);
 }
@@ -12216,7 +12221,7 @@ function flLoop() {
 function flEnsure() {
   if (flc.cv) return;
   const cv = document.createElement('canvas'), hud = document.createElement('canvas');
-  cv.className = 'fl-cv'; hud.className = 'fl-hud'; cv.setAttribute('aria-label', 'Canyon-Flug'); flc.cv = cv; flc.hud = hud;
+  cv.className = 'fl-cv'; hud.className = 'fl-hud'; cv.setAttribute('aria-label', 'Flugrennen'); flc.cv = cv; flc.hud = hud;
   try { flc.G = flGL(cv); } catch (e) { console.error(e); flc.G = null; }
   const joyEl = hud;
   joyEl.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || !flIn()) return; ensureAudio(); e.preventDefault(); try { joyEl.setPointerCapture(e.pointerId); } catch (_) {} const r = joyEl.getBoundingClientRect(); flc.joy = {id:e.pointerId, ox:e.clientX - r.left, oy:e.clientY - r.top}; });
@@ -12257,13 +12262,13 @@ const flRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Ende:</b> Im Turnier gibt es Punkte nach Platz.</li></ul></details>`;
 function flSetupHTML() {
   const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
-  if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · ✈️ Canyon-Flug</span><h2>Gleich geht's los</h2>
+  if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · ✈️ Flugrennen</span><h2>Gleich geht's los</h2>
     <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Rennen gerade ein.` : 'Gerade ist niemand Host.'}</p>
     ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>${flRulesHTML(false)}</section>`;
   const c = flNormCfg(D.flcfg || (S.fl && S.fl.cfg) || {}), mem = roomMembers(L), n = mem.filter(id => !isBot(id)).length, nb = mem.length - n;
   const chip = (k, v, label) => `<button class="chip" type="button" data-act="fl-cfg" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${label}</button>`;
   return `<section class="section tsec"><div class="card k-setup">
-    <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">✈️ Canyon-Flug</h2>
+    <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">✈️ Flugrennen</h2>
     <div class="field"><span class="lbl">Welche Welt?</span><div class="chips">${Object.entries(FL_MAPS).map(([k, m]) => `<button class="chip" type="button" data-act="fl-cfg" data-k="map" data-v="${k}" aria-pressed="${c.map === k}">${m.i} ${m.n}</button>`).join('')}</div><p class="muted">${esc(FL_MAPS[c.map].d)}</p></div>
     <p class="muted">Ein Flugrennen in 3D: Alle fliegen gleichzeitig dieselbe Strecke. Wer die meisten Ringe einsammelt, gewinnt.</p>
     <p class="muted">100 Ringe durch einen engen Canyon im Zickzack, mit Felssäulen, Tunneln, Zugwaggons und Abzweigungen: Etwa alle 15 Ringe teilt sich der Canyon in einen breiten Weg mit 1 Ring und einen engen Weg mit 3 Ringen. Dazu Doppelringe, von denen man nur einen schafft: Alle 100 bekommt niemand.</p>
@@ -12280,7 +12285,7 @@ function flPlayHTML(M) {
   return `<section class="section tsec flsec">
     <div class="k-top">
       <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
-      <div class="k-head"><b>✈️ Canyon-Flug</b><small>${esc(L.name || '')} · ${FL_MAPS[M.cfg.map].i} ${FL_MAPS[M.cfg.map].n} · ${FL_LENS[M.cfg.len][1]}</small></div>
+      <div class="k-head"><b>✈️ Flugrennen</b><small>${esc(L.name || '')} · ${FL_MAPS[M.cfg.map].i} ${FL_MAPS[M.cfg.map].n} · ${FL_LENS[M.cfg.len][1]}</small></div>
       ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="fl-end">Beenden</button>` : ''}
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
@@ -12293,7 +12298,7 @@ function flPlayHTML(M) {
 function flEndHTML(M) {
   const rows = flRank(M), host = ctl(), w = rows[0] && (rows[0].fin || rows[0].cp) && ghost(rows[0].id), N = FL_LENS[M.cfg.len][0];
   return `<section class="section tsec"><div class="card k-end">
-    <span class="eyebrow">✈️ Canyon-Flug · ${FL_MAPS[M.cfg.map].i} ${FL_MAPS[M.cfg.map].n}</span>
+    <span class="eyebrow">✈️ Flugrennen · ${FL_MAPS[M.cfg.map].i} ${FL_MAPS[M.cfg.map].n}</span>
     ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Rennen beendet</h2>'}
     <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && (r.fin || r.cp) ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">◎ ${r.cp} von ${N} Ringen${r.fin ? ` · 🏁 ${flTime(r.ft)}` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${flTourPts(r)} Turnierpunkte` : ''}</span></li>`).join('')}</ol>
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="fl-start">Nochmal fliegen</button><button class="btn" type="button" data-act="fl-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann ein neues Rennen starten.</p>'}
@@ -12316,7 +12321,7 @@ function flMount() {
 /* Rangliste rechts ohne komplettes Neuzeichnen aktuell halten (Bots bewegen sich ohne Datenbank-Änderung) */
 setInterval(() => { const M = S.fl, el = document.getElementById('fl-side'); if (M && M.status === 'running' && S.tab === 'fl' && el) el.innerHTML = flSideHTML(M); }, 1000);
 
-/* ---------- Grand Prix: 3D-Autorennen auf einer Rundstrecke (WebGL wie beim Canyon-Flug, alle gleichzeitig, auch mit Bots) ----------
+/* ---------- Autorennen: 3D-Autorennen auf einer Rundstrecke (WebGL wie beim Flugrennen, alle gleichzeitig, auch mit Bots) ----------
    Raum-Feld uno (g:'rc'): {g, id, status, cfg:{laps}, players, startAt, seed, endAt, p:{Spieler:{pg, fin, ft, bl, x, z, yw, v, ts}}, transferred, early, tour}.
    pg = gefahrene Strecke in Metern ab der Startlinie (die Startplätze liegen dahinter, also negativ). Fertige Runden = floor(pg / Rundenlänge).
    Strecke, Deko und Bots entstehen aus dem Zufallswert, sind also auf allen Geräten gleich. Jeder fährt auf seinem Gerät und schreibt
@@ -12466,7 +12471,7 @@ function rcRank(M) {
 function rcTransfer() {
   const M = S.rc; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
   const rows = rcRank(M);
-  if (M.tour) rows.filter(r => !isBot(r.id)).forEach(r => tourPay(`tg_rc_${M.id}_${r.id}`, r.id, RC_TOUR[r.rank - 1] || 0, 'Grand Prix · Turnier'));
+  if (M.tour) rows.filter(r => !isBot(r.id)).forEach(r => tourPay(`tg_rc_${M.id}_${r.id}`, r.id, RC_TOUR[r.rank - 1] || 0, 'Autorennen · Turnier'));
   const entries = rows.length >= 2 ? rows.filter(r => r.rank <= 3 && (r.fin || r.pg > 0) && playerById(r.id)).map(r => ({playerId:r.id, delta:K_PLACE_PTS[r.rank - 1]})) : [];
   lobbyAward({'uno.transferred':true}, entries);
 }
@@ -13006,7 +13011,7 @@ function rcLoop() {
 function rcEnsure() {
   if (rcc.cv) return;
   const cv = document.createElement('canvas'), hud = document.createElement('canvas');
-  cv.className = 'fl-cv'; hud.className = 'fl-hud'; cv.setAttribute('aria-label', 'Grand Prix'); rcc.cv = cv; rcc.hud = hud;
+  cv.className = 'fl-cv'; hud.className = 'fl-hud'; cv.setAttribute('aria-label', 'Autorennen'); rcc.cv = cv; rcc.hud = hud;
   try { rcc.G = flGL(cv); } catch (e) { console.error(e); rcc.G = null; }
   hud.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || !rcIn()) return; ensureAudio(); e.preventDefault(); try { hud.setPointerCapture(e.pointerId); } catch (_) {} const r = hud.getBoundingClientRect(); rcc.joy = {id:e.pointerId, ox:e.clientX - r.left, oy:e.clientY - r.top}; });
   hud.addEventListener('pointermove', e => { const j = rcc.joy; if (!j || j.id !== e.pointerId) return; e.preventDefault(); const r = hud.getBoundingClientRect(); rcc.jx = Math.max(-1, Math.min(1, (e.clientX - r.left - j.ox) / 60)); rcc.jy = Math.max(-1, Math.min(1, -(e.clientY - r.top - j.oy) / 60)); });
@@ -13045,12 +13050,12 @@ const rcRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Ende:</b> Im Turnier gibt es Punkte nach Platz.</li></ul></details>`;
 function rcSetupHTML() {
   const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
-  if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🏎️ Grand Prix</span><h2>Gleich geht's los</h2>
+  if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🏎️ Autorennen</span><h2>Gleich geht's los</h2>
     <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Rennen gerade ein.` : 'Gerade ist niemand Host.'}</p>
     ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>${rcRulesHTML(false)}</section>`;
   const c = rcNormCfg(D.rccfg || (S.rc && S.rc.cfg) || {}), mem = roomMembers(L), n = mem.filter(id => !isBot(id)).length, nb = mem.length - n;
   return `<section class="section tsec"><div class="card k-setup">
-    <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🏎️ Grand Prix</h2>
+    <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🏎️ Autorennen</h2>
     <p class="muted">Ein Autorennen in 3D, alle fahren gleichzeitig. Drei Karten, jede fährt sich anders. Jedes Rennen hat eine neue Strecke.</p>
     <div class="field"><span class="lbl">Welche Strecke?</span><div class="chips">${Object.entries(RC_MAPS).map(([k, m]) => `<button class="chip" type="button" data-act="rc-cfg" data-k="map" data-v="${k}" aria-pressed="${c.map === k}">${m.i} ${m.n}</button>`).join('')}</div><p class="muted">${esc(RC_MAPS[c.map].d)}</p></div>
     <div class="field"><span class="lbl">Wie viele Runden?</span><div class="chips">${RC_LAPS.map(l => `<button class="chip" type="button" data-act="rc-cfg" data-v="${l}" aria-pressed="${c.laps === l}">${l} ${l === 1 ? 'Runde' : 'Runden'}</button>`).join('')}</div></div>
@@ -13067,7 +13072,7 @@ function rcPlayHTML(M) {
   return `<section class="section tsec flsec">
     <div class="k-top">
       <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
-      <div class="k-head"><b>🏎️ Grand Prix</b><small>${esc(L.name || '')} · ${RC_MAPS[M.cfg.map].i} ${RC_MAPS[M.cfg.map].n} · ${M.cfg.laps} ${M.cfg.laps === 1 ? 'Runde' : 'Runden'}</small></div>
+      <div class="k-head"><b>🏎️ Autorennen</b><small>${esc(L.name || '')} · ${RC_MAPS[M.cfg.map].i} ${RC_MAPS[M.cfg.map].n} · ${M.cfg.laps} ${M.cfg.laps === 1 ? 'Runde' : 'Runden'}</small></div>
       ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="rc-end">Beenden</button>` : ''}
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
@@ -17559,7 +17564,7 @@ async function vgmLinkSubmit() {
 /* ---------- Spieler-Profile im Steam-Stil ----------
    Der Tab „Spieler“ zeigt alle Spieler. Ein Tipp auf einen Spieler öffnet sein Profil: Kopfbereich mit Level und Status,
    Lieblingsspiel, Screenshots, kürzliche Aktivität, Spielebibliothek; daneben Abzeichen, Zahlen und die anderen Spieler. */
-const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Canyon-Flug', rc:'Grand Prix'};
+const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen'};
 /* Status wie bei Steam: im Spiel (in einem Raum mit laufendem Spiel), online oder offline */
 function spStatus(pid) {
   const now = Date.now();
@@ -17835,7 +17840,7 @@ const TK_TYPES = [
 ];
 const TK_AREAS = [
   ['menu', 'Main-Menü', '🏠'], ['turnier', 'Turnier', '🏆'], ['raeume', 'Spiele-Räume', '🚪'], ['quiz', 'Quiz', '❔'], ['malen', 'Malen', '🎨'],
-  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Canyon-Flug', '✈️'], ['rc', 'Grand Prix', '🏎️'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
+  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Flugrennen', '✈️'], ['rc', 'Autorennen', '🏎️'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
   ['shop', 'Shop', '🛒'], ['support', 'Support', '🛟'], ['musik', 'Musik und Sound', '🎵'], ['optionen', 'Optionen', '⚙️'], ['login', 'Login und Einladungen', '🔑'], ['handy', 'Handy-Ansicht', '📱'], ['other', 'Sonstiges', '🧩']
 ];
 const TK_SUB = {

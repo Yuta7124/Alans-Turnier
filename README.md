@@ -294,7 +294,7 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 
 - Ober-Tab „Shop“ zwischen Turnier und Spiele. Versteckt, bis der Spielleiter ihn unter **Optionen → Shop** mit „Shop für alle Spieler anzeigen“ freischaltet (`meta/settings.shop`). Der Spielleiter sieht den Tab immer (in der Spieler-Ansicht nicht).
 - Oben rechts „⭐ Deine Punkte“, darunter beliebig viele Reihen (Anzahl unter Optionen → Shop mit − / ＋, Reihenfolge mit ▲ ▼), jede mit optionalem Übertitel, und quadratischen Angeboten, die man nach links und rechts wischt (am PC mit Pfeilen).
-- Antippen öffnet das Angebot groß (Bild, Preis, Währung, Beschreibung) mit „Einlösen“. Einlösen schickt ein Ticket (Bereich „Shop“) an den Spielleiter; Punkte (aus dem Level-System) werden nicht automatisch abgezogen.
+- Antippen öffnet das Angebot groß (Bild, Preis, Währung, Beschreibung) mit „Einlösen“. Einlösen schickt ein Ticket (Bereich „Shop“) an den Spielleiter; Kostet das Angebot „Punkte“ (Währung `Punkte`), werden die Punkte aus dem Level-System beim Einlösen im selben Schreibvorgang abgezogen; reichen sie nicht, ist „Einlösen“ gesperrt. Andere Währungen ziehen nichts ab.
 - Alles wird unter Optionen → Shop eingestellt: Reihen anlegen, benennen, löschen; Angebote mit Bild, Name, Preis, Währung und Beschreibung, verschieben, löschen. Daten: `meta/shop`, Bilder in `shopimg/{id}` (quadratisch zugeschnitten), Originale fürs spätere Neu-Zuschneiden in `shopsrc/{id}`. Beim Hochladen öffnet sich der Zuschnitt (ziehen, rein- und rauszoomen, außerhalb des Bilds wird schwarz), später per „✂️ Zuschneiden“.
 
 ## Level-System
@@ -361,7 +361,7 @@ Ausgeschiedene und Zuschauer sehen beim beobachteten Spieler live, welche Antwor
 ## Schiffe versenken: Gegner-Flotte
 Liste aller Schiffe des Gegners (bzw. des angesehenen Gegners im Krieg-Modus): versenkt oder fehlt noch. Am großen PC-Bildschirm rechts, auf mittleren Bildschirmen unter der Spielerliste, auf dem Handy über den Knopf „🚢 Gegner-Schiffe“ ein- und ausblendbar.
 
-## Canyon-Flug (Raum-Spiel, alle gleichzeitig, 3D)
+## Flugrennen (Raum-Spiel, alle gleichzeitig, 3D)
 In der Spielauswahl unter „👥 Für mehrere Spieler“. Flugrennen in echtem 3D (eigener kleiner WebGL-Renderer, keine Bibliothek) durch einen Wüsten-Canyon mit Fluss. Feld `uno` mit `g:'fl'`.
 - **Ziel:** so viele Ringe wie möglich einsammeln (durch die Mitte fliegen). Wer an einem Ring vorbeifliegt, verliert ihn und fliegt einfach weiter (kein Zurücksetzen). Am Ende zählen die gesammelten Ringe, bei Gleichstand die Zielzeit. Im Spielstand: `cp` = gesammelte Ringe, `ni` = nächster Ring.
 - **Turbo** lädt sich nicht von selbst auf. Blaue ⚡-Power-ups auf der Strecke (alle 6 bis 7 Ringe eins, etwas abseits der Linie) füllen ihn um 50 auf. Jeder sammelt seine Power-ups für sich.
@@ -388,8 +388,8 @@ In der Spielauswahl unter „👥 Für mehrere Spieler“. Flugrennen in echtem 
 In den Einstellungen unter „Turnier“: **👀 Vorschau ansehen** (nur für den Spielleiter) und **📣 Für alle zeigen** (setzt `settings.cer` = Zeitpunkt; jedes Gerät, das die Seite offen hat, zeigt sie einmal, solange sie höchstens 2 Minuten alt ist; geschlossen = `cer-seen` im Browser).
 Ablauf (`cerShow`, ca. 17 s): dunkle Bühne mit drehenden Lichtstrahlen (kein Trommelwirbel) → **„Platz 3“** groß, Bronze-Treppchen fährt hoch, Karte (Bild, Name, Punkte, Preisgeld) fällt darauf → **„Platz 2“** (Silber) → langer Trommelwirbel → **„Platz 1“** mit Lichtblitz, goldenen Strahlen, Krone, Fanfare und Konfetti → „Herzlichen Glückwunsch!“ + Schließen. **Musik:** Link (YouTube oder MP3) in `settings.cerMusic` läuft auf allen Geräten (YouTube über ein unsichtbares Video-Fenster, Startzeit aus `t=`); eine MP3 von diesem Gerät (IndexedDB-Schlüssel `cermusic`) geht vor und läuft nur dort. Mit Musik keine erzeugten Klänge, die Hintergrundmusik pausiert. Daten aus `standings()` (im Team-Modus die Teams); fehlen Plätze, stehen dort Platzhalter „Spieler A/B/C“. Escape schließt.
 
-## Grand Prix (Raum-Spiel, alle gleichzeitig, 3D)
-In der Spielauswahl unter „👥 Für mehrere Spieler“. Autorennen in 3D mit derselben kleinen WebGL-Technik wie der Canyon-Flug (`flGL`, `flDraw`, `FLM`). Feld `uno` mit `g:'rc'`.
+## Autorennen (Raum-Spiel, alle gleichzeitig, 3D)
+In der Spielauswahl unter „👥 Für mehrere Spieler“. Autorennen in 3D mit derselben kleinen WebGL-Technik wie der Flugrennen (`flGL`, `flDraw`, `FLM`). Feld `uno` mit `g:'rc'`.
 - **Drei Karten** (`RC_MAPS`, der Host wählt sie vor dem Rennen, `cfg.map`), jede fährt sich anders:
   - 🏁 **Grand Prix:** Rennstrecke (Fahrbahn 10 m, Leitplanke 13 m von der Mitte), Tribünen, Boxengasse, Startampel, Randsteine, Kiesbetten, 2–3 Haarnadeln, Hügel bis ±25 m.
   - 🏔️ **Alpen:** schmale Bergstraße (8,4 m, Stahl-Leitplanke 8 m von der Mitte, schmaler Grasstreifen), 4–5 Serpentinen (engste Kurve 17 m), Höhen bis etwa ±70 m. Mittellinie gestrichelt, orange-schwarze Schneestangen. `rcAlps`: Dörfer mit Bauernhäusern (weißes Erdgeschoss, Holz-Obergeschoss, Balkon mit Blumen, grüne Fensterläden, Satteldach, Kamin), Kirche mit Zwiebelturm und Uhr, Kühe, Heustadel, rot-weiß-rote Fahnen und Banner am Start, dichte Nadelwälder, hohe Schneeberge nah.
