@@ -13674,13 +13674,13 @@ function lzHud(M, t) {
     const ph = Math.min(LZ_STORY.length - 1, Math.max(0, Math.floor((t + LZ_PRE / 1000) / (LZ_PRE / 1000 / LZ_STORY.length))));
     story(LZ_STORY[ph]);
     c.textAlign = 'center'; c.font = `900 ${m * .1}px ${fd}`; c.fillStyle = '#ffcf3f'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 6; const n = String(Math.ceil(-t)); c.strokeText(n, W / 2, H * .3); c.fillText(n, W / 2, H * .3);
-    c.font = `700 ${fs * .85}px ${fb}`; c.fillStyle = '#fff'; const tip = (mine ? (isTouch() ? 'Links ziehen = laufen · rechts ziehen = Kamera · ⤒ = springen · 👊 = schubsen' : 'WASD = laufen · Leertaste = springen · F = schubsen · Maus = Kamera (ins Bild klicken)' + (M.cfg.cp ? ' · R = Checkpoint' : '')) : '👀 Du schaust zu'); c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.6)'; wrap(tip, W - 30).forEach((l, i) => { c.strokeText(l, W / 2, H * .3 + m * .08 + i * fs * 1.15); c.fillText(l, W / 2, H * .3 + m * .08 + i * fs * 1.15); });
+    c.font = `700 ${fs * .85}px ${fb}`; c.fillStyle = '#fff'; const tip = (mine ? (isTouch() ? 'Links ziehen = laufen · rechts ziehen = Kamera · ⤒ = springen · 👊 = schubsen' : 'WASD = laufen · Leertaste = springen · F = schubsen · Maus gedrückt halten und ziehen = Kamera' + (M.cfg.cp ? ' · R = Checkpoint' : '')) : '👀 Du schaust zu'); c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.6)'; wrap(tip, W - 30).forEach((l, i) => { c.strokeText(l, W / 2, H * .3 + m * .08 + i * fs * 1.15); c.fillText(l, W / 2, H * .3 + m * .08 + i * fs * 1.15); });
   }
   else if (lzc.fin && mine) big('🏝️ Steueroase!', `Geschafft in ${lzClock(lzc.ft)} · Platz ${my ? my.rank : '?'}`);
   else if (t >= lzLimit(M) / 1000 && mine) big('Zeit!', '');
   else {
     if (lzc.msg && performance.now() - lzc.msgAt < 2200) { c.textAlign = 'center'; c.font = `900 ${fs * 1.2}px ${fd}`; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffcf3f'; c.strokeText(lzc.msg, W / 2, H * .28); c.fillText(lzc.msg, W / 2, H * .28); }
-    if (mine && !isTouch() && !document.pointerLockElement && t < 20) { c.textAlign = 'center'; c.font = `700 ${fs * .75}px ${fb}`; const ht = '🖱️ Ins Bild klicken: Maus steuert die Kamera (Esc = Maus frei)', hw = c.measureText(ht).width + 24; box(W / 2 - hw / 2, H - 44, hw, 30); c.fillStyle = '#fff'; c.fillText(ht, W / 2, H - 29); }
+    if (mine && !isTouch() && t < 20) { c.textAlign = 'center'; c.font = `700 ${fs * .75}px ${fb}`; const ht = '🖱️ Maustaste gedrückt halten und ziehen: Kamera drehen, nach oben und unten schauen', hw = c.measureText(ht).width + 24; box(W / 2 - hw / 2, H - 44, hw, 30); c.fillStyle = '#fff'; c.fillText(ht, W / 2, H - 29); }
   }
 }
 function lzLoop() {
@@ -13707,7 +13707,7 @@ function lzEnsure() {
   try { lzc.G = flGL(cv); } catch (e) { console.error(e); lzc.G = null; }
   hud.addEventListener('pointerdown', e => {
     ensureAudio(); if (!lzIn()) return;
-    if (e.pointerType === 'mouse') { if (!document.pointerLockElement) try { hud.requestPointerLock(); } catch (_) {} return; }
+    if (e.pointerType === 'mouse') { e.preventDefault(); lzc.mdrag = {x:e.clientX, y:e.clientY}; return; }
     e.preventDefault(); if (!lzc.fsTried && canFull() && !document.fullscreenElement) { lzc.fsTried = true; toggleFull().catch(() => {}); }
     try { hud.setPointerCapture(e.pointerId); } catch (_) {} const r = hud.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     if (x < r.width * .42) { lzc.joy = {id:e.pointerId, ox:x, oy:y}; lzc.jx = 0; lzc.jy = 0; } else lzc.look = {id:e.pointerId, x:e.clientX, y:e.clientY};
@@ -13720,7 +13720,9 @@ function lzEnsure() {
   const up = e => { if (lzc.joy && lzc.joy.id === e.pointerId) { lzc.joy = null; lzc.jx = 0; lzc.jy = 0; } if (lzc.look && lzc.look.id === e.pointerId) lzc.look = null; };
   hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up);
 }
-document.addEventListener('mousemove', e => { if (document.pointerLockElement !== lzc.hud || S.tab !== 'lz') return; lzc.cy -= e.movementX * .0028; lzc.cp = Math.max(-1.4, Math.min(1.25, lzc.cp + e.movementY * .0024)); });
+// PC: Maustaste gedrückt halten und ziehen = Kamera drehen (auf document, weil render() den Canvas neu einhängt)
+document.addEventListener('pointermove', e => { const d = lzc.mdrag; if (!d || e.pointerType !== 'mouse') return; if (!e.buttons || S.tab !== 'lz') { lzc.mdrag = null; return; } lzc.cy -= (e.clientX - d.x) * .006; lzc.cp = Math.max(-1.4, Math.min(1.25, lzc.cp + (e.clientY - d.y) * .005)); d.x = e.clientX; d.y = e.clientY; });
+document.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') lzc.mdrag = null; });
 document.addEventListener('keydown', e => {
   if (S.tab !== 'lz' || !lzIn() || e.target.closest('input,textarea,select,[contenteditable]')) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'Space'].includes(e.code)) { lzc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
@@ -13747,7 +13749,7 @@ const lzRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Schwierigkeit:</b> Unten große Flächen und kurze Sprünge. Je höher, desto kleiner die Klötze, desto schmaler die Balken und desto weiter die Sprünge. Ein fehlerfreier Lauf dauert etwa eine Viertelstunde.</li>
   <li><b>Runterfallen:</b> Ohne Checkpoints fällst du so tief, wie es eben geht, notfalls bis ganz unten (wie bei „Only Up“). Mit Checkpoints gibt es alle 100 m eine grüne Fahne: Fällst du tiefer als 30 m darunter, geht es dort weiter.</li>
   <li><b>Sprungkissen:</b> Rote Kissen schleudern dich ca. 6 m nach oben. Treppen läufst du einfach hoch.</li>
-  <li><b>PC:</b> WASD = laufen, Leertaste = springen, F = schubsen, Maus = Kamera (einmal ins Bild klicken, Esc gibt die Maus frei), Q/E oder Pfeiltasten ←/→ = Kamera drehen, R = zurück zum Checkpoint (nur mit Checkpoints).</li>
+  <li><b>PC:</b> WASD = laufen, Leertaste = springen, F = schubsen, Maustaste gedrückt halten und ziehen = Kamera drehen und nach oben/unten schauen, Q/E oder Pfeiltasten ←/→ = Kamera drehen, R = zurück zum Checkpoint (nur mit Checkpoints).</li>
   <li><b>Handy:</b> Links aufs Bild tippen und ziehen = laufen, rechts ziehen = Kamera drehen, Knopf <b>⤒</b> = springen, <b>👊</b> = schubsen. Quer halten gibt ein größeres Bild.</li>
   <li><b>Schubsen:</b> Steht ein anderer Spieler direkt neben dir, kannst du ihn runterschubsen (PC: Taste F, Handy: Knopf 👊). Danach musst du kurz warten. Bots kann man nicht schubsen.</li>
   <li><b>Andere Spieler</b> siehst du halb durchsichtig. Rechts zeigt die Leiste, wie hoch alle gerade sind.</li>
