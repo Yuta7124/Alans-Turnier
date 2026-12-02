@@ -297,6 +297,9 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 - Antippen öffnet das Angebot groß (Bild, Preis, Währung, Beschreibung) mit „Einlösen“. Einlösen schickt ein Ticket (Bereich „Shop“) an den Spielleiter; Punkte werden nicht automatisch abgezogen.
 - Alles wird unter Optionen → Shop eingestellt: Reihen anlegen, benennen, löschen; Angebote mit Bild, Name, Preis, Währung und Beschreibung, verschieben, löschen. Daten: `meta/shop`, Bilder in `shopimg/{id}` (quadratisch zugeschnitten), Originale fürs spätere Neu-Zuschneiden in `shopsrc/{id}`. Beim Hochladen öffnet sich der Zuschnitt (ziehen, rein- und rauszoomen, außerhalb des Bilds wird schwarz), später per „✂️ Zuschneiden“.
 
+## Vorlage: The Game Awards 2026
+Im Formular „+ Neue Ankündigung“ (nur Admin) füllt der Knopf „🏆 Vorlage: The Game Awards 2026“ alles aus: Countdown auf 11.12.2026, 1:30 Uhr deutscher Zeit (= 10.12. 16:30 Uhr Los Angeles), Text mit den 6 Nominierten für Spiel des Jahres (Stand 17.11.2026). Trailer-Link selbst eintragen, dann veröffentlichen. Der Text behält Zeilenumbrüche, auch in der großen Ansicht der letzten 5 Stunden.
+
 ## Trailer zu Ankündigungen
 
 - Jede Ankündigung kann einen Trailer-Link haben (beim Anlegen oder später über 🎬 an der Ankündigung). Dann steht dort „🎬 Trailer ansehen“, auch groß im Main-Menü-Countdown. YouTube-Links laufen direkt auf der Seite (youtube-nocookie), andere Links öffnen sich in einem neuen Tab. Feld `trailer` in `meta/news`.
