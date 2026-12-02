@@ -13211,7 +13211,7 @@ function lzNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'lz' || !['running', 'finished'].includes(x.status)) return null;
   const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
   const p = {}, n = v => Number(v) || 0;
-  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {x:n(q.x), y:n(q.y), z:n(q.z), yw:n(q.yw), b:Math.max(0, n(q.b)), fin:q.fin === true, ft:Math.max(0, n(q.ft)), ts:n(q.ts)}; }
+  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {x:n(q.x), y:n(q.y), z:n(q.z), yw:n(q.yw), b:Math.max(0, n(q.b)), fin:q.fin === true, ft:Math.max(0, n(q.ft)), sx:q.sx === 'w' ? 'w' : 'm', ts:n(q.ts)}; }
   return {g:'lz', id:str(x.id, 40), status:x.status, cfg:lzNormCfg(x.cfg), players, startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
 }
 const lzIn = () => { const M = S.lz, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
@@ -13320,7 +13320,7 @@ const lzT = M => { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - 
 function lzSync(force) {
   const M = S.lz, me = myPid(); if (!M || !lzIn() || lzc.gid !== M.id) return;
   const now = Date.now(); if (!force && now - lzc.syncAt < LZ_SYNC) return; lzc.syncAt = now;
-  const r1 = v => Math.round(v * 10) / 10, v = {x:r1(lzc.x), y:r1(lzc.y), z:r1(lzc.z), yw:Math.round(lzc.yw * 100) / 100, b:Math.round(lzc.b), fin:lzc.fin, ft:lzc.ft, ts:now};
+  const r1 = v => Math.round(v * 10) / 10, v = {x:r1(lzc.x), y:r1(lzc.y), z:r1(lzc.z), yw:Math.round(lzc.yw * 100) / 100, b:Math.round(lzc.b), fin:lzc.fin, ft:lzc.ft, sx:lzSex(), ts:now};
   M.p[me] = v; roomWrite({['uno.p.' + me]:v});
 }
 function lzMsg(t) { lzc.msg = t; lzc.msgAt = performance.now(); }
@@ -13376,7 +13376,7 @@ function lzStep(M, h, t) {
   const sp = Math.hypot(s.vx, s.vz);
   if (sp > .6) { let d = Math.atan2(s.vx, s.vz) - s.yw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.yw += d * Math.min(1, h * 12); }
   s.an += (s.gr ? sp : 0) * h * 1.6;
-  if (isTouch() && !lzc.look && sp > 1) { let d = s.yw - s.cy; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.cy += d * Math.min(1, h * 1.1); } // Handy: Kamera dreht langsam mit
+  if (isTouch() && !lzc.look && sp > 1 && performance.now() - (lzc.lookAt || 0) > 2500) { let d = s.yw - s.cy; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.cy += d * Math.min(1, h * 1.1); } // Handy: Kamera dreht langsam mit
 }
 
 /* ----- 3D-Modelle ----- */
@@ -13391,9 +13391,62 @@ function lzText(out, txt, x, y, z, ry, ps, c) {
 }
 /* Material einer Kurs-Box: passend zur Farbe ihres Höhen-Themas (0 = glatt, 1 = Sand/Fels, 2 = Körnung, 4 = Asphalt, 5 = Wiese, 6 = Holz, 7 = Metall, 8 = Stein, 9 = Wolke, 10 = Akten) */
 function lzMat(b) { if (b.k === 'goal') return 1; if (b.pad) return 7; for (const t of LZ_THEMES) { const i = t.c.indexOf(b.c); if (i >= 0) return t.m[i]; } return 6; }
+/* ----- Kulisse: Alpen rundherum, bayerische Dörfer mit Kirche und Maibaum, Tannen auf der Wiese ----- */
+function lzN(x, z) { const h = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); }, xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+  return (h(xi, zi) * (1 - u) + h(xi + 1, zi) * u) * (1 - v) + (h(xi, zi + 1) * (1 - u) + h(xi + 1, zi + 1) * u) * v; }
+function lzMtnH(x, z) {
+  const r = Math.hypot(x, z - 42); if (r < 620) return -2;
+  let s = 0, a = .5, f = 1 / 650; for (let o = 0; o < 5; o++) { s += a * (1 - Math.abs(2 * lzN(x * f + o * 17.3, z * f - o * 9.1) - 1)); a *= .5; f *= 2.1; }
+  const k = Math.min(1, (r - 620) / 2600); return Math.pow(k, 1.45) * (140 + 2700 * s * s) - 2;
+}
+function lzMountains(G) {
+  const NA = 200, NR = 80, pos = [], nor = [], col = [], idx = [];
+  for (let i = 0; i <= NR; i++) { const r = 580 + 6400 * Math.pow(i / NR, 1.5);
+    for (let j = 0; j <= NA; j++) { const a = j / NA * 6.283, x = Math.sin(a) * r, z = 42 + Math.cos(a) * r, h = lzMtnH(x, z), e = 3 + r * .004;
+      const nx = lzMtnH(x - e, z) - lzMtnH(x + e, z), nz = lzMtnH(x, z - e) - lzMtnH(x, z + e), l = Math.hypot(nx, 2 * e, nz), ny = 2 * e / l;
+      pos.push(x, h, z); nor.push(nx / l, ny, nz / l);
+      const snow = 1350 + 350 * lzN(x * .004, z * .004), rk = Math.min(1, Math.max(0, (.86 - ny) * 4) + Math.max(0, (h - 900) / 400));
+      let c = h < 160 ? [.38, .6, .3] : h < 900 ? [.17, .33, .19] : [.42, .45, .32]; c = c.map((v, q) => v + ([.52, .5, .48][q] - v) * rk);
+      if (h > snow) { const sn = Math.min(1, (h - snow) / 140) * (ny > .55 ? 1 : .45); c = c.map(v => v + (.96 - v) * sn); }
+      col.push(...c); } }
+  for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a = i * (NA + 1) + j, b = a + NA + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  return flMesh(G, pos, nor, col, idx);
+}
+function lzScenery(add) {
+  const R = rngFrom(4242), white = [.95, .93, .87], wood = [.52, .33, .18], roofC = [.5, .22, .15];
+  const at = (x0, z0, ry) => { const cy = Math.cos(ry), sy = Math.sin(ry); return (lx, ly, lz, sx, sy2, sz, c, m, tl = 0) => add(x0 + lx * cy + lz * sy, ly, z0 - lx * sy + lz * cy, sx, sy2, sz, c, ry, m, tl); };
+  const roof = (P, w, d, y0, c = roofC) => { const hw = w / 2 + .7, a = .5, L2 = hw / Math.cos(a); for (const sd of [1, -1]) P(sd * hw / 2, y0 + hw / 2 * Math.tan(a) + .15, 0, L2, .3, d + 1.4, c, 8, -sd * a);
+    for (let k = 0; k < 4; k++) { const ww = w * (1 - (k + .5) / 4.2); P(0, y0 + (k + .5) * (w / 2 * Math.tan(a)) / 4, 0, ww, w / 2 * Math.tan(a) / 4, d, wood, 6); } };
+  const house = (x0, z0, ry, w, d) => { const P = at(x0, z0, ry);
+    P(0, 1.5, 0, w, 3, d, white, 8); P(0, 4.1, 0, w, 2.2, d, wood, 6);
+    P(0, 3.35, d / 2 + .5, w * .9, .15, 1, wood, 6); P(0, 3.85, d / 2 + .95, w * .9, .8, .1, [.42, .26, .14], 6);
+    for (const sx of [-w / 4, w / 4]) { P(sx, 1.75, d / 2 + .03, .9, 1.1, .06, [.25, .35, .5], 7); P(sx - .62, 1.75, d / 2 + .05, .3, 1.1, .05, [.2, .45, .25], 6); P(sx + .62, 1.75, d / 2 + .05, .3, 1.1, .05, [.2, .45, .25], 6); P(sx, 1.1, d / 2 + .18, 1.1, .25, .3, [.85, .15, .2], 2); }
+    P(0, 4.2, d / 2 + .03, .9, 1, .06, [.25, .35, .5], 7);
+    if (Math.abs(w) > 0) roof(P, w, d, 5.2); };
+  const church = (x0, z0, ry) => { const P = at(x0, z0, ry);
+    P(0, 4, 0, 8, 8, 16, white, 8); roof(P, 8, 16, 8, [.35, .2, .15]);
+    P(0, 9, -9.5, 4, 18, 4, white, 8); P(0, 14.5, -7.45, 1.6, 1.6, .1, [1, .85, .3], 0);
+    P(0, 18.8, -9.5, 3.4, 1.6, 3.4, [.3, .58, .48], 7); P(0, 19.9, -9.5, 2.6, 1, 2.6, [.3, .58, .48], 7); P(0, 20.7, -9.5, 1.4, .8, 1.4, [.3, .58, .48], 7); P(0, 21.6, -9.5, .5, 1.1, .5, [.3, .58, .48], 7);
+    P(0, 22.7, -9.5, .14, 1.3, .14, [1, .85, .3], 0); P(0, 22.9, -9.5, .7, .14, .14, [1, .85, .3], 0); P(0, 2, 8.03, 1.8, 4, .1, [.4, .25, .15], 6); };
+  const maypole = (x0, z0) => { for (let k = 0; k < 22; k++) add(x0, k + .5, z0, .45, 1, .45, k % 2 ? [.2, .45, .85] : [.97, .97, .97], k * .3, 2);
+    add(x0, 22.6, z0, 2.2, .5, 2.2, [.2, .5, .25], 0, 2); for (let k = 0; k < 4; k++) { const y = 7 + k * 3.5, a = k * 1.7; add(x0 + Math.sin(a) * 1.3, y, z0 + Math.cos(a) * 1.3, 1.8, .9, .1, [.95, .9, .8], a, 6); } };
+  const fir = (x0, z0, s) => { const g = [.1 + R() * .05, .3 + R() * .08, .17]; add(x0, 1 * s, z0, .45 * s, 2 * s, .45 * s, [.4, .26, .15], 0, 6);
+    [[3, 1.7, 2.6], [2.3, 1.5, 3.9], [1.6, 1.3, 5.1], [.9, 1.1, 6.1]].forEach(([w, h, y], k) => add(x0, y * s, z0, w * s, h * s, w * s, g.map(v => v * (1 + k * .06)), R() * 1.5, 2)); };
+  const free = (x, z, rad) => Math.hypot(x, z - 42) > 100 + rad && !(x > -32 - rad && x < 32 + rad && z > -78 - rad && z < 22 + rad);
+  const villages = [[-150, -20, 'church'], [160, 70, 'pole'], [30, -190, 'pole'], [-120, 190, ''], [210, -120, '']], placed = [];
+  for (const [vx, vz, special] of villages) {
+    if (special === 'church') { church(vx, vz, R() * 6.283); placed.push([vx, vz, 14]); }
+    if (special === 'pole') { maypole(vx, vz); placed.push([vx, vz, 5]); }
+    for (let k = 0, tries = 0; k < 9 && tries < 200; tries++) { const a = R() * 6.283, r = 14 + R() * 42, x = vx + Math.sin(a) * r, z = vz + Math.cos(a) * r;
+      if (!free(x, z, 8) || placed.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + 9)) continue;
+      house(x, z, Math.atan2(vx - x, vz - z) + (R() - .5) * .5, 7 + R() * 3, 8 + R() * 3); placed.push([x, z, 6]); k++; }
+  }
+  for (let k = 0, tries = 0; k < 260 && tries < 3000; tries++) { const a = R() * 6.283, r = 110 + R() * 260, x = Math.sin(a) * r, z = 42 + Math.cos(a) * r;
+    if (!free(x, z, 3) || placed.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + 4)) continue; fir(x, z, .8 + R() * .7); placed.push([x, z, 2]); k++; }
+}
 function lzBuild(G, C, cp) {
   const L = []; // [x, y, z, sx, sy, sz, Farbe, Drehung, Material]
-  const add = (x, y, z, sx, sy, sz, c, ry = 0, m = 2) => L.push([x, y, z, sx, sy, sz, c, ry, m]);
+  const add = (x, y, z, sx, sy, sz, c, ry = 0, m = 2, tl = 0) => L.push([x, y, z, sx, sy, sz, c, ry, m, tl]);
   for (const b of C.B) { const j = .92 + .16 * ((Math.sin(b.x * 12.9 + b.z * 7.3) + 1) / 2), c = b.c.map(v => v * j), m = lzMat(b); add(b.x, b.y, b.z, b.hx * 2, b.hy * 2, b.hz * 2, c, b.ry, m);
     if (b.k === 'p' && b.hy > .3 && b.hx > .6 && m !== 9) add(b.x, b.y - b.hy * .35, b.z, b.hx * 2 + .06, b.hy * .3, b.hz * 2 + .06, c.map(v => v * .7), b.ry, m); } // Zierstreifen
   for (const d of C.deco) {
@@ -13424,33 +13477,68 @@ function lzBuild(G, C, cp) {
   const R = rngFrom(C.B.length * 977 + 5), E = [[6, 2.2, -5.4, 2.2, .5, .06, [1, .9, .15]]], ST = [];
   for (let i = 0; i < 70; i++) { const a = R() * 6.283, r = 110 + R() * 160, y = 380 + R() * 380, x = Math.sin(a) * r, z = 42 + Math.cos(a) * r; for (let k = 0; k < 4; k++) add(x + (R() - .5) * 14, y + (R() - .5) * 3, z + (R() - .5) * 14, 8 + R() * 10, 3 + R() * 3, 8 + R() * 10, [.97, .97, 1], 0, 9); }
   for (let i = 0; i < 260; i++) { const a = R() * 6.283, e = .05 + R() * 1.3, r = 1400; ST.push([Math.sin(a) * Math.cos(e) * r, 700 + Math.sin(e) * r, 42 + Math.cos(a) * Math.cos(e) * r, 3 + R() * 3, 3 + R() * 3, 3 + R() * 3, [1, 1, .95]]); }
+  lzScenery(add);
   // Meshes je Material; Seitenflächen unten etwas dunkler (wirkt plastischer)
   const groups = new Map(), mk = list => { const out = []; let A = {pos:[], nor:[], col:[], idx:[]};
     for (const p of list) { if (A.pos.length / 3 > 60000) { out.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); A = {pos:[], nor:[], col:[], idx:[]}; }
-      const v0 = A.pos.length / 3; flAddBox(A, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7] || 0);
+      const v0 = A.pos.length / 3; flAddBox(A, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7] || 0, p[9] || 0);
       if (p[4] > .05) for (let v = v0; v < v0 + 24; v++) if (Math.abs(A.nor[v * 3 + 1]) < .5 && A.pos[v * 3 + 1] < p[1]) for (let q = 0; q < 3; q++) A.col[v * 3 + q] *= .68; }
     if (A.idx.length) out.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); return out; };
   for (const p of L) { const m = p[8] || 0; if (!groups.has(m)) groups.set(m, []); groups.get(m).push(p); }
-  const m = {groups:[...groups].map(([k, list]) => [k, mk(list)]), glow:mk(E), stars:mk(ST)};
-  m.all = [...m.groups.flatMap(g => g[1]), ...m.glow, ...m.stars];
+  const m = {groups:[...groups].map(([k, list]) => [k, mk(list)]), glow:mk(E), stars:mk(ST), mtn:lzMountains(G)};
+  m.all = [...m.groups.flatMap(g => g[1]), ...m.glow, ...m.stars, m.mtn];
   return m;
 }
 /* Figur: Körper und Kopf als ein Teil, Beine und Arme einzeln (schwingen beim Laufen). +z = vorn. */
-function lzBody(G, hex, suit) {
-  const c = flHex(hex), skin = [.95, .78, .62], pants = suit ? [.16, .17, .2] : [.2, .25, .45], hair = [.25, .16, .1];
+function lzBody(G, hex, suit, fem) {
+  const c = flHex(hex), skin = [.95, .78, .62], pants = suit ? [.16, .17, .2] : [.2, .25, .45], hair = fem ? [.45, .26, .12] : [.25, .16, .1];
   const top = suit ? [.2, .21, .25] : c;
-  const body = flBoxes(G, [[0, 1.17, 0, .52, .62, .3, top], [0, .88, 0, .5, .1, .3, pants], [0, 1.62, 0, .32, .32, .32, skin], [0, 1.8, -.02, .34, .09, .34, hair], [.08, 1.64, .165, .05, .05, .01, [.1, .1, .1]], [-.08, 1.64, .165, .05, .05, .01, [.1, .1, .1]], ...(suit ? [[0, 1.3, .16, .1, .34, .02, [.8, .1, .1]], [0, 1.43, .155, .3, .08, .02, [.95, .95, .95]]] : [])]);
+  const body = flBoxes(G, [[0, 1.17, 0, .52, .62, .3, top], [0, .88, 0, .5, .1, .3, pants], [0, 1.62, 0, .32, .32, .32, skin], [0, 1.8, -.02, .34, .09, .34, hair], [.08, 1.64, .165, .05, .05, .01, [.1, .1, .1]], [-.08, 1.64, .165, .05, .05, .01, [.1, .1, .1]], ...(suit ? [[0, 1.3, .16, .1, .34, .02, [.8, .1, .1]], [0, 1.43, .155, .3, .08, .02, [.95, .95, .95]]] : []),
+    ...(fem ? [[.1, 1.3, .17, .16, .12, .07, top], [-.1, 1.3, .17, .16, .12, .07, top], [0, .9, -.17, .5, .24, .1, pants], [0, .84, 0, .56, .14, .32, pants], [0, 1.6, -.18, .34, .44, .06, hair], [0, 1.47, -.23, .1, .3, .08, hair], [.17, 1.62, 0, .03, .3, .3, hair], [-.17, 1.62, 0, .03, .3, .3, hair]] : [])]); // Frau: Brust, etwas breiteres Becken und Po, längere Haare
   const leg = flBoxes(G, [[0, -.42, 0, .2, .84, .24, pants], [0, -.82, .05, .22, .1, .34, [.12, .12, .12]]]);
   const arm = flBoxes(G, [[0, -.3, 0, .15, .6, .17, top], [0, -.64, 0, .14, .12, .14, skin]]);
   return {body, leg, arm};
 }
-function lzDrawPerson(G, P, x, y, z, yw, an, air, A = 1, extra) {
+function lzDrawPerson(G, P, x, y, z, yw, an, air, A = 1, extra, pic) {
   const Mb = FLM.model(x, y, z, yw), sw = air ? .6 : Math.sin(an * 3.2) * .7;
+  if (pic) lzc.pics.push([Mb, pic.tex, pic.fem, A]);
   flDraw(G, P.body, Mb, [1, 1, 1], 0, A);
   for (const [sx, k] of [[.13, 1], [-.13, -1]]) flDraw(G, P.leg, FLM.mul(Mb, FLM.model(sx, .86, 0, 0, sw * k * (air ? .5 : 1))), [1, 1, 1], 0, A);
   for (const [sx, k] of [[.34, -1], [-.34, 1]]) flDraw(G, P.arm, FLM.mul(Mb, FLM.model(sx, 1.44, 0, 0, air ? 2.6 : sw * k * .8, k * .08)), [1, 1, 1], 0, A);
   if (extra) flDraw(G, extra, FLM.mul(Mb, FLM.model(.36, .65, .05, 0)), [1, 1, 1], 0, A);
 }
+const LZ_TVS = `attribute vec3 aP; attribute vec2 aU; uniform mat4 uVP; uniform mat4 uM; varying vec2 vU; void main(){ vU = aU; gl_Position = uVP * uM * vec4(aP, 1.0); }`;
+const LZ_TFS = `precision mediump float; varying vec2 vU; uniform sampler2D uS; uniform float uA; void main(){ vec4 c = texture2D(uS, vU); gl_FragColor = vec4(c.rgb * 0.95, uA); }`;
+function lzTexProg(G) {
+  if (G.lzT) return G.lzT; const gl = G.gl, p = gl.createProgram();
+  for (const [t, src] of [[gl.VERTEX_SHADER, LZ_TVS], [gl.FRAGMENT_SHADER, LZ_TFS]]) { const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(p, sh); }
+  gl.linkProgram(p); const buf = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
+  return G.lzT = {p, aP:gl.getAttribLocation(p, 'aP'), aU:gl.getAttribLocation(p, 'aU'), uVP:gl.getUniformLocation(p, 'uVP'), uM:gl.getUniformLocation(p, 'uM'), uA:gl.getUniformLocation(p, 'uA'),
+    pos:buf([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, -.5, 0, .5, .5, 0, -.5, .5, 0]), uv:buf([0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0])};
+}
+/* Profilbild des Spielers als Textur (ohne Bild: Farbe mit Initialen) */
+function lzPicTex(G, id) {
+  const p = ghost(id), key = id + ':' + (p.avatar || '').length + ':' + (p.color || '') + ':' + p.name, gl = G.gl, C = lzc.texs || (lzc.texs = {});
+  if (C[id] && C[id].key === key) return C[id].tex;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d');
+  c.fillStyle = p.color || '#6b5d86'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#fff'; c.font = '800 54px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(isBot(id) ? '🤖' : initials(p.name || '?'), 64, 68);
+  const tex = gl.createTexture(), up = () => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
+  up(); const img = safeImg(p.avatar); if (img) { const im = new Image(); im.onload = () => { const s = Math.min(im.width, im.height); c.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 128, 128); up(); }; im.src = img; }
+  if (C[id]) gl.deleteTexture(C[id].tex); C[id] = {key, tex}; return tex;
+}
+function lzDrawPics(G, VP) {
+  if (!lzc.pics.length) return; const gl = G.gl, T = lzTexProg(G);
+  for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i);
+  gl.useProgram(T.p); gl.uniformMatrix4fv(T.uVP, false, VP);
+  gl.bindBuffer(gl.ARRAY_BUFFER, T.pos); gl.enableVertexAttribArray(T.aP); gl.vertexAttribPointer(T.aP, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, T.uv); gl.enableVertexAttribArray(T.aU); gl.vertexAttribPointer(T.aU, 2, gl.FLOAT, false, 0, 0);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.activeTexture(gl.TEXTURE0);
+  for (const [Mb, tex, fem, A] of lzc.pics) { gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1f(T.uA, A);
+    for (const [z, yw] of [[.157, 0], [-.157, Math.PI]]) { gl.uniformMatrix4fv(T.uM, false, FLM.mul(Mb, FLM.model(0, fem && z > 0 ? 1.07 : 1.17, z, yw, 0, 0, fem && z > 0 ? .27 : .34))); gl.drawArrays(gl.TRIANGLES, 0, 6); } }
+  gl.disable(gl.BLEND); gl.disableVertexAttribArray(T.aP); gl.disableVertexAttribArray(T.aU); gl.useProgram(G.P); lzc.pics = [];
+}
+const lzSex = () => lsGet('lz-sex', 'm') === 'w' ? 'w' : 'm';
+function lzFem(M, id) { if (id === myPid()) return lzSex() === 'w'; if (isBot(id)) return [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 2 === 1; const q = M.p[id]; return !!(q && q.sx === 'w'); }
 function lzResize() {
   const st = lzc.cv.parentNode, w = st.clientWidth, h = st.clientHeight, dpr = Math.min(1.5, window.devicePixelRatio || 1);
   if (w === lzc.W && h === lzc.H && dpr === lzc.dpr) return;
@@ -13475,20 +13563,21 @@ function lzGhosts(M, t, dt) {
 function lzRender(M, t, dt) {
   const G = lzc.G, gl = G.gl, C = lzc.C;
   if (!lzc.meshes) lzc.meshes = {...lzBuild(G, C, M.cfg.cp), disk:flDisk(G), ppl:{}, suit:lzBody(G, '#333333', true), case:flBoxes(G, [[0, 0, 0, .12, .34, .44, [.3, .2, .12]]])};
-  const ms = lzc.meshes, ppl = hex => ms.ppl[hex] || (ms.ppl[hex] = lzBody(G, hex, false));
+  const ms = lzc.meshes, ppl = (hex, fem) => ms.ppl[hex + fem] || (ms.ppl[hex + fem] = lzBody(G, hex, false, fem)), pic = id => ({tex:lzPicTex(G, id), fem:lzFem(M, id)}); lzc.pics = [];
   // Kamera: kreist hinter der Figur (Maus/Finger drehen), etwas erhöht
   const d = lzc.H > lzc.W ? 7.4 : isTouch() ? 5.4 : 6.2, cp = lzc.cp, want = [lzc.x - Math.sin(lzc.cy) * Math.cos(cp) * d, lzc.y + 1.5 + Math.sin(cp) * d, lzc.z - Math.cos(lzc.cy) * Math.cos(cp) * d];
   if (!lzc.cam) lzc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 12); for (let i = 0; i < 3; i++) lzc.cam[i] += (want[i] - lzc.cam[i]) * k; }
   lzc.cam[1] = Math.max(.4, lzc.cam[1]);
-  const tgt = [lzc.x, lzc.y + 1.4, lzc.z], [s0, s1] = lzSky(lzc.cam[1]), FR = [260, 1100];
+  const tgt = [lzc.x, lzc.y + 1.4, lzc.z], [s0, s1] = lzSky(lzc.cam[1]), FR = [500, 6800];
   gl.viewport(0, 0, lzc.cv.width, lzc.cv.height); gl.clearColor(...s0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
   gl.uniform1f(G.k.uH, -.1); gl.uniform3fv(G.k.uS0, s0); gl.uniform3fv(G.k.uS1, s1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP);
   gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
-  const VP = FLM.mul(FLM.persp(1.05, lzc.W / lzc.H, .2, 3000), FLM.look(lzc.cam, tgt, [0, 1, 0]));
+  const VP = FLM.mul(FLM.persp(1.05, lzc.W / lzc.H, .2, 9000), FLM.look(lzc.cam, tgt, [0, 1, 0]));
   gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, s0); gl.uniform3fv(G.u.uCam, lzc.cam); gl.uniform2fv(G.u.uFR, FR);
   gl.uniform1f(G.u.uTime, (performance.now() / 1000) % 1000);
   const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], TX = v => gl.uniform1f(G.u.uTex, v);
+  TX(1); flDraw(G, ms.mtn, I);
   for (const [k, list] of ms.groups) { TX(k); for (const x of list) flDraw(G, x, I); }
   TX(0); gl.uniform2fv(G.u.uFR, [1e5, 2e5]); for (const x of ms.glow) flDraw(G, x, I, [1, 1, 1], 1); if (lzc.cam[1] > 650) for (const x of ms.stars) flDraw(G, x, I, [1, 1, 1], 1, Math.min(1, (lzc.cam[1] - 650) / 200)); gl.uniform2fv(G.u.uFR, FR);
   // Finanzamt-Leute am Start (schauen dem Spieler hinterher)
@@ -13496,10 +13585,11 @@ function lzRender(M, t, dt) {
   // andere Spieler halb durchsichtig (keine Kollision), dann ich
   const gh = lzGhosts(M, t, dt);
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  for (const g of gh) lzDrawPerson(G, ppl(lzCol(M, g.id)), g.x, g.y, g.z, g.yw, g.an, g.air, .5);
+  for (const g of gh) lzDrawPerson(G, ppl(lzCol(M, g.id), lzFem(M, g.id)), g.x, g.y, g.z, g.yw, g.an, g.air, .5, null, pic(g.id));
   if (lzIn()) { gl.depthMask(false); const by = lzBelow(C, lzc.x, lzc.y + .02, lzc.z), sc = Math.max(.18, .42 - (lzc.y - by) * .01); flDraw(G, ms.disk, [sc, 0, 0, 0, 0, 1, 0, 0, 0, 0, sc, 0, lzc.x, by + .03, lzc.z, 1], [1, 1, 1], 1, .35); gl.depthMask(true); }
   gl.disable(gl.BLEND);
-  if (lzIn()) lzDrawPerson(G, ppl(lzCol(M, myPid())), lzc.x, lzc.y, lzc.z, lzc.yw, lzc.an, !lzc.gr);
+  if (lzIn()) lzDrawPerson(G, ppl(lzCol(M, myPid()), lzSex() === 'w'), lzc.x, lzc.y, lzc.z, lzc.yw, lzc.an, !lzc.gr, 1, null, pic(myPid()));
+  lzDrawPics(G, VP);
   lzc.ghosts = gh;
 }
 function lzHud(M, t) {
@@ -13523,6 +13613,7 @@ function lzHud(M, t) {
     for (const g of lzc.ghosts || []) dot(g.y, lzCol(M, g.id)); if (mine) dot(lzc.y, lzCol(M, myPid()), true);
     c.textAlign = 'right'; c.font = `700 ${fs * .55}px ${fb}`; c.fillStyle = '#fff'; c.fillText('🏝️', x + 6, y1 - 12); }
   if (lzc.joy) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(lzc.joy.ox, lzc.joy.oy, 55, 0, 6.283); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(lzc.joy.ox + lzc.jx * 55, lzc.joy.oy - lzc.jy * 55, 18, 0, 6.283); c.fill(); }
+  if (mine && isTouch() && (t < 45 || lzc.look)) { c.textAlign = 'center'; c.font = `800 ${fs * .8}px ${fb}`; c.fillStyle = lzc.look ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.45)'; c.fillText('⟲ hier wischen = drehen ⟳', W * .72, H * .5); }
   const big = (txt, sub) => { box(0, H * .3, W, H * .3); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .11}px ${fd}`; c.fillText(txt, W / 2, H * .42); if (sub) { c.font = `700 ${fs}px ${fb}`; c.fillStyle = 'rgba(255,255,255,.92)'; c.fillText(sub, W / 2, H * .53); } };
   const story = txt => { c.font = `800 ${fs * 1.05}px ${fb}`; const ls = wrap(txt, Math.min(W - 40, 640)), lh = fs * 1.45, h = ls.length * lh + fs * 1.4, y = H * .62 - h / 2; box(W / 2 - Math.min(W - 20, 680) / 2, y, Math.min(W - 20, 680), h, .78); c.textAlign = 'center'; c.fillStyle = '#fff'; ls.forEach((l, i) => c.fillText(l, W / 2, y + fs * .7 + lh * (i + .5))); };
   if (roomPaused()) big('⏸', 'Pause');
@@ -13566,15 +13657,15 @@ function lzEnsure() {
     if (e.pointerType === 'mouse') { if (!document.pointerLockElement) try { hud.requestPointerLock(); } catch (_) {} return; }
     e.preventDefault(); if (!lzc.fsTried && canFull() && !document.fullscreenElement) { lzc.fsTried = true; toggleFull().catch(() => {}); }
     try { hud.setPointerCapture(e.pointerId); } catch (_) {} const r = hud.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    if (x < r.width / 2 && !lzc.joy) lzc.joy = {id:e.pointerId, ox:x, oy:y}; else if (!lzc.look) lzc.look = {id:e.pointerId, x:e.clientX, y:e.clientY};
+    if (x < r.width * .42) { lzc.joy = {id:e.pointerId, ox:x, oy:y}; lzc.jx = 0; lzc.jy = 0; } else lzc.look = {id:e.pointerId, x:e.clientX, y:e.clientY};
   });
   hud.addEventListener('pointermove', e => {
     const j = lzc.joy, l = lzc.look;
     if (j && j.id === e.pointerId) { e.preventDefault(); const r = hud.getBoundingClientRect(); lzc.jx = Math.max(-1, Math.min(1, (e.clientX - r.left - j.ox) / 55)); lzc.jy = Math.max(-1, Math.min(1, -(e.clientY - r.top - j.oy) / 55)); }
-    else if (l && l.id === e.pointerId) { e.preventDefault(); lzc.cy -= (e.clientX - l.x) * .006; lzc.cp = Math.max(-.25, Math.min(1.25, lzc.cp + (e.clientY - l.y) * .005)); l.x = e.clientX; l.y = e.clientY; }
+    else if (l && l.id === e.pointerId) { e.preventDefault(); lzc.cy -= (e.clientX - l.x) * .009; lzc.cp = Math.max(-.25, Math.min(1.25, lzc.cp + (e.clientY - l.y) * .005)); lzc.lookAt = performance.now(); l.x = e.clientX; l.y = e.clientY; }
   });
   const up = e => { if (lzc.joy && lzc.joy.id === e.pointerId) { lzc.joy = null; lzc.jx = 0; lzc.jy = 0; } if (lzc.look && lzc.look.id === e.pointerId) lzc.look = null; };
-  hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up);
+  hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up); hud.addEventListener('lostpointercapture', up);
 }
 document.addEventListener('mousemove', e => { if (document.pointerLockElement !== lzc.hud || S.tab !== 'lz') return; lzc.cy -= e.movementX * .0028; lzc.cp = Math.max(-.25, Math.min(1.25, lzc.cp + e.movementY * .0024)); });
 document.addEventListener('keydown', e => {
@@ -13589,6 +13680,7 @@ window.addEventListener('blur', () => { lzc.keys = {}; });
 const lzActions = {
   'lz-cfg': b => { const c = lzNormCfg(D.lzcfg || (S.lz && S.lz.cfg) || {}); if (b.dataset.k === 'cp') c.cp = b.dataset.v === '1'; else c.min = +b.dataset.v; D.lzcfg = lzNormCfg(c); render(); },
   'lz-start': () => lzStart(),
+  'lz-sex': b => { lsSet('lz-sex', b.dataset.v === 'w' ? 'w' : 'm'); lzSync(true); render(); },
   'lz-cp': () => lzToCp(),
   'lz-end': () => confirmBox('Klettern beenden?', 'Das Spiel endet jetzt. Es zählt, wie hoch jeder bisher gekommen ist.', [{label:'Weiterklettern', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.lz; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true}); }}]),
   'lz-setup': () => { if (!ctl()) return; if (S.lz && S.lz.status === 'finished' && !S.lz.transferred) lzTransfer(); S.lz = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
@@ -13605,10 +13697,11 @@ const lzRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Handy:</b> Links aufs Bild tippen und ziehen = laufen, rechts ziehen = Kamera drehen, Knopf <b>⤒</b> = springen. Quer halten gibt ein größeres Bild.</li>
   <li><b>Andere Spieler</b> siehst du halb durchsichtig, ihr stoßt nicht zusammen. Rechts zeigt die Leiste, wie hoch alle gerade sind.</li>
   <li><b>Turnier:</b> 1 Punkt pro 50 m deiner besten Höhe (höchstens 20), dazu 5 / 3 / 1 für Platz 1 / 2 / 3.</li></ul></details>`;
+const lzSexHTML = () => `<div class="field"><span class="lbl">Deine Figur</span><div class="chips"><button class="chip" type="button" data-act="lz-sex" data-v="m" aria-pressed="${lzSex() === 'm'}">👨 Männlich</button><button class="chip" type="button" data-act="lz-sex" data-v="w" aria-pressed="${lzSex() === 'w'}">👩 Weiblich</button></div><p class="muted">Auf dem T-Shirt ist dein Profilbild.</p></div>`;
 function lzSetupHTML() {
   const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
   if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🧗 ${LZ_NAME}</span><h2>Gleich geht's los</h2>
-    <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Spiel gerade ein.` : 'Gerade ist niemand Host.'}</p>
+    <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Spiel gerade ein.` : 'Gerade ist niemand Host.'}</p>${lzSexHTML()}
     ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>${lzRulesHTML(false)}</section>`;
   const c = lzNormCfg(D.lzcfg || (S.lz && S.lz.cfg) || {}), mem = roomMembers(L), n = mem.filter(id => !isBot(id)).length, nb = mem.length - n;
   return `<section class="section tsec"><div class="card k-setup">
@@ -13616,6 +13709,7 @@ function lzSetupHTML() {
     <p class="muted">Kletter-Spiel in 3D: 1000 m nach oben, weg vom Finanzamt. Alle klettern gleichzeitig, jedes Spiel hat einen neuen Kurs.</p>
     <div class="field"><span class="lbl">Wie lange?</span><div class="chips">${LZ_MIN.map(v => `<button class="chip" type="button" data-act="lz-cfg" data-v="${v}" aria-pressed="${c.min === v}">${v} Minuten</button>`).join('')}</div></div>
     <div class="field"><span class="lbl">Checkpoints?</span><div class="chips"><button class="chip" type="button" data-act="lz-cfg" data-k="cp" data-v="0" aria-pressed="${!c.cp}">💀 Keine (echt hart)</button><button class="chip" type="button" data-act="lz-cfg" data-k="cp" data-v="1" aria-pressed="${c.cp}">🚩 Alle 100 m</button></div></div>
+    ${lzSexHTML()}
     <button class="btn btn-gold btn-big" type="button" data-act="lz-start" ${n ? '' : 'disabled'}>Klettern starten · ${c.min} Min. · ${c.cp ? 'mit' : 'ohne'} Checkpoints · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
     <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie klettern dann mit.</p>
   </div>${lzRulesHTML(true)}</section>`;
@@ -13645,6 +13739,7 @@ function lzEndHTML(M) {
     <span class="eyebrow">🧗 ${LZ_NAME} · ${M.cfg.min} Min.</span>
     ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} ${rows[0].fin ? 'hat die Steueroase erreicht!' : 'ist am höchsten gekommen!'}</h2></div>` : '<h2>Spiel beendet</h2>'}
     <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && (r.fin || r.b > 0) ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.fin ? `🏝️ oben nach ${lzClock(r.ft)}` : `${r.b} m`}${M.tour && !isBot(r.id) ? ` · +${lzTourPts(r)} Turnierpunkte` : ''}</span></li>`).join('')}</ol>
+    ${lzSexHTML()}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="lz-start">Nochmal klettern</button><button class="btn" type="button" data-act="lz-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann ein neues Spiel starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
 }
