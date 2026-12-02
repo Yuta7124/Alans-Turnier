@@ -347,11 +347,14 @@ Ausgeschiedene und Zuschauer sehen beim beobachteten Spieler live, welche Antwor
 Liste aller Schiffe des Gegners (bzw. des angesehenen Gegners im Krieg-Modus): versenkt oder fehlt noch. Am großen PC-Bildschirm rechts, auf mittleren Bildschirmen unter der Spielerliste, auf dem Handy über den Knopf „🚢 Gegner-Schiffe“ ein- und ausblendbar.
 
 ## Canyon-Flug (Raum-Spiel, alle gleichzeitig, 3D)
-In der Spielauswahl unter „👥 Für mehrere Spieler“. Flugrennen in echtem 3D (eigener kleiner WebGL-Renderer, keine Bibliothek) durch einen Wüsten-Canyon: Ringe der Reihe nach durchfliegen, wer zuerst durch den letzten (grünen) Ring fliegt, gewinnt. Feld `uno` mit `g:'fl'`.
+In der Spielauswahl unter „👥 Für mehrere Spieler“. Flugrennen in echtem 3D (eigener kleiner WebGL-Renderer, keine Bibliothek) durch einen Wüsten-Canyon mit Fluss. Feld `uno` mit `g:'fl'`.
+- **Ziel:** so viele Ringe wie möglich einsammeln (durch die Mitte fliegen). Wer an einem Ring vorbeifliegt, verliert ihn und fliegt einfach weiter (kein Zurücksetzen). Am Ende zählen die gesammelten Ringe, bei Gleichstand die Zielzeit. Im Spielstand: `cp` = gesammelte Ringe, `ni` = nächster Ring.
+- **Turbo** lädt sich nicht von selbst auf. Blaue ⚡-Power-ups auf der Strecke (etwa in jeder zweiten Lücke, etwas abseits der Linie) füllen ihn um 50 auf. Jeder sammelt seine Power-ups für sich.
 - **Strecke** (Host): Kurz 40 / Mittel 70 / Lang 100 Ringe. Das Gelände wird stückweise gebaut, wenn man in die Nähe kommt, und hinter einem wieder freigegeben.
-- **Schwierigkeit:** Leicht = breiter Canyon, sanfte Kurven, große Ringe, kaum Felssäulen. Mittel = mehr Kurven links/rechts, engerer Canyon, mehr Säulen. Schwer = enges Zickzack (Ringe abwechselnd links und rechts), kleine Ringe, viele Säulen, alle 12 Ringe ein **Tunnel** durch einen Felsblock (gerade Röhre von Ring zu Ring, außen herum ist alles Fels) und alle 9 Ringe ein **Zugwaggon** auf Schienen, durch den man fliegen muss (Ring mitten im Waggon).
-- Canyon, Ringe und Felssäulen kommen aus dem Zufallswert (für alle gleich). Absturz (Boden, Wand, Säule) oder verpasster Ring: Neustart am letzten Ring, die Zeit läuft weiter.
-- **Steuerung PC:** Pfeiltasten/WASD lenken (hoch, runter, links, rechts), Leertaste/Shift Turbo (leert sich, lädt nach). **Handy:** Finger aufs Bild und ziehen wie ein Joystick, Turbo-Knopf rechts über dem Chat-Knopf (damit Chat und Pause ihn im Querformat nicht verdecken).
-- Jeder schreibt seine Position höchstens alle 1,4 s und bei jedem Ring (`uno.p.<Spieler>`); die anderen Flugzeuge werden dazwischen weitergerechnet. Bots fliegen mit fester Geschwindigkeit je Stufe die Ideallinie; das rechnet jedes Gerät selbst aus (keine Schreibzugriffe).
+- **Schwierigkeit:** Leicht = breiter Canyon, sanfte Kurven, große Ringe, kaum Felssäulen. Mittel = mehr Kurven links/rechts, engerer Canyon, mehr Säulen. Schwer = enges Zickzack, kleine Ringe, viele Säulen, alle 12 Ringe ein **Tunnel** durch einen Felsblock und alle 9 Ringe ein **Zugwaggon**, durch den man fliegen muss.
+- **Optik:** farbige Gesteinsschichten, Fluss mit grünem Ufer, Palmen, Bäume, Kakteen, Büsche und Felsbrocken (nur Deko, kein Absturz), oben auf den Tafelbergen Bäume und Büsche, Sonne am Himmel.
+- **Ton:** weiches Rauschen mit tiefem Brummen statt Sägezahn-Motor, beim Turbo heller.
+- Absturz (Boden, Wand, Säule, Tunnelfels, Waggon): Neustart am letzten Ring, die Zeit läuft weiter.
+- **Steuerung PC:** Pfeiltasten/WASD lenken, Leertaste/Shift Turbo. **Handy:** Finger aufs Bild und ziehen wie ein Joystick, Turbo-Knopf rechts über dem Chat-Knopf.
+- Jeder schreibt seine Position höchstens alle 1,4 s und bei jedem Ring (`uno.p.<Spieler>`). Bots fliegen die Ideallinie mit fester Geschwindigkeit je Stufe und treffen je Stufe 62 / 76 / 88 % der Ringe (für jeden Ring fest ausgewürfelt, auf allen Geräten gleich, ohne Schreibzugriffe).
 - Zeitlimit: Ringe × 16 s + 40 s. **Wertung:** Raum-Highscore 3/2/1 für Platz 1–3 (ab 2 Spielern). Turnier: Platz 1–6 = 10/7/5/3/2/1 Punkte, Bots zählen bei den Plätzen, bekommen aber nichts.
-- Ohne WebGL erscheint ein Hinweis statt des Spiels.

@@ -8365,7 +8365,7 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="quiz" style="--tc:#39d6f2"><span aria-hidden="true">🧠</span><b>Quiz</b><small>Spielbrett mit Fragen aus 9 Themen. Wer dran ist, wählt Feld und Antwort.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="ap" style="--tc:#ffb52e"><span aria-hidden="true">💰</span><b>Wer wird der nächste ApoRed?</b><small>30 Fragen bis zur Million, mit Jokern. Alle spielen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="slf" style="--tc:#4ff08f"><span aria-hidden="true">🏙️</span><b>Stadt, Land, Fluss</b><small>Ein Buchstabe, alle schreiben gleichzeitig. Wer fertig ist, ruft STOPP.</small></button>
-        <button class="pick-big" type="button" data-act="room-kind" data-v="fl" style="--tc:#ffb347"><span aria-hidden="true">✈️</span><b>Canyon-Flug</b><small>Flugrennen in 3D durch einen Wüsten-Canyon: durch alle Ringe, an Felssäulen vorbei. Alle fliegen gleichzeitig.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="fl" style="--tc:#ffb347"><span aria-hidden="true">✈️</span><b>Canyon-Flug</b><small>Flugrennen in 3D durch einen Wüsten-Canyon: Ringe einsammeln, Turbo-Power-ups schnappen, an Felssäulen vorbei. Alle fliegen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schieß&shy;stand</b><small>Zielscheiben auf Zeit mit dem Sniper. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sv" data-m="multi" style="--tc:#3f8cff"><span aria-hidden="true">🚢</span><b>Schiffe versenken Krieg</b><small>Jeder gegen jeden, 3 bis 7 Spieler. Du suchst dir aus, auf wen du schießt, und siehst nur deine eigenen Schüsse.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="malen" style="--tc:#ff7fc3"><span aria-hidden="true">🎨</span><b>Malen</b><small>Einer malt, alle anderen raten. Wie skribbl.io.</small></button>
@@ -11184,7 +11184,7 @@ function flNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'fl' || !['running', 'finished'].includes(x.status)) return null;
   const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
   const p = {}, n = v => Number(v) || 0;
-  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {cp:Math.max(0, Math.round(n(q.cp))), pr:n(q.pr), fin:q.fin === true, ft:Math.max(0, n(q.ft)), x:n(q.x), y:n(q.y), z:n(q.z), yw:n(q.yw), pt:n(q.pt), ts:n(q.ts)}; }
+  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {cp:Math.max(0, Math.round(n(q.cp))), ni:Math.max(0, Math.round(n(q.ni ?? q.cp))), pr:n(q.pr), fin:q.fin === true, ft:Math.max(0, n(q.ft)), x:n(q.x), y:n(q.y), z:n(q.z), yw:n(q.yw), pt:n(q.pt), ts:n(q.ts)}; }
   return {g:'fl', id:str(x.id, 40), status:x.status, cfg:flNormCfg(x.cfg), players, startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
 }
 const flIn = () => { const M = S.fl, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
@@ -11239,6 +11239,15 @@ function flCourse(M) {
       pillars.push({x, z, r, h:45 + R() * 45});
     }
   }
+  // Power-ups: etwa jede zweite Lücke eins, etwas abseits der Linie (nicht in Tunnel und Waggon)
+  const pups = [];
+  for (let k = 1; k < n; k++) {
+    if (R() > .55 || tunK.has(k - 1) || wagK.has(k) || wagK.has(k - 1)) continue;
+    const A = rings[k - 1], B = rings[k], t = .35 + R() * .3, z = A.z + (B.z - A.z) * t, w = hw(z), lx = A.x + (B.x - A.x) * t;
+    const x = Math.max(xc(z) - w + 6, Math.min(xc(z) + w - 6, lx + (R() < .5 ? -1 : 1) * (5 + R() * w * .45)));
+    if (pillars.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 6)) continue;
+    pups.push({id:pups.length, x, y:A.y + (B.y - A.y) * t + (R() - .5) * 10, z});
+  }
   const zEnd = rings[n - 1].z + 200, start = {x:xc(-40), y:25, z:-40};
   // Ideallinie (für die Bots): Catmull-Rom durch Start, alle Ringe und ein Stück hinter dem Ziel
   const pts = [start, ...rings, {x:rings[n - 1].x, y:rings[n - 1].y, z:rings[n - 1].z + 80}], path = [], ringS = [];
@@ -11253,15 +11262,16 @@ function flCourse(M) {
       q.s = s; path.push(q); prev = q;
     }
   }
-  return {xc, hw, rim, rings, pillars, tunnels, wagons, zEnd, path, ringS, pathLen:s, start};
+  return {xc, hw, rim, rings, pillars, tunnels, wagons, pups, zEnd, path, ringS, pathLen:s, start};
 }
 /* Lokale Koordinaten in einem Tunnel: lx seitlich, ly hoch, lz entlang der Röhre */
 function flTunLocal(T, x, y, z) { const p = [x - T.a[0], y - T.a[1], z - T.a[2]], dot = v => p[0] * v[0] + p[1] * v[1] + p[2] * v[2]; return [dot(T.rt), dot(T.up), dot(T.f)]; }
 function flWagLocal(W, x, y, z) { const dx = x - W.x, dz = z - W.z, c = Math.cos(W.yaw), s = Math.sin(W.yaw); return [dx * c - dz * s, y - W.y0, dx * s + dz * c]; }
 const FL_WAG = {W:13.5, H:12, L:26, Wi:11.5, f0:2.6, f1:11};
+const flRiver = z => 4.5 + 1.5 * Math.sin(z / 60); // halbe Breite des Flusses
 function flH(C, x, z) {
   const d = Math.abs(x - C.xc(z)), w = C.hw(z), H = C.rim(z);
-  if (d < w) return 1.5 + 1.2 * Math.sin(x * .07) * Math.sin(z * .05);
+  if (d < w) { const fl = 1.5 + 1.2 * Math.sin(x * .07) * Math.sin(z * .05), rw = flRiver(z), t = Math.max(0, Math.min(1, (d - rw + 1) / 4)); return .3 + (fl - .3) * t * t * (3 - 2 * t); }
   const t = Math.min(1, (d - w) / 16), sm = t * t * (3 - 2 * t);
   let h = 1.5 + sm * H + Math.sin(z * .03 + x * .02) * 3 * sm;
   if (d > w + 50) h += 9 * Math.sin(x * .013) * Math.sin(z * .011) + 6;
@@ -11280,8 +11290,10 @@ function flBotV(M, id) { const lv = (botById(id) || {}).lvl, h = [...(id + M.see
 function flBot(M, C, id, t) {
   const v = flBotV(M, id), last = C.ringS[C.ringS.length - 1], ft = last / v * 1000, s = Math.max(0, t) * v;
   const lim = flLimit(M), fin = ft <= lim && t * 1000 >= ft;
-  const cp = C.ringS.filter(x => x <= s).length, q = flPathAt(C, s);
-  return {cp, fin, ft:fin ? Math.round(ft) : 0, pr:Math.min(s, last) / last * C.rings.length, x:q.x + flLane(M, id) * Math.max(0, 1 - s / 150), y:q.y + Math.sin(t * 1.7 + v) * 1.5, z:q.z, yw:q.yw, pt:q.pt};
+  // Bots treffen nicht jeden Ring: je Stufe eine feste Trefferquote, für jeden Ring einmal ausgewürfelt (auf allen Geräten gleich)
+  const ni = C.ringS.filter(x => x <= s).length, q = flPathAt(C, s), pHit = {e:.62, m:.76, h:.88}[(botById(id) || {}).lvl] || .76;
+  let cp = 0; for (let i = 0; i < ni; i++) { const h = [...(id + ':' + i + ':' + M.seed)].reduce((a, c) => (a * 33 + c.charCodeAt(0)) >>> 0, 5381); if ((h % 1000) / 1000 < pHit) cp++; }
+  return {cp, ni, fin, ft:fin ? Math.round(ft) : 0, pr:Math.min(s, last) / last * C.rings.length, x:q.x + flLane(M, id) * Math.max(0, 1 - s / 150), y:q.y + Math.sin(t * 1.7 + v) * 1.5, z:q.z, yw:q.yw, pt:q.pt};
 }
 
 /* ----- Host ----- */
@@ -11305,9 +11317,9 @@ function flHostTick() {
 function flRank(M) {
   const C = flc.gid === M.id ? flc.C : flCourse(M), t = ((M.status === 'finished' ? M.endAt || Date.now() : Date.now()) - M.startAt) / 1000;
   const rows = M.players.map(id => {
-    const q = isBot(id) ? flBot(M, C, id, t) : (id === myPid() && flc.gid === M.id && flIn() ? {cp:flc.cp, fin:flc.fin, ft:flc.ft, pr:flc.pr} : M.p[id] || {cp:0, fin:false, ft:0, pr:0});
-    return {id, cp:q.cp, fin:q.fin, ft:q.ft, pr:q.pr};
-  }).sort((a, b) => (b.fin - a.fin) || (a.fin ? a.ft - b.ft : b.pr - a.pr));
+    const q = isBot(id) ? flBot(M, C, id, t) : (id === myPid() && flc.gid === M.id && flIn() ? {cp:flc.cp, ni:flc.ni, fin:flc.fin, ft:flc.ft, pr:flc.pr} : M.p[id] || {cp:0, ni:0, fin:false, ft:0, pr:0});
+    return {id, cp:q.cp, ni:q.ni, fin:q.fin, ft:q.ft, pr:q.pr};
+  }).sort((a, b) => (b.cp - a.cp) || (b.fin - a.fin) || (a.fin ? a.ft - b.ft : b.pr - a.pr));
   return rows.map((r, i) => ({...r, rank:i + 1}));
 }
 function flTransfer() {
@@ -11369,22 +11381,68 @@ const FL_TER = {cols:101, du:4.6, dz:4, z0:-120, rows:120};
 function flChunk(G, C, ci) {
   const {cols, du, dz, z0} = FL_TER, total = Math.ceil((C.zEnd + 140 - z0) / dz), r0 = ci * FL_TER.rows, rN = Math.min(total, r0 + FL_TER.rows + 1);
   if (rN - r0 < 2) return null;
-  const sand = [.86, .66, .43], rockA = [.70, .33, .18], rockB = [.86, .55, .32], top = [.80, .62, .42], pos = [], nor = [], col = [], idx = [];
+  const sand = [.88, .7, .47], grass = [.45, .6, .27], top = [.80, .62, .42], pos = [], nor = [], col = [], idx = [];
+  const strata = [[.95, .82, .62], [.88, .55, .3], [.66, .3, .17], [.78, .44, .26], [.58, .32, .3], [.9, .66, .42]];
   for (let r = r0; r < rN; r++) {
     const z = z0 + r * dz, xc = C.xc(z);
     for (let c = 0; c < cols; c++) {
       const x = xc + (c - (cols - 1) / 2) * du, h = flH(C, x, z);
       const nx = flH(C, x - 1, z) - flH(C, x + 1, z), nz = flH(C, x, z - 1) - flH(C, x, z + 1), l = Math.hypot(nx, 2, nz);
       pos.push(x, h, z); nor.push(nx / l, 2 / l, nz / l);
-      const ny = 2 / l, b = .5 + .5 * Math.sin(h * .38), rock = rockA.map((v, i) => v + (rockB[i] - v) * b);
-      const cc = h < 5 && ny > .8 ? sand : h > C.rim(z) - 4 && ny > .75 ? top : rock, j = .96 + .08 * Math.sin(x * 1.7 + z * 2.3);
+      const ny = 2 / l, sb = (h + z * .015 + Math.sin(x * .05) * 1.5) / 4.5, i0 = ((Math.floor(sb) % 6) + 6) % 6, f = sb - Math.floor(sb), e = f > .82 ? (f - .82) / .18 : 0;
+      const rock = strata[i0].map((v, i) => (v + (strata[(i0 + 1) % 6][i] - v) * e) * (.7 + .3 * Math.min(1, h / 28)));
+      const d = Math.abs(x - xc), bank = d < flRiver(z) + 7;
+      const cc = h < 5 && ny > .8 ? (bank ? grass : sand) : h > C.rim(z) - 4 && ny > .75 ? top : rock, j = .95 + .1 * Math.sin(x * 1.7 + z * 2.3) * Math.sin(x * .9 - z * 1.3);
       col.push(cc[0] * j, cc[1] * j, cc[2] * j);
     }
   }
   for (let r = 0; r < rN - r0 - 1; r++) for (let c = 0; c < cols - 1; c++) { const a = r * cols + c, b = a + cols; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-  return {m:flMesh(G, pos, nor, col, idx), z0:z0 + r0 * dz, z1:z0 + (rN - 1) * dz};
+  const zA = z0 + r0 * dz, zB = z0 + (rN - 1) * dz;
+  // Wasser: Band entlang der Canyonmitte
+  const wp = [], wn = [], wc = [], wi = [];
+  for (let z = zA, i = 0; z <= zB; z += 8, i++) { const xc = C.xc(z), rw = flRiver(z) + 1.5; wp.push(xc - rw, 1.05, z, xc + rw, 1.05, z); wn.push(0, 1, 0, 0, 1, 0); wc.push(.25, .55, .72, .25, .55, .72); if (i) { const a = (i - 1) * 2; wi.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+  return {m:flMesh(G, pos, nor, col, idx), w:flMesh(G, wp, wn, wc, wi), d:flDeco(G, C, ci, zA, zB), z0:zA, z1:zB};
 }
-function flFree(G, m) { const gl = G.gl; for (const b of [m.p, m.n, m.c, m.i]) gl.deleteBuffer(b); }
+/* Deko je Geländestück: Kakteen, Büsche, Palmen und Bäume am Fluss, Felsbrocken am Wandfuß, Bäume und Büsche oben auf den Tafelbergen.
+   Nur zum Anschauen (kein Absturz), deshalb nicht zu hoch. */
+function flAddBox(A, x, y, z, sx, sy, sz, c, ry = 0, tl = 0) {
+  const F = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [0, 1, 0], [1, 0, 0]]];
+  const cy = Math.cos(ry), sy2 = Math.sin(ry), ct = Math.cos(tl), st = Math.sin(tl);
+  const rot = v => { const x1 = v[0] * ct - v[1] * st, y1 = v[0] * st + v[1] * ct; return [x1 * cy + v[2] * sy2, y1, -x1 * sy2 + v[2] * cy]; };
+  for (const [n, a, b] of F) {
+    const base = A.pos.length / 3, h = [sx / 2, sy / 2, sz / 2], nn = rot(n);
+    for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const v = rot([0, 1, 2].map(q => (n[q] + a[q] * i + b[q] * j) * h[q])); A.pos.push(x + v[0], y + v[1], z + v[2]); A.nor.push(...nn); A.col.push(...c); }
+    A.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+}
+function flDeco(G, C, ci, zA, zB) {
+  const R = rngFrom(((ci + 1) * 2654435761) >>> 0), A = {pos:[], nor:[], col:[], idx:[]};
+  const cactus = (x, z) => { const y = flH(C, x, z), h = 3.5 + R() * 3, g = [.27 + R() * .08, .5 + R() * .1, .25], ry = R() * 6.28;
+    flAddBox(A, x, y + h / 2, z, .7, h, .7, g, ry);
+    for (const sd of [-1, 1]) if (R() < .8) { const ah = y + h * (.35 + R() * .25), c = Math.cos(ry), s2 = Math.sin(ry); flAddBox(A, x + sd * c * .9, ah, z - sd * s2 * .9, 1.2, .5, .5, g, ry); flAddBox(A, x + sd * c * 1.35, ah + .9, z - sd * s2 * 1.35, .5, 1.9, .5, g, ry); } };
+  const bush = (x, z, dry) => { const y = flH(C, x, z); for (let i = 0; i < 3; i++) { const s2 = .9 + R() * 1.3, c = dry ? [.6 + R() * .1, .55, .3] : [.3, .45 + R() * .15, .2]; flAddBox(A, x + (R() - .5) * 1.6, y + s2 * .4, z + (R() - .5) * 1.6, s2, s2 * .8, s2, c, R() * 6.28); } };
+  const rock = (x, z) => { const y = flH(C, x, z), s2 = 1.5 + R() * 3, c = [.62 + R() * .15, .38 + R() * .1, .25]; flAddBox(A, x, y + s2 * .3, z, s2, s2 * .8, s2 * 1.2, c, R() * 6.28, (R() - .5) * .4); if (R() < .6) flAddBox(A, x + s2 * .6, y + s2 * .2, z + (R() - .5) * s2, s2 * .6, s2 * .5, s2 * .6, c, R() * 6.28); };
+  const palm = (x, z) => { const y = flH(C, x, z), h = 6 + R() * 3, lean = (R() - .5) * .35, ry = R() * 6.28, tk = [.5, .36, .22];
+    for (let i = 0; i < 3; i++) { const t = (i + .5) / 3; flAddBox(A, x + Math.cos(ry) * lean * h * t, y + h * t, z - Math.sin(ry) * lean * h * t, .5 - i * .08, h / 3 + .1, .5 - i * .08, tk, ry, -lean); }
+    const tx = x + Math.cos(ry) * lean * h, tz = z - Math.sin(ry) * lean * h, ty = y + h;
+    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + R() * .3; flAddBox(A, tx + Math.cos(a) * 1.6, ty - .25, tz + Math.sin(a) * 1.6, 3.4, .12, .8, [.2, .5 + R() * .12, .18], -a, -.35); } };
+  const tree = (x, z) => { const y = flH(C, x, z), h = 3 + R() * 2.5, ry = R() * 6.28; flAddBox(A, x, y + h / 2, z, .45, h, .45, [.4, .28, .18], ry, (R() - .5) * .2);
+    const w = 3.5 + R() * 2.5, g = [.28, .45 + R() * .12, .2]; flAddBox(A, x, y + h + .35, z, w, .8, w * .8, g, ry); flAddBox(A, x + (R() - .5), y + h + 1, z + (R() - .5), w * .6, .6, w * .55, g.map(v => v * 1.1), ry + .6); };
+  for (let i = 0; i < 80; i++) {
+    const z = zA + R() * (zB - zA), xc = C.xc(z), w = C.hw(z), rw = flRiver(z), u = (R() * 2 - 1);
+    const d = Math.abs(u) * (w - 2), x = xc + Math.sign(u || 1) * d;
+    if (d < rw + 1.5) continue; // nicht ins Wasser
+    if (d < rw + 8) { const q = R(); if (q < .3) palm(x, z); else if (q < .55) tree(x, z); else bush(x, z, false); }
+    else { const q = R(); if (q < .35) cactus(x, z); else if (q < .75) bush(x, z, true); else rock(x, z); }
+  }
+  for (let i = 0; i < 22; i++) { const z = zA + R() * (zB - zA), sd = R() < .5 ? -1 : 1; rock(C.xc(z) + sd * (C.hw(z) + 1 + R() * 5), z); }
+  for (let i = 0; i < 55; i++) {
+    const z = zA + R() * (zB - zA), sd = R() < .5 ? -1 : 1, x = C.xc(z) + sd * (C.hw(z) + 22 + R() * 180), q = R();
+    if (q < .35) tree(x, z); else if (q < .7) bush(x, z, R() < .6); else if (q < .85) cactus(x, z); else rock(x, z);
+  }
+  return A.idx.length ? flMesh(G, A.pos, A.nor, A.col, A.idx) : null;
+}
+function flFree(G, m) { if (!m) return; const gl = G.gl; for (const b of [m.p, m.n, m.c, m.i]) gl.deleteBuffer(b); }
 /* Tunnel: Felsblock mit runder Röhre (innen dunkler Fels), Vorder- und Rückseite mit Loch */
 function flTunnelMesh(G, T) {
   const pos = [], nor = [], col = [], idx = [], N = 28, M = 10, R = T.R, S = T.S, top = T.top, L = T.L;
@@ -11446,6 +11504,17 @@ function flPillar(G) {
   for (let i = 0; i < N; i++) idx.push(top, Hs * (N + 1) + i + 1, Hs * (N + 1) + i);
   return flMesh(G, pos, nor, col, idx);
 }
+function flGem(G) {
+  const P = [[0, 1.4, 0], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1], [0, -1.4, 0]], T = [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [5, 2, 1], [5, 3, 2], [5, 4, 3], [5, 1, 4]], pos = [], nor = [], col = [], idx = [];
+  for (const t of T) { const [a, b, c] = t.map(i => P[i]), u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n);
+    for (const q of [a, b, c]) { pos.push(...q); nor.push(n[0] / l, n[1] / l, n[2] / l); col.push(1, 1, 1); } idx.push(pos.length / 3 - 3, pos.length / 3 - 2, pos.length / 3 - 1); }
+  return flMesh(G, pos, nor, col, idx);
+}
+function flSun(G) {
+  const pos = [0, 0, 0], nor = [0, 0, 1], col = [1, 1, 1], idx = [];
+  for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.283; pos.push(Math.cos(a), Math.sin(a), 0); nor.push(0, 0, 1); col.push(1, 1, 1); if (i) idx.push(0, i, i + 1); }
+  return flMesh(G, pos, nor, col, idx);
+}
 function flDisk(G) {
   const pos = [0, 0, 0], nor = [0, 1, 0], col = [0, 0, 0], idx = [];
   for (let i = 0; i <= 16; i++) { const a = i / 16 * 6.283; pos.push(Math.cos(a), 0, Math.sin(a)); nor.push(0, 1, 0); col.push(0, 0, 0); if (i) idx.push(0, i, i + 1); }
@@ -11453,14 +11522,14 @@ function flDisk(G) {
 }
 
 /* ----- Eigenes Spiel (nur auf diesem Gerät) ----- */
-const flc = {gid:'', C:null, G:null, cv:null, hud:null, raf:0, x:0, y:25, z:-40, yw:0, pt:0, rl:0, v:FL_SPEED, cp:0, pr:0, fin:false, ft:0, boost:100, crash:0, msg:'', msgAt:0,
+const flc = {ni:0, got:new Set(), boosting:false, gid:'', C:null, G:null, cv:null, hud:null, raf:0, x:0, y:25, z:-40, yw:0, pt:0, rl:0, v:FL_SPEED, cp:0, pr:0, fin:false, ft:0, boost:100, crash:0, msg:'', msgAt:0,
   keys:{}, joy:null, jx:0, jy:0, bBtn:false, cam:null, gh:{}, syncAt:0, syncDue:false, lastF:0, W:0, H:0, dpr:1, eng:null, endSnd:'', preT:'', tickN:-1};
 function flReset(M) {
   const C = flcCourse(M), q = M.p[myPid()], start = C.start;
-  Object.assign(flc, {gid:M.id, C, x:start.x, y:start.y, z:start.z, yw:Math.atan2(C.rings[0].x - start.x, C.rings[0].z - start.z), pt:0, rl:0, v:FL_SPEED, cp:q ? q.cp : 0, pr:q ? q.pr : 0, fin:q ? q.fin : false, ft:q ? q.ft : 0,
+  Object.assign(flc, {gid:M.id, C, x:start.x, y:start.y, z:start.z, yw:Math.atan2(C.rings[0].x - start.x, C.rings[0].z - start.z), pt:0, rl:0, v:FL_SPEED, cp:q ? q.cp : 0, ni:q ? q.ni : 0, got:new Set(), pr:q ? q.pr : 0, fin:q ? q.fin : false, ft:q ? q.ft : 0,
     boost:100, crash:0, msg:'', cam:null, gh:{}, syncDue:false, tickN:-1, meshes:null});
   flc.x = start.x + flLane(M, myPid());
-  if (q && q.cp > 0 && !q.fin) flRespawn(q.cp);
+  if (q && q.ni > 0 && !q.fin) flRespawn(q.ni);
   if (!q) setTimeout(() => flSync(true), 0);
 }
 function flcCourse(M) { return flc.gid === M.id && flc.C ? flc.C : flCourse(M); }
@@ -11473,7 +11542,7 @@ function flSync(force) {
   const M = S.fl, me = myPid(); if (!M || !flIn() || flc.gid !== M.id) return;
   const now = Date.now(); if (!force && now - flc.syncAt < FL_SYNC) { flc.syncDue = true; return; }
   flc.syncAt = now; flc.syncDue = false;
-  const r1 = v => Math.round(v * 10) / 10, v = {cp:flc.cp, pr:Math.round(flc.pr * 1000) / 1000, fin:flc.fin, ft:flc.ft, x:r1(flc.x), y:r1(flc.y), z:r1(flc.z), yw:Math.round(flc.yw * 100) / 100, pt:Math.round(flc.pt * 100) / 100, ts:now};
+  const r1 = v => Math.round(v * 10) / 10, v = {cp:flc.cp, ni:flc.ni, pr:Math.round(flc.pr * 1000) / 1000, fin:flc.fin, ft:flc.ft, x:r1(flc.x), y:r1(flc.y), z:r1(flc.z), yw:Math.round(flc.yw * 100) / 100, pt:Math.round(flc.pt * 100) / 100, ts:now};
   M.p[me] = v; roomWrite({['uno.p.' + me]:v});
 }
 function flMsg(t) { flc.msg = t; flc.msgAt = performance.now(); }
@@ -11484,14 +11553,25 @@ function flSnd(n) {
   else if (n === 'fin') [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, 'triangle', .08, i * .1));
   else if (n === 'tick') tone(660, .1, 'triangle', .07, 0);
   else if (n === 'go') tone(990, .3, 'triangle', .09, 0);
-  else if (n === 'miss') tone(220, .3, 'square', .05, 0);
+  else if (n === 'miss') tone(260, .18, 'triangle', .05, 0);
+  else if (n === 'pup') [660, 990, 1320].forEach((f, i) => tone(f, .14, 'sine', .07, i * .05));
 }
-function flEngine(on, v) {
+function flEngine(on, v, boost) {
   try {
     if (on && actx && !muted) {
-      if (!flc.eng) { const o = actx.createOscillator(), f = actx.createBiquadFilter(), g = actx.createGain(); o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(actx.destination); o.start(); flc.eng = {o, f, g}; }
-      flc.eng.o.frequency.setTargetAtTime(55 + v * .9, actx.currentTime, .1); flc.eng.g.gain.setTargetAtTime(.025, actx.currentTime, .2);
-    } else if (flc.eng) { const e = flc.eng; flc.eng = null; e.g.gain.setTargetAtTime(0, actx.currentTime, .1); setTimeout(() => { try { e.o.stop(); } catch (_) {} }, 400); }
+      if (!flc.eng) {
+        const len = actx.sampleRate * 2, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+        let last = 0; for (let i = 0; i < len; i++) { last = last * .97 + (Math.random() * 2 - 1) * .03; d[i] = last * 6; } // weiches, braunes Rauschen
+        const src = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = actx.createGain(), o = actx.createOscillator(), og = actx.createGain();
+        src.buffer = buf; src.loop = true; bp.type = 'lowpass'; bp.frequency.value = 600; g.gain.value = 0;
+        o.type = 'sine'; o.frequency.value = 70; og.gain.value = 0;
+        src.connect(bp); bp.connect(g); g.connect(actx.destination); o.connect(og); og.connect(actx.destination); src.start(); o.start();
+        flc.eng = {src, bp, g, o, og};
+      }
+      const e = flc.eng, t = actx.currentTime;
+      e.bp.frequency.setTargetAtTime(380 + v * 6 + (boost ? 500 : 0), t, .25); e.g.gain.setTargetAtTime(boost ? .05 : .03, t, .3);
+      e.o.frequency.setTargetAtTime(58 + v * .35, t, .3); e.og.gain.setTargetAtTime(.012, t, .3);
+    } else if (flc.eng) { const e = flc.eng; flc.eng = null; e.g.gain.setTargetAtTime(0, actx.currentTime, .1); e.og.gain.setTargetAtTime(0, actx.currentTime, .1); setTimeout(() => { try { e.src.stop(); e.o.stop(); } catch (_) {} }, 500); }
   } catch (e) {}
 }
 /* Flug für einen Zeitschritt: lenken, Turbo, Ringe, Absturz */
@@ -11500,8 +11580,10 @@ function flStep(M, dt, t) {
   let sx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0) + flc.jx, sy = (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0) + flc.jy;
   sx = Math.max(-1, Math.min(1, sx)); sy = Math.max(-1, Math.min(1, sy));
   if (flc.fin) { sx = 0; sy = .4; }
-  const boosting = (k.Space || k.ShiftLeft || k.ShiftRight || flc.bBtn) && flc.boost > 2 && !flc.fin;
-  flc.boost = Math.max(0, Math.min(100, flc.boost + (boosting ? -38 : 11) * dt));
+  // Turbo lädt sich nicht von selbst auf: nur Power-ups auf der Strecke füllen ihn
+  const boosting = (k.Space || k.ShiftLeft || k.ShiftRight || flc.bBtn) && flc.boost > 0 && !flc.fin;
+  if (boosting) flc.boost = Math.max(0, flc.boost - 26 * dt);
+  flc.boosting = boosting;
   flc.v += ((boosting ? FL_BOOST : FL_SPEED) - flc.v) * Math.min(1, dt * 2);
   // +x liegt aus Sicht der Kamera links: nach rechts lenken heißt Kurswinkel verkleinern
   flc.yw -= sx * 1.15 * dt; flc.rl += (sx * .85 - flc.rl) * Math.min(1, dt * 5);
@@ -11510,28 +11592,28 @@ function flStep(M, dt, t) {
   flc.x += Math.sin(flc.yw) * cp * flc.v * dt; flc.y += Math.sin(flc.pt) * flc.v * dt; flc.z += Math.cos(flc.yw) * cp * flc.v * dt;
   const ceil = C.rim(flc.z) + 22; if (flc.y > ceil) { flc.y = ceil; flc.pt = Math.min(flc.pt, 0); }
   if (flc.fin) return;
-  // Ring durchflogen? (Ebene des Rings gekreuzt, nah genug an der Mitte)
-  const g = C.rings[flc.cp];
+  // Ring: Wer seine Ebene kreuzt, ist an ihm vorbei. Durch die Mitte = gesammelt, daneben = verpasst (es geht einfach weiter).
+  const g = C.rings[flc.ni];
   if (g) {
     const nx = Math.sin(g.yaw), nz = Math.cos(g.yaw), d0 = (px - g.x) * nx + (pz - g.z) * nz, d1 = (flc.x - g.x) * nx + (flc.z - g.z) * nz;
     if (d0 < 0 && d1 >= 0) {
       const k2 = d0 / (d0 - d1), ix = px + (flc.x - px) * k2, iy = py + (flc.y - py) * k2, iz = pz + (flc.z - pz) * k2;
-      if (Math.hypot(ix - g.x, iy - g.y, iz - g.z) <= g.r + .6) {
-        flc.cp++; flSnd('ring');
-        if (flc.cp >= C.rings.length) { flc.fin = true; flc.ft = Math.round(t * 1000); flSnd('fin'); flMsg('🏁 Ziel!'); }
-        else flMsg(`Ring ${flc.cp}/${C.rings.length}`);
-        flSync(true);
-      }
-    } else if (d1 > 45) { flMsg('Ring verpasst! Zurück zum letzten Ring'); flSnd('miss'); flc.crash = 1.2; flRespawn(flc.cp); return; }
+      flc.ni++;
+      if (Math.hypot(ix - g.x, iy - g.y, iz - g.z) <= g.r + .6) { flc.cp++; flSnd('ring'); flMsg(`◎ ${flc.cp} Ringe`); } else { flSnd('miss'); flMsg('Ring verpasst'); }
+      if (flc.ni >= C.rings.length) { flc.fin = true; flc.ft = Math.round(t * 1000); flSnd('fin'); flMsg('🏁 Ziel!'); }
+      flSync(true);
+    }
   }
+  // Power-ups: füllen den Turbo um die Hälfte auf
+  for (const u of C.pups) if (!flc.got.has(u.id) && Math.abs(u.z - flc.z) < 8 && Math.hypot(u.x - flc.x, u.y - flc.y, u.z - flc.z) < 5.5) { flc.got.add(u.id); flc.boost = Math.min(100, flc.boost + 50); flSnd('pup'); flMsg('⚡ Turbo +50'); }
   // Absturz: Boden, Canyonwand, Felssäule oder zu weit weg
   let hit = flc.y < flH(C, flc.x, flc.z) + 1.4 || Math.abs(flc.x - C.xc(flc.z)) > 200;
   for (const p of C.pillars) if (Math.abs(p.z - flc.z) < 12 && Math.hypot(p.x - flc.x, p.z - flc.z) < p.r + 1.2 && flc.y < p.h) { hit = true; break; }
   for (const T of C.tunnels) { const [lx, ly, lz] = flTunLocal(T, flc.x, flc.y, flc.z); if (lz > -.5 && lz < T.L + .5 && Math.abs(lx) < T.S && ly < T.top && Math.hypot(lx, ly) > T.R - 1.4) { hit = true; break; } }
   for (const W of C.wagons) { const [lx, ly, lz] = flWagLocal(W, flc.x, flc.y, flc.z), D = FL_WAG; if (Math.abs(lz) < D.L / 2 + .5 && Math.abs(lx) < D.W / 2 + .8 && ly < D.H + .8 && !(Math.abs(lx) < D.Wi / 2 - 1 && ly > D.f0 + .8 && ly < D.f1 - .8)) { hit = true; break; } }
-  if (hit) { flSnd('crash'); flMsg('💥 Abgestürzt! Weiter am letzten Ring'); flc.crash = 1.6; flc.boom = {x:flc.x, y:flc.y, z:flc.z, at:performance.now()}; flRespawn(flc.cp); flSync(true); }
-  const a = flc.cp ? C.rings[flc.cp - 1] : C.start, b = C.rings[flc.cp];
-  if (b) { const seg = Math.hypot(b.x - a.x, b.z - a.z) || 1; flc.pr = flc.cp + Math.max(0, Math.min(.99, 1 - Math.hypot(b.x - flc.x, b.y - flc.y, b.z - flc.z) / seg)); } else flc.pr = C.rings.length;
+  if (hit) { flSnd('crash'); flMsg('💥 Abgestürzt! Weiter am letzten Ring'); flc.crash = 1.6; flc.boom = {x:flc.x, y:flc.y, z:flc.z, at:performance.now()}; flRespawn(flc.ni); flSync(true); }
+  const a = flc.ni ? C.rings[flc.ni - 1] : C.start, b = C.rings[flc.ni];
+  if (b) { const seg = Math.hypot(b.x - a.x, b.z - a.z) || 1; flc.pr = flc.ni + Math.max(0, Math.min(.99, 1 - Math.hypot(b.x - flc.x, b.y - flc.y, b.z - flc.z) / seg)); } else flc.pr = C.rings.length;
 }
 function flGhosts(M, t, dt) {
   const me = myPid(), C = flc.C, now = performance.now(), out = [];
@@ -11558,7 +11640,7 @@ function flResize() {
 }
 function flRender(M, t, dt) {
   const G = flc.G, gl = G.gl, C = flc.C, now = performance.now();
-  if (!flc.meshes) flc.meshes = {ter:new Map(), ring:flTorus(G, 1, .07), pil:flPillar(G), disk:flDisk(G), wag:flWagonMesh(G), tun:C.tunnels.map(T => flTunnelMesh(G, T)), planes:{}};
+  if (!flc.meshes) flc.meshes = {ter:new Map(), ring:flTorus(G, 1, .07), pil:flPillar(G), disk:flDisk(G), pup:flGem(G), sun:flSun(G), wag:flWagonMesh(G), tun:C.tunnels.map(T => flTunnelMesh(G, T)), planes:{}};
   const ms = flc.meshes, plane = hex => ms.planes[hex] || (ms.planes[hex] = flPlaneMesh(G, hex));
   // Verfolgerkamera
   const fx = Math.sin(flc.yw), fz = Math.cos(flc.yw), want = [flc.x - fx * 15, flc.y + 4.5 - Math.sin(flc.pt) * 6, flc.z - fz * 15];
@@ -11574,9 +11656,13 @@ function flRender(M, t, dt) {
   const VP = FLM.mul(FLM.persp(1.05, flc.W / flc.H, .5, 1400), FLM.look(flc.cam, tgt, [0, 1, 0]));
   gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, [.97, .8, .62]); gl.uniform3fv(G.u.uCam, flc.cam); gl.uniform2fv(G.u.uFR, [380, 1150]);
   const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  { const sd = [-.42, .3, .86], sp = [flc.cam[0] + sd[0] * 1250, flc.cam[1] + sd[1] * 1250, flc.cam[2] + sd[2] * 1250], yw = Math.atan2(-sd[0], -sd[2]), pt = Math.asin(-sd[1]);
+    gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform2fv(G.u.uFR, [1e5, 2e5]);
+    flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 170), [1, .9, .6], 1, .18); flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 60), [1, .97, .8], 1, 1);
+    gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2fv(G.u.uFR, [380, 1150]); }
   const cz = flc.z, span = FL_TER.rows * FL_TER.dz, c0 = Math.max(0, Math.floor((cz - 280 - FL_TER.z0) / span)), c1 = Math.floor((cz + 1350 - FL_TER.z0) / span);
-  for (const [ci, ch] of ms.ter) if (ci < c0 - 1 || ci > c1 + 1) { if (ch) flFree(G, ch.m); ms.ter.delete(ci); }
-  for (let ci = c0; ci <= c1; ci++) { if (!ms.ter.has(ci)) ms.ter.set(ci, flChunk(G, C, ci)); const ch = ms.ter.get(ci); if (ch) flDraw(G, ch.m, I); }
+  for (const [ci, ch] of ms.ter) if (ci < c0 - 1 || ci > c1 + 1) { if (ch) { flFree(G, ch.m); flFree(G, ch.w); flFree(G, ch.d); } ms.ter.delete(ci); }
+  for (let ci = c0; ci <= c1; ci++) { if (!ms.ter.has(ci)) ms.ter.set(ci, flChunk(G, C, ci)); const ch = ms.ter.get(ci); if (ch) { flDraw(G, ch.m, I); if (ch.d) flDraw(G, ch.d, I); } }
   C.tunnels.forEach((T, i) => { if (T.a[2] < cz + 1350 && T.a[2] + T.L > cz - 200) flDraw(G, ms.tun[i], [T.rt[0], T.rt[1], T.rt[2], 0, T.up[0], T.up[1], T.up[2], 0, T.f[0], T.f[1], T.f[2], 0, T.a[0], T.a[1], T.a[2], 1]); });
   for (const W of C.wagons) if (W.z < cz + 1350 && W.z > cz - 200) flDraw(G, ms.wag, FLM.model(W.x, W.y0, W.z, W.yaw));
   for (const p of C.pillars) if (p.z > flc.z - 200 && p.z < flc.z + 1300) flDraw(G, ms.pil, [p.r, 0, 0, 0, 0, p.h, 0, 0, 0, 0, p.r, 0, p.x, 0, p.z, 1]);
@@ -11588,11 +11674,17 @@ function flRender(M, t, dt) {
   const shadow = (x, y, z) => { const h = flH(C, x, z); if (y - h < 60) flDraw(G, ms.disk, [4, 0, 0, 0, 0, 1, 0, 0, 0, 0, 4, 0, x, h + .35, z, 1], [1, 1, 1], 1, .32 * (1 - (y - h) / 60)); };
   if (flIn() && flc.crash <= 0) shadow(flc.x, flc.y, flc.z);
   for (const g of ghosts) shadow(g.x, g.y, g.z);
+  for (const ch of ms.ter.values()) if (ch) flDraw(G, ch.w, I, [1, 1, 1], .35 + .1 * Math.sin(now / 700), .82);
   const pulse = .75 + .25 * Math.sin(now / 160);
+  for (const u of C.pups) if (!flc.got.has(u.id) && u.z > flc.z - 20 && u.z < flc.z + 900) {
+    const a = now / 400 + u.id;
+    flDraw(G, ms.pup, FLM.model(u.x, u.y + Math.sin(a) * .6, u.z, a, 0, 0, 1.6), [.35, .9, 1], .85, 1);
+    flDraw(G, ms.ring, FLM.model(u.x, u.y, u.z, -a * .7, 0, 0, 2.8), [.5, .95, 1], 1, .35 + .2 * pulse);
+  }
   C.rings.forEach((g, i) => {
-    if (i < flc.cp || g.z > flc.z + 1300) return;
-    const last = i === C.rings.length - 1, nxt = i === flc.cp;
-    flDraw(G, ms.ring, FLM.model(g.x, g.y, g.z, g.yaw, 0, 0, g.r), last ? [.3, 1, .5] : nxt ? [1, .82, .2] : [1, 1, 1], 1, nxt ? .55 + .45 * pulse : i === flc.cp + 1 ? .55 : .3);
+    if (i < flc.ni || g.z > flc.z + 1300) return;
+    const last = i === C.rings.length - 1, nxt = i === flc.ni;
+    flDraw(G, ms.ring, FLM.model(g.x, g.y, g.z, g.yaw, 0, 0, g.r), last ? [.3, 1, .5] : nxt ? [1, .82, .2] : [1, 1, 1], 1, nxt ? .55 + .45 * pulse : i === flc.ni + 1 ? .55 : .3);
   });
   if (flc.boom && now - flc.boom.at < 900) { const k = (now - flc.boom.at) / 900; flDraw(G, ms.ring, FLM.model(flc.boom.x, flc.boom.y, flc.boom.z, flc.yw + 1.57, 0, 0, 2 + k * 14), [1, .5, .1], 1, 1 - k); }
   gl.depthMask(true); gl.disable(gl.BLEND);
@@ -11604,13 +11696,13 @@ function flHud(M, t, VP) {
   const box = (x, y, w, h) => { c.fillStyle = 'rgba(10,6,30,.62)'; c.fillRect(x, y, w, h); };
   const lim = flLimit(M) / 1000, el = Math.max(0, Math.min(t, flc.fin ? flc.ft / 1000 : 1e9));
   box(10, 10, fs * 6.2, fs * 2); c.fillStyle = '#fff'; c.font = `800 ${fs}px ${fd}`; c.textAlign = 'left'; c.fillText(`⏱ ${flTime(el * 1000)}`, 18, 10 + fs);
-  box(W - 10 - fs * 6.2, 10, fs * 6.2, fs * 2); c.textAlign = 'right'; c.fillStyle = '#ffcf3f'; c.fillText(`◎ ${Math.min(flc.cp, C.rings.length)}/${C.rings.length}`, W - 18, 10 + fs);
+  box(W - 10 - fs * 6.2, 10, fs * 6.2, fs * 2); c.textAlign = 'right'; c.fillStyle = '#ffcf3f'; c.fillText(`◎ ${flc.cp}/${C.rings.length}`, W - 18, 10 + fs);
   const rows = flRank(M), my = rows.find(r => r.id === myPid());
   if (my && flIn()) { c.textAlign = 'center'; c.font = `900 ${fs * 1.1}px ${fd}`; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 4; const s = `Platz ${my.rank}/${rows.length}`; c.strokeText(s, W / 2, 10 + fs); c.fillText(s, W / 2, 10 + fs); }
   // Turbo-Anzeige
-  if (flIn()) { const bw = Math.min(180, W * .35), bx = 10, by = H - 22; box(bx, by - 4, bw + 8, 16); c.fillStyle = flc.boost > 2 ? '#39d6f2' : '#ff6b7a'; c.fillRect(bx + 4, by, bw * flc.boost / 100, 8); c.font = `800 ${fs * .6}px ${cssFont('body')}`; c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillText('TURBO', bx + 4, by - 12); }
+  if (flIn()) { const bw = Math.min(180, W * .35), bx = 10, by = H - 22; box(bx, by - 4, bw + 8, 16); c.fillStyle = '#39d6f2'; c.fillRect(bx + 4, by, bw * flc.boost / 100, 8); c.font = `800 ${fs * .6}px ${cssFont('body')}`; c.textAlign = 'left'; c.fillStyle = flc.boost > 0 ? '#fff' : '#ff6b7a'; c.fillText(flc.boost > 0 ? 'TURBO' : 'TURBO LEER · ⚡ einsammeln', bx + 4, by - 12); }
   // Pfeil zum nächsten Ring, wenn er nicht im Bild ist
-  const g = C.rings[flc.cp];
+  const g = C.rings[flc.ni];
   if (g && flIn() && !flc.fin) {
     const v = [g.x, g.y, g.z, 1], o = [0, 0, 0, 0]; for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) o[i] += VP[k * 4 + i] * v[k];
     const behind = o[3] <= 0, sx = (o[0] / Math.abs(o[3]) * .5 + .5) * W, sy = (-o[1] / Math.abs(o[3]) * .5 + .5) * H;
@@ -11636,17 +11728,17 @@ function flLoop() {
   if (!M || M.status !== 'running' || S.tab !== 'fl' || !flc.cv || !flc.cv.isConnected) { flEngine(false); return; }
   flc.raf = requestAnimationFrame(flLoop);
   flResize(); if (!flc.W || !flc.G) return;
-  const now = performance.now(), dt = Math.min(.05, (now - (flc.lastF || now)) / 1000), t = flT(M), mine = flIn();
+  const now = performance.now(), dt = Math.min(.25, (now - (flc.lastF || now)) / 1000), t = flT(M), mine = flIn();
   flc.lastF = now;
   if (mine) {
     if (t < 0) { const n = Math.ceil(-t); if (flc.tickN !== n && n <= 3) { flc.tickN = n; flSnd('tick'); } } else if (flc.tickN > 0) { flc.tickN = 0; flSnd('go'); }
-    if (t >= 0 && !roomPaused() && t < flLimit(M) / 1000) { if (flc.crash > 0) flc.crash -= dt; else flStep(M, dt, t); }
-    flEngine(t >= 0 && !roomPaused() && !flc.fin, flc.v);
+    if (t >= 0 && !roomPaused() && t < flLimit(M) / 1000) for (let left = dt; left > 1e-4;) { const h = Math.min(.04, left); left -= h; if (flc.crash > 0) flc.crash -= h; else flStep(M, h, t); }
+    flEngine(t >= 0 && !roomPaused() && !flc.fin, flc.v, flc.boosting);
     if (flc.syncDue || Date.now() - flc.syncAt > FL_SYNC) flSync(true);
   } else {
     // Zuschauer: Kamera fährt hinter dem Führenden her
     const r = flRank(M)[0], q = r && (isBot(r.id) ? flBot(M, flc.C, r.id, t) : M.p[r.id]);
-    if (q) { flc.x = q.x; flc.y = q.y; flc.z = q.z; flc.yw = q.yw; flc.pt = q.pt; flc.cp = Math.min(q.cp || 0, flc.C.rings.length); }
+    if (q) { flc.x = q.x; flc.y = q.y; flc.z = q.z; flc.yw = q.yw; flc.pt = q.pt; flc.cp = q.cp || 0; flc.ni = Math.min(q.ni || 0, flc.C.rings.length); }
   }
   const {VP} = flRender(M, t, dt);
   flHud(M, t, VP);
@@ -11679,13 +11771,13 @@ const flActions = {
 
 /* ----- Ansichten ----- */
 const flRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird geflogen</summary><ul>
-  <li><b>Ziel:</b> Flieg mit deinem Flugzeug durch den Wüsten-Canyon und durch alle Ringe, der Reihe nach. Wer zuerst durch den letzten (grünen) Ring fliegt, gewinnt.</li>
-  <li><b>Ringe:</b> Der nächste Ring leuchtet gelb. Ist er nicht im Bild, zeigt ein gelber Pfeil, wohin du musst. Fliegst du an einem Ring vorbei, geht es am letzten Ring weiter.</li>
+  <li><b>Ziel:</b> Sammle so viele Ringe wie möglich, indem du durch sie hindurchfliegst. Wer am Ende die meisten Ringe hat, gewinnt. Bei Gleichstand gewinnt, wer schneller im Ziel war.</li>
+  <li><b>Ringe:</b> Der nächste Ring leuchtet gelb, der letzte ist grün. Ist er nicht im Bild, zeigt ein gelber Pfeil die Richtung. Fliegst du an einem Ring vorbei, ist er weg, und du fliegst einfach weiter.</li>
   <li><b>Vorsicht:</b> Boden, Canyonwände und Felssäulen. Wer dagegen fliegt, stürzt ab und startet kurz danach am letzten Ring neu. Die Uhr läuft weiter.</li>
   <li><b>Schwer:</b> Es gibt Tunnel durch den Fels und Zugwaggons, durch die du mittendurch fliegen musst. Die Ringe hängen genau davor bzw. mitten im Waggon.</li>
   <li><b>PC:</b> Pfeiltasten oder WASD zum Lenken (hoch, runter, links, rechts), Leertaste oder Shift für Turbo.</li>
   <li><b>Handy:</b> Finger aufs Bild legen und ziehen, wie ein Joystick. Der Turbo-Knopf ist unten rechts. Quer halten gibt ein größeres Bild.</li>
-  <li><b>Turbo:</b> macht schneller, ist aber nach ein paar Sekunden leer und lädt sich langsam wieder auf.</li>
+  <li><b>Turbo:</b> macht schneller, ist aber nach ein paar Sekunden leer und lädt sich nicht von selbst auf. Fliegst du durch ein blaues ⚡ Power-up, füllt sich der Turbo wieder.</li>
   <li><b>Bots:</b> Fliegen mit, je nach Stufe langsamer oder schneller.</li>
   <li><b>Ende:</b> Platz 1 bis 3 bekommen 3, 2 und 1 Punkt im Raum-Highscore. Im Turnier gibt es Punkte nach Platz.</li></ul></details>`;
 function flSetupHTML() {
@@ -11697,7 +11789,7 @@ function flSetupHTML() {
   const chip = (k, v, label) => `<button class="chip" type="button" data-act="fl-cfg" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${label}</button>`;
   return `<section class="section tsec"><div class="card k-setup">
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">✈️ Canyon-Flug</h2>
-    <p class="muted">Ein Flugrennen in 3D durch einen Wüsten-Canyon: Alle fliegen gleichzeitig durch dieselben Ringe. Wer zuerst durch den letzten Ring fliegt, gewinnt.</p>
+    <p class="muted">Ein Flugrennen in 3D durch einen Wüsten-Canyon: Alle fliegen gleichzeitig dieselbe Strecke. Wer die meisten Ringe einsammelt, gewinnt.</p>
     <span class="lbl">Strecke</span><div class="chips">${Object.entries(FL_LENS).map(([k, v]) => chip('len', k, v[1])).join('')}</div>
     <span class="lbl">Schwierigkeit</span><div class="chips">${FL_LVLS.map(([v, l]) => chip('lvl', v, l)).join('')}</div>
     <p class="muted">${FL_LVL_TXT[c.lvl]}</p>
@@ -11707,7 +11799,7 @@ function flSetupHTML() {
 }
 function flSideHTML(M) {
   const me = myPid(), N = FL_LENS[M.cfg.len][0];
-  return `<ol class="ss-side">${flRank(M).map(r => { const p = ghost(r.id); return `<li class="${r.id === me ? 'me' : ''}" style="--pc:${flCol(M, r.id)}"><b>${r.rank}.</b>${avatar(p, 26)}<span class="ss-nm">${esc(p.name)}</span><em>${r.fin ? '🏁 ' + flTime(r.ft) : `${Math.min(r.cp, N)}/${N}`}</em></li>`; }).join('')}</ol>`;
+  return `<ol class="ss-side">${flRank(M).map(r => { const p = ghost(r.id); return `<li class="${r.id === me ? 'me' : ''}" style="--pc:${flCol(M, r.id)}"><b>${r.rank}.</b>${avatar(p, 26)}<span class="ss-nm">${esc(p.name)}</span><em>◎ ${r.cp}${r.fin ? ' 🏁' : ''}</em></li>`; }).join('')}</ol>`;
 }
 function flPlayHTML(M) {
   const host = ctl(), L = lobby() || {}, inG = flIn();
@@ -11729,7 +11821,7 @@ function flEndHTML(M) {
   return `<section class="section tsec"><div class="card k-end">
     <span class="eyebrow">✈️ Canyon-Flug</span>
     ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Rennen beendet</h2>'}
-    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && (r.fin || r.cp) ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.fin ? `🏁 ${flTime(r.ft)}` : `${Math.min(r.cp, N)} von ${N} Ringen`}${M.tour && !isBot(r.id) ? ` · 🏆 +${FL_TOUR[r.rank - 1] || 0} Turnierpunkte` : ''}</span>${r.rank <= 3 && rows.length >= 2 && (r.fin || r.cp) ? `<span class="g-pts">+${K_PLACE_PTS[r.rank - 1]}</span>` : ''}</li>`).join('')}</ol>
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && (r.fin || r.cp) ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">◎ ${r.cp} von ${N} Ringen${r.fin ? ` · 🏁 ${flTime(r.ft)}` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${FL_TOUR[r.rank - 1] || 0} Turnierpunkte` : ''}</span>${r.rank <= 3 && rows.length >= 2 && (r.fin || r.cp) ? `<span class="g-pts">+${K_PLACE_PTS[r.rank - 1]}</span>` : ''}</li>`).join('')}</ol>
     ${M.transferred && rows.length >= 2 ? `<p class="okline">✓ Platz 1 bis 3 stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="fl-start">Nochmal fliegen</button><button class="btn" type="button" data-act="fl-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann ein neues Rennen starten.</p>'}
   </div>${lobbyHsHTML()}</section>`;
