@@ -1786,7 +1786,7 @@ body.ah-locked .ah-lockhint{display:none}
 .cer-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,240,180,.95),rgba(255,207,63,.3) 40%,transparent 70%);opacity:0;pointer-events:none;z-index:1}
 .cer-flash.go{animation:cerFlash 1.2s ease-out forwards}
 @keyframes cerFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
-.shop-low{color:#ff8a8a}.lz-mob .ss-wrap{display:block}.lz-mob #lz-side{display:none}.lz-mob .ss-stage{aspect-ratio:auto;width:100%;height:calc(100dvh - 64px);max-height:none;border-radius:10px}@media (orientation:landscape) and (max-height:540px){.lz-mob .ss-stage{height:calc(100dvh - 8px)}}.lv-st{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;font-weight:800;font-size:13px;color:var(--lc);box-shadow:inset 0 0 0 2px var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent)}.lv-pts{font-weight:800;color:#ffcf3f;margin-top:6px}.lv-how{margin-top:6px;font-size:13px}.lv-how ul{margin:6px 0 0;padding-left:18px}.lv-box .muted{font-size:12px;margin:6px 0 0}
+.shop-low{color:#ff8a8a}.fl-boost.lz-push{right:80px;background:rgba(225,55,95,.88)}.lz-mob .ss-wrap{display:block}.lz-mob #lz-side{display:none}.lz-mob .ss-stage{aspect-ratio:auto;width:100%;height:calc(100dvh - 64px);max-height:none;border-radius:10px}@media (orientation:landscape) and (max-height:540px){.lz-mob .ss-stage{height:calc(100dvh - 8px)}}.lv-st{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;font-weight:800;font-size:13px;color:var(--lc);box-shadow:inset 0 0 0 2px var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent)}.lv-pts{font-weight:800;color:#ffcf3f;margin-top:6px}.lv-how{margin-top:6px;font-size:13px}.lv-how ul{margin:6px 0 0;padding-left:18px}.lv-box .muted{font-size:12px;margin:6px 0 0}
 .cer-yt{position:absolute;left:0;bottom:0;width:200px;height:113px;opacity:.01;pointer-events:none;border:0}
 .cer-mus{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .cer-prev{position:absolute;top:10px;left:10px;font-size:12px;background:rgba(255,255,255,.12);padding:4px 8px;border-radius:8px;z-index:3}
@@ -8110,7 +8110,7 @@ const TOUR_RULES = {
   slf:['Deine Punkte im Spiel geteilt durch 10.', 'Beispiel: 230 Punkte = 23 Turnierpunkte.'],
   sv:['Jedes Schiff, das du versenkst = 2 Punkte.', 'Wer am Ende als Letzter noch Schiffe hat, bekommt 5 Punkte extra.'],
   fl:['Je 5 Ringe = 1 Turnierpunkt.', 'Dazu für den Platz: 1. Platz 5 Punkte extra, 2. Platz 3, 3. Platz 1.', 'Beispiel: 60 Ringe als Erster = 12 + 5 = 17 Turnierpunkte.', 'Tipp: Die Tunnel an den Abzweigungen bringen 3 Ringe statt 1.', 'Bots fliegen mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
-  lz:['1 Punkt pro 50 m deiner besten Höhe (höchstens 20), dazu 5 / 3 / 1 Punkte für Platz 1 / 2 / 3.', 'Bots klettern mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
+  lz:['Es zählt dein Platz: Wer am höchsten gekommen ist, wird 1. (10 Punkte), dann 7, 5, 3, 2 und 1 Punkt.', 'Bots klettern mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   rc:['Es zählt dein Platz: 1. Platz = 10 Punkte, 2. = 7, 3. = 5, 4. = 3, 5. = 2, 6. = 1.', 'Bots fahren mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   ss:['Je 5 Punkte am Schießstand = 1 Turnierpunkt.', 'Wer am Ende die meisten Punkte hat, bekommt 3 Turnierpunkte extra.', 'Beispiel: 60 Punkte geschossen = 12 Turnierpunkte, als Sieger 15.']
 };
@@ -13140,7 +13140,7 @@ setInterval(() => { const M = S.rc, el = document.getElementById('rc-side'); if 
    b = beste Höhe (m, nur im Stehen gezählt), fin/ft = oben angekommen und wann (ms nach Start). Der Kurs entsteht aus dem Zufallswert und ist auf
    allen Geräten gleich. Jeder klettert auf seinem Gerät und schreibt nur seinen eigenen Stand (jede Sekunde). Bots rechnet jedes Gerät selbst aus.
    Welt: x/z Boden, y Höhe, +z = vom Startplatz weg, +x liegt aus Sicht der Kamera links. */
-const LZ_NAME = 'Ich habe die Lizenz nicht bezahlt', LZ_MIN = [15, 30, 45, 60], LZ_TOUR = [5, 3, 1], LZ_SYNC = 1000, LZ_PRE = 16000;
+const LZ_NAME = 'Ich habe die Lizenz nicht bezahlt', LZ_MIN = [15, 30, 45, 60], LZ_TOUR = [10, 7, 5, 3, 2, 1], LZ_SYNC = 700, LZ_PRE = 16000;
 /* ----- Kurs: Plattformen von 0 bis 1000 m, in einer lockeren Spirale nach oben. Unten leicht (große Flächen, kleine Lücken), oben schwer
    (winzige Klötze, schmale Balken, weite Sprünge). Dazwischen Treppen und Sprungkissen. Jede Box: {x, y, z, hx, hy, hz, ry, c, k}
    (Mitte, halbe Größe, Drehung um y, Farbe, Art). Begehbare Oberseiten landen in P (Reihenfolge = Weg nach oben, für Bots). */
@@ -13211,7 +13211,7 @@ function lzNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'lz' || !['running', 'finished'].includes(x.status)) return null;
   const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
   const p = {}, n = v => Number(v) || 0;
-  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {x:n(q.x), y:n(q.y), z:n(q.z), yw:n(q.yw), b:Math.max(0, n(q.b)), fin:q.fin === true, ft:Math.max(0, n(q.ft)), sx:q.sx === 'w' ? 'w' : 'm', ts:n(q.ts)}; }
+  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {x:n(q.x), y:n(q.y), z:n(q.z), yw:n(q.yw), b:Math.max(0, n(q.b)), fin:q.fin === true, ft:Math.max(0, n(q.ft)), sx:q.sx === 'w' ? 'w' : 'm', ps:q.ps && typeof q.ps === 'object' ? {to:str(q.ps.to, 40), at:n(q.ps.at), x:n(q.ps.x), z:n(q.ps.z)} : null, ts:n(q.ts)}; }
   return {g:'lz', id:str(x.id, 40), status:x.status, cfg:lzNormCfg(x.cfg), players, startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
 }
 const lzIn = () => { const M = S.lz, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
@@ -13292,7 +13292,7 @@ function lzRank(M) {
     return {id, b:Math.round(q.b || 0), y:q.y || 0, fin:!!q.fin, ft:q.ft || 0};
   }).sort((a, b) => (b.fin - a.fin) || (a.fin ? a.ft - b.ft : b.b - a.b)).map((r, i) => ({...r, rank:i + 1}));
 }
-const lzTourPts = r => Math.min(20, Math.floor(r.b / 50)) + (r.b > 0 || r.fin ? LZ_TOUR[r.rank - 1] || 0 : 0);
+const lzTourPts = r => r.b > 0 || r.fin ? LZ_TOUR[r.rank - 1] || 0 : 0;
 function lzTransfer() {
   const M = S.lz; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
   const rows = lzRank(M);
@@ -13306,7 +13306,7 @@ const lzc = {gid:'', C:null, G:null, cv:null, hud:null, raf:0, x:0, y:0, z:0, vx
 function lzReset(M) {
   const C = lzCourseOf(M), q = M.p[myPid()], s = lzSpawn(M, myPid());
   if (lzc.meshes && lzc.C !== C) { for (const x of lzc.meshes.all) flFree(lzc.G, x); lzc.meshes = null; }
-  Object.assign(lzc, {gid:M.id, C, x:s.x, y:0, z:s.z, vx:0, vy:0, vz:0, yw:0, gr:true, on:null, co:0, jb:0, b:0, fin:false, ft:0, cam:null, cy:0, cp:.32, an:0, gh:{}, bots:{}, msg:'', cpAt:null, syncAt:0});
+  Object.assign(lzc, {ps:null, psSeen:null, stun:0, pushT:0, gid:M.id, C, x:s.x, y:0, z:s.z, vx:0, vy:0, vz:0, yw:0, gr:true, on:null, co:0, jb:0, b:0, fin:false, ft:0, cam:null, cy:0, cp:.32, an:0, gh:{}, bots:{}, msg:'', cpAt:null, syncAt:0});
   if (q && q.ts) Object.assign(lzc, {x:q.x, y:q.y, z:q.z, yw:q.yw, cy:q.yw, b:q.b, fin:q.fin, ft:q.ft, gr:false});
   if (!q) setTimeout(() => lzSync(true), 0);
 }
@@ -13314,7 +13314,7 @@ const lzT = M => { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - 
 function lzSync(force) {
   const M = S.lz, me = myPid(); if (!M || !lzIn() || lzc.gid !== M.id) return;
   const now = Date.now(); if (!force && now - lzc.syncAt < LZ_SYNC) return; lzc.syncAt = now;
-  const r1 = v => Math.round(v * 10) / 10, v = {x:r1(lzc.x), y:r1(lzc.y), z:r1(lzc.z), yw:Math.round(lzc.yw * 100) / 100, b:Math.round(lzc.b), fin:lzc.fin, ft:lzc.ft, sx:lzSex(), ts:now};
+  const r1 = v => Math.round(v * 10) / 10, v = {x:r1(lzc.x), y:r1(lzc.y), z:r1(lzc.z), yw:Math.round(lzc.yw * 100) / 100, b:Math.round(lzc.b), fin:lzc.fin, ft:lzc.ft, sx:lzSex(), ...(lzc.ps ? {ps:lzc.ps} : {}), ts:now};
   M.p[me] = v; roomWrite({['uno.p.' + me]:v});
 }
 function lzMsg(t) { lzc.msg = t; lzc.msgAt = performance.now(); }
@@ -13323,11 +13323,31 @@ function lzSnd(n) {
   if (n === 'jump') tone(520, .09, 'triangle', .05, 0);
   else if (n === 'pad') { tone(300, .1, 'sine', .1, 0); tone(700, .2, 'sine', .08, .06); }
   else if (n === 'land') tone(140, .06, 'sine', .07, 0);
+  else if (n === 'push') { tone(220, .08, 'square', .05, 0); tone(160, .1, 'square', .04, .05); }
+  else if (n === 'hit') { tone(120, .2, 'sawtooth', .08, 0); tone(90, .25, 'sine', .08, .08); }
   else if (n === 'cp') { tone(660, .12, 'triangle', .08, 0); tone(990, .2, 'triangle', .08, .1); }
   else if (n === 'win') [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, 'triangle', .09, i * .12));
 }
 /* Zurück zum letzten Checkpoint (nur wenn der Host Checkpoints eingeschaltet hat) */
 function lzToCp() { const M = S.lz; if (!M || !lzIn() || !M.cfg.cp || lzc.fin || lzT(M) < 0) return; const c = lzc.cpAt; Object.assign(lzc, c ? {x:c.x, y:c.y + .05, z:c.z} : {...lzSpawn(M, myPid())}, {vx:0, vy:0, vz:0, gr:false}); lzMsg(c ? '🚩 Zurück zum Checkpoint' : 'Zurück zum Start'); }
+const LZ_PUSH = 2.3, LZ_PUSHCD = 1.5;
+function lzPush() {
+  const M = S.lz; if (!M || !lzIn() || lzc.fin || lzT(M) < 0 || performance.now() - (lzc.pushT || 0) < LZ_PUSHCD * 1000) return;
+  lzc.pushT = performance.now(); lzSnd('push');
+  let best = null, bd = LZ_PUSH;
+  for (const g of lzc.ghosts || []) { if (isBot(g.id) || g.fin) continue; const d = Math.hypot(g.x - lzc.x, g.z - lzc.z); if (d < bd && Math.abs(g.y - lzc.y) < 1.8) { bd = d; best = g; } }
+  if (!best) return;
+  lzc.ps = {to:best.id, at:Date.now(), x:Math.round(lzc.x * 10) / 10, z:Math.round(lzc.z * 10) / 10}; lzSync(true); lzMsg(`👊 ${ghost(best.id).name} geschubst!`);
+}
+/* Wurde ich geschubst? Jeder Schubs zählt einmal (Zeitstempel je Schubser) */
+function lzPushed(M) {
+  const me = myPid(), seen = lzc.psSeen || (lzc.psSeen = {});
+  for (const id of M.players) { const q = M.p[id], ps = q && q.ps; if (id === me || !ps || ps.to !== me) continue;
+    if (seen[id] === undefined) { seen[id] = ps.at; if (Date.now() - ps.at > 3000) continue; } else if (ps.at <= seen[id]) continue;
+    seen[id] = ps.at; if (Date.now() - ps.at > 4000 || lzc.fin) continue;
+    let dx = lzc.x - ps.x, dz = lzc.z - ps.z, l = Math.hypot(dx, dz); if (l < .05) { dx = Math.sin(q.yw); dz = Math.cos(q.yw); l = 1; }
+    lzc.vx = dx / l * 10.5; lzc.vz = dz / l * 10.5; lzc.vy = Math.max(lzc.vy, 5.5); lzc.gr = false; lzc.co = 0; lzc.stun = .55; lzSnd('hit'); lzMsg(`💥 ${ghost(id).name} hat dich geschubst!`); }
+}
 function lzInput() {
   const k = lzc.keys; let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), s = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0);
   if (lzc.joy) { f = lzc.jy; s = lzc.jx; }
@@ -13337,7 +13357,7 @@ function lzInput() {
 }
 function lzStep(M, h, t) {
   const s = lzc, C = s.C, [mx, mz] = lzInput(), wasGr = s.gr, py = s.y;
-  const acc = s.gr ? 48 : 15, tx = mx * LZ_RUN, tz = mz * LZ_RUN, dx = tx - s.vx, dz = tz - s.vz, dl = Math.hypot(dx, dz), st = Math.min(dl, acc * h);
+  s.stun = Math.max(0, (s.stun || 0) - h); const acc = (s.gr ? 48 : 15) * (s.stun > 0 ? .12 : 1), tx = mx * LZ_RUN, tz = mz * LZ_RUN, dx = tx - s.vx, dz = tz - s.vz, dl = Math.hypot(dx, dz), st = Math.min(dl, acc * h);
   if (dl > 1e-6) { s.vx += dx / dl * st; s.vz += dz / dl * st; }
   s.co -= h; s.jb -= h;
   if (s.jb > 0 && s.co > 0) { s.vy = LZ_JV; s.co = 0; s.jb = 0; s.gr = false; lzSnd('jump'); }
@@ -13492,12 +13512,12 @@ function lzBody(G, hex, suit, fem) {
   const arm = flBoxes(G, [[0, -.3, 0, .15, .6, .17, top], [0, -.64, 0, .14, .12, .14, skin]]);
   return {body, leg, arm};
 }
-function lzDrawPerson(G, P, x, y, z, yw, an, air, A = 1, extra, pic) {
+function lzDrawPerson(G, P, x, y, z, yw, an, air, A = 1, extra, pic, punch) {
   const Mb = FLM.model(x, y, z, yw), sw = air ? .6 : Math.sin(an * 3.2) * .7;
   if (pic) lzc.pics.push([Mb, pic.tex, pic.fem, A]);
   flDraw(G, P.body, Mb, [1, 1, 1], 0, A);
   for (const [sx, k] of [[.13, 1], [-.13, -1]]) flDraw(G, P.leg, FLM.mul(Mb, FLM.model(sx, .86, 0, 0, sw * k * (air ? .5 : 1))), [1, 1, 1], 0, A);
-  for (const [sx, k] of [[.34, -1], [-.34, 1]]) flDraw(G, P.arm, FLM.mul(Mb, FLM.model(sx, 1.44, 0, 0, air ? 2.6 : sw * k * .8, k * .08)), [1, 1, 1], 0, A);
+  for (const [sx, k] of [[.34, -1], [-.34, 1]]) flDraw(G, P.arm, FLM.mul(Mb, FLM.model(sx, 1.44, 0, 0, punch ? 1.55 : air ? 2.6 : sw * k * .8, k * .08)), [1, 1, 1], 0, A);
   if (extra) flDraw(G, extra, FLM.mul(Mb, FLM.model(.36, .65, .05, 0)), [1, 1, 1], 0, A);
 }
 const LZ_TVS = `attribute vec3 aP; attribute vec2 aU; uniform mat4 uVP; uniform mat4 uM; varying vec2 vU; void main(){ vU = aU; gl_Position = uVP * uM * vec4(aP, 1.0); }`;
@@ -13578,10 +13598,10 @@ function lzRender(M, t, dt) {
   // andere Spieler halb durchsichtig (keine Kollision), dann ich
   const gh = lzGhosts(M, t, dt);
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  for (const g of gh) lzDrawPerson(G, ppl(lzCol(M, g.id), lzFem(M, g.id)), g.x, g.y, g.z, g.yw, g.an, g.air, .5, null, pic(g.id));
+  for (const g of gh) lzDrawPerson(G, ppl(lzCol(M, g.id), lzFem(M, g.id)), g.x, g.y, g.z, g.yw, g.an, g.air, .5, null, pic(g.id), !!(M.p[g.id] && M.p[g.id].ps && Date.now() - M.p[g.id].ps.at < 500));
   if (lzIn()) { gl.depthMask(false); const by = lzBelow(C, lzc.x, lzc.y + .02, lzc.z), sc = Math.max(.18, .42 - (lzc.y - by) * .01); flDraw(G, ms.disk, [sc, 0, 0, 0, 0, 1, 0, 0, 0, 0, sc, 0, lzc.x, by + .03, lzc.z, 1], [1, 1, 1], 1, .35); gl.depthMask(true); }
   gl.disable(gl.BLEND);
-  if (lzIn()) lzDrawPerson(G, ppl(lzCol(M, myPid()), lzSex() === 'w'), lzc.x, lzc.y, lzc.z, lzc.yw, lzc.an, !lzc.gr, 1, null, pic(myPid()));
+  if (lzIn()) lzDrawPerson(G, ppl(lzCol(M, myPid()), lzSex() === 'w'), lzc.x, lzc.y, lzc.z, lzc.yw, lzc.an, !lzc.gr, 1, null, pic(myPid()), performance.now() - (lzc.pushT || 0) < 350);
   lzDrawPics(G, VP);
   lzc.ghosts = gh;
 }
@@ -13606,7 +13626,6 @@ function lzHud(M, t) {
     for (const g of lzc.ghosts || []) dot(g.y, lzCol(M, g.id)); if (mine) dot(lzc.y, lzCol(M, myPid()), true);
     c.textAlign = 'right'; c.font = `700 ${fs * .55}px ${fb}`; c.fillStyle = '#fff'; c.fillText('🏝️', x + 6, y1 - 12); }
   if (lzc.joy) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(lzc.joy.ox, lzc.joy.oy, 55, 0, 6.283); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(lzc.joy.ox + lzc.jx * 55, lzc.joy.oy - lzc.jy * 55, 18, 0, 6.283); c.fill(); }
-  if (mine && isTouch() && (t < 45 || lzc.look)) { c.textAlign = 'center'; c.font = `800 ${fs * .8}px ${fb}`; c.fillStyle = lzc.look ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.45)'; c.fillText('⟲ hier wischen = drehen ⟳', W * .72, H * .5); }
   const big = (txt, sub) => { box(0, H * .3, W, H * .3); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .11}px ${fd}`; c.fillText(txt, W / 2, H * .42); if (sub) { c.font = `700 ${fs}px ${fb}`; c.fillStyle = 'rgba(255,255,255,.92)'; c.fillText(sub, W / 2, H * .53); } };
   const story = txt => { c.font = `800 ${fs * 1.05}px ${fb}`; const ls = wrap(txt, Math.min(W - 40, 640)), lh = fs * 1.45, h = ls.length * lh + fs * 1.4, y = H * .62 - h / 2; box(W / 2 - Math.min(W - 20, 680) / 2, y, Math.min(W - 20, 680), h, .78); c.textAlign = 'center'; c.fillStyle = '#fff'; ls.forEach((l, i) => c.fillText(l, W / 2, y + fs * .7 + lh * (i + .5))); };
   if (roomPaused()) big('⏸', 'Pause');
@@ -13614,7 +13633,7 @@ function lzHud(M, t) {
     const ph = Math.min(LZ_STORY.length - 1, Math.max(0, Math.floor((t + LZ_PRE / 1000) / (LZ_PRE / 1000 / LZ_STORY.length))));
     story(LZ_STORY[ph]);
     c.textAlign = 'center'; c.font = `900 ${m * .1}px ${fd}`; c.fillStyle = '#ffcf3f'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 6; const n = String(Math.ceil(-t)); c.strokeText(n, W / 2, H * .3); c.fillText(n, W / 2, H * .3);
-    c.font = `700 ${fs * .85}px ${fb}`; c.fillStyle = '#fff'; const tip = (mine ? (isTouch() ? 'Links ziehen = laufen · rechts ziehen = Kamera · ⤒ = springen' : 'WASD = laufen · Leertaste = springen · Maus = Kamera (ins Bild klicken)' + (M.cfg.cp ? ' · R = Checkpoint' : '')) : '👀 Du schaust zu'); c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.6)'; wrap(tip, W - 30).forEach((l, i) => { c.strokeText(l, W / 2, H * .3 + m * .08 + i * fs * 1.15); c.fillText(l, W / 2, H * .3 + m * .08 + i * fs * 1.15); });
+    c.font = `700 ${fs * .85}px ${fb}`; c.fillStyle = '#fff'; const tip = (mine ? (isTouch() ? 'Links ziehen = laufen · rechts ziehen = Kamera · ⤒ = springen · 👊 = schubsen' : 'WASD = laufen · Leertaste = springen · F = schubsen · Maus = Kamera (ins Bild klicken)' + (M.cfg.cp ? ' · R = Checkpoint' : '')) : '👀 Du schaust zu'); c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.6)'; wrap(tip, W - 30).forEach((l, i) => { c.strokeText(l, W / 2, H * .3 + m * .08 + i * fs * 1.15); c.fillText(l, W / 2, H * .3 + m * .08 + i * fs * 1.15); });
   }
   else if (lzc.fin && mine) big('🏝️ Steueroase!', `Geschafft in ${lzClock(lzc.ft)} · Platz ${my ? my.rank : '?'}`);
   else if (t >= lzLimit(M) / 1000 && mine) big('Zeit!', '');
@@ -13633,6 +13652,7 @@ function lzLoop() {
   lzc.lastF = now;
   const k = lzc.keys; if (k.ArrowLeft || k.KeyQ) lzc.cy += dt * 2.2; if (k.ArrowRight || k.KeyE) lzc.cy -= dt * 2.2;
   if (mine) {
+    if (t >= 0 && !roomPaused() && t < lzLimit(M) / 1000 && !lzc.fin) lzPushed(M);
     if (t >= 0 && !roomPaused() && t < lzLimit(M) / 1000 && !lzc.fin) for (let left = dt; left > 1e-4;) { const h = Math.min(1 / 120, left); left -= h; lzStep(M, h, t); }
     if (Date.now() - lzc.syncAt > LZ_SYNC) lzSync(true);
   } else { const r = lzRank(M)[0], q = r && (isBot(r.id) ? lzBot(M, r.id, t) : M.p[r.id]); if (q) { lzc.x = q.x; lzc.y = q.y; lzc.z = q.z; lzc.cy += dt * .15; } }
@@ -13665,6 +13685,7 @@ document.addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'Space'].includes(e.code)) { lzc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
   if (e.code === 'Space' && !e.repeat) lzc.jb = .14;
   if (e.code === 'KeyR' && !e.repeat) lzToCp();
+  if (e.code === 'KeyF' && !e.repeat) lzPush();
 });
 document.addEventListener('keyup', e => { lzc.keys[e.code] = false; });
 window.addEventListener('blur', () => { lzc.keys = {}; });
@@ -13685,10 +13706,12 @@ const lzRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Schwierigkeit:</b> Unten große Flächen und kurze Sprünge. Je höher, desto kleiner die Klötze, desto schmaler die Balken und desto weiter die Sprünge. Ein fehlerfreier Lauf dauert etwa eine Viertelstunde.</li>
   <li><b>Runterfallen:</b> Ohne Checkpoints fällst du so tief, wie es eben geht, notfalls bis ganz unten (wie bei „Only Up“). Mit Checkpoints gibt es alle 100 m eine grüne Fahne: Fällst du tiefer als 30 m darunter, geht es dort weiter.</li>
   <li><b>Sprungkissen:</b> Rote Kissen schleudern dich ca. 6 m nach oben. Treppen läufst du einfach hoch.</li>
-  <li><b>PC:</b> WASD = laufen, Leertaste = springen, Maus = Kamera (einmal ins Bild klicken, Esc gibt die Maus frei), Q/E oder Pfeiltasten ←/→ = Kamera drehen, R = zurück zum Checkpoint (nur mit Checkpoints).</li>
-  <li><b>Handy:</b> Links aufs Bild tippen und ziehen = laufen, rechts ziehen = Kamera drehen, Knopf <b>⤒</b> = springen. Quer halten gibt ein größeres Bild.</li>
-  <li><b>Andere Spieler</b> siehst du halb durchsichtig, ihr stoßt nicht zusammen. Rechts zeigt die Leiste, wie hoch alle gerade sind.</li>
-  <li><b>Turnier:</b> 1 Punkt pro 50 m deiner besten Höhe (höchstens 20), dazu 5 / 3 / 1 für Platz 1 / 2 / 3.</li></ul></details>`;
+  <li><b>PC:</b> WASD = laufen, Leertaste = springen, F = schubsen, Maus = Kamera (einmal ins Bild klicken, Esc gibt die Maus frei), Q/E oder Pfeiltasten ←/→ = Kamera drehen, R = zurück zum Checkpoint (nur mit Checkpoints).</li>
+  <li><b>Handy:</b> Links aufs Bild tippen und ziehen = laufen, rechts ziehen = Kamera drehen, Knopf <b>⤒</b> = springen, <b>👊</b> = schubsen. Quer halten gibt ein größeres Bild.</li>
+  <li><b>Schubsen:</b> Steht ein anderer Spieler direkt neben dir, kannst du ihn runterschubsen (PC: Taste F, Handy: Knopf 👊). Danach musst du kurz warten. Bots kann man nicht schubsen.</li>
+  <li><b>Andere Spieler</b> siehst du halb durchsichtig. Rechts zeigt die Leiste, wie hoch alle gerade sind.</li>
+  <li><b>Wertung:</b> Wer am Ende der Zeit am höchsten gekommen ist (deine beste Höhe zählt), wird 1., der Zweithöchste 2. und so weiter. Wer die Steueroase erreicht, ist ganz vorn.</li>
+  <li><b>Turnier:</b> Punkte nach Platz: 10, 7, 5, 3, 2 und 1.</li></ul></details>`;
 const lzSexHTML = () => `<div class="field"><span class="lbl">Deine Figur</span><div class="chips"><button class="chip" type="button" data-act="lz-sex" data-v="m" aria-pressed="${lzSex() === 'm'}">👨 Männlich</button><button class="chip" type="button" data-act="lz-sex" data-v="w" aria-pressed="${lzSex() === 'w'}">👩 Weiblich</button></div><p class="muted">Auf dem T-Shirt ist dein Profilbild.</p></div>`;
 function lzSetupHTML() {
   const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
@@ -13720,7 +13743,7 @@ function lzPlayHTML(M) {
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
     <div class="ss-wrap">
-      <div class="ss-stage fl-stage" id="lz-stage">${inG && isTouch() ? `${M.cfg.cp ? '<button class="fl-reset" type="button" data-act="lz-cp" title="Zurück zum Checkpoint">🚩 Checkpoint</button>' : ''}<button class="fl-boost lz-jump" type="button" aria-label="Springen">⤒<small>Springen</small></button>` : ''}</div>
+      <div class="ss-stage fl-stage" id="lz-stage">${inG && isTouch() ? `${M.cfg.cp ? '<button class="fl-reset" type="button" data-act="lz-cp" title="Zurück zum Checkpoint">🚩 Checkpoint</button>' : ''}<button class="fl-boost lz-jump" type="button" aria-label="Springen">⤒<small>Springen</small></button><button class="fl-boost lz-push" type="button" aria-label="Schubsen">👊<small>Schubsen</small></button>` : ''}</div>
       <div id="lz-side">${lzSideHTML(M)}</div>
     </div>
   </section>`;
@@ -13747,6 +13770,7 @@ function lzMount() {
   if (isTouch() && lzc.scr !== M.id) { lzc.scr = M.id; setTimeout(() => stage.scrollIntoView({block:'end'}), 50); } // Handy: Bild ganz zeigen
   const jb = stage.querySelector('.lz-jump');
   if (jb && !jb.dataset.on) { jb.dataset.on = 1; jb.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); lzc.jb = .14; }); }
+  const pb = stage.querySelector('.lz-push'); if (pb && !pb.dataset.on) { pb.dataset.on = 1; pb.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); lzPush(); }); }
   if (!lzc.raf) lzc.raf = requestAnimationFrame(lzLoop);
   if (Date.now() < M.startAt && lzc.preT !== M.id) { lzc.preT = M.id; setTimeout(() => { if (S.tab === 'lz') render(); }, M.startAt - Date.now() + 80); }
 }
