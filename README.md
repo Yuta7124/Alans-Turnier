@@ -413,7 +413,9 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 ## Ich habe die Lizenz nicht bezahlt (Kletterspiel)
 
 - Raum-Spiel (`kind:'lz'`, Daten in `uno` mit `g:'lz'`), 3D wie bei „Only Up“, mit derselben WebGL-Technik wie Flugrennen und Autorennen. Alle klettern gleichzeitig, Bots klettern mit.
-- Story: Vor dem Start erzählen vier Texte (13 s Countdown) und vier Schilder am Startplatz die Geschichte: Limo-Stand ohne Lizenz, das Finanzamt (Gebäude mit Klötzchen-Schriftzug, drei Beamte) steht vor dir, also nach oben flüchten.
+- Story: Vor dem Start (16 s Countdown) läuft ein Dialog in fünf Texten, dazu vier Schilder am Startplatz: „Guten Tag, hier ist das Finanzamt.“ – „Habe ich gewisse Sachen nicht bezahlt?“ – „Sie haben keine Lizenz für Ihren Limonadenstand.“ – „Doch, natürlich! Hinter Ihnen liegt sie!“ Die drei Beamten drehen sich um, und man rennt los. Finanzamt-Gebäude mit goldenem Klötzchen-Schriftzug.
+- Oberflächen im gemeinsamen Shader (`FL_FS`, `uTex`): 6 Holz, 7 Metall (mit Glanz, Nieten, Rost), 8 Stein/Beton, 9 Wolke, 10 Akten. Jede Kurs-Box bekommt das Material passend zu ihrer Themenfarbe (`LZ_THEMES[].m`, `lzMat`). Seitenflächen sind unten dunkler.
+- Handy: Spielfeld fast bildschirmfüllend (Rangliste ausgeblendet, steht im Bild), erster Fingertipp schaltet Vollbild an, wo der Browser es kann.
 - Kurs (`lzCourse`, aus dem Zufallswert, auf allen Geräten gleich): rund 1.100 Plattformen in einer Spirale bis 1000 m. Unten große Flächen und kurze Lücken, oben kleine Klötze, schmale Balken, gedrehte Plattformen und Sprünge bis knapp 86 % der maximalen Weite. Dazu Treppen und rote Sprungkissen (ca. 6 m hoch). Themen: Stadt, Aktenarchiv, Baustelle, Wolken, Weltraumschrott, oben die „Steueroase“ mit Palmen und ZIEL-Schrift. Ein fehlerfreier Lauf dauert geschätzt 15 bis 20 Minuten.
 - Host wählt Zeit (15/30/45/60 Min.) und Checkpoints: keine (echt hart, man fällt so tief es geht) oder alle 100 m (grüne Fahne; wer 30 m darunter fällt, startet dort neu, R = zurück).
 - Steuerung PC: WASD, Leertaste, Maus (Pointer Lock), Q/E bzw. ←/→. Handy: links ziehen = laufen, rechts ziehen = Kamera, Knopf ⤒ = springen.
