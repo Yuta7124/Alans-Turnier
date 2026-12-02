@@ -11212,6 +11212,8 @@ function flCourse(M) {
     // Abzweigung mit Platz davor und danach: 150 m vom mittigen Ring davor bis zum 1. Ring, 150 m vom letzten Ring bis zum mittigen Ring danach
     if (slot % 15 === 9 && n - cnt >= 6) { const Z = z + gap, side = R() < .5 ? -1 : 1, f = {id:forks.length, side, z0:Z - 140, z1:Z + 290, zc:Z + gap}; forks.push(f);
       for (let j = 0; j < 3; j++) plan.push({z:Z + j * gap, br:'h', fork:f.id}); plan.push({z:Z + gap + 1, br:'e', fork:f.id}); cnt += 4; z = Z + 4 * gap; slot += 4; continue; }
+    // Doppelring (etwa alle 15 Ringe, versetzt zur Abzweigung): zwei Ringe weit auseinander auf gleicher Höhe der Strecke, nur einer ist schaffbar
+    if (slot % 15 === 3 && slot > 3 && n - cnt >= 3) { const id = slot; plan.push({z, pair:id, ps:-1}, {z:z + 1, pair:id, ps:1}); cnt += 2; z += gap; slot++; continue; }
     plan.push({z}); cnt++; z += gap; slot++;
   }
   plan.sort((a, b) => a.z - b.z);
@@ -11224,7 +11226,7 @@ function flCourse(M) {
     for (let i = 1; i < T.length; i++) T[i] = T[i - 1] + slope(XZ0 + i - .5);
     XT = T; }
   // 2. Tunnel und Waggons nur zwischen normalen Ringen, mit Abstand zu Abzweigungen
-  const tunK = new Set(), wagK = new Set(), normal = i => plan[i] && plan[i].fork == null;
+  const tunK = new Set(), wagK = new Set(), normal = i => plan[i] && plan[i].fork == null && plan[i].pair == null;
   let c = 0;
   for (let i = 0; i < plan.length; i++) {
     if (!normal(i)) continue; c++;
@@ -11238,6 +11240,9 @@ function flCourse(M) {
       const f = forks[q.fork];
       return q.br === 'h' ? {x:xc(z) + f.side * (w - 6), y:12 + R() * 3, z, r:4, fork:q.fork, br:'h'} : {x:xc(z) - f.side * 23, y:12 + R() * 14, z, r:9.5, fork:q.fork, br:'e'};
     }
+    /* Doppelring: beide Ringe auf derselben Ebene quer zum Canyon (pz/px = Ebenenpunkt), damit die Reihenfolge beim Durchfliegen egal ist */
+    if (q.pair != null) { const lo = q.pair % 2 ? -1 : 1, zz = q.ps > 0 ? z - 1 : z, yw = Math.atan2(xc(zz + 5) - xc(zz - 5), 10), o = q.ps * .62 * hw(zz);
+      return {x:xc(zz) + Math.cos(yw) * o, y:q.ps === lo ? 9 + R() * 8 : 32 + R() * 12, z:zz - Math.sin(yw) * o, r:rr, yaw:yw, px:xc(zz), pz:zz, pair:q.pair, ...(q.ps > 0 ? {br:'x'} : {})}; }
     let off = (k % 2 ? 1 : -1) * (.3 + R() * .4) * w, y = 8 + R() * 40, r = rr;
     if (tunK.has(k) || tunK.has(k - 1)) { off = (R() - .5) * .3 * w; y = 12 + R() * 4; }
     // Ring direkt vor und nach einer Abzweigung mittig, damit man links oder rechts am Felsrücken vorbei kann
@@ -11252,7 +11257,7 @@ function flCourse(M) {
   // Zwei Wege: e = immer der breite Weg, h = immer der enge Weg. Kurs (yaw) der Ringe aus den Nachbarn auf ihrem Weg.
   const routeIdx = br => rings.map((g, i) => i).filter(i => !rings[i].br || rings[i].br === br);
   const routes = ['e', 'h'].map(br => ({br, idx:routeIdx(br)}));
-  for (const rt of routes) rt.idx.forEach((i, j) => { const g = rings[i]; if (g.yaw != null && !g.br && rt.br === 'h') return;
+  for (const rt of routes) rt.idx.forEach((i, j) => { const g = rings[i]; if (g.pair != null || (g.yaw != null && !g.br && rt.br === 'h')) return;
     const a = j ? rings[rt.idx[j - 1]] : start, b = rings[rt.idx[j + 1]] || {x:g.x + (g.x - a.x), z:g.z + (g.z - a.z)}; g.yaw = Math.atan2(b.x - a.x, b.z - a.z); });
   // Tunnel: gerade Röhre durch einen Felsblock von Ring k zu Ring k+1
   const tunnels = [...tunK].map(k => {
@@ -11634,7 +11639,6 @@ function flPlaneMesh(G, hex) {
   loft([[3.5, .36, .34, .02], [3.15, .54, .52, .02], [2.2, .6, .6, .04], [.6, .58, .6, .06], [-.9, .46, .5, .12], [-2.4, .24, .3, .24], [-3.15, .07, .12, .3]], c, w);
   loft([[3.52, .38, .36, .02], [3.2, .56, .54, .02], [2.95, .56, .54, .02]], m, m); // Motorring vorn
   loft([[3.95, 0, 0, .02], [3.8, .14, .14, .02], [3.55, .28, .28, .02]], w, w, 10); // Propellerhaube
-  box(0, .02, 3.62, 2.5, .17, .05, k); box(0, .02, 3.62, .17, 2.5, .05, k); // Propeller
   loft([[1.75, .02, .02, .5], [1.45, .3, .3, .52], [.6, .36, .38, .55], [-.3, .3, .32, .52], [-.8, .05, .06, .45]], gl, gl, 10); // Glaskanzel
   box(0, .92, .55, .05, .06, 1.6, k); // Kanzelrahmen
   for (const sx of [1, -1]) { // Flügel mit Querruder (dunkler hinten) und hellen Spitzen, Positionslicht rot links, grün rechts
@@ -11649,6 +11653,11 @@ function flPlaneMesh(G, hex) {
   hexa([[-.05, .3, -2.25], [.05, .3, -2.25], [.05, .3, -3.15], [-.05, .3, -3.15], [-.04, 1.5, -2.85], [.04, 1.5, -2.85], [.04, 1.5, -3.35], [-.04, 1.5, -3.35]], c); // Seitenleitwerk
   hexa([[-.045, 1.15, -2.72], [.045, 1.15, -2.72], [.045, 1.15, -3.27], [-.045, 1.15, -3.27], [-.042, 1.51, -2.84], [.042, 1.51, -2.84], [.042, 1.51, -3.36], [-.042, 1.51, -3.36]], w);
   return flMesh(G, pos, nor, col, idx);
+}
+/* Propeller (dreht sich, eigenes Modell): zwei dunkle Blätter mit hellen Spitzen, Mitte bei (0, 0) */
+function flPropMesh(G) {
+  const k = [.1, .1, .11], t = [.95, .8, .2];
+  return flBoxes(G, [[0, .72, 0, .2, 1.05, .05, k], [0, -.72, 0, .2, 1.05, .05, k], [0, 1.3, 0, .2, .14, .06, t], [0, -1.3, 0, .2, .14, .06, t]]);
 }
 function flTorus(G, R, r) {
   const pos = [], nor = [], col = [], idx = [], A = 40, B = 10;
@@ -11767,12 +11776,12 @@ function flStep(M, dt, t) {
   // Ring: Wer seine Ebene kreuzt, ist an ihm vorbei. Durch die Mitte = gesammelt, daneben = verpasst (es geht einfach weiter).
   // Schleife: In Abzweigungen liegen Ringe beider Wege dicht hintereinander, in einem Schritt kann man mehrere Ebenen kreuzen
   for (let g; (g = C.rings[flc.ni]) && !flc.fin;) {
-    const nx = Math.sin(g.yaw), nz = Math.cos(g.yaw), d0 = (px - g.x) * nx + (pz - g.z) * nz, d1 = (flc.x - g.x) * nx + (flc.z - g.z) * nz;
+    const nx = Math.sin(g.yaw), nz = Math.cos(g.yaw), ax = g.px ?? g.x, az = g.pz ?? g.z, d0 = (px - ax) * nx + (pz - az) * nz, d1 = (flc.x - ax) * nx + (flc.z - az) * nz;
     if (d1 < 0) break;
     { // schon hinter der Ebene (auch wenn man sie vorher gekreuzt hat, als ein anderer Ring dran war)
       const k2 = d0 < 0 ? d0 / (d0 - d1) : 1, ix = px + (flc.x - px) * k2, iy = py + (flc.y - py) * k2, iz = pz + (flc.z - pz) * k2;
       flc.ni++;
-      if (d0 < 0 && Math.hypot(ix - g.x, iy - g.y, iz - g.z) <= g.r + .6) { flc.cp++; flSnd('ring'); flMsg(`◎ ${flc.cp} Ringe`); } else if (g.fork == null || Math.hypot(ix - g.x, iz - g.z) < 22) { flSnd('miss'); flMsg('Ring verpasst'); }
+      if (d0 < 0 && Math.hypot(ix - g.x, iy - g.y, iz - g.z) <= g.r + .6) { flc.cp++; flSnd('ring'); flMsg(`◎ ${flc.cp} Ringe`); } else if ((g.fork == null && g.pair == null) || Math.hypot(ix - g.x, iz - g.z) < 22) { flSnd('miss'); flMsg('Ring verpasst'); }
       if (flc.ni >= C.rings.length) { flc.fin = true; flc.ft = Math.round(t * 1000); flSnd('fin'); flMsg('🏁 Ziel!'); }
       flSync(true);
     }
@@ -11817,7 +11826,7 @@ function flResize() {
 }
 function flRender(M, t, dt) {
   const G = flc.G, gl = G.gl, C = flc.C, now = performance.now();
-  if (!flc.meshes) flc.meshes = {ter:new Map(), ring:flTorus(G, 1, .07), pil:flPillar(G), disk:flDisk(G), pup:flGem(G), sun:flSun(G), wag:flWagonMesh(G), tun:C.tunnels.map(T => flTunnelMesh(G, T)), planes:{}};
+  if (!flc.meshes) flc.meshes = {ter:new Map(), ring:flTorus(G, 1, .07), prop:flPropMesh(G), pil:flPillar(G), disk:flDisk(G), pup:flGem(G), sun:flSun(G), wag:flWagonMesh(G), tun:C.tunnels.map(T => flTunnelMesh(G, T)), planes:{}};
   const ms = flc.meshes, plane = hex => ms.planes[hex] || (ms.planes[hex] = flPlaneMesh(G, hex));
   // Verfolgerkamera
   const fx = Math.sin(flc.yw), fz = Math.cos(flc.yw), want = [flc.x - fx * 15, flc.y + 4.5 - Math.sin(flc.pt) * 6, flc.z - fz * 15];
@@ -11846,8 +11855,10 @@ function flRender(M, t, dt) {
   TX(2); for (const W of C.wagons) if (W.z < cz + 1350 && W.z > cz - 200) flDraw(G, ms.wag, FLM.model(W.x, W.y0, W.z, W.yaw));
   TX(1); for (const p of C.pillars) if (p.z > flc.z - 200 && p.z < flc.z + 1300) flDraw(G, ms.pil, [p.r, 0, 0, 0, 0, p.h, 0, 0, 0, 0, p.r, 0, p.x, 0, p.z, 1]);
   const ghosts = flGhosts(M, t, dt), me = myPid();
-  TX(0); for (const g of ghosts) flDraw(G, plane(flCol(M, g.id)), FLM.model(g.x, g.y, g.z, g.yw, g.pt, g.rl || 0));
-  if (flIn() && flc.crash <= 0) flDraw(G, plane(flCol(M, me)), FLM.model(flc.x, flc.y, flc.z, flc.yw, flc.pt, flc.rl));
+  // Flugzeug plus Propeller (dreht sich um die Nase, ca. 3 Umdrehungen pro Sekunde sichtbar)
+  const air = (id, P) => { flDraw(G, plane(flCol(M, id)), P); flDraw(G, ms.prop, FLM.mul(P, FLM.model(0, .02, 3.62, 0, 0, now / 1000 * 19 + id.length))); };
+  TX(0); for (const g of ghosts) air(g.id, FLM.model(g.x, g.y, g.z, g.yw, g.pt, g.rl || 0));
+  if (flIn() && flc.crash <= 0) air(me, FLM.model(flc.x, flc.y, flc.z, flc.yw, flc.pt, flc.rl));
   // Durchsichtiges: Schatten und Ringe
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
   const shadow = (x, y, z) => { const h = flH(C, x, z); if (y - h < 60) flDraw(G, ms.disk, [4, 0, 0, 0, 0, 1, 0, 0, 0, 0, 4, 0, x, h + .35, z, 1], [1, 1, 1], 1, .32 * (1 - (y - h) / 60)); };
@@ -11862,7 +11873,7 @@ function flRender(M, t, dt) {
   }
   C.rings.forEach((g, i) => {
     if (i < flc.ni || g.z > flc.z + 1300) return;
-    const gn = C.rings[flc.ni], last = i === C.rings.length - 1, nxt = i === flc.ni || (gn && gn.fork != null && g.fork === gn.fork);
+    const gn = C.rings[flc.ni], last = i === C.rings.length - 1, nxt = i === flc.ni || (gn && ((gn.fork != null && g.fork === gn.fork) || (gn.pair != null && g.pair === gn.pair)));
     flDraw(G, ms.ring, FLM.model(g.x, g.y, g.z, g.yaw, 0, 0, g.r), last ? [.3, 1, .5] : g.br === 'h' ? [1, .25, .2] : g.br === 'e' ? [.35, 1, .45] : nxt ? [1, .82, .2] : [1, 1, 1], 1, nxt ? .55 + .45 * pulse : i === flc.ni + 1 ? .55 : .3);
   });
   if (flc.boom && now - flc.boom.at < 1600) {
@@ -11964,6 +11975,7 @@ const flRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Vorsicht:</b> Boden, Canyonwände, Felssäulen und auch Bäume, Palmen, Kakteen, Büsche und Felsbrocken. Wer dagegen fliegt, explodiert und startet nach 1,5 Sekunden am letzten Ring neu. Verflogen? Taste <b>R</b> (Handy: Knopf <b>↺ Reset</b>) setzt dich genauso an den letzten Ring zurück. Die Uhr läuft weiter.</li>
   <li><b>Hindernisse:</b> Es gibt Tunnel durch den Fels und Zugwaggons, durch die du mittendurch fliegen musst. Die Ringe hängen genau davor bzw. mitten im Waggon.</li>
   <li><b>Abzweigungen:</b> Etwa alle 15 Ringe teilt ein Felsrücken den Canyon. Der breite Weg ist einfach, hat aber nur 1 Ring. Der enge Weg ist schwer, hat aber 3 Ringe. Du entscheidest.</li>
+  <li><b>Doppelringe:</b> Ab und zu hängen zwei Ringe weit auseinander nebeneinander (einer oben, einer unten). Nur einen davon schaffst du. Alle 100 Ringe bekommt also niemand.</li>
   <li><b>PC:</b> Pfeiltasten oder WASD zum Lenken (hoch, runter, links, rechts), Leertaste oder Shift für Turbo, R setzt dich zum letzten Ring zurück.</li>
   <li><b>Handy:</b> Finger aufs Bild legen und ziehen, wie ein Joystick. Der Turbo-Knopf ist unten rechts. Quer halten gibt ein größeres Bild.</li>
   <li><b>Turbo:</b> macht schneller, ist aber nach ein paar Sekunden leer und lädt sich nicht von selbst auf. Fliegst du durch ein blaues ⚡ Power-up, füllt sich der Turbo wieder.</li>
@@ -11979,7 +11991,7 @@ function flSetupHTML() {
   return `<section class="section tsec"><div class="card k-setup">
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">✈️ Canyon-Flug</h2>
     <p class="muted">Ein Flugrennen in 3D durch einen Wüsten-Canyon: Alle fliegen gleichzeitig dieselbe Strecke. Wer die meisten Ringe einsammelt, gewinnt.</p>
-    <p class="muted">100 Ringe durch einen engen Canyon im Zickzack, mit Felssäulen, Tunneln, Zugwaggons und Abzweigungen: Etwa alle 15 Ringe teilt sich der Canyon in einen breiten Weg mit 1 Ring und einen engen Weg mit 3 Ringen.</p>
+    <p class="muted">100 Ringe durch einen engen Canyon im Zickzack, mit Felssäulen, Tunneln, Zugwaggons und Abzweigungen: Etwa alle 15 Ringe teilt sich der Canyon in einen breiten Weg mit 1 Ring und einen engen Weg mit 3 Ringen. Dazu Doppelringe, von denen man nur einen schafft: Alle 100 bekommt niemand.</p>
     <button class="btn btn-gold btn-big" type="button" data-act="fl-start" ${n ? '' : 'disabled'}>Rennen starten · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
     <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie fliegen dann mit.</p>
   </div>${flRulesHTML(true)}</section>`;
