@@ -11866,9 +11866,12 @@ function flRender(M, t, dt) {
   TX(1); for (const p of C.pillars) if (p.z > flc.z - 200 && p.z < flc.z + 1300) flDraw(G, ms.pil, [p.r, 0, 0, 0, 0, p.h, 0, 0, 0, 0, p.r, 0, p.x, 0, p.z, 1]);
   const ghosts = flGhosts(M, t, dt), me = myPid();
   // Flugzeug plus Propeller (dreht sich um die Nase, ca. 3 Umdrehungen pro Sekunde sichtbar)
-  const air = (id, P) => { flDraw(G, plane(flCol(M, id)), P); flDraw(G, ms.prop, FLM.mul(P, FLM.model(0, .02, 3.62, 0, 0, now / 1000 * 19 + id.length))); };
-  TX(0); for (const g of ghosts) air(g.id, FLM.model(g.x, g.y, g.z, g.yw, g.pt, g.rl || 0));
-  if (flIn() && flc.crash <= 0) air(me, FLM.model(flc.x, flc.y, flc.z, flc.yw, flc.pt, flc.rl));
+  const air = (id, P, A = 1) => { flDraw(G, plane(flCol(M, id)), P, [1, 1, 1], 0, A); flDraw(G, ms.prop, FLM.mul(P, FLM.model(0, .02, 3.62, 0, 0, now / 1000 * 19 + id.length)), [1, 1, 1], 0, A); };
+  TX(0); if (flIn() && flc.crash <= 0) air(me, FLM.model(flc.x, flc.y, flc.z, flc.yw, flc.pt, flc.rl));
+  // Andere Flugzeuge halb durchsichtig (man fliegt durch sie hindurch, keine Kollision)
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  for (const g of ghosts) air(g.id, FLM.model(g.x, g.y, g.z, g.yw, g.pt, g.rl || 0), .42);
+  gl.depthMask(true); gl.disable(gl.BLEND);
   // Durchsichtiges: Schatten und Ringe
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
   const shadow = (x, y, z) => { const h = flH(C, x, z); if (y - h < 60) flDraw(G, ms.disk, [4, 0, 0, 0, 0, 1, 0, 0, 0, 0, 4, 0, x, h + .35, z, 1], [1, 1, 1], 1, .32 * (1 - (y - h) / 60)); };
@@ -12067,7 +12070,7 @@ function rcNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'rc' || !['running', 'finished'].includes(x.status)) return null;
   const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
   const p = {}, n = v => Number(v) || 0;
-  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {pg:n(q.pg), fin:q.fin === true, ft:Math.max(0, n(q.ft)), bl:Math.max(0, n(q.bl)), x:n(q.x), z:n(q.z), yw:n(q.yw), v:n(q.v), ts:n(q.ts)}; }
+  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {pg:n(q.pg), fin:q.fin === true, ft:Math.max(0, n(q.ft)), bl:Math.max(0, n(q.bl)), x:n(q.x), z:n(q.z), yw:n(q.yw), vd:Number.isFinite(+q.vd) ? +q.vd : n(q.yw), v:n(q.v), ts:n(q.ts)}; }
   return {g:'rc', id:str(x.id, 40), status:x.status, cfg:rcNormCfg(x.cfg), players, startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
 }
 const rcIn = () => { const M = S.rc, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
@@ -12082,6 +12085,8 @@ function rcTrack(seed) { for (let k = 0; k < 60; k++) { const T = rcTry(seed + k
 function rcTry(seed, force) {
   const R = rngFrom(seed), n = 26 + Math.floor(R() * 6), sx = 1.2 + R() * .5, C = [];
   for (let i = 0; i < n; i++) { const a = (i + (R() - .5) * .5) / n * 6.2832, r = 620 + R() * 240; C.push([Math.cos(a) * r * sx, Math.sin(a) * r]); } // Runde etwa doppelt so lang wie früher
+  // Ein paar starke, enge Kurven: 2 bis 3 Punkte weit nach innen ziehen (gibt eine Haarnadel mit zwei engen Ecken)
+  { const hn = 2 + Math.floor(R() * 2), o0 = Math.floor(R() * n); for (let h = 0; h < hn; h++) { const i = (o0 + Math.floor(h * n / hn)) % n, f = .55 + R() * .15; C[i] = [C[i][0] * f, C[i][1] * f]; } }
   if (force) C.splice(0, C.length, ...Array.from({length:8}, (_, i) => [Math.cos(i / 8 * 6.2832) * 760, Math.sin(i / 8 * 6.2832) * 520]));
   // Catmull-Rom (geschlossen), fein abgetastet, dann in gleichen Abständen neu verteilt
   const F = [];
@@ -12098,7 +12103,7 @@ function rcTry(seed, force) {
   for (let i = 0; i < N; i++) { const a = P[(i - 1 + N) % N], b = P[(i + 1) % N], q = P[i]; q.k = ((b.tx - a.tx) * q.nx + (b.tz - a.tz) * q.nz) / (2 * ds); }
   for (let i = 0; i < N; i++) { let s = 0; for (let d = -6; d <= 6; d++) s += P[(i + d + N) % N].k; P[i].ks = s / 13; } // geglättet (Randsteine, Kiesbetten, Bots)
   let kmax = 0; for (const q of P) kmax = Math.max(kmax, Math.abs(q.ks));
-  if (!force && kmax > 1 / 40) return null;
+  if (!force && kmax > 1 / 24) return null; // engste Kurve: 24 m Radius
   // Die Strecke darf sich nicht zu nah kommen (sonst berühren sich die Leitplanken)
   if (!force) for (let i = 0; i < N; i += 3) for (let k = i + 3; k < N; k += 3) { if (Math.min(k - i, N - (k - i)) * ds < 160) continue; if (Math.hypot(P[i].x - P[k].x, P[i].z - P[k].z) < 2 * RC_BAR + 14) return null; }
   // Start/Ziel auf dem geradesten Stück (dahinter Platz für die Startaufstellung)
@@ -12350,13 +12355,13 @@ function rcWheelMesh(G) {
 }
 
 /* ----- Fahren (eigenes Gerät) ----- */
-const rcc = {slip:0, y:0, slope:0, gid:'', T:null, G:null, cv:null, hud:null, raf:0, x:0, z:0, yw:0, v:0, steer:0, spin:0, pitch:0, roll:0, pg:0, li:0, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, wrongAt:0, bumpAt:0,
+const rcc = {slip:0, y:0, slope:0, vd:0, drift:0, driftT:0, dBtn:false, slipA:0, smoke:[], gid:'', T:null, G:null, cv:null, hud:null, raf:0, x:0, z:0, yw:0, v:0, steer:0, spin:0, pitch:0, roll:0, pg:0, li:0, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, wrongAt:0, bumpAt:0,
   keys:{}, joy:null, jx:0, jy:0, cam:null, gh:{}, bots:{}, syncAt:0, syncDue:false, lastF:0, W:0, H:0, dpr:1, eng:null, endSnd:'', preT:'', tickN:-1, msg:'', msgAt:0, meshes:null};
 function rcReset(M) {
   const T = rcTrackOf(M), q = M.p[myPid()], g = rcGrid(M, myPid()), p = rcAt(T, g.pg, g.lat);
   if (rcc.meshes && rcc.T !== T) { const ms = rcc.meshes; for (const x of [...ms.scene.g, ...ms.scene.a, ...ms.scene.m, ...ms.scene.o]) flFree(rcc.G, x); rcc.meshes = null; } // alte Strecke freigeben
-  Object.assign(rcc, {slip:0, slope:0, sPrev:undefined, gid:M.id, T, x:p.x, y:p.y, z:p.z, yw:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
-  if (q && q.ts) { const r = rcNear(T, q.x, q.z, 0, T.N); Object.assign(rcc, {x:q.x, z:q.z, yw:q.yw, pg:q.pg, li:r.i, done:Math.max(0, Math.floor(q.pg / T.L)), bl:q.bl, fin:q.fin, ft:q.ft}); }
+  Object.assign(rcc, {slip:0, slope:0, drift:0, driftT:0, smoke:[], sPrev:undefined, gid:M.id, T, x:p.x, y:p.y, z:p.z, yw:p.yw, vd:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
+  if (q && q.ts) { const r = rcNear(T, q.x, q.z, 0, T.N); Object.assign(rcc, {x:q.x, z:q.z, yw:q.yw, vd:q.yw, pg:q.pg, li:r.i, done:Math.max(0, Math.floor(q.pg / T.L)), bl:q.bl, fin:q.fin, ft:q.ft}); }
   if (!q) setTimeout(() => rcSync(true), 0);
 }
 function rcT(M) { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - M.startAt) / 1000; }
@@ -12364,12 +12369,12 @@ function rcSync(force) {
   const M = S.rc, me = myPid(); if (!M || !rcIn() || rcc.gid !== M.id) return;
   const now = Date.now(); if (!force && now - rcc.syncAt < RC_SYNC) { rcc.syncDue = true; return; }
   rcc.syncAt = now; rcc.syncDue = false;
-  const r1 = v => Math.round(v * 10) / 10, v = {pg:r1(rcc.pg), fin:rcc.fin, ft:rcc.ft, bl:rcc.bl, x:r1(rcc.x), z:r1(rcc.z), yw:Math.round(rcc.yw * 100) / 100, v:r1(rcc.v), ts:now};
+  const r1 = v => Math.round(v * 10) / 10, v = {pg:r1(rcc.pg), fin:rcc.fin, ft:rcc.ft, bl:rcc.bl, x:r1(rcc.x), z:r1(rcc.z), yw:Math.round(rcc.yw * 100) / 100, vd:Math.round(rcc.vd * 100) / 100, v:r1(rcc.v), ts:now};
   M.p[me] = v; roomWrite({['uno.p.' + me]:v});
 }
 /* Zurücksetzen (Taste R / Knopf): nach kurzer Pause mittig auf die Strecke, in Fahrtrichtung */
 function rcResetMe() { const M = S.rc; if (!M || !rcIn() || rcc.wait > 0 || rcc.fin || rcT(M) < 0) return; rcc.wait = RC_WAIT; rcc.v = 0; }
-function rcPlace() { const T = rcc.T, n = rcNear(T, rcc.x, rcc.z, rcc.li, 60), p = rcAt(T, n.s, 0); rcc.x = p.x; rcc.y = p.y; rcc.z = p.z; rcc.yw = p.yw; rcc.v = 0; rcc.li = n.i; rcc.sPrev = rcNear(T, p.x, p.z, n.i).s; rcc.cam = null; }
+function rcPlace() { const T = rcc.T, n = rcNear(T, rcc.x, rcc.z, rcc.li, 60), p = rcAt(T, n.s, 0); rcc.x = p.x; rcc.y = p.y; rcc.z = p.z; rcc.yw = rcc.vd = p.yw; rcc.v = 0; rcc.drift = 0; rcc.li = n.i; rcc.sPrev = rcNear(T, p.x, p.z, n.i).s; rcc.cam = null; }
 function rcMsg(t) { rcc.msg = t; rcc.msgAt = performance.now(); }
 function rcSnd(n) {
   if (!actx || muted) return;
@@ -12380,19 +12385,24 @@ function rcSnd(n) {
   else if (n === 'fin') [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .3, 'triangle', .08, i * .1));
 }
 /* Motor: Sägezahn durch Tiefpass, Drehzahl steigt je Gang an und fällt beim Schalten (6 Gänge) */
-function rcEngine(on, v, gas) {
+function rcEngine(on, v, gas, drift = 0) {
   try {
     if (on && actx && !muted) {
       if (!rcc.eng) {
         const o = actx.createOscillator(), o2 = actx.createOscillator(), lp = actx.createBiquadFilter(), g = actx.createGain();
         o.type = 'sawtooth'; o2.type = 'square'; lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = 3; g.gain.value = 0;
-        o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(actx.destination); o.start(); o2.start(); rcc.eng = {o, o2, lp, g};
+        o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(actx.destination); o.start(); o2.start();
+        // Quietschen beim Driften: Rauschen durch einen engen Bandpass
+        const len = actx.sampleRate, buf = actx.createBuffer(1, len, actx.sampleRate), dd = buf.getChannelData(0); for (let i = 0; i < len; i++) dd[i] = Math.random() * 2 - 1;
+        const ns = actx.createBufferSource(), bp = actx.createBiquadFilter(), sg = actx.createGain(); ns.buffer = buf; ns.loop = true; bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 7; sg.gain.value = 0;
+        ns.connect(bp); bp.connect(sg); sg.connect(actx.destination); ns.start();
+        rcc.eng = {o, o2, lp, g, ns, sg};
       }
       const e = rcc.eng, t = actx.currentTime, sp = Math.abs(v), gears = [0, 12, 22, 31, 40, 49, 70];
       let gi = 1; while (gi < gears.length - 1 && sp > gears[gi]) gi++;
       const fr = Math.min(1, (sp - gears[gi - 1]) / (gears[gi] - gears[gi - 1])), f = 48 + fr * 85 + gi * 6;
-      e.o.frequency.setTargetAtTime(f, t, .05); e.o2.frequency.setTargetAtTime(f / 2, t, .05); e.lp.frequency.setTargetAtTime(500 + fr * 900 + (gas ? 400 : 0), t, .1); e.g.gain.setTargetAtTime(gas ? .035 : .02, t, .15);
-    } else if (rcc.eng) { const e = rcc.eng; rcc.eng = null; e.g.gain.setTargetAtTime(0, actx.currentTime, .1); setTimeout(() => { try { e.o.stop(); e.o2.stop(); } catch (_) {} }, 500); }
+      e.o.frequency.setTargetAtTime(f, t, .05); e.o2.frequency.setTargetAtTime(f / 2, t, .05); e.lp.frequency.setTargetAtTime(500 + fr * 900 + (gas ? 400 : 0), t, .1); e.g.gain.setTargetAtTime(gas ? .035 : .02, t, .15); e.sg.gain.setTargetAtTime(drift > .3 && sp > 10 ? .05 * drift : 0, t, .06);
+    } else if (rcc.eng) { const e = rcc.eng; rcc.eng = null; e.g.gain.setTargetAtTime(0, actx.currentTime, .1); e.sg.gain.setTargetAtTime(0, actx.currentTime, .05); setTimeout(() => { try { e.o.stop(); e.o2.stop(); e.ns.stop(); } catch (_) {} }, 500); }
   } catch (e) {}
 }
 function rcStep(M, dt, t) {
@@ -12416,19 +12426,45 @@ function rcStep(M, dt, t) {
   else if (gas) rcc.v += (rcc.v < 0 ? RC_BRAKE : RC_ACC * (1 + .4 * rcc.slip) * (1 - .55 * Math.max(0, rcc.v) / (RC_VMAX + 8 * rcc.slip))) * dt;
   else rcc.v -= Math.sign(rcc.v) * Math.min(Math.abs(rcc.v), (2 + .012 * rcc.v * rcc.v) * dt);
   if (rcc.v > vmax) rcc.v = Math.max(vmax, rcc.v - (off ? 26 : 10) * dt);
+  /* Drift: Shift (PC) bzw. Drift-Knopf (Handy) halten und lenken, ab 50 km/h. Das Heck bricht aus: Die Fahrtrichtung (vd) folgt dem Wagen
+     nur langsam, man lenkt stärker ein und kommt enger um die Kurve, verliert aber etwas Tempo. Nach mehr als 1 s Drift gibt es beim
+     Loslassen einen kleinen Schub (Drift-Boost). */
+  const av = Math.abs(rcc.v), dIn = !!(k.ShiftLeft || k.ShiftRight || rcc.dBtn) && av > 14 && !off && Math.abs(st) > .2 && !rcc.fin && rcc.v > 0;
+  if (dIn) { rcc.drift = Math.min(1, rcc.drift + dt * 4); rcc.driftT += dt; }
+  else { if (rcc.driftT > 1 && rcc.drift > .5) { rcc.v += Math.min(6, rcc.driftT * 2.5); rcMsg('🌀 Drift-Boost!'); rcSnd('lap'); } rcc.driftT = 0; rcc.drift = Math.max(0, rcc.drift - dt * 3); }
   // Lenken wirkt erst mit Tempo und wird bei hohem Tempo weniger. +x liegt links im Bild: rechts lenken = Kurswinkel kleiner.
-  const av = Math.abs(rcc.v), wr = st * 1.75 * Math.min(1, av / 9) * (1 - .5 * Math.min(1, av / RC_VMAX)) * (rcc.v < 0 ? -1 : 1) * (off ? .8 : 1);
+  const wr = st * 1.75 * (1 + .6 * rcc.drift) * Math.min(1, av / 9) * (1 - .5 * Math.min(1, av / RC_VMAX)) * (rcc.v < 0 ? -1 : 1) * (off ? .8 : 1);
   rcc.yw -= wr * dt; rcc.steer += (st - rcc.steer) * Math.min(1, dt * 8);
+  { let dv = rcc.yw - rcc.vd; while (dv > Math.PI) dv -= 6.283; while (dv < -Math.PI) dv += 6.283;
+    rcc.vd += dv * Math.min(1, dt * (12 - 9.5 * rcc.drift)); rcc.slipA = dv; if (rcc.drift > 0) rcc.v -= 9 * Math.abs(Math.sin(dv)) * dt; }
   // Bergauf bremst, bergab schiebt (Steigung in Fahrtrichtung)
-  { const q = T.P[n0.i], sh = q.g * (Math.sin(rcc.yw) * q.tx + Math.cos(rcc.yw) * q.tz); rcc.v -= 9.81 * .6 * sh * dt; rcc.slope = Math.atan(sh); }
-  rcc.x += Math.sin(rcc.yw) * rcc.v * dt; rcc.z += Math.cos(rcc.yw) * rcc.v * dt; rcc.spin += rcc.v * dt / .36;
+  { const q = T.P[n0.i], sh = q.g * (Math.sin(rcc.vd) * q.tx + Math.cos(rcc.vd) * q.tz); rcc.v -= 9.81 * .6 * sh * dt; rcc.slope = Math.atan(q.g * (Math.sin(rcc.yw) * q.tx + Math.cos(rcc.yw) * q.tz)); }
+  rcc.x += Math.sin(rcc.vd) * rcc.v * dt; rcc.z += Math.cos(rcc.vd) * rcc.v * dt; rcc.spin += rcc.v * dt / .36;
   rcc.pitch += (Math.max(-.05, Math.min(.05, (rcc.v - v0) / dt * .0025)) - rcc.pitch) * Math.min(1, dt * 6); rcc.roll += (-st * Math.min(1, av / 40) * .05 - rcc.roll) * Math.min(1, dt * 6);
+  // Reifenqualm beim Driften (hinter den Hinterrädern)
+  if (rcc.drift > .3 && av > 10 && Math.random() < .6) for (const sx of [-.9, .9]) rcc.smoke.push({x:rcc.x - Math.sin(rcc.yw) * 1.5 + Math.cos(rcc.yw) * sx, y:rcc.y + .3, z:rcc.z - Math.cos(rcc.yw) * 1.5 - Math.sin(rcc.yw) * sx, t:performance.now()});
+  if (rcc.smoke.length > 90) rcc.smoke.splice(0, rcc.smoke.length - 90);
   // Leitplanke: zurückschieben, an der Wand entlang ablenken, kostet Tempo
   const n = rcNear(T, rcc.x, rcc.z, n0.i), lim = RC_BAR - 1.3;
   if (Math.abs(n.lat) > lim) {
-    const q = T.P[n.i], sg = Math.sign(n.lat), over = Math.abs(n.lat) - lim, hx = Math.sin(rcc.yw), hz = Math.cos(rcc.yw), hn = (hx * q.nx + hz * q.nz) * sg;
+    const q = T.P[n.i], sg = Math.sign(n.lat), over = Math.abs(n.lat) - lim, hx = Math.sin(rcc.vd), hz = Math.cos(rcc.vd), hn = (hx * q.nx + hz * q.nz) * sg * Math.sign(rcc.v || 1);
     rcc.x -= q.nx * sg * over; rcc.z -= q.nz * sg * over;
-    if (hn > 0) { const nx2 = hx - 1.6 * hn * q.nx * sg, nz2 = hz - 1.6 * hn * q.nz * sg; rcc.yw = Math.atan2(nx2, nz2); rcc.v *= 1 - .55 * hn; if (av > 6 && performance.now() - rcc.bumpAt > 400) { rcc.bumpAt = performance.now(); rcSnd('bump'); } }
+    if (hn > 0) { const s2 = Math.sign(rcc.v || 1), nx2 = hx - 1.6 * hn * q.nx * sg * s2, nz2 = hz - 1.6 * hn * q.nz * sg * s2, ny = Math.atan2(nx2, nz2); rcc.yw += ny - rcc.vd; rcc.vd = ny; rcc.v *= 1 - .55 * hn; rcc.drift *= .5; if (av > 6 && performance.now() - rcc.bumpAt > 400) { rcc.bumpAt = performance.now(); rcSnd('bump'); } }
+  }
+  /* Zusammenstöße mit anderen Autos: je Auto zwei Kreise (vorn und hinten, Radius 1,05 m). Man wird aus dem anderen Auto herausgeschoben,
+     wer auffährt, wird langsamer, wer angeschoben wird, schneller. Jedes Gerät rechnet das für sein eigenes Auto (Bots fahren ihren Plan). */
+  for (const id in rcc.gh) {
+    const g = rcc.gh[id]; if (!M.players.includes(id) || g.x == null || (g.x - rcc.x) ** 2 + (g.z - rcc.z) ** 2 > 40) continue;
+    const cs = (x, z, yw) => [[x + Math.sin(yw) * 1.2, z + Math.cos(yw) * 1.2], [x - Math.sin(yw) * 1.2, z - Math.cos(yw) * 1.2]];
+    let hit = null; for (const a of cs(rcc.x, rcc.z, rcc.yw)) for (const b of cs(g.x, g.z, g.yw)) { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d < 2.1 && (!hit || d < hit.d)) hit = {d, nx:(a[0] - b[0]) / (d || 1), nz:(a[1] - b[1]) / (d || 1)}; }
+    if (!hit) continue;
+    rcc.x += hit.nx * (2.1 - hit.d); rcc.z += hit.nz * (2.1 - hit.d);
+    const vx = Math.sin(rcc.vd) * rcc.v, vz = Math.cos(rcc.vd) * rcc.v, gd = g.vd ?? g.yw, ux = Math.sin(gd) * (g.v || 0), uz = Math.cos(gd) * (g.v || 0), rel = (vx - ux) * hit.nx + (vz - uz) * hit.nz;
+    if (rel < 0) {
+      const nvx = vx - rel * .8 * hit.nx, nvz = vz - rel * .8 * hit.nz, sp = Math.hypot(nvx, nvz), fw = nvx * Math.sin(rcc.yw) + nvz * Math.cos(rcc.yw) >= 0;
+      rcc.v = fw ? sp : -sp; if (sp > .5) { const ny = fw ? Math.atan2(nvx, nvz) : Math.atan2(-nvx, -nvz); rcc.yw += (ny - rcc.vd) * .5; rcc.vd = ny; }
+      if (-rel > 3 && performance.now() - rcc.bumpAt > 300) { rcc.bumpAt = performance.now(); rcSnd('bump'); }
+    }
   }
   // Strecke zählen (vorwärts +, rückwärts -), Runden und Bestzeit
   const n2 = rcNear(T, rcc.x, rcc.z, n.i); let dd = n2.s - (rcc.sPrev ?? n2.s); rcc.y = n2.y; if (dd > T.L / 2) dd -= T.L; if (dd < -T.L / 2) dd += T.L;
@@ -12452,8 +12488,8 @@ function rcGhosts(M, t, dt) {
     else {
       const r = M.p[id]; if (!r || !r.ts) continue;
       let g = rcc.gh[id]; if (!g || g.ts !== r.ts) g = rcc.gh[id] = {...(g || {x:r.x, z:r.z, yw:r.yw, v:r.v}), ts:r.ts, at:now, r};
-      const age = Math.min(1.5, (now - g.at) / 1000), v = r.fin ? 20 : r.v, tx = r.x + Math.sin(r.yw) * v * age, tz = r.z + Math.cos(r.yw) * v * age, k = 1 - Math.exp(-dt * 5);
-      g.x += (tx - g.x) * k; g.z += (tz - g.z) * k; { const nn = rcNear(rcc.T, g.x, g.z, g.li ?? 0, g.li == null ? rcc.T.N : 40); g.li = nn.i; g.y = nn.y; g.pt = Math.atan(rcc.T.P[nn.i].g); } let dy = r.yw - g.yw; while (dy > Math.PI) dy -= 6.283; while (dy < -Math.PI) dy += 6.283; g.yw += dy * k; g.v = v; g.st = 0; q = g;
+      const age = Math.min(1.5, (now - g.at) / 1000), v = r.fin ? 20 : r.v, tx = r.x + Math.sin(r.vd) * v * age, tz = r.z + Math.cos(r.vd) * v * age, k = 1 - Math.exp(-dt * 5);
+      g.x += (tx - g.x) * k; g.z += (tz - g.z) * k; { const nn = rcNear(rcc.T, g.x, g.z, g.li ?? 0, g.li == null ? rcc.T.N : 40); g.li = nn.i; g.y = nn.y; g.pt = Math.atan(rcc.T.P[nn.i].g); } let dy = r.yw - g.yw; while (dy > Math.PI) dy -= 6.283; while (dy < -Math.PI) dy += 6.283; g.yw += dy * k; g.vd = r.vd; g.v = v; g.st = 0; q = g;
     }
     out.push({id, ...q});
   }
@@ -12506,6 +12542,9 @@ function rcRender(M, t, dt) {
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
   const shadow = (x, y, z, yw, pt) => { const Mm = FLM.model(x, y + .1, z, yw, pt); for (let i = 0; i < 3; i++) { Mm[i] *= 1.25; Mm[8 + i] *= 2.6; } flDraw(G, ms.disk, Mm, [1, 1, 1], 1, .3); };
   for (const g of ghosts) shadow(g.x, g.y || 0, g.z, g.yw, g.pt || 0); if (rcIn()) shadow(rcc.x, rcc.y, rcc.z, rcc.yw, rcc.slope || 0);
+  // Reifenqualm (wird größer, steigt auf und verblasst)
+  rcc.smoke = rcc.smoke.filter(p2 => now - p2.t < 1200);
+  for (const p2 of rcc.smoke) { const a = (now - p2.t) / 1200, sz = .5 + a * 2.4; flDraw(G, ms.unit, [sz, 0, 0, 0, 0, sz * .8, 0, 0, 0, 0, sz, 0, p2.x, p2.y + a * 1.3, p2.z, 1], [.9, .9, .92], .7, .45 * (1 - a)); }
   // Windschatten sichtbar: ab 140 km/h ziehen hinter jedem anderen Auto links und rechts weiße Luftlinien (so lang wie die Windschatten-Zone)
   const ph = now / 1000;
   for (const g of ghosts) { const f = Math.max(0, Math.min(1, ((g.v || 0) - RC_SLIPV) / 6)); if (f <= 0) continue;
@@ -12556,7 +12595,7 @@ function rcHud(M, t) {
     box(0, H * .3, W, H * .32); const r = Math.min(W / 16, H * .07);
     for (let i = 0; i < 5; i++) { const x = W / 2 + (i - 2) * r * 2.6, on = lt === 'g' || (typeof lt === 'number' && i < lt); c.fillStyle = '#111'; c.beginPath(); c.arc(x, H * .42, r * 1.15, 0, 6.283); c.fill(); c.fillStyle = lt === 'g' ? '#3dff6a' : on ? '#ff2a2a' : '#3a1414'; c.beginPath(); c.arc(x, H * .42, r, 0, 6.283); c.fill(); }
     c.textAlign = 'center'; c.font = `700 ${fs}px ${cssFont('body')}`; c.fillStyle = '#fff';
-    c.fillText(lt === 'g' ? 'LOS!' : rcIn() ? (isTouch() ? 'Gas geht von selbst · Finger ziehen = lenken · nach unten = bremsen' : 'W/↑ = Gas · S/↓ = Bremse · A/D oder ←/→ = lenken · R = zurücksetzen') : '👀 Du schaust zu', W / 2, H * .55);
+    c.fillText(lt === 'g' ? 'LOS!' : rcIn() ? (isTouch() ? 'Gas geht von selbst · Finger ziehen = lenken · unten = bremsen · 🌀 = Drift' : 'W = Gas · S = Bremse · A/D = lenken · Shift = Drift · R = zurücksetzen') : '👀 Du schaust zu', W / 2, H * .55);
   }
   else if (rcc.fin && rcIn()) big('🏁 Ziel!', `${rcTime(rcc.ft)} · Platz ${my ? my.rank : '?'}`);
   else if (t >= rcLimit(M) / 1000 && rcIn()) big('Zeit!', '');
@@ -12575,7 +12614,7 @@ function rcLoop() {
     const lt = rcLights(t);
     if (typeof lt === 'number') { if (rcc.tickN !== lt && lt > 0) { rcc.tickN = lt; rcSnd('red'); } } else if (rcc.tickN !== 'g' && lt === 'g') { rcc.tickN = 'g'; rcSnd('go'); }
     if (t >= 0 && !roomPaused() && t < rcLimit(M) / 1000) for (let left = dt; left > 1e-4;) { const h = Math.min(.02, left); left -= h; if (rcc.wait > 0) { rcc.wait -= h; if (rcc.wait <= 0) rcPlace(); } else rcStep(M, h, t); }
-    rcEngine(!roomPaused() && t > -6, rcc.v, rcc.gas && t >= 0);
+    rcEngine(!roomPaused() && t > -6, rcc.v, rcc.gas && t >= 0, rcc.drift);
     if (rcc.syncDue || Date.now() - rcc.syncAt > RC_SYNC) rcSync(true);
   } else {
     // Zuschauer: Kamera fährt hinter dem Führenden her
@@ -12597,11 +12636,11 @@ function rcEnsure() {
 }
 document.addEventListener('keydown', e => {
   if (S.tab !== 'rc' || !rcIn() || e.target.closest('input,textarea,select,[contenteditable]')) return;
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) { rcc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight'].includes(e.code)) { rcc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
   if (e.code === 'KeyR' && !e.repeat) rcResetMe();
 });
 document.addEventListener('keyup', e => { rcc.keys[e.code] = false; });
-window.addEventListener('blur', () => { rcc.keys = {}; });
+window.addEventListener('blur', () => { rcc.keys = {}; rcc.dBtn = false; });
 
 const rcActions = {
   'rc-cfg': b => { D.rccfg = rcNormCfg({laps:b.dataset.v}); render(); },
@@ -12615,9 +12654,11 @@ const rcActions = {
 const rcRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird gefahren</summary><ul>
   <li><b>Ziel:</b> Wer die eingestellten Runden zuerst schafft, gewinnt. Ist die Zeit um, zählt, wer am weitesten gekommen ist.</li>
   <li><b>Start:</b> Alle stehen in der Startaufstellung. Die 5 roten Lichter der Ampel gehen nacheinander an, bei Grün geht es los.</li>
-  <li><b>Strecke:</b> Jedes Rennen hat eine neue Rundstrecke mit vielen Kurven, bergauf und bergab. Bergauf wirst du langsamer, bergab schneller. Neben der Fahrbahn bremst der Rasen, in engen Kurven liegt außen ein Kiesbett. Die Leitplanke bremst dich ab, explodieren kannst du nicht.</li>
-  <li><b>PC:</b> W oder ↑ = Gas, S oder ↓ = Bremse (im Stand rückwärts), A/D oder ←/→ = lenken, R = zurück auf die Strecke.</li>
-  <li><b>Handy:</b> Gas gibt das Auto von selbst. Finger aufs Bild legen und nach links oder rechts ziehen = lenken, nach unten ziehen = bremsen. Quer halten gibt ein größeres Bild. Knopf <b>↺ Reset</b> = zurück auf die Strecke.</li>
+  <li><b>Strecke:</b> Jedes Rennen hat eine neue Rundstrecke mit vielen Kurven, ein paar engen Haarnadelkurven, bergauf und bergab. Bergauf wirst du langsamer, bergab schneller. Neben der Fahrbahn bremst der Rasen, in engen Kurven liegt außen ein Kiesbett. Die Leitplanke bremst dich ab, explodieren kannst du nicht.</li>
+  <li><b>PC:</b> W = Gas, S = Bremse (im Stand rückwärts), A/D = lenken (Pfeiltasten gehen auch), <b>Shift halten = Drift</b>, R = zurück auf die Strecke.</li>
+  <li><b>Drift:</b> Ab 50 km/h beim Lenken Shift (Handy: Knopf 🌀 Drift) halten: Das Heck bricht aus, Reifen qualmen, du kommst enger um die Kurve, wirst aber etwas langsamer. Driftest du länger als 1 Sekunde, gibt es beim Loslassen einen Drift-Boost.</li>
+  <li><b>Zusammenstöße:</b> Autos prallen voneinander ab. Wer auffährt, wird langsamer, wer angeschoben wird, schneller.</li>
+  <li><b>Handy:</b> Gas gibt das Auto von selbst. Finger aufs Bild legen und nach links oder rechts ziehen = lenken, nach unten ziehen = bremsen. Quer halten gibt ein größeres Bild. Knopf <b>🌀 Drift</b> rechts halten = driften. Knopf <b>↺ Reset</b> = zurück auf die Strecke.</li>
   <li><b>Windschatten:</b> Ab 140 km/h ziehen hinter jedem Auto weiße Luftlinien. Fährst du da dicht hinterher, wirst du schneller (bis zu 29 km/h mehr) und beschleunigst besser. Rechts unten erscheint dann „💨 Windschatten“. Perfekt zum Überholen auf der Geraden.</li>
   <li><b>Tipp:</b> Vor engen Kurven bremsen. Unten links siehst du die Karte mit allen Autos, unten rechts dein Tempo. Deine schnellste Runde bekommt einen ⭐.</li>
   <li><b>Bots:</b> Fahren mit, je nach Stufe langsamer oder schneller.</li>
@@ -12650,7 +12691,7 @@ function rcPlayHTML(M) {
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
     <div class="ss-wrap">
-      <div class="ss-stage fl-stage" id="rc-stage">${inG && isTouch() ? '<button class="fl-reset" type="button" data-act="rc-reset" title="Zurück auf die Strecke">↺ Reset</button>' : ''}</div>
+      <div class="ss-stage fl-stage" id="rc-stage">${inG && isTouch() ? '<button class="fl-reset" type="button" data-act="rc-reset" title="Zurück auf die Strecke">↺ Reset</button><button class="fl-boost rc-drift" type="button" aria-label="Drift">🌀<small>Drift</small></button>' : ''}</div>
       <div id="rc-side">${rcSideHTML(M)}</div>
     </div>
   </section>`;
@@ -12673,6 +12714,8 @@ function rcMount() {
   if (!rcc.G) { if (!stage.querySelector('.fl-nogl')) stage.insertAdjacentHTML('beforeend', '<p class="fl-nogl">Dein Gerät oder Browser kann leider kein 3D (WebGL). Probier einen anderen Browser.</p>'); return; }
   if (rcc.gid !== M.id) rcReset(M);
   if (rcc.cv.parentNode !== stage) { stage.prepend(rcc.hud); stage.prepend(rcc.cv); }
+  const db = stage.querySelector('.rc-drift');
+  if (db && !db.dataset.on) { db.dataset.on = 1; const on = v => e => { e.preventDefault(); rcc.dBtn = v; }; db.addEventListener('pointerdown', on(true)); db.addEventListener('pointerup', on(false)); db.addEventListener('pointercancel', on(false)); db.addEventListener('pointerleave', on(false)); }
   if (!rcc.raf) rcc.raf = requestAnimationFrame(rcLoop);
   if (Date.now() < M.startAt && rcc.preT !== M.id) { rcc.preT = M.id; setTimeout(() => { if (S.tab === 'rc') render(); }, M.startAt - Date.now() + 80); }
 }
