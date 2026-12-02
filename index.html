@@ -11410,7 +11410,7 @@ function flNorm(x) {
   return {g:'fl', id:str(x.id, 40), status:x.status, cfg:flNormCfg(x.cfg), players, startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
 }
 const flIn = () => { const M = S.fl, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
-const flLimit = M => (FL_LENS[M.cfg.len][0] * 16 + 40) * 1000;
+const flLimit = M => (FL_LENS[M.cfg.len][0] * 16 + 40) * 1000, FL_FIN = 70; // Ziellinie liegt 70 m hinter dem letzten Ring
 function flCol(M, id) { return SS_OCOL[Math.max(0, M.players.indexOf(id)) % SS_OCOL.length]; }
 
 /* ----- Strecke ----- */
@@ -11531,7 +11531,7 @@ function flCourse(M) {
     if (pillars.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 6)) { k -= 5; continue; }
     pups.push({id:pups.length, x, y:A.y + (B.y - A.y) * t + (R() - .5) * 10, z});
   }
-  const zEnd = rings[n - 1].z + 200;
+  const zEnd = rings[n - 1].z + 200, finZ = rings[n - 1].z + FL_FIN, finish = {z:finZ, x:xc(finZ), y:rings[n - 1].y, w:Math.max(14, Math.min(hw(finZ) - 3, 30))};
   // Ideallinie je Weg (für die Bots): Catmull-Rom durch Start, die Ringe des Wegs und ein Stück hinter dem Ziel
   for (const rt of routes) {
     const rs = rt.idx.map(i => rings[i]), last = rs[rs.length - 1], pts = [start, ...rs, {x:last.x, y:last.y, z:last.z + 80}], path = [], ringS = new Map();
@@ -11548,7 +11548,7 @@ function flCourse(M) {
     }
     Object.assign(rt, {path, ringS, len:s, lastS:ringS.get(rt.idx[rt.idx.length - 1])});
   }
-  return {map, ceil, xc, hw, rim, rings, pillars, tunnels, htun, wagons, pups, forks, forkAt, isle, routes, zEnd, path:routes[0].path, pathLen:routes[0].len, start};
+  return {map, ceil, xc, hw, rim, rings, pillars, tunnels, htun, wagons, pups, forks, forkAt, isle, routes, zEnd, finish, path:routes[0].path, pathLen:routes[0].len, start};
 }
 
 /* Lokale Koordinaten in einem Tunnel: lx seitlich, ly hoch, lz entlang der Röhre */
@@ -11581,7 +11581,7 @@ function flPathAt(P, s) {
 const flLane = (M, id) => (M.players.indexOf(id) - (M.players.length - 1) / 2) * 9;
 function flBotV(M, id) { const lv = (botById(id) || {}).lvl, h = [...(id + M.seed)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); return (FL_BOT_V[lv] || FL_BOT_V.m) * (.96 + (h % 1000) / 1000 * .08); }
 function flBot(M, C, id, t) {
-  const lv = (botById(id) || {}).lvl, rt = C.routes[lv === 'h' ? 1 : 0], v = flBotV(M, id), last = rt.lastS, ft = last / v * 1000, s = Math.max(0, t) * v;
+  const lv = (botById(id) || {}).lvl, rt = C.routes[lv === 'h' ? 1 : 0], v = flBotV(M, id), last = rt.lastS, ft = (last + FL_FIN) / v * 1000, s = Math.max(0, t) * v;
   const lim = flLimit(M), fin = ft <= lim && t * 1000 >= ft, q = flPathAt(rt.path, s), pHit = {e:.62, m:.76, h:.88}[lv] || .76;
   // Bots treffen nicht jeden Ring: je Stufe eine feste Trefferquote, für jeden Ring einmal ausgewürfelt (auf allen Geräten gleich)
   let ni = 0; for (const g of C.rings) if (g.z <= q.z) ni++;
@@ -12088,10 +12088,10 @@ function flStep(M, dt, t) {
       const k2 = d0 < 0 ? d0 / (d0 - d1) : 1, ix = px + (flc.x - px) * k2, iy = py + (flc.y - py) * k2, iz = pz + (flc.z - pz) * k2;
       flc.ni++;
       if (d0 < 0 && Math.hypot(ix - g.x, iy - g.y, iz - g.z) <= g.r + .6) { flc.cp++; flSnd('ring'); flMsg(`◎ ${flc.cp} Ringe`); } else if ((g.fork == null && g.pair == null) || Math.hypot(ix - g.x, iz - g.z) < 22) { flSnd('miss'); flMsg('Ring verpasst'); }
-      if (flc.ni >= C.rings.length) { flc.fin = true; flc.ft = Math.round(t * 1000); flSnd('fin'); flMsg('🏁 Ziel!'); }
       flSync(true);
     }
   }
+  if (flc.ni >= C.rings.length && flc.z >= C.finish.z) { flc.fin = true; flc.ft = Math.round(t * 1000); flSnd('fin'); flMsg('🏁 Ziel!'); flSync(true); return; }
   for (const f of C.forks) if (f.z0 - flc.z > 0 && f.z0 - flc.z < 160 && flc.forkMsg !== f.id) { flc.forkMsg = f.id; flMsg(`⚠ ${f.side > 0 ? 'Links' : 'Rechts'} Tunnel: 3 Ringe`); }
   // Power-ups: füllen den Turbo um die Hälfte auf
   for (const u of C.pups) if (!flc.got.has(u.id) && Math.abs(u.z - flc.z) < 8 && Math.hypot(u.x - flc.x, u.y - flc.y, u.z - flc.z) < 5.5) { flc.got.add(u.id); flc.boost = Math.min(100, flc.boost + 50); flSnd('pup'); flMsg('⚡ Turbo +50'); }
@@ -12130,6 +12130,19 @@ function flResize() {
   flc.W = w; flc.H = h; flc.dpr = dpr;
   for (const c of [flc.cv, flc.hud]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
 }
+function flFinishMesh(G, C) {
+  const F = C.finish, A = {pos:[], nor:[], col:[], idx:[]}, top = F.y + 15, L = [];
+  for (const sd of [1, -1]) { const x = F.x + sd * F.w, g = flH(C, x, F.z) - 1, h = top + 3 - g;
+    for (let k = 0; k * 3 < h; k++) flAddBox(A, x, g + k * 3 + 1.5, F.z, 1.6, 3, 1.6, k % 2 ? [.95, .95, .95] : [.85, .12, .1]);
+    flAddBox(A, x, top + 4.5, F.z, 2.2, .5, 2.2, [.15, .15, .17]); }
+  const n = Math.round(F.w * 2 / 2);
+  for (let i = 0; i < n; i++) for (let r = 0; r < 2; r++) flAddBox(A, F.x - F.w + (i + .5) * (F.w * 2 / n), top + r * 1.8, F.z, F.w * 2 / n, 1.8, .4, (i + r) % 2 ? [.08, .08, .09] : [.97, .97, .97]);
+  flAddBox(A, F.x, top + 5.2, F.z, 16, 5.4, .5, [.12, .16, .32]);
+  lzText(L, 'ZIEL', F.x, top + 3, F.z - .35, Math.PI, .7, [1, .85, .2]); lzText(L, 'ZIEL', F.x, top + 3, F.z + .35, 0, .7, [1, .85, .2]);
+  for (const b of L) flAddBox(A, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+  for (let i = 0; i < 9; i++) { const x = F.x - F.w + 3 + i * (F.w * 2 - 6) / 8; flAddBox(A, x, top - 1.6, F.z, .9, 1.4, .1, i % 2 ? [.08, .08, .09] : [.97, .97, .97]); } // Fähnchen
+  return flMesh(G, A.pos, A.nor, A.col, A.idx);
+}
 function flRender(M, t, dt) {
   const G = flc.G, gl = G.gl, C = flc.C, now = performance.now();
   if (!flc.meshes) flc.meshes = {ter:new Map(), ring:flTorus(G, 1, .07), prop:flPropMesh(G), pil:flPillar(G), disk:flDisk(G), pup:flGem(G), sun:flSun(G), wag:flWagonMesh(G), tun:C.tunnels.map(T => flTunnelMesh(G, T)), planes:{}};
@@ -12161,6 +12174,7 @@ function flRender(M, t, dt) {
   TX(1);
   C.tunnels.forEach((T, i) => { if (T.a[2] < cz + 1350 && T.a[2] + T.L > cz - 200) flDraw(G, ms.tun[i], [T.rt[0], T.rt[1], T.rt[2], 0, T.up[0], T.up[1], T.up[2], 0, T.f[0], T.f[1], T.f[2], 0, T.a[0], T.a[1], T.a[2], 1]); });
   TX(2); for (const W of C.wagons) if (W.z < cz + 1350 && W.z > cz - 200) flDraw(G, ms.wag, FLM.model(W.x, W.y0, W.z, W.yaw));
+  if (C.finish.z < cz + 1500 && C.finish.z > cz - 300) { if (!ms.fin) ms.fin = flFinishMesh(G, C); TX(0); flDraw(G, ms.fin, I, [1, 1, 1], .25); }
   TX(1); for (const p of C.pillars) if (p.z > flc.z - 200 && p.z < flc.z + 1300) flDraw(G, ms.pil, [p.r, 0, 0, 0, 0, p.h, 0, 0, 0, 0, p.r, 0, p.x, 0, p.z, 1]);
   const ghosts = flGhosts(M, t, dt), me = myPid();
   // Flugzeug plus Propeller (dreht sich um die Nase, ca. 3 Umdrehungen pro Sekunde sichtbar)
