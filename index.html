@@ -444,6 +444,9 @@ body.is-bday .tab[aria-selected="true"]{box-shadow:0 0 0 2px #ff6fb5,0 0 18px rg
 @media (max-width:900px){.ss-wrap{grid-template-columns:1fr}.ss-side{flex-direction:row;flex-wrap:wrap}.ss-side li{flex:1 1 140px}}
 @media (max-width:640px){.ss-stage{aspect-ratio:1/1;max-height:70vh}}
 @media (orientation:landscape) and (max-height:540px){.ss-stage{max-height:calc(100vh - 70px);aspect-ratio:16/9}.ssec .k-top{margin-bottom:4px}}
+.fl-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.fl-hud{z-index:1}
+.fl-boost{position:absolute;right:14px;bottom:14px;z-index:2;width:74px;height:74px;border-radius:50%;border:0;background:rgba(255,120,40,.85);color:#fff;font-size:26px;display:grid;place-items:center;line-height:1;box-shadow:0 0 0 3px rgba(255,255,255,.5);touch-action:none;user-select:none;-webkit-user-select:none}.fl-boost small{font-size:11px;font-weight:800}
+.fl-nogl{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#fff}
 .golf-stage{position:relative;min-height:220px;box-shadow:0 0 0 3px var(--edge),0 8px 0 3px var(--shadow);background:#0b0620}
 .gcanvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 /* Golf im Spiel: alles auf einem festen Bildschirm, nichts zum Scrollen */
@@ -4605,7 +4608,7 @@ function normTicker(x) {
   };
 }
 const COLORS = ['#f5b83d', '#3fd49c', '#ff8080', '#6ea8ff', '#c493ff', '#ff9f5a', '#5fdde3', '#f58fb8'];
-const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢', ss:'🎯'};
+const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢', ss:'🎯', fl:'✈️'};
 const FMTS = [[1, 'Alle gegen alle', '⚔️'], [2, 'Duos', '👥'], [3, 'Trios', '👥'], [4, 'Squads', '👥']];
 const TEAM_COLS = ['#ffcf3f', '#39d6f2', '#ff4f6d', '#4ff08f', '#c493ff', '#ff9f5a', '#6ea8ff', '#f58fb8'];
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -4629,7 +4632,7 @@ function groupPick(g) {
   return GROUPS[g].some(x => x[0] === last) ? last : GROUPS[g][0][0];
 }
 /* Ansichten: "Spiele" ist der Ober-Tab für Quiz und Malen */
-const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'support', 'einstellungen'];
+const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'support', 'einstellungen'];
 const HUB = ['quiz', 'malen'];
 const viewOk = t => VIEWS.includes(t);
 /* Im Turnier entscheidet nur der Spielleiter, ob alle den Highscore oder das Zufallsrad sehen (settings.tview) */
@@ -4644,7 +4647,7 @@ function viewFor(t) {
   if (t === 'vg') return 'spieler';
   if (t === 'liste') t = 'rad'; // Spieleliste gibt es im Turnier nicht mehr
   if (!S.admin && (t === 'turnier' || t === 'rangliste' || t === 'rad')) return S.settings.tview;
-  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss') return S.room ? roomView() : 'spiele';
+  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss' || t === 'fl') return S.room ? roomView() : 'spiele';
   return GROUPS[t] ? groupPick(t) : viewOk(t) ? t : 'start';
 }
 
@@ -5448,7 +5451,7 @@ function render() {
   else if (S.mode === 'lock') html = lockHTML();
   else if (blocked()) html = `<div style="min-height:70vh"></div>`;
   else if (S.tab === 'spiele-pick') html = `<div class="loading">${COIN(48, 'spin')}</div>`;
-  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
+  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, fl:viewFl, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
   if (groupOf(S.tab) === 'turnier' && tourLocked()) html = tourCheckin() && !D.tourPeek ? tourCheckinHTML() : tourPreviewHTML();
   else if (groupOf(S.tab) === 'turnier' && tourKey() && !tourCheckin() && (D.tourIntro || lsGet('turnier-intro', '') !== tourKey())) html = tourIntroHTML();
   else if (groupOf(S.tab) === 'turnier' && S.admin && D.tourEdit && !['live', 'today'].includes(tourState().k)) html = `<div class="tour-editbar"><span>✏️ Bearbeitungsmodus: Nur du siehst das so. Für die Spieler ist das Turnier noch gesperrt.</span><button class="btn btn-sm" type="button" data-act="tour-preview">Zur Vorschau</button></div>` + html;
@@ -5472,6 +5475,7 @@ function render() {
   bjMount();
   dtMount();
   try { ssMount(); } catch (e) { console.error(e); }
+  try { flMount(); } catch (e) { console.error(e); }
   ttMount();
   ahMount();
   bwMount();
@@ -5498,7 +5502,7 @@ function render() {
 function tabsHidden() { return S.mode === 'loading' || S.mode === 'setup' || S.mode === 'lock' || S.mode === 'firstrun' || (S.mode === 'db' && !S.loaded) || blocked(); }
 function inGame() {
   if (tabsHidden() || S.mode !== 'db') return false;
-  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running');
+  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running') || (S.tab === 'fl' && !!S.fl && S.fl.status === 'running');
 }
 const isTouch = () => { try { return matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } };
 const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -5526,7 +5530,7 @@ function renderSubnav() {
     if (S.admin && tourKey()) h += `<div class="hub-admin"><button class="btn btn-sm hub-stop" type="button" data-act="tour-stop">⏹ Turnier stoppen</button></div>`;
   } else if (!hide && inRoom) {
     h = roomBarHTML();
-    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
+    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
   }
   el.setAttribute('aria-label', tx(inRoom ? 'Raum' : 'Turnier'));
   el.classList.toggle('wide', (!!grp || inRoom) && $('#main').classList.contains('wide'));
@@ -6388,7 +6392,7 @@ function wheelFollow() {
   else if (sp.id === wheelSeenSpin) return;
   wheelSeenSpin = sp.id;
   if (!wheelSpinning(w) || S.tab === 'rad') return;
-  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
+  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.fl && S.fl.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
   if (busy) { toast('🎡 Das Zufallsrad dreht sich! Schau im Turnier vorbei.'); return; }
   if (S.modal) closeModal();
   setTab('rad');
@@ -7859,7 +7863,7 @@ function normLobby(id, x) {
   const host = x.host && typeof x.host === 'object' && x.host.dev ? {pid:str(x.host.pid, 40), dev:str(x.host.dev, 60)} : null;
   const inv = Object.fromEntries(Object.keys(x.inv && typeof x.inv === 'object' && !Array.isArray(x.inv) ? x.inv : {}).filter(k => k && k.length <= 40).slice(0, 40).map(k => [k, true]));
   const tour = id === 'rt' || x.name === TOUR_ROOM || x.tour === true;
-  return {id, name:tour ? '🏆 Turnier-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss'].includes(x.kind) ? x.kind : '',
+  return {id, name:tour ? '🏆 Turnier-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl'].includes(x.kind) ? x.kind : '',
     quiz:x.quiz && typeof x.quiz === 'object' ? x.quiz : null, draw:x.draw && typeof x.draw === 'object' ? x.draw : null, golf:x.golf && typeof x.golf === 'object' ? x.golf : null, uno:x.uno && typeof x.uno === 'object' ? x.uno : null,
     hs:Object.fromEntries(Object.entries(x.hs && typeof x.hs === 'object' && !Array.isArray(x.hs) ? x.hs : {}).filter(([pid, v]) => pid.length <= 40 && Number.isFinite(Number(v))).map(([pid, v]) => [pid, Math.round(Number(v))])),
     bots:Object.fromEntries(Object.entries(x.bots && typeof x.bots === 'object' && !Array.isArray(x.bots) ? x.bots : {}).filter(([id, b]) => id.startsWith('bot_') && id.length <= 40 && b && typeof b === 'object').slice(0, ROOM_MAX)
@@ -7902,10 +7906,11 @@ const TOUR_RULES = {
   cn:['Jedes Wort, das dein Team findet = 1 Punkt für jeden im Team.', 'Das Siegerteam bekommt 5 Punkte extra.'],
   slf:['Deine Punkte im Spiel geteilt durch 10.', 'Beispiel: 230 Punkte = 23 Turnierpunkte.'],
   sv:['Jedes Schiff, das du versenkst = 2 Punkte.', 'Wer am Ende als Letzter noch Schiffe hat, bekommt 5 Punkte extra.'],
+  fl:['Platz 1 = 10, Platz 2 = 7, Platz 3 = 5, Platz 4 = 3, Platz 5 = 2, Platz 6 = 1 Turnierpunkt.', 'Bots fliegen mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   ss:['Je 5 Punkte am Schießstand = 1 Turnierpunkt.', 'Wer am Ende die meisten Punkte hat, bekommt 3 Turnierpunkte extra.', 'Beispiel: 60 Punkte geschossen = 12 Turnierpunkte, als Sieger 15.']
 };
 const tourRuleList = k => `<ul class="tour-rule-list">${(TOUR_RULES[k] || []).map(t => `<li>${t}</li>`).join('')}</ul>`;
-function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss})[kind] || null; }
+function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss, fl:S.fl})[kind] || null; }
 /* Turnierpunkte eines Spiels: [{id, pts}] (bei Quiz auch während des Spiels), sonst null */
 function tourRows(kind, M) {
   if (!M) return null;
@@ -7925,6 +7930,7 @@ function tourRows(kind, M) {
     case 'ch': return M.win < 0 ? null : M.p.map((id, i) => ({id, pts:M.win === 2 ? 5 : M.win === i ? 10 : 1}));
     case 'cn': return M.win < 0 ? null : [...M.teams[0], ...M.teams[1]].map(id => { const t = cnTeamOf(M, id); return {id, pts:cnFound(M, t) + (t === M.win ? 5 : 0)}; });
     case 'slf': { const t = slfTotals(M); return M.players.map(id => ({id, pts:Math.round(t[id] / 10)})); }
+    case 'fl': { const rows = flRank(M); return rows.filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:FL_TOUR[r.rank - 1] || 0})); }
     case 'ss': { const rows = ssRank(M); return rows.map(r => ({id:r.id, pts:ssTourPts(M, r, rows)})); }
     case 'sv': return M.win ? M.players.map(id => ({id, pts:svSunkBy(M, id) * 2 + (id === M.win ? 5 : 0)})) : null;
   }
@@ -7978,6 +7984,7 @@ function lobbyAutoAward() {
   if (S.slf && S.slf.status === 'finished' && !S.slf.transferred && !lhsDone.has('s' + S.slf.id)) { lhsDone.add('s' + S.slf.id); slfTransfer(); }
   if (S.sv && S.sv.status === 'finished' && !S.sv.transferred && !lhsDone.has('v' + S.sv.id)) { lhsDone.add('v' + S.sv.id); svTransfer(); }
   if (S.ss && S.ss.status === 'finished' && !S.ss.transferred && !lhsDone.has('x' + S.ss.id)) { lhsDone.add('x' + S.ss.id); ssTransfer(); }
+  if (S.fl && S.fl.status === 'finished' && !S.fl.transferred && !lhsDone.has('f' + S.fl.id)) { lhsDone.add('f' + S.fl.id); flTransfer(); }
   const APM = S.ap;
   if (APM && APM.status === 'finished' && !APM.transferred && !lhsDone.has('a' + APM.id)) { lhsDone.add('a' + APM.id); apTransfer(); }
 }
@@ -8029,19 +8036,19 @@ function roomInviteModalHTML() {
 function hostStale(L) { return !L || !L.host || Date.now() - (L.hostSeen || 0) > HOST_STALE_MS; }
 function roomState(L) {
   if (!L) return 'free';
-  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : null;
+  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : L.kind === 'fl' ? (L.uno && L.uno.g === 'fl' ? L.uno : null) : null;
   if (g && (g.status === 'running' || g.status === 'place')) return 'running';
   if (g && g.status === 'finished') return 'finished';
   return roomMembers(L).length ? 'waiting' : 'free';
 }
-function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : 'raum'; }
-const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss'];
+function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : L.kind === 'fl' ? 'fl' : 'raum'; }
+const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl'];
 const FV = () => window.firebase && firebase.firestore && firebase.firestore.FieldValue;
 function roomRef(r = S.room) { return db.collection('lobbies').doc(r); }
 function roomSet(r, spectate = false) {
   if (S.room === r && S.spectate === spectate) return;
   S.room = r; S.spectate = !!(r && spectate);
-  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
+  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; S.fl = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
   roomApply();
 }
 /* ---------- Pause für alle Raum-Spiele ----------
@@ -8049,7 +8056,7 @@ function roomSet(r, spectate = false) {
    Während der Pause laufen keine Zeiten, Host-Abläufe und Bots. Beim Weiterspielen schiebt der, der „Weiter“ drückt,
    die gespeicherten Zeitpunkte um die Pausenlänge nach hinten; jedes Gerät verschiebt seine eigenen Zähler genauso.
    Spielt man allein (nur Bots oder niemand sonst), pausiert das Spiel automatisch, wenn man die Seite verlässt. */
-const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno'};
+const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno', fl:'uno'};
 function pzField(L = lobby()) { return (L && PZ_FIELD[L.kind]) || ''; }
 function pzGame(L = lobby()) { const f = pzField(L), g = f && L[f]; return g && g.status === 'running' && (L.kind !== 'karten' || !g.g) ? g : null; }
 function roomPaused(L = lobby()) { const g = pzGame(L); return g && g.pz && g.pz.at ? g.pz : null; }
@@ -8074,7 +8081,7 @@ function pzSet(on, auto = false) {
   else if (L.kind === 'slf' && g.ph === 'write') sh('at', g.at);
   else if (L.kind === 'sv') { sh('at', g.at); sh('placeAt', g.placeAt); sh('ph.at', g.ph && g.ph.at); }
   else if (L.kind === 'ap' && g.pr) for (const [pid, r] of Object.entries(g.pr)) if (r && r.st === 'play') sh('pr.' + pid + '.at', r.at);
-  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah' || L.kind === 'ss') sh('startAt', g.startAt);
+  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah' || L.kind === 'ss' || L.kind === 'fl') sh('startAt', g.startAt);
   else if (L.kind === 'golf') sh('holeAt', g.holeAt);
   const ng = clone(g); delete ng.pz;
   for (const [k, v] of Object.entries(patch)) { const path = k.split('.').slice(1); if (!path.length || path[0] === 'pz') continue; let o = ng; for (const q of path.slice(0, -1)) o = o[q] = o[q] && typeof o[q] === 'object' ? o[q] : {}; o[path[path.length - 1]] = v; }
@@ -8215,6 +8222,7 @@ function roomApply() {
   S.slf = L && L.kind === 'slf' && L.uno ? slfNorm(L.uno) : null;
   S.sv = L && L.kind === 'sv' && L.uno ? svNorm(L.uno) : null;
   S.ss = L && L.kind === 'ss' && L.uno ? ssNorm(L.uno) : null;
+  S.fl = L && L.kind === 'fl' && L.uno ? flNorm(L.uno) : null;
   handleAnswers();
   if (S.room && roomTabs.includes(S.tab)) { const v = roomView(); if (S.tab !== v) { S.tab = v; try { history.replaceState(null, '', '#' + v); } catch (e) {} } }
   if (!S.room && roomTabs.includes(S.tab)) S.tab = 'spiele';
@@ -8317,7 +8325,7 @@ const ROOM_STATE = {free:['Frei', '#4ff08f'], waiting:['Wartet', '#ffcf3f'], run
 function roomCardHTML(r) {
   const L = lobby(r), mem = roomMembers(L), n = mem.length, me = myPid(), mine = !!(me && L.members[me]);
   const st = roomState(L), sl = ROOM_STATE[st];
-  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
+  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Canyon-Flug'] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
   const hostP = L.host && playerById(L.host.pid);
   const slots = Array.from({length:roomMax(L)}, (_, i) => mem[i] ? `<span class="rc-slot" title="${esc(ghost(mem[i]).name)}">${avatar(ghost(mem[i]), 34)}</span>` : '<span class="rc-slot empty"></span>').join('');
   const priv = roomPriv(L), invd = !mine && priv && !!(me && L.inv[me]);
@@ -8356,7 +8364,8 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="quiz" style="--tc:#39d6f2"><span aria-hidden="true">🧠</span><b>Quiz</b><small>Spielbrett mit Fragen aus 9 Themen. Wer dran ist, wählt Feld und Antwort.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="ap" style="--tc:#ffb52e"><span aria-hidden="true">💰</span><b>Wer wird der nächste ApoRed?</b><small>30 Fragen bis zur Million, mit Jokern. Alle spielen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="slf" style="--tc:#4ff08f"><span aria-hidden="true">🏙️</span><b>Stadt, Land, Fluss</b><small>Ein Buchstabe, alle schreiben gleichzeitig. Wer fertig ist, ruft STOPP.</small></button>
-        <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schießstand</b><small>Zielscheiben auf Zeit mit Sniper oder Bogen. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="fl" style="--tc:#ffb347"><span aria-hidden="true">✈️</span><b>Canyon-Flug</b><small>Flugrennen in 3D durch einen Wüsten-Canyon: durch alle Ringe, an Felssäulen vorbei. Alle fliegen gleichzeitig.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schießstand</b><small>Zielscheiben auf Zeit mit dem Sniper. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sv" data-m="multi" style="--tc:#3f8cff"><span aria-hidden="true">🚢</span><b>Schiffe versenken Krieg</b><small>Jeder gegen jeden, 3 bis 7 Spieler. Du suchst dir aus, auf wen du schießt, und siehst nur deine eigenen Schüsse.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="malen" style="--tc:#ff7fc3"><span aria-hidden="true">🎨</span><b>Malen</b><small>Einer malt, alle anderen raten. Wie skribbl.io.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="golf" style="--tc:#4ff08f"><span aria-hidden="true">⛳</span><b>Golf</b><small>Minigolf in 3D mit 30 Bahnen, von kurz und leicht bis extrem. Alle spielen gleichzeitig.</small></button>
@@ -8389,7 +8398,7 @@ function roomBarHTML() {
   const L = lobby(); if (!L) return '';
   const mem = roomMembers(L), me = myPid(), member = !!(me && L.members[me]), host = ctl();
   const st = roomState(L);
-  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : 'Spiel wird gewählt';
+  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Canyon-Flug' : 'Spiel wird gewählt';
   const chips = mem.map(pid => { const p = ghost(pid), isHost = L.host && L.host.pid === pid, bot = isBot(pid);
     return `<span class="rb-mem ${pid === me ? 'me' : ''} ${bot ? 'bot' : ''}">${avatar(p, 26)}<span>${esc(p.name)}</span>${bot ? `<small class="rb-lvl">${botLvlName(p.lvl)}</small>` : ''}${isHost ? '<i title="Host" aria-label="Host">👑</i>' : ''}${(host || S.admin) && !bot && !isHost && pid !== me ? `<button class="rb-crown" type="button" data-act="room-host" data-pid="${esc(pid)}" aria-label="${esc(p.name)} zum Host machen" title="Zum Host machen">👑<b>+</b></button>` : ''}${(host || S.admin) && pid !== me ? `<button class="x" type="button" data-act="room-kick" data-pid="${esc(pid)}" aria-label="${esc(p.name)} aus dem Raum werfen" title="Rauswerfen">×</button>` : ''}</span>`; }).join('');
   return `<div class="roombar">
@@ -11157,6 +11166,532 @@ function ssMount() {
   if (!ssg.raf) ssg.raf = requestAnimationFrame(ssLoop);
   if (Date.now() < M.startAt && ssg.preT !== M.id) { ssg.preT = M.id; setTimeout(() => { if (S.tab === 'ss') render(); }, M.startAt - Date.now() + 80); }
 }
+
+/* ---------- Canyon-Flug: 3D-Flugrennen durch einen Wüsten-Canyon (WebGL, alle gleichzeitig, auch mit Bots) ----------
+   Raum-Feld uno (g:'fl'): {g, id, status, cfg:{len, lvl}, players, startAt, seed, p:{Spieler:{cp, pr, fin, ft, x, y, z, yw, pt, ts}}, transferred, early, tour}.
+   Strecke, Ringe und Felssäulen entstehen aus dem Zufallswert, sind also bei allen gleich. Jeder fliegt auf seinem Gerät und schreibt
+   nur seinen eigenen Stand (alle 1,4 s und bei jedem Ring). Bots rechnet jedes Gerät selbst aus (feste Geschwindigkeit auf der Ideallinie).
+   Welt: x seitlich, y Höhe, z nach vorn (Meter). */
+const FL_LENS = {k:[8, 'Kurz · 8 Ringe'], m:[14, 'Mittel · 14 Ringe'], l:[20, 'Lang · 20 Ringe']};
+const FL_LVLS = [[1, '🙂 Leicht'], [2, '😎 Mittel'], [3, '🔥 Schwer']];
+const FL_LVL_TXT = {1:'Breiter Canyon, große Ringe, kaum Felssäulen.', 2:'Engerer Canyon, mittlere Ringe, ein paar Felssäulen im Weg.', 3:'Enger Canyon, kleine Ringe auf allen Höhen und viele Felssäulen.'};
+const FL_SPEED = 55, FL_BOOST = 82, FL_BOT_V = {e:40, m:46, h:52};
+const FL_TOUR = [10, 7, 5, 3, 2, 1]; // Turnierpunkte nach Platz (Bots bekommen keine)
+const FL_SYNC = 1400;
+function flNormCfg(c) { c = c && typeof c === 'object' ? c : {}; return {len:FL_LENS[c.len] ? c.len : 'm', lvl:[1, 2, 3].includes(Number(c.lvl)) ? Number(c.lvl) : 2}; }
+function flNorm(x) {
+  if (!x || typeof x !== 'object' || x.g !== 'fl' || !['running', 'finished'].includes(x.status)) return null;
+  const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
+  const p = {}, n = v => Number(v) || 0;
+  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {cp:Math.max(0, Math.round(n(q.cp))), pr:n(q.pr), fin:q.fin === true, ft:Math.max(0, n(q.ft)), x:n(q.x), y:n(q.y), z:n(q.z), yw:n(q.yw), pt:n(q.pt), ts:n(q.ts)}; }
+  return {g:'fl', id:str(x.id, 40), status:x.status, cfg:flNormCfg(x.cfg), players, startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
+}
+const flIn = () => { const M = S.fl, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
+const flLimit = M => (FL_LENS[M.cfg.len][0] * 16 + 40) * 1000;
+function flCol(M, id) { return SS_OCOL[Math.max(0, M.players.indexOf(id)) % SS_OCOL.length]; }
+
+/* ----- Strecke ----- */
+function flCourse(M) {
+  const R = rngFrom(M.seed || 1), lv = M.cfg.lvl, n = FL_LENS[M.cfg.len][0];
+  const a1 = 40 + R() * 25, f1 = 240 + R() * 80, p1 = R() * 6.28, a2 = 16 + R() * 12, f2 = 95 + R() * 40, p2 = R() * 6.28, p3 = R() * 6.28;
+  const W0 = [0, 46, 36, 27][lv], c0 = a1 * Math.sin(p1) + a2 * Math.sin(p2);
+  const xc = z => a1 * Math.sin(z / f1 + p1) + a2 * Math.sin(z / f2 + p2) - c0;
+  const hw = z => W0 + 8 * Math.sin(z / 170 + p3);
+  const rim = z => 70 + 14 * Math.sin(z / 97 + p1 * 2);
+  const gap = [0, 175, 165, 155][lv], rr = [0, 12, 9.5, 7.5][lv], rings = [];
+  for (let k = 0; k < n; k++) {
+    const z = 140 + k * gap, w = hw(z);
+    const y = lv === 1 ? 16 + R() * 14 : lv === 2 ? 12 + R() * 24 : 8 + R() * 40;
+    rings.push({x:xc(z) + (R() - .5) * w * (lv === 1 ? .5 : .9), y, z, r:rr});
+  }
+  rings.forEach((g, k) => { const a = rings[k - 1] || {x:0, z:-40}, b = rings[k + 1] || {x:g.x + (g.x - a.x), z:g.z + (g.z - a.z)}; g.yaw = Math.atan2(b.x - a.x, b.z - a.z); });
+  // Felssäulen zwischen den Ringen, nie direkt auf der Linie von Ring zu Ring
+  const pillars = [], per = [0, .4, 1.1, 2.2][lv];
+  for (let k = 0; k < n; k++) {
+    const A = k ? rings[k - 1] : {x:0, y:25, z:-40}, B = rings[k];
+    let cnt = Math.floor(per + R());
+    for (let i = 0; i < cnt; i++) {
+      const t = .25 + R() * .5, z = A.z + (B.z - A.z) * t, r = 4.5 + R() * 4, w = hw(z), lx = A.x + (B.x - A.x) * t;
+      let x = xc(z) + (R() - .5) * 1.6 * w;
+      if (Math.abs(x - lx) < r + 11) x = lx + (x >= lx ? 1 : -1) * (r + 11 + R() * 6);
+      if (Math.abs(x - xc(z)) > w - r) continue;
+      pillars.push({x, z, r, h:45 + R() * 45});
+    }
+  }
+  const zEnd = rings[n - 1].z + 200;
+  // Ideallinie (für die Bots): Catmull-Rom durch Start, alle Ringe und ein Stück hinter dem Ziel
+  const pts = [{x:0, y:25, z:-40}, ...rings, {x:rings[n - 1].x, y:rings[n - 1].y, z:rings[n - 1].z + 80}], path = [], ringS = [];
+  let s = 0, prev = null;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    for (let j = 0; j < 16; j++) {
+      const t = j / 16, t2 = t * t, t3 = t2 * t, f = (a, b, c, d) => .5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      const q = {x:f(p0.x, p1.x, p2.x, p3.x), y:f(p0.y, p1.y, p2.y, p3.y), z:f(p0.z, p1.z, p2.z, p3.z)};
+      if (prev) s += Math.hypot(q.x - prev.x, q.y - prev.y, q.z - prev.z);
+      if (j === 0 && i > 0) ringS[i - 1] = s;
+      q.s = s; path.push(q); prev = q;
+    }
+  }
+  return {xc, hw, rim, rings, pillars, zEnd, path, ringS, pathLen:s};
+}
+function flH(C, x, z) {
+  const d = Math.abs(x - C.xc(z)), w = C.hw(z), H = C.rim(z);
+  if (d < w) return 1.5 + 1.2 * Math.sin(x * .07) * Math.sin(z * .05);
+  const t = Math.min(1, (d - w) / 16), sm = t * t * (3 - 2 * t);
+  let h = 1.5 + sm * H + Math.sin(z * .03 + x * .02) * 3 * sm;
+  if (d > w + 50) h += 9 * Math.sin(x * .013) * Math.sin(z * .011) + 6;
+  return h;
+}
+function flPathAt(C, s) {
+  const P = C.path; s = Math.max(.01, Math.min(P[P.length - 1].s - .01, s));
+  let lo = 0, hi = P.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].s <= s) lo = m; else hi = m; }
+  const a = P[lo], b = P[hi], k = (s - a.s) / ((b.s - a.s) || 1);
+  return {x:a.x + (b.x - a.x) * k, y:a.y + (b.y - a.y) * k, z:a.z + (b.z - a.z) * k, yw:Math.atan2(b.x - a.x, b.z - a.z), pt:Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z))};
+}
+/* Bots: feste Geschwindigkeit je Stufe (leicht gestreut), daraus Ort, Ringe und Zielzeit */
+/* Startplätze nebeneinander, damit am Start niemand im anderen steckt */
+const flLane = (M, id) => (M.players.indexOf(id) - (M.players.length - 1) / 2) * 9;
+function flBotV(M, id) { const lv = (botById(id) || {}).lvl, h = [...(id + M.seed)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); return (FL_BOT_V[lv] || FL_BOT_V.m) * (.96 + (h % 1000) / 1000 * .08); }
+function flBot(M, C, id, t) {
+  const v = flBotV(M, id), last = C.ringS[C.ringS.length - 1], ft = last / v * 1000, s = Math.max(0, t) * v;
+  const lim = flLimit(M), fin = ft <= lim && t * 1000 >= ft;
+  const cp = C.ringS.filter(x => x <= s).length, q = flPathAt(C, s);
+  return {cp, fin, ft:fin ? Math.round(ft) : 0, pr:Math.min(s, last) / last * C.rings.length, x:q.x + flLane(M, id) * Math.max(0, 1 - s / 150), y:q.y + Math.sin(t * 1.7 + v) * 1.5, z:q.z, yw:q.yw, pt:q.pt};
+}
+
+/* ----- Host ----- */
+function flStart() {
+  if (!ctl()) return;
+  if (S.fl && S.fl.status === 'finished' && !S.fl.transferred) flTransfer();
+  const L = lobby(), mem = roomMembers(L);
+  if (!mem.some(id => !isBot(id))) { toast('Es braucht mindestens einen echten Spieler.'); return; }
+  const cfg = flNormCfg(D.flcfg || (S.fl && S.fl.cfg) || {});
+  const M = {g:'fl', id:uid(), status:'running', cfg, players:mem.slice(0, ROOM_MAX), startAt:Date.now() + 6000, seed:Math.floor(Math.random() * 1e9), endAt:0, p:{}, transferred:false, early:false, tour:!!(L && L.tour)};
+  S.lobbies[S.room] = {...L, uno:M}; S.fl = flNorm(M);
+  roomWrite({uno:M}); render();
+}
+function flHostTick() {
+  const M = S.fl, L = lobby(); if (!M || M.status !== 'running' || !ctl() || !L || roomPaused()) return;
+  const now = Date.now(), hum = M.players.filter(id => !isBot(id) && L.members[id]);
+  if (now > M.startAt + flLimit(M) + 3000 || (hum.length && hum.every(id => M.p[id] && M.p[id].fin)) || (now > M.startAt + 3000 && !hum.length)) {
+    M.status = 'finished'; roomWrite({'uno.status':'finished', 'uno.endAt':now}); render();
+  }
+}
+function flRank(M) {
+  const C = flc.gid === M.id ? flc.C : flCourse(M), t = ((M.status === 'finished' ? M.endAt || Date.now() : Date.now()) - M.startAt) / 1000;
+  const rows = M.players.map(id => {
+    const q = isBot(id) ? flBot(M, C, id, t) : (id === myPid() && flc.gid === M.id && flIn() ? {cp:flc.cp, fin:flc.fin, ft:flc.ft, pr:flc.pr} : M.p[id] || {cp:0, fin:false, ft:0, pr:0});
+    return {id, cp:q.cp, fin:q.fin, ft:q.ft, pr:q.pr};
+  }).sort((a, b) => (b.fin - a.fin) || (a.fin ? a.ft - b.ft : b.pr - a.pr));
+  return rows.map((r, i) => ({...r, rank:i + 1}));
+}
+function flTransfer() {
+  const M = S.fl; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
+  const rows = flRank(M);
+  if (M.tour) rows.filter(r => !isBot(r.id)).forEach(r => tourPay(`tg_fl_${M.id}_${r.id}`, r.id, FL_TOUR[r.rank - 1] || 0, 'Canyon-Flug · Turnier'));
+  const entries = rows.length >= 2 ? rows.filter(r => r.rank <= 3 && (r.fin || r.cp > 0) && playerById(r.id)).map(r => ({playerId:r.id, delta:K_PLACE_PTS[r.rank - 1]})) : [];
+  lobbyAward({'uno.transferred':true}, entries);
+}
+const flTime = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')},${Math.floor(ms / 100) % 10}`;
+
+/* ----- WebGL: kleine eigene 3D-Grafik ----- */
+const FLM = {
+  persp(fy, a, n, f) { const t = 1 / Math.tan(fy / 2), d = n - f; return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / d, -1, 0, 0, 2 * f * n / d, 0]; },
+  look(e, c, u) {
+    let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2], l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+    let xx = u[1] * zz - u[2] * zy, xy = u[2] * zx - u[0] * zz, xz = u[0] * zy - u[1] * zx; l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    return [xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0, -(xx * e[0] + xy * e[1] + xz * e[2]), -(yx * e[0] + yy * e[1] + yz * e[2]), -(zx * e[0] + zy * e[1] + zz * e[2]), 1];
+  },
+  mul(a, b) { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; },
+  // Modell: verschieben, dann um y drehen (Kurs), um x (Nase hoch), um z (Rollen), dann skalieren
+  model(x, y, z, yw, pt = 0, rl = 0, sc = 1) {
+    const cy = Math.cos(yw), sy = Math.sin(yw), cp = Math.cos(-pt), sp = Math.sin(-pt), cr = Math.cos(rl), sr = Math.sin(rl);
+    const Ry = [cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1], Rx = [1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1], Rz = [cr, sr, 0, 0, -sr, cr, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    const m = FLM.mul(FLM.mul(Ry, Rx), Rz); for (let i = 0; i < 12; i++) m[i] *= sc; m[12] = x; m[13] = y; m[14] = z; return m;
+  }
+};
+const FL_VS = `attribute vec3 aP; attribute vec3 aN; attribute vec3 aC; uniform mat4 uVP; uniform mat4 uM; varying vec3 vC; varying vec3 vN; varying vec3 vW;
+void main(){ vec4 w = uM * vec4(aP, 1.0); vW = w.xyz; vN = mat3(uM) * aN; vC = aC; gl_Position = uVP * w; }`;
+const FL_FS = `precision mediump float; varying vec3 vC; varying vec3 vN; varying vec3 vW; uniform vec3 uT; uniform vec3 uSun; uniform vec3 uFog; uniform vec3 uCam; uniform float uE; uniform float uA; uniform vec2 uFR;
+void main(){ vec3 n = normalize(vN); float d = max(dot(n, uSun), 0.0); vec3 c = vC * uT; vec3 l = c * (0.42 + 0.7 * d); l = mix(l, c, uE);
+ float f = smoothstep(uFR.x, uFR.y, distance(vW, uCam)); gl_FragColor = vec4(mix(l, uFog, f), uA); }`;
+const FL_SKY_VS = `attribute vec2 aP; varying float vY; void main(){ vY = aP.y; gl_Position = vec4(aP, 0.999, 1.0); }`;
+const FL_SKY_FS = `precision mediump float; varying float vY; uniform float uH; void main(){ float t = clamp((vY - uH) * 1.3, 0.0, 1.0); gl_FragColor = vec4(mix(vec3(0.97,0.80,0.62), vec3(0.36,0.60,0.88), t), 1.0); }`;
+function flGL(cv) {
+  const gl = cv.getContext('webgl', {antialias:true, alpha:false}) || cv.getContext('experimental-webgl'); if (!gl) return null;
+  const prog = (vs, fs) => { const p = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); } gl.linkProgram(p); return p; };
+  const P = prog(FL_VS, FL_FS), K = prog(FL_SKY_VS, FL_SKY_FS), u = {}, k = {};
+  for (const n of ['uVP', 'uM', 'uT', 'uSun', 'uFog', 'uCam', 'uE', 'uA', 'uFR']) u[n] = gl.getUniformLocation(P, n);
+  k.uH = gl.getUniformLocation(K, 'uH');
+  const sky = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sky); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  return {gl, P, K, u, k, sky, aP:gl.getAttribLocation(P, 'aP'), aN:gl.getAttribLocation(P, 'aN'), aC:gl.getAttribLocation(P, 'aC'), kP:gl.getAttribLocation(K, 'aP')};
+}
+function flMesh(G, pos, nor, col, idx) {
+  const gl = G.gl, mk = (d, t = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); return b; };
+  return {p:mk(new Float32Array(pos)), n:mk(new Float32Array(nor)), c:mk(new Float32Array(col)), i:mk(new Uint16Array(idx), gl.ELEMENT_ARRAY_BUFFER), cnt:idx.length};
+}
+function flDraw(G, m, M, tint = [1, 1, 1], E = 0, A = 1) {
+  const gl = G.gl;
+  for (const [a, b] of [[G.aP, m.p], [G.aN, m.n], [G.aC, m.c]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 0, 0); }
+  gl.uniformMatrix4fv(G.u.uM, false, M); gl.uniform3fv(G.u.uT, tint); gl.uniform1f(G.u.uE, E); gl.uniform1f(G.u.uA, A);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.i); gl.drawElements(gl.TRIANGLES, m.cnt, gl.UNSIGNED_SHORT, 0);
+}
+const flHex = h => [1, 3, 5].map(i => parseInt(String(h).slice(i, i + 2), 16) / 255 || 1);
+/* Gelände: Gitter, das dem Canyon folgt, in Stücken (je < 65536 Ecken) */
+function flTerrain(G, C) {
+  const chunks = [], cols = 101, du = 4.6, dz = 4, z0 = -120, rows = Math.ceil((C.zEnd + 140 - z0) / dz);
+  const sand = [.86, .66, .43], rockA = [.70, .33, .18], rockB = [.86, .55, .32], top = [.80, .62, .42];
+  for (let r0 = 0; r0 < rows; r0 += 120) {
+    const rN = Math.min(rows, r0 + 121), pos = [], nor = [], col = [], idx = [];
+    for (let r = r0; r < rN; r++) {
+      const z = z0 + r * dz, xc = C.xc(z);
+      for (let c = 0; c < cols; c++) {
+        const x = xc + (c - (cols - 1) / 2) * du, h = flH(C, x, z);
+        const nx = flH(C, x - 1, z) - flH(C, x + 1, z), nz = flH(C, x, z - 1) - flH(C, x, z + 1), l = Math.hypot(nx, 2, nz);
+        pos.push(x, h, z); nor.push(nx / l, 2 / l, nz / l);
+        const ny = 2 / l, b = .5 + .5 * Math.sin(h * .38), rock = rockA.map((v, i) => v + (rockB[i] - v) * b);
+        const cc = h < 5 && ny > .8 ? sand : h > C.rim(z) - 4 && ny > .75 ? top : rock, j = .96 + .08 * Math.sin(x * 1.7 + z * 2.3);
+        col.push(cc[0] * j, cc[1] * j, cc[2] * j);
+      }
+    }
+    for (let r = 0; r < rN - r0 - 1; r++) for (let c = 0; c < cols - 1; c++) { const a = r * cols + c, b = a + cols; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    chunks.push({m:flMesh(G, pos, nor, col, idx), z0:z0 + r0 * dz, z1:z0 + (rN - 1) * dz});
+  }
+  return chunks;
+}
+function flBoxes(G, parts) {
+  const pos = [], nor = [], col = [], idx = [];
+  const F = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [0, 1, 0], [1, 0, 0]]];
+  for (const [cx, cy, cz, sx, sy, sz, c] of parts) for (const [n, a, b] of F) {
+    const base = pos.length / 3, h = [sx / 2, sy / 2, sz / 2];
+    for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const v = [0, 1, 2].map(q => (n[q] + a[q] * i + b[q] * j) * h[q]); pos.push(cx + v[0], cy + v[1], cz + v[2]); nor.push(...n); col.push(...c); }
+    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  return flMesh(G, pos, nor, col, idx);
+}
+function flPlaneMesh(G, hex) {
+  const c = flHex(hex), d = c.map(v => v * .7), w = [.95, .95, .97], g = [.12, .2, .35];
+  return flBoxes(G, [[0, 0, 0, 1.1, 1.0, 6, c], [0, 0, 3.4, .75, .7, .9, w], [0, 0, .4, 8.4, .16, 1.7, d], [0, .62, .9, .72, .5, 1.3, g],
+    [0, .2, -2.7, 3.2, .12, .9, d], [0, .85, -2.7, .14, 1.4, 1, c], [-3.9, -.05, .4, .6, .2, 1.5, w], [3.9, -.05, .4, .6, .2, 1.5, w]]);
+}
+function flTorus(G, R, r) {
+  const pos = [], nor = [], col = [], idx = [], A = 40, B = 10;
+  for (let i = 0; i <= A; i++) for (let j = 0; j <= B; j++) {
+    const u = i / A * 6.283, v = j / B * 6.283, cx = Math.cos(u), sx = Math.sin(u);
+    pos.push((R + r * Math.cos(v)) * cx, (R + r * Math.cos(v)) * sx, r * Math.sin(v)); nor.push(Math.cos(v) * cx, Math.cos(v) * sx, Math.sin(v)); col.push(1, 1, 1);
+  }
+  for (let i = 0; i < A; i++) for (let j = 0; j < B; j++) { const a = i * (B + 1) + j, b = a + B + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  return flMesh(G, pos, nor, col, idx);
+}
+function flPillar(G) {
+  const pos = [], nor = [], col = [], idx = [], N = 12, Hs = 8;
+  for (let j = 0; j <= Hs; j++) for (let i = 0; i <= N; i++) {
+    const a = i / N * 6.283, y = j / Hs, rad = 1 - .25 * y + .06 * Math.sin(a * 3 + y * 7), b = .5 + .5 * Math.sin(y * 18);
+    pos.push(Math.cos(a) * rad, y, Math.sin(a) * rad); nor.push(Math.cos(a), .15, Math.sin(a)); col.push(.68 + .18 * b, .33 + .22 * b, .18 + .14 * b);
+  }
+  for (let j = 0; j < Hs; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  const top = pos.length / 3; pos.push(0, 1, 0); nor.push(0, 1, 0); col.push(.8, .62, .42);
+  for (let i = 0; i < N; i++) idx.push(top, Hs * (N + 1) + i + 1, Hs * (N + 1) + i);
+  return flMesh(G, pos, nor, col, idx);
+}
+function flDisk(G) {
+  const pos = [0, 0, 0], nor = [0, 1, 0], col = [0, 0, 0], idx = [];
+  for (let i = 0; i <= 16; i++) { const a = i / 16 * 6.283; pos.push(Math.cos(a), 0, Math.sin(a)); nor.push(0, 1, 0); col.push(0, 0, 0); if (i) idx.push(0, i, i + 1); }
+  return flMesh(G, pos, nor, col, idx);
+}
+
+/* ----- Eigenes Spiel (nur auf diesem Gerät) ----- */
+const flc = {gid:'', C:null, G:null, cv:null, hud:null, raf:0, x:0, y:25, z:-40, yw:0, pt:0, rl:0, v:FL_SPEED, cp:0, pr:0, fin:false, ft:0, boost:100, crash:0, msg:'', msgAt:0,
+  keys:{}, joy:null, jx:0, jy:0, bBtn:false, cam:null, gh:{}, syncAt:0, syncDue:false, lastF:0, W:0, H:0, dpr:1, eng:null, endSnd:'', preT:'', tickN:-1};
+function flReset(M) {
+  const C = flcCourse(M), q = M.p[myPid()], start = {x:0, y:25, z:-40};
+  Object.assign(flc, {gid:M.id, C, x:start.x, y:start.y, z:start.z, yw:Math.atan2(C.rings[0].x, C.rings[0].z + 40), pt:0, rl:0, v:FL_SPEED, cp:q ? q.cp : 0, pr:q ? q.pr : 0, fin:q ? q.fin : false, ft:q ? q.ft : 0,
+    boost:100, crash:0, msg:'', cam:null, gh:{}, syncDue:false, tickN:-1, meshes:null});
+  flc.x = flLane(M, myPid());
+  if (q && q.cp > 0 && !q.fin) flRespawn(q.cp);
+  if (!q) setTimeout(() => flSync(true), 0);
+}
+function flcCourse(M) { return flc.gid === M.id && flc.C ? flc.C : flCourse(M); }
+function flRespawn(cp) {
+  const C = flc.C, a = cp ? C.rings[cp - 1] : {x:0, y:25, z:-40, yaw:0}, b = C.rings[cp] || a;
+  flc.x = a.x; flc.y = Math.max(a.y, 18); flc.z = a.z; flc.yw = Math.atan2(b.x - a.x, b.z - a.z); flc.pt = 0; flc.rl = 0; flc.v = FL_SPEED; flc.cam = null;
+}
+function flT(M) { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - M.startAt) / 1000; }
+function flSync(force) {
+  const M = S.fl, me = myPid(); if (!M || !flIn() || flc.gid !== M.id) return;
+  const now = Date.now(); if (!force && now - flc.syncAt < FL_SYNC) { flc.syncDue = true; return; }
+  flc.syncAt = now; flc.syncDue = false;
+  const r1 = v => Math.round(v * 10) / 10, v = {cp:flc.cp, pr:Math.round(flc.pr * 1000) / 1000, fin:flc.fin, ft:flc.ft, x:r1(flc.x), y:r1(flc.y), z:r1(flc.z), yw:Math.round(flc.yw * 100) / 100, pt:Math.round(flc.pt * 100) / 100, ts:now};
+  M.p[me] = v; roomWrite({['uno.p.' + me]:v});
+}
+function flMsg(t) { flc.msg = t; flc.msgAt = performance.now(); }
+function flSnd(n) {
+  if (!actx || muted) return;
+  if (n === 'ring') { tone(880, .12, 'triangle', .08, 0); tone(1320, .18, 'triangle', .07, .08); }
+  else if (n === 'crash') { kNoise(.6, 900, 60, .3, 0, .7); tone(70, .5, 'sawtooth', .08, 0); }
+  else if (n === 'fin') [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, 'triangle', .08, i * .1));
+  else if (n === 'tick') tone(660, .1, 'triangle', .07, 0);
+  else if (n === 'go') tone(990, .3, 'triangle', .09, 0);
+  else if (n === 'miss') tone(220, .3, 'square', .05, 0);
+}
+function flEngine(on, v) {
+  try {
+    if (on && actx && !muted) {
+      if (!flc.eng) { const o = actx.createOscillator(), f = actx.createBiquadFilter(), g = actx.createGain(); o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0; o.connect(f); f.connect(g); g.connect(actx.destination); o.start(); flc.eng = {o, f, g}; }
+      flc.eng.o.frequency.setTargetAtTime(55 + v * .9, actx.currentTime, .1); flc.eng.g.gain.setTargetAtTime(.025, actx.currentTime, .2);
+    } else if (flc.eng) { const e = flc.eng; flc.eng = null; e.g.gain.setTargetAtTime(0, actx.currentTime, .1); setTimeout(() => { try { e.o.stop(); } catch (_) {} }, 400); }
+  } catch (e) {}
+}
+/* Flug für einen Zeitschritt: lenken, Turbo, Ringe, Absturz */
+function flStep(M, dt, t) {
+  const C = flc.C, k = flc.keys;
+  let sx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0) + flc.jx, sy = (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0) + flc.jy;
+  sx = Math.max(-1, Math.min(1, sx)); sy = Math.max(-1, Math.min(1, sy));
+  if (flc.fin) { sx = 0; sy = .4; }
+  const boosting = (k.Space || k.ShiftLeft || k.ShiftRight || flc.bBtn) && flc.boost > 2 && !flc.fin;
+  flc.boost = Math.max(0, Math.min(100, flc.boost + (boosting ? -38 : 11) * dt));
+  flc.v += ((boosting ? FL_BOOST : FL_SPEED) - flc.v) * Math.min(1, dt * 2);
+  // +x liegt aus Sicht der Kamera links: nach rechts lenken heißt Kurswinkel verkleinern
+  flc.yw -= sx * 1.15 * dt; flc.rl += (sx * .85 - flc.rl) * Math.min(1, dt * 5);
+  flc.pt += sy * 1.05 * dt; if (!sy) flc.pt *= Math.max(0, 1 - dt * .9); flc.pt = Math.max(-.75, Math.min(.75, flc.pt));
+  const px = flc.x, py = flc.y, pz = flc.z, cp = Math.cos(flc.pt);
+  flc.x += Math.sin(flc.yw) * cp * flc.v * dt; flc.y += Math.sin(flc.pt) * flc.v * dt; flc.z += Math.cos(flc.yw) * cp * flc.v * dt;
+  const ceil = C.rim(flc.z) + 22; if (flc.y > ceil) { flc.y = ceil; flc.pt = Math.min(flc.pt, 0); }
+  if (flc.fin) return;
+  // Ring durchflogen? (Ebene des Rings gekreuzt, nah genug an der Mitte)
+  const g = C.rings[flc.cp];
+  if (g) {
+    const nx = Math.sin(g.yaw), nz = Math.cos(g.yaw), d0 = (px - g.x) * nx + (pz - g.z) * nz, d1 = (flc.x - g.x) * nx + (flc.z - g.z) * nz;
+    if (d0 < 0 && d1 >= 0) {
+      const k2 = d0 / (d0 - d1), ix = px + (flc.x - px) * k2, iy = py + (flc.y - py) * k2, iz = pz + (flc.z - pz) * k2;
+      if (Math.hypot(ix - g.x, iy - g.y, iz - g.z) <= g.r + .6) {
+        flc.cp++; flSnd('ring');
+        if (flc.cp >= C.rings.length) { flc.fin = true; flc.ft = Math.round(t * 1000); flSnd('fin'); flMsg('🏁 Ziel!'); }
+        else flMsg(`Ring ${flc.cp}/${C.rings.length}`);
+        flSync(true);
+      }
+    } else if (d1 > 45) { flMsg('Ring verpasst! Zurück zum letzten Ring'); flSnd('miss'); flc.crash = 1.2; flRespawn(flc.cp); return; }
+  }
+  // Absturz: Boden, Canyonwand, Felssäule oder zu weit weg
+  let hit = flc.y < flH(C, flc.x, flc.z) + 1.4 || Math.abs(flc.x - C.xc(flc.z)) > 200;
+  for (const p of C.pillars) if (Math.abs(p.z - flc.z) < 12 && Math.hypot(p.x - flc.x, p.z - flc.z) < p.r + 1.2 && flc.y < p.h) { hit = true; break; }
+  if (hit) { flSnd('crash'); flMsg('💥 Abgestürzt! Weiter am letzten Ring'); flc.crash = 1.6; flc.boom = {x:flc.x, y:flc.y, z:flc.z, at:performance.now()}; flRespawn(flc.cp); flSync(true); }
+  const a = flc.cp ? C.rings[flc.cp - 1] : {x:0, y:25, z:-40}, b = C.rings[flc.cp];
+  if (b) { const seg = Math.hypot(b.x - a.x, b.z - a.z) || 1; flc.pr = flc.cp + Math.max(0, Math.min(.99, 1 - Math.hypot(b.x - flc.x, b.y - flc.y, b.z - flc.z) / seg)); } else flc.pr = C.rings.length;
+}
+function flGhosts(M, t, dt) {
+  const me = myPid(), C = flc.C, now = performance.now(), out = [];
+  for (const id of M.players) {
+    if (id === me) continue;
+    let q;
+    if (isBot(id)) { const b = flBot(M, C, id, t); q = {x:b.x, y:b.y, z:b.z, yw:b.yw, pt:b.pt, rl:0}; const g0 = flc.gh[id]; if (g0) q.rl = Math.max(-.7, Math.min(.7, -(q.yw - g0.yw) / Math.max(dt, .001) * .4)); flc.gh[id] = q; }
+    else {
+      const r = M.p[id]; if (!r || !r.ts) continue;
+      let g = flc.gh[id]; if (!g || g.ts !== r.ts) { g = flc.gh[id] = {...(g || {x:r.x, y:r.y, z:r.z, yw:r.yw, pt:r.pt}), ts:r.ts, at:now, r}; }
+      const age = Math.min(1.6, (now - g.at) / 1000), cp = Math.cos(r.pt), v = r.fin ? 30 : FL_SPEED;
+      const tx = r.x + Math.sin(r.yw) * cp * v * age, ty = r.y + Math.sin(r.pt) * v * age, tz = r.z + Math.cos(r.yw) * cp * v * age, k = 1 - Math.exp(-dt * 5);
+      g.x += (tx - g.x) * k; g.y += (ty - g.y) * k; g.z += (tz - g.z) * k; g.yw += (r.yw - g.yw) * k; g.pt += (r.pt - g.pt) * k; q = g;
+    }
+    out.push({id, ...q});
+  }
+  return out;
+}
+function flResize() {
+  const st = flc.cv.parentNode, w = st.clientWidth, h = st.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (w === flc.W && h === flc.H && dpr === flc.dpr) return;
+  flc.W = w; flc.H = h; flc.dpr = dpr;
+  for (const c of [flc.cv, flc.hud]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+}
+function flRender(M, t, dt) {
+  const G = flc.G, gl = G.gl, C = flc.C, now = performance.now();
+  if (!flc.meshes) flc.meshes = {ter:flTerrain(G, C), ring:flTorus(G, 1, .07), pil:flPillar(G), disk:flDisk(G), planes:{}};
+  const ms = flc.meshes, plane = hex => ms.planes[hex] || (ms.planes[hex] = flPlaneMesh(G, hex));
+  // Verfolgerkamera
+  const fx = Math.sin(flc.yw), fz = Math.cos(flc.yw), want = [flc.x - fx * 15, flc.y + 4.5 - Math.sin(flc.pt) * 6, flc.z - fz * 15];
+  if (!flc.cam) flc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 6); for (let i = 0; i < 3; i++) flc.cam[i] += (want[i] - flc.cam[i]) * k; }
+  const camH = flH(C, flc.cam[0], flc.cam[2]) + 2; if (flc.cam[1] < camH) flc.cam[1] = camH;
+  const tgt = [flc.x + fx * 25, flc.y + Math.sin(flc.pt) * 25 + 1.5, flc.z + fz * 25];
+  gl.viewport(0, 0, flc.cv.width, flc.cv.height);
+  gl.clearColor(.97, .8, .62, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  // Himmel
+  gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform1f(G.k.uH, -Math.sin(flc.pt) * 1.2 - .1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP);
+  gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
+  const VP = FLM.mul(FLM.persp(1.05, flc.W / flc.H, .5, 1400), FLM.look(flc.cam, tgt, [0, 1, 0]));
+  gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, [.97, .8, .62]); gl.uniform3fv(G.u.uCam, flc.cam); gl.uniform2fv(G.u.uFR, [380, 1150]);
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  for (const ch of ms.ter) if (ch.z1 > flc.z - 260 && ch.z0 < flc.z + 1300) flDraw(G, ch.m, I);
+  for (const p of C.pillars) if (p.z > flc.z - 200 && p.z < flc.z + 1300) flDraw(G, ms.pil, [p.r, 0, 0, 0, 0, p.h, 0, 0, 0, 0, p.r, 0, p.x, 0, p.z, 1]);
+  const ghosts = flGhosts(M, t, dt), me = myPid();
+  for (const g of ghosts) flDraw(G, plane(flCol(M, g.id)), FLM.model(g.x, g.y, g.z, g.yw, g.pt, g.rl || 0));
+  if (flIn() && flc.crash <= 0) flDraw(G, plane(flCol(M, me)), FLM.model(flc.x, flc.y, flc.z, flc.yw, flc.pt, flc.rl));
+  // Durchsichtiges: Schatten und Ringe
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  const shadow = (x, y, z) => { const h = flH(C, x, z); if (y - h < 60) flDraw(G, ms.disk, [4, 0, 0, 0, 0, 1, 0, 0, 0, 0, 4, 0, x, h + .35, z, 1], [1, 1, 1], 1, .32 * (1 - (y - h) / 60)); };
+  if (flIn() && flc.crash <= 0) shadow(flc.x, flc.y, flc.z);
+  for (const g of ghosts) shadow(g.x, g.y, g.z);
+  const pulse = .75 + .25 * Math.sin(now / 160);
+  C.rings.forEach((g, i) => {
+    if (i < flc.cp || g.z > flc.z + 1300) return;
+    const last = i === C.rings.length - 1, nxt = i === flc.cp;
+    flDraw(G, ms.ring, FLM.model(g.x, g.y, g.z, g.yaw, 0, 0, g.r), last ? [.3, 1, .5] : nxt ? [1, .82, .2] : [1, 1, 1], 1, nxt ? .55 + .45 * pulse : i === flc.cp + 1 ? .55 : .3);
+  });
+  if (flc.boom && now - flc.boom.at < 900) { const k = (now - flc.boom.at) / 900; flDraw(G, ms.ring, FLM.model(flc.boom.x, flc.boom.y, flc.boom.z, flc.yw + 1.57, 0, 0, 2 + k * 14), [1, .5, .1], 1, 1 - k); }
+  gl.depthMask(true); gl.disable(gl.BLEND);
+  return {VP, ghosts};
+}
+function flHud(M, t, VP) {
+  const c = flc.hud.getContext('2d'), W = flc.W, H = flc.H, C = flc.C, m = Math.min(W, H), fs = Math.max(13, Math.min(22, m * .045)), fd = cssFont('display');
+  c.setTransform(flc.dpr, 0, 0, flc.dpr, 0, 0); c.clearRect(0, 0, W, H); c.textBaseline = 'middle';
+  const box = (x, y, w, h) => { c.fillStyle = 'rgba(10,6,30,.62)'; c.fillRect(x, y, w, h); };
+  const lim = flLimit(M) / 1000, el = Math.max(0, Math.min(t, flc.fin ? flc.ft / 1000 : 1e9));
+  box(10, 10, fs * 6.2, fs * 2); c.fillStyle = '#fff'; c.font = `800 ${fs}px ${fd}`; c.textAlign = 'left'; c.fillText(`⏱ ${flTime(el * 1000)}`, 18, 10 + fs);
+  box(W - 10 - fs * 6.2, 10, fs * 6.2, fs * 2); c.textAlign = 'right'; c.fillStyle = '#ffcf3f'; c.fillText(`◎ ${Math.min(flc.cp, C.rings.length)}/${C.rings.length}`, W - 18, 10 + fs);
+  const rows = flRank(M), my = rows.find(r => r.id === myPid());
+  if (my && flIn()) { c.textAlign = 'center'; c.font = `900 ${fs * 1.1}px ${fd}`; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 4; const s = `Platz ${my.rank}/${rows.length}`; c.strokeText(s, W / 2, 10 + fs); c.fillText(s, W / 2, 10 + fs); }
+  // Turbo-Anzeige
+  if (flIn()) { const bw = Math.min(180, W * .35), bx = 10, by = H - 22; box(bx, by - 4, bw + 8, 16); c.fillStyle = flc.boost > 2 ? '#39d6f2' : '#ff6b7a'; c.fillRect(bx + 4, by, bw * flc.boost / 100, 8); c.font = `800 ${fs * .6}px ${cssFont('body')}`; c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillText('TURBO', bx + 4, by - 12); }
+  // Pfeil zum nächsten Ring, wenn er nicht im Bild ist
+  const g = C.rings[flc.cp];
+  if (g && flIn() && !flc.fin) {
+    const v = [g.x, g.y, g.z, 1], o = [0, 0, 0, 0]; for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) o[i] += VP[k * 4 + i] * v[k];
+    const behind = o[3] <= 0, sx = (o[0] / Math.abs(o[3]) * .5 + .5) * W, sy = (-o[1] / Math.abs(o[3]) * .5 + .5) * H;
+    if (behind || sx < 0 || sx > W || sy < 0 || sy > H) {
+      let dx = sx - W / 2, dy = sy - H / 2; if (behind) { dx = -dx; dy = -dy; }
+      const a = Math.atan2(dy, dx), R2 = Math.min(W, H) * .38, ax = W / 2 + Math.cos(a) * R2, ay = H / 2 + Math.sin(a) * R2;
+      c.save(); c.translate(ax, ay); c.rotate(a); c.fillStyle = '#ffcf3f'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 3; c.beginPath(); c.moveTo(18, 0); c.lineTo(-10, -12); c.lineTo(-4, 0); c.lineTo(-10, 12); c.closePath(); c.stroke(); c.fill(); c.restore();
+    }
+  }
+  // Joystick am Handy
+  if (flc.joy) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(flc.joy.ox, flc.joy.oy, 60, 0, 6.283); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(flc.joy.ox + flc.jx * 60, flc.joy.oy - flc.jy * 60, 18, 0, 6.283); c.fill(); }
+  const big = (txt, sub) => { box(0, H * .32, W, H * .28); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .14}px ${fd}`; c.fillText(txt, W / 2, H * .44); if (sub) { c.font = `700 ${fs}px ${cssFont('body')}`; c.fillStyle = 'rgba(255,255,255,.9)'; c.fillText(sub, W / 2, H * .54); } };
+  if (roomPaused()) big('⏸', 'Pause');
+  else if (t < 0) big(String(Math.ceil(-t)), flIn() ? (isTouch() ? 'Finger aufs Bild und ziehen = lenken · Turbo-Knopf rechts' : 'Pfeiltasten oder WASD = lenken · Leertaste = Turbo') : '👀 Du schaust zu');
+  else if (t < .9) big('Los!', '');
+  else if (flc.fin && flIn()) big('🏁 Ziel!', `${flTime(flc.ft)} · Platz ${my ? my.rank : '?'}`);
+  else if (t >= lim && flIn()) big('Zeit!', '');
+  else if (flc.msg && performance.now() - flc.msgAt < 1800) { c.textAlign = 'center'; c.font = `900 ${fs * 1.2}px ${fd}`; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffcf3f'; c.strokeText(flc.msg, W / 2, H * .3); c.fillText(flc.msg, W / 2, H * .3); }
+}
+function flLoop() {
+  flc.raf = 0;
+  const M = S.fl;
+  if (!M || M.status !== 'running' || S.tab !== 'fl' || !flc.cv || !flc.cv.isConnected) { flEngine(false); return; }
+  flc.raf = requestAnimationFrame(flLoop);
+  flResize(); if (!flc.W || !flc.G) return;
+  const now = performance.now(), dt = Math.min(.05, (now - (flc.lastF || now)) / 1000), t = flT(M), mine = flIn();
+  flc.lastF = now;
+  if (mine) {
+    if (t < 0) { const n = Math.ceil(-t); if (flc.tickN !== n && n <= 3) { flc.tickN = n; flSnd('tick'); } } else if (flc.tickN > 0) { flc.tickN = 0; flSnd('go'); }
+    if (t >= 0 && !roomPaused() && t < flLimit(M) / 1000) { if (flc.crash > 0) flc.crash -= dt; else flStep(M, dt, t); }
+    flEngine(t >= 0 && !roomPaused() && !flc.fin, flc.v);
+    if (flc.syncDue || Date.now() - flc.syncAt > FL_SYNC) flSync(true);
+  } else {
+    // Zuschauer: Kamera fährt hinter dem Führenden her
+    const r = flRank(M)[0], q = r && (isBot(r.id) ? flBot(M, flc.C, r.id, t) : M.p[r.id]);
+    if (q) { flc.x = q.x; flc.y = q.y; flc.z = q.z; flc.yw = q.yw; flc.pt = q.pt; flc.cp = Math.min(q.cp || 0, flc.C.rings.length); }
+  }
+  const {VP} = flRender(M, t, dt);
+  flHud(M, t, VP);
+}
+function flEnsure() {
+  if (flc.cv) return;
+  const cv = document.createElement('canvas'), hud = document.createElement('canvas');
+  cv.className = 'fl-cv'; hud.className = 'fl-hud'; cv.setAttribute('aria-label', 'Canyon-Flug'); flc.cv = cv; flc.hud = hud;
+  try { flc.G = flGL(cv); } catch (e) { console.error(e); flc.G = null; }
+  const joyEl = hud;
+  joyEl.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || !flIn()) return; ensureAudio(); e.preventDefault(); try { joyEl.setPointerCapture(e.pointerId); } catch (_) {} const r = joyEl.getBoundingClientRect(); flc.joy = {id:e.pointerId, ox:e.clientX - r.left, oy:e.clientY - r.top}; });
+  joyEl.addEventListener('pointermove', e => { const j = flc.joy; if (!j || j.id !== e.pointerId) return; e.preventDefault(); const r = joyEl.getBoundingClientRect(); flc.jx = Math.max(-1, Math.min(1, (e.clientX - r.left - j.ox) / 60)); flc.jy = Math.max(-1, Math.min(1, -(e.clientY - r.top - j.oy) / 60)); });
+  const up = e => { if (flc.joy && flc.joy.id === e.pointerId) { flc.joy = null; flc.jx = 0; flc.jy = 0; } };
+  joyEl.addEventListener('pointerup', up); joyEl.addEventListener('pointercancel', up);
+  joyEl.addEventListener('mousedown', () => ensureAudio());
+}
+document.addEventListener('keydown', e => {
+  if (S.tab !== 'fl' || !flIn() || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight'].includes(e.code)) { flc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
+});
+document.addEventListener('keyup', e => { flc.keys[e.code] = false; });
+window.addEventListener('blur', () => { flc.keys = {}; flc.bBtn = false; });
+
+const flActions = {
+  'fl-cfg': b => { const c = flNormCfg(D.flcfg || (S.fl && S.fl.cfg) || {}), k = b.dataset.k; c[k] = k === 'lvl' ? Number(b.dataset.v) : b.dataset.v; D.flcfg = c; render(); },
+  'fl-start': () => flStart(),
+  'fl-end': () => confirmBox('Rennen beenden?', 'Das Rennen endet jetzt. Es zählt, wie weit jeder gerade ist.', [{label:'Weiterfliegen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.fl; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true}); }}]),
+  'fl-setup': () => { if (!ctl()) return; if (S.fl && S.fl.status === 'finished' && !S.fl.transferred) flTransfer(); S.fl = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
+};
+
+/* ----- Ansichten ----- */
+const flRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird geflogen</summary><ul>
+  <li><b>Ziel:</b> Flieg mit deinem Flugzeug durch den Wüsten-Canyon und durch alle Ringe, der Reihe nach. Wer zuerst durch den letzten (grünen) Ring fliegt, gewinnt.</li>
+  <li><b>Ringe:</b> Der nächste Ring leuchtet gelb. Ist er nicht im Bild, zeigt ein gelber Pfeil, wohin du musst. Fliegst du an einem Ring vorbei, geht es am letzten Ring weiter.</li>
+  <li><b>Vorsicht:</b> Boden, Canyonwände und Felssäulen. Wer dagegen fliegt, stürzt ab und startet kurz danach am letzten Ring neu. Die Uhr läuft weiter.</li>
+  <li><b>PC:</b> Pfeiltasten oder WASD zum Lenken (hoch, runter, links, rechts), Leertaste oder Shift für Turbo.</li>
+  <li><b>Handy:</b> Finger aufs Bild legen und ziehen, wie ein Joystick. Der Turbo-Knopf ist unten rechts. Quer halten gibt ein größeres Bild.</li>
+  <li><b>Turbo:</b> macht schneller, ist aber nach ein paar Sekunden leer und lädt sich langsam wieder auf.</li>
+  <li><b>Bots:</b> Fliegen mit, je nach Stufe langsamer oder schneller.</li>
+  <li><b>Ende:</b> Platz 1 bis 3 bekommen 3, 2 und 1 Punkt im Raum-Highscore. Im Turnier gibt es Punkte nach Platz.</li></ul></details>`;
+function flSetupHTML() {
+  const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
+  if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · ✈️ Canyon-Flug</span><h2>Gleich geht's los</h2>
+    <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Rennen gerade ein.` : 'Gerade ist niemand Host.'}</p>
+    ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>${flRulesHTML(false)}</section>`;
+  const c = flNormCfg(D.flcfg || (S.fl && S.fl.cfg) || {}), mem = roomMembers(L), n = mem.filter(id => !isBot(id)).length, nb = mem.length - n;
+  const chip = (k, v, label) => `<button class="chip" type="button" data-act="fl-cfg" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${label}</button>`;
+  return `<section class="section tsec"><div class="card k-setup">
+    <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">✈️ Canyon-Flug</h2>
+    <p class="muted">Ein Flugrennen in 3D durch einen Wüsten-Canyon: Alle fliegen gleichzeitig durch dieselben Ringe. Wer zuerst durch den letzten Ring fliegt, gewinnt.</p>
+    <span class="lbl">Strecke</span><div class="chips">${Object.entries(FL_LENS).map(([k, v]) => chip('len', k, v[1])).join('')}</div>
+    <span class="lbl">Schwierigkeit</span><div class="chips">${FL_LVLS.map(([v, l]) => chip('lvl', v, l)).join('')}</div>
+    <p class="muted">${FL_LVL_TXT[c.lvl]}</p>
+    <button class="btn btn-gold btn-big" type="button" data-act="fl-start" ${n ? '' : 'disabled'}>Rennen starten · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
+    <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie fliegen dann mit.</p>
+  </div>${flRulesHTML(true)}</section>`;
+}
+function flSideHTML(M) {
+  const me = myPid(), N = FL_LENS[M.cfg.len][0];
+  return `<ol class="ss-side">${flRank(M).map(r => { const p = ghost(r.id); return `<li class="${r.id === me ? 'me' : ''}" style="--pc:${flCol(M, r.id)}"><b>${r.rank}.</b>${avatar(p, 26)}<span class="ss-nm">${esc(p.name)}</span><em>${r.fin ? '🏁 ' + flTime(r.ft) : `${Math.min(r.cp, N)}/${N}`}</em></li>`; }).join('')}</ol>`;
+}
+function flPlayHTML(M) {
+  const host = ctl(), L = lobby() || {}, inG = flIn();
+  return `<section class="section tsec flsec">
+    <div class="k-top">
+      <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
+      <div class="k-head"><b>✈️ Canyon-Flug</b><small>${esc(L.name || '')} · ${FL_LENS[M.cfg.len][1]} · ${(FL_LVLS.find(x => x[0] === M.cfg.lvl) || [0, ''])[1]}</small></div>
+      ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="fl-end">Beenden</button>` : ''}
+    </div>
+    ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
+    <div class="ss-wrap">
+      <div class="ss-stage fl-stage" id="fl-stage">${inG && isTouch() ? '<button class="fl-boost" type="button" aria-label="Turbo">🔥<small>Turbo</small></button>' : ''}</div>
+      <div id="fl-side">${flSideHTML(M)}</div>
+    </div>
+  </section>`;
+}
+function flEndHTML(M) {
+  const rows = flRank(M), host = ctl(), w = rows[0] && (rows[0].fin || rows[0].cp) && ghost(rows[0].id), N = FL_LENS[M.cfg.len][0];
+  return `<section class="section tsec"><div class="card k-end">
+    <span class="eyebrow">✈️ Canyon-Flug</span>
+    ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Rennen beendet</h2>'}
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && (r.fin || r.cp) ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.fin ? `🏁 ${flTime(r.ft)}` : `${Math.min(r.cp, N)} von ${N} Ringen`}${M.tour && !isBot(r.id) ? ` · 🏆 +${FL_TOUR[r.rank - 1] || 0} Turnierpunkte` : ''}</span>${r.rank <= 3 && rows.length >= 2 && (r.fin || r.cp) ? `<span class="g-pts">+${K_PLACE_PTS[r.rank - 1]}</span>` : ''}</li>`).join('')}</ol>
+    ${M.transferred && rows.length >= 2 ? `<p class="okline">✓ Platz 1 bis 3 stehen im Highscore von ${esc((lobby() || {}).name || 'diesem Raum')}.</p>` : ''}
+    ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="fl-start">Nochmal fliegen</button><button class="btn" type="button" data-act="fl-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann ein neues Rennen starten.</p>'}
+  </div>${lobbyHsHTML()}</section>`;
+}
+function viewFl() { const M = S.fl; if (!M) return flSetupHTML(); return M.status === 'finished' ? flEndHTML(M) : flPlayHTML(M); }
+function flMount() {
+  const M = S.fl;
+  if (M && M.status === 'finished' && S.tab === 'fl' && flc.endSnd !== M.id) { flc.endSnd = M.id; flEngine(false); if (M.players.includes(myPid())) { const r = flRank(M); kSnd(r[0] && r[0].id === myPid() ? 'win' : 'lose', .3); } }
+  const stage = document.getElementById('fl-stage'); if (!stage || !M || M.status !== 'running') { flEngine(false); return; }
+  flEnsure();
+  if (!flc.G) { if (!stage.querySelector('.fl-nogl')) stage.insertAdjacentHTML('beforeend', '<p class="fl-nogl">Dein Gerät oder Browser kann leider kein 3D (WebGL). Probier einen anderen Browser.</p>'); return; }
+  if (flc.gid !== M.id) flReset(M);
+  if (flc.cv.parentNode !== stage) { stage.prepend(flc.hud); stage.prepend(flc.cv); }
+  const b = stage.querySelector('.fl-boost');
+  if (b && !b.dataset.on) { b.dataset.on = 1; const on = v => e => { e.preventDefault(); flc.bBtn = v; }; b.addEventListener('pointerdown', on(true)); b.addEventListener('pointerup', on(false)); b.addEventListener('pointercancel', on(false)); b.addEventListener('pointerleave', on(false)); }
+  if (!flc.raf) flc.raf = requestAnimationFrame(flLoop);
+  if (Date.now() < M.startAt && flc.preT !== M.id) { flc.preT = M.id; setTimeout(() => { if (S.tab === 'fl') render(); }, M.startAt - Date.now() + 80); }
+}
+/* Rangliste rechts ohne komplettes Neuzeichnen aktuell halten (Bots bewegen sich ohne Datenbank-Änderung) */
+setInterval(() => { const M = S.fl, el = document.getElementById('fl-side'); if (M && M.status === 'running' && S.tab === 'fl' && el) el.innerHTML = flSideHTML(M); }, 1000);
 
 /* ---------- Tischtennis: 1 gegen 1 im Raum (auch gegen einen Bot) ----------
    Gespeichert im Raum-Feld uno (mit g:'tt'): {g, id, status, to, p:[A, B], sc:[a, b], s0, ball, pt, n, rally, best, startAt, win, transferred}.
@@ -15628,7 +16163,7 @@ async function vgmLinkSubmit() {
 /* ---------- Spieler-Profile im Steam-Stil ----------
    Der Tab „Spieler“ zeigt alle Spieler. Ein Tipp auf einen Spieler öffnet sein Profil: Kopfbereich mit Level und Status,
    Lieblingsspiel, Screenshots, kürzliche Aktivität, Spielebibliothek; daneben Abzeichen, Zahlen und die anderen Spieler. */
-const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand'};
+const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Canyon-Flug'};
 /* Status wie bei Steam: im Spiel (in einem Raum mit laufendem Spiel), online oder offline */
 function spStatus(pid) {
   const now = Date.now();
@@ -15921,7 +16456,7 @@ const TK_TYPES = [
 ];
 const TK_AREAS = [
   ['menu', 'Main-Menü', '🏠'], ['turnier', 'Turnier', '🏆'], ['raeume', 'Spiele-Räume', '🚪'], ['quiz', 'Quiz', '❔'], ['malen', 'Malen', '🎨'],
-  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
+  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Canyon-Flug', '✈️'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
   ['shop', 'Shop', '🛒'], ['support', 'Support', '🛟'], ['musik', 'Musik und Sound', '🎵'], ['optionen', 'Optionen', '⚙️'], ['login', 'Login und Einladungen', '🔑'], ['handy', 'Handy-Ansicht', '📱'], ['other', 'Sonstiges', '🧩']
 ];
 const TK_SUB = {
@@ -15994,7 +16529,7 @@ function tkContext() {
   const t = S.tab, L = typeof lobby === 'function' ? lobby() : null, me = myPid();
   const map = {start:'menu', turnier:'turnier', rangliste:'turnier', rad:'turnier', liste:'turnier', spiele:'raeume', raum:'raeume', spieler:'profile', einstellungen:'optionen'};
   let area = map[t] || '', hole = 0, sub = '';
-  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss'].includes(t)) area = t;
+  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl'].includes(t)) area = t;
   if (t === 'spieler' && D.vgP) area = 'games';
   if (area === 'golf' && S.golf && S.golf.status === 'running') { const p = S.golf.pos && S.golf.pos[me]; hole = (Array.isArray(p) ? p[3] : S.golf.hi) + 1 || 0; }
   if (area === 'turnier') sub = {rangliste:'Rangliste', rad:'Glücksrad', liste:'Spieleliste'}[t] || '';
@@ -17576,6 +18111,7 @@ function tick() {
     try { slfLogic(); } catch (e) {}
     try { svLogic(); } catch (e) {}
     try { ssHostTick(); } catch (e) {}
+    try { flHostTick(); } catch (e) {}
     try { cnLogic(); } catch (e) {}
     botTick();
   }
@@ -18181,7 +18717,7 @@ const actions = {
   'quiz-again': () => { const base = clone(S.quiz); withPending(() => quizStart(base)); },
   'quiz-new': () => withPending(() => quizDiscard())
 };
-Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, bjActions, dtActions, ssActions, ttActions, ahActions, bwActions);
+Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, bjActions, dtActions, ssActions, flActions, ttActions, ahActions, bwActions);
 document.addEventListener('click', e => {
   if (bgm.open && !(e.target.closest && e.target.closest('#bgm-root'))) { bgm.open = false; renderBgm(); }
   if (e.target.classList && e.target.classList.contains('scrim')) { if (!(S.modal && S.modal.type === 'bday-ask')) closeModal(); return; }
@@ -20241,7 +20777,7 @@ function boot() {
   if (!S.deco) S.deco = normDeco(null);
   renderBgm();
   const h = (location.hash || '').slice(1);
-  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss'].includes(h) ? 'spiele-pick' : viewFor(h);
+  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl'].includes(h) ? 'spiele-pick' : viewFor(h);
   const fc = CFG && CFG.firebase;
   if (!fc || !fc.apiKey || /HIER_EINTRAGEN/.test(fc.apiKey) || /DEIN-PROJEKT/.test(fc.projectId || '') || !window.firebase) {
     S.mode = 'setup'; S.loaded = true;

@@ -345,3 +345,12 @@ Ausgeschiedene und Zuschauer sehen beim beobachteten Spieler live, welche Antwor
 
 ## Schiffe versenken: Gegner-Flotte
 Liste aller Schiffe des Gegners (bzw. des angesehenen Gegners im Krieg-Modus): versenkt oder fehlt noch. Am großen PC-Bildschirm rechts, auf mittleren Bildschirmen unter der Spielerliste, auf dem Handy über den Knopf „🚢 Gegner-Schiffe“ ein- und ausblendbar.
+
+## Canyon-Flug (Raum-Spiel, alle gleichzeitig, 3D)
+In der Spielauswahl unter „👥 Für mehrere Spieler“. Flugrennen in echtem 3D (eigener kleiner WebGL-Renderer, keine Bibliothek) durch einen Wüsten-Canyon: Ringe der Reihe nach durchfliegen, wer zuerst durch den letzten (grünen) Ring fliegt, gewinnt. Feld `uno` mit `g:'fl'`.
+- **Strecke** (Host): Kurz 8 / Mittel 14 / Lang 20 Ringe. **Schwierigkeit:** Leicht = breiter Canyon, große Ringe, kaum Felssäulen; Mittel; Schwer = enger Canyon, kleine Ringe auf allen Höhen, viele Felssäulen.
+- Canyon, Ringe und Felssäulen kommen aus dem Zufallswert (für alle gleich). Absturz (Boden, Wand, Säule) oder verpasster Ring: Neustart am letzten Ring, die Zeit läuft weiter.
+- **Steuerung PC:** Pfeiltasten/WASD lenken (hoch, runter, links, rechts), Leertaste/Shift Turbo (leert sich, lädt nach). **Handy:** Finger aufs Bild und ziehen wie ein Joystick, Turbo-Knopf unten rechts.
+- Jeder schreibt seine Position höchstens alle 1,4 s und bei jedem Ring (`uno.p.<Spieler>`); die anderen Flugzeuge werden dazwischen weitergerechnet. Bots fliegen mit fester Geschwindigkeit je Stufe die Ideallinie; das rechnet jedes Gerät selbst aus (keine Schreibzugriffe).
+- Zeitlimit: Ringe × 16 s + 40 s. **Wertung:** Raum-Highscore 3/2/1 für Platz 1–3 (ab 2 Spielern). Turnier: Platz 1–6 = 10/7/5/3/2/1 Punkte, Bots zählen bei den Plätzen, bekommen aber nichts.
+- Ohne WebGL erscheint ein Hinweis statt des Spiels.
