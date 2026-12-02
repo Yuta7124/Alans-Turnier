@@ -12063,9 +12063,16 @@ setInterval(() => { const M = S.fl, el = document.getElementById('fl-side'); if 
 const RC_LAPS = [1, 2, 3, 5, 10];
 const RC_HW = 7, RC_KERB = 1.4, RC_BAR = 19, RC_DS = 2; // halbe Fahrbahn, Randstein, Leitplanke (Abstand zur Mitte), Punktabstand der Mittellinie
 const RC_VMAX = 58, RC_ACC = 13, RC_BRAKE = 30, RC_GRASS = 24, RC_SYNC = 1200, RC_WAIT = 1;
-const RC_BOT = {e:{v:44, a:15}, m:{v:50, a:22}, h:{v:56, a:30}}; // Bots: Höchsttempo (m/s) und Querbeschleunigung in Kurven
+const RC_BOT = {e:{v:46, a:18}, m:{v:52, a:26}, h:{v:57, a:34}}; // Bots: Höchsttempo (m/s) und Querbeschleunigung in Kurven
+/* Drei Karten, jede fährt sich anders. hw = halbe Fahrbahn, bar = Leitplanke (0 = keine, man kann runterfallen), pts/rad = Anzahl und Abstand
+   der Streckenpunkte, pin = Haarnadeln [mind., zusätzlich, Zug nach innen, Streuung], kmin = engster Kurvenradius, hills = Höhe, grip = Haftung */
+const RC_MAPS = {
+  gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Schnell, lange Geraden für Windschatten.', hw:5, bar:13, pts:[26, 6], rad:[620, 240], pin:[2, 2, .55, .15], kmin:24, hills:1, grip:12},
+  at:{n:'Alpen', i:'🏔️', d:'Schmale Bergstraße in Österreich: Serpentinen, steil bergauf und bergab, Leitplanke direkt neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:4.2, bar:8, pts:[24, 6], rad:[520, 260], pin:[4, 2, .45, .15], kmin:17, hills:2.6, grip:11},
+  rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig, mit Turbo-Feldern.', hw:5.5, bar:0, pts:[22, 6], rad:[560, 300], pin:[3, 1, .5, .15], kmin:22, hills:2, grip:6.5}
+};
 const RC_TOUR = [10, 7, 5, 3, 2, 1], RC_SLIPV = 39; // Windschatten ab 39 m/s (140 km/h), voll ab 45 m/s
-function rcNormCfg(c) { const l = Math.round(Number(c && c.laps)); return {laps:RC_LAPS.includes(l) ? l : 3}; }
+function rcNormCfg(c) { const l = Math.round(Number(c && c.laps)), m = c && c.map; return {laps:RC_LAPS.includes(l) ? l : 3, map:RC_MAPS[m] ? m : 'gp'}; }
 function rcNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'rc' || !['running', 'finished'].includes(x.status)) return null;
   const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
@@ -12080,13 +12087,14 @@ const rcTime = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) %
 
 /* ----- Strecke: geschlossene Kurve durch 26 bis 31 zufällige Punkte rund um die Mitte, mit Hügeln ----- */
 const rcTrackCache = new Map();
-function rcTrackOf(M) { let T = rcTrackCache.get(M.seed); if (!T) { T = rcTrack(M.seed); rcTrackCache.clear(); rcTrackCache.set(M.seed, T); } return T; }
-function rcTrack(seed) { for (let k = 0; k < 60; k++) { const T = rcTry(seed + k * 7919, k === 59); if (T) return T; } return null; }
-function rcTry(seed, force) {
-  const R = rngFrom(seed), n = 26 + Math.floor(R() * 6), sx = 1.2 + R() * .5, C = [];
-  for (let i = 0; i < n; i++) { const a = (i + (R() - .5) * .5) / n * 6.2832, r = 620 + R() * 240; C.push([Math.cos(a) * r * sx, Math.sin(a) * r]); } // Runde etwa doppelt so lang wie früher
+function rcTrackOf(M) { const key = M.seed + ':' + M.cfg.map; let T = rcTrackCache.get(key); if (!T) { T = rcTrack(M.seed, M.cfg.map); rcTrackCache.clear(); rcTrackCache.set(key, T); } return T; }
+function rcTrack(seed, map = 'gp') { for (let k = 0; k < 60; k++) { const T = rcTry(seed + k * 7919, k === 59, map); if (T) return T; } return null; }
+function rcTry(seed, force, map = 'gp') {
+  const Mp = RC_MAPS[map], RC_HW = Mp.hw, RC_BAR = Mp.bar || Mp.hw + 4;
+  const R = rngFrom(seed), n = Mp.pts[0] + Math.floor(R() * Mp.pts[1]), sx = 1.2 + R() * .5, C = [];
+  for (let i = 0; i < n; i++) { const a = (i + (R() - .5) * .5) / n * 6.2832, r = Mp.rad[0] + R() * Mp.rad[1]; C.push([Math.cos(a) * r * sx, Math.sin(a) * r]); } // Runde etwa doppelt so lang wie früher
   // Ein paar starke, enge Kurven: 2 bis 3 Punkte weit nach innen ziehen (gibt eine Haarnadel mit zwei engen Ecken)
-  { const hn = 2 + Math.floor(R() * 2), o0 = Math.floor(R() * n); for (let h = 0; h < hn; h++) { const i = (o0 + Math.floor(h * n / hn)) % n, f = .55 + R() * .15; C[i] = [C[i][0] * f, C[i][1] * f]; } }
+  { const hn = Mp.pin[0] + Math.floor(R() * Mp.pin[1]), o0 = Math.floor(R() * n); for (let h = 0; h < hn; h++) { const i = (o0 + Math.floor(h * n / hn)) % n, f = Mp.pin[2] + R() * Mp.pin[3]; C[i] = [C[i][0] * f, C[i][1] * f]; } }
   if (force) C.splice(0, C.length, ...Array.from({length:8}, (_, i) => [Math.cos(i / 8 * 6.2832) * 760, Math.sin(i / 8 * 6.2832) * 520]));
   // Catmull-Rom (geschlossen), fein abgetastet, dann in gleichen Abständen neu verteilt
   const F = [];
@@ -12103,7 +12111,7 @@ function rcTry(seed, force) {
   for (let i = 0; i < N; i++) { const a = P[(i - 1 + N) % N], b = P[(i + 1) % N], q = P[i]; q.k = ((b.tx - a.tx) * q.nx + (b.tz - a.tz) * q.nz) / (2 * ds); }
   for (let i = 0; i < N; i++) { let s = 0; for (let d = -6; d <= 6; d++) s += P[(i + d + N) % N].k; P[i].ks = s / 13; } // geglättet (Randsteine, Kiesbetten, Bots)
   let kmax = 0; for (const q of P) kmax = Math.max(kmax, Math.abs(q.ks));
-  if (!force && kmax > 1 / 24) return null; // engste Kurve: 24 m Radius
+  if (!force && kmax > 1 / Mp.kmin) return null; // engste Kurve
   // Die Strecke darf sich nicht zu nah kommen (sonst berühren sich die Leitplanken)
   if (!force) for (let i = 0; i < N; i += 3) for (let k = i + 3; k < N; k += 3) { if (Math.min(k - i, N - (k - i)) * ds < 160) continue; if (Math.hypot(P[i].x - P[k].x, P[i].z - P[k].z) < 2 * RC_BAR + 14) return null; }
   // Start/Ziel auf dem geradesten Stück (dahinter Platz für die Startaufstellung)
@@ -12112,13 +12120,16 @@ function rcTry(seed, force) {
   const Q = P.slice(best).concat(P.slice(0, best)); Q.forEach((q, i) => { q.s = i * ds; });
   // Bergauf und bergab: Summe von Wellen, die über eine Runde aufgehen (bis etwa ±30 m, Steigung höchstens etwa 7 %)
   const hp = [R() * 6.28, R() * 6.28, R() * 6.28, R() * 6.28], hk = [[1, 12], [2, 8], [3, 5], [5, 3]];
-  Q.forEach(q => { q.y = hk.reduce((acc, [kk, A], j2) => acc + A * Math.sin(kk * 6.2832 * q.s / tot + hp[j2]), 0); });
+  Q.forEach(q => { q.y = Mp.hills * hk.reduce((acc, [kk, A], j2) => acc + A * Math.sin(kk * 6.2832 * q.s / tot + hp[j2]), 0); });
   Q.forEach((q, i) => { q.g = (Q[(i + 1) % N].y - Q[(i - 1 + N) % N].y) / (2 * ds); });
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, cx = 0, cz = 0;
   for (const q of Q) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); cx += q.x / N; cz += q.z / N; }
   // Seite des Innenfelds an der Startlinie (für Boxengebäude innen, Tribünen außen)
   const ins = Math.sign((cx - Q[0].x) * Q[0].nx + (cz - Q[0].z) * Q[0].nz) || 1;
-  return {P:Q, N, ds, L:tot, x0, x1, z0, z1, cx, cz, ins, seed};
+  // Regenbogen: Leitplanken nur in engen Kurven, Turbo-Felder alle 350 m (nicht am Start)
+  const rail = Q.map(q => Math.abs(q.ks) > 1 / 120), pads = [];
+  if (map === 'rb') for (let s2 = 250; s2 < tot - 150; s2 += 350) { const i = Math.round(s2 / ds) % N; if (!rail[i]) pads.push({s:i * ds, lat:(pads.length % 3 - 1) * 2}); }
+  return {P:Q, N, ds, L:tot, x0, x1, z0, z1, cx, cz, ins, seed, map, hw:Mp.hw, bar:Mp.bar, grip:Mp.grip, rail, pads};
 }
 /* Nächster Punkt der Mittellinie (lokale Suche um den letzten Index): Index, Abstand seitlich (lat, + = links) und Strecke s */
 function rcNear(T, x, z, i0, w = 40) {
@@ -12135,7 +12146,7 @@ function rcAt(T, pg, lat = 0) {
   return {x:a.x + (b.x - a.x) * k + nx * lat, y:a.y + (b.y - a.y) * k, z:a.z + (b.z - a.z) * k + nz * lat, yw:Math.atan2(a.tx + (b.tx - a.tx) * k, a.tz + (b.tz - a.tz) * k), i};
 }
 /* Startaufstellung: zwei Spalten, 9 m Abstand je Reihe, hinter der Startlinie */
-const rcGrid = (M, id) => { const g = Math.max(0, M.players.indexOf(id)); return {pg:-9 - Math.floor(g / 2) * 9, lat:(g % 2 ? -1 : 1) * 3.4}; };
+const rcGrid = (M, id) => { const g = Math.max(0, M.players.indexOf(id)), hw = RC_MAPS[M.cfg.map].hw; return {pg:-9 - Math.floor(g / 2) * 9, lat:(g % 2 ? -1 : 1) * Math.min(3.4, hw - 1.7)}; };
 
 /* ----- Bots: fahren die Strecke mit einem Tempo-Plan (Kurven langsamer, vorher bremsen), auf allen Geräten gleich ----- */
 function rcBotPlan(M, id) {
@@ -12159,7 +12170,7 @@ function rcBot(M, id, t) {
   const end = M.cfg.laps * T.L, fin = !!B.ft && t * 1000 >= B.ft;
   // Ideallinie: in Kurven innen, am Start aus der eigenen Spalte langsam in die Linie
   const q = T.P[Math.floor((((pg % T.L) + T.L) % T.L) / T.ds) % T.N], fade = Math.max(0, Math.min(1, 1 - (pg - B.g.pg) / 250));
-  const lat = B.g.lat * fade + (Math.sign(q.ks) * Math.min(4.5, Math.abs(q.ks) * 260) + B.off) * (1 - fade), p = rcAt(T, pg, lat);
+  const lat = B.g.lat * fade + Math.max(-T.hw + 1.4, Math.min(T.hw - 1.4, Math.sign(q.ks) * Math.min(4.5, Math.abs(q.ks) * 260) + B.off * T.hw / 7)) * (1 - fade), p = rcAt(T, pg, lat);
   return {pg:Math.min(pg, end + 400), fin, ft:fin ? B.ft : 0, bl:0, x:p.x, y:p.y, z:p.z, yw:p.yw, pt:Math.atan(q.g), v:Math.max(0, (B.arr[i + 1] - B.arr[i]) * 10)};
 }
 
@@ -12215,16 +12226,19 @@ function rcBatch(G, list) {
 function rcGround(T, x, z) {
   let sw = 0, sy = 0, dm = 1e18;
   for (let i = 0; i < T.N; i += 4) { const q = T.P[i], d2 = (q.x - x) * (q.x - x) + (q.z - z) * (q.z - z); if (d2 < dm) dm = d2; if (d2 < 160000) { const w = 1 / ((d2 + 100) ** 4); sw += w; sy += w * q.y; } }
-  const bg = 7 * Math.sin(x / 173 + 1.3) * Math.cos(z / 211) + 4 * Math.sin((x + z) / 97) + 3 * Math.sin((x - z * .6) / 61);
+  const bg = T.map === 'at' ? 45 * Math.sin(x / 310 + 1.3) * Math.cos(z / 270) + 20 * Math.sin((x + z) / 150) + 8 * Math.sin((x - z * .6) / 66) + 30
+    : 7 * Math.sin(x / 173 + 1.3) * Math.cos(z / 211) + 4 * Math.sin((x + z) / 97) + 3 * Math.sin((x - z * .6) / 61);
   if (!sw) return bg;
-  const f = Math.max(0, Math.min(1, (Math.sqrt(dm) - RC_BAR - 6) / 160)), e = f * f * (3 - 2 * f), ty = sy / sw - 1.4;
+  const f = Math.max(0, Math.min(1, (Math.sqrt(dm) - (T.bar || T.hw + 4) - 6) / (T.map === 'at' ? 110 : 160))), e = f * f * (3 - 2 * f), ty = sy / sw - 1.4;
   return ty + (bg - ty) * e;
 }
 /* Strecke mit Höhen, Randsteine, Kiesbetten, Leitplanken, Tribünen mit Zuschauern, Boxengebäude, Startampel, Werbetafeln, Wälder, Berge */
 function rcScene(G, T) {
+  if (T.map === 'rb') return rcSpace(G, T);
+  const RC_HW = T.hw, RC_BAR = T.bar, GP = T.map === 'gp', AT = T.map === 'at';
   const R = rngFrom(T.seed ^ 0x5bd1e995), out = {g:[], a:[], m:[], o:[]}, g = rcBatch(G, out.g), a = rcBatch(G, out.a), m = rcBatch(G, out.m), o = rcBatch(G, out.o);
   const N = T.N, P = T.P, pt = (q, lat, y) => [q.x + q.nx * lat, q.y + y, q.z + q.nz * lat];
-  const grassC = (x, z) => { const v = .9 + .12 * Math.sin(x * .013 + z * .007) * Math.sin(z * .011 - x * .005); return [.34 * v, .54 * v, .22 * v]; };
+  const grassC = (x, z) => { const v = .9 + .12 * Math.sin(x * .013 + z * .007) * Math.sin(z * .011 - x * .005); return AT ? [.3 * v, .56 * v, .2 * v] : [.34 * v, .54 * v, .22 * v]; };
   // Boden als Gitter (20 m), in Kacheln mit gemeinsamen Ecken
   const cs = 20, gx0 = T.x0 - 900, gz0 = T.z0 - 900, nx = Math.ceil((T.x1 - T.x0 + 1800) / cs), nz = Math.ceil((T.z1 - T.z0 + 1800) / cs), W1 = nz + 1;
   const Hh = new Float32Array((nx + 1) * W1); for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) Hh[i * W1 + j] = rcGround(T, gx0 + i * cs, gz0 + j * cs);
@@ -12242,13 +12256,14 @@ function rcScene(G, T) {
     g.quad(pt(q, -B2, -1.8), pt(r, -B2, -1.8), pt(r, -B1, 0), pt(q, -B1, 0), gc); g.quad(pt(q, -B1, 0), pt(r, -B1, 0), pt(r, B1, 0), pt(q, B1, 0), gc); g.quad(pt(q, B1, 0), pt(r, B1, 0), pt(r, B2, -1.8), pt(q, B2, -1.8), gc);
     a.quad(pt(q, RC_HW, .03), pt(r, RC_HW, .03), pt(r, -RC_HW, .03), pt(q, -RC_HW, .03), [.3, .3, .32]);
     for (const sd of [1, -1]) m.quad(pt(q, sd * (RC_HW - .55), .05), pt(r, sd * (RC_HW - .55), .05), pt(r, sd * (RC_HW - .25), .05), pt(q, sd * (RC_HW - .25), .05), [.93, .93, .93]);
-    if (tight) for (const sd of [1, -1]) { const cc = Math.floor(i / 2) % 2 ? [.95, .95, .95] : [.85, .12, .1]; m.quad(pt(q, sd * RC_HW, .05), pt(r, sd * RC_HW, .05), pt(r, sd * (RC_HW + RC_KERB), .13), pt(q, sd * (RC_HW + RC_KERB), .13), cc); }
-    if (Math.abs(q.ks) > 1 / 110) o.quad(pt(q, outer * (RC_HW + RC_KERB + .4), .02), pt(r, outer * (RC_HW + RC_KERB + .4), .02), pt(r, outer * (RC_BAR - 1.5), .02), pt(q, outer * (RC_BAR - 1.5), .02), [.8, .72, .55]);
+    if (GP && tight) for (const sd of [1, -1]) { const cc = Math.floor(i / 2) % 2 ? [.95, .95, .95] : [.85, .12, .1]; m.quad(pt(q, sd * RC_HW, .05), pt(r, sd * RC_HW, .05), pt(r, sd * (RC_HW + RC_KERB), .13), pt(q, sd * (RC_HW + RC_KERB), .13), cc); }
+    if (AT && i % 6 < 3) m.quad(pt(q, -.12, .05), pt(r, -.12, .05), pt(r, .12, .05), pt(q, .12, .05), [.93, .93, .93]); // Mittellinie gestrichelt
+    if (GP && Math.abs(q.ks) > 1 / 110) o.quad(pt(q, outer * (RC_HW + RC_KERB + .4), .02), pt(r, outer * (RC_HW + RC_KERB + .4), .02), pt(r, outer * (RC_BAR - 1.5), .02), pt(q, outer * (RC_BAR - 1.5), .02), [.8, .72, .55]);
   }
   // Start/Ziel: Schachbrett über die ganze Breite, Startplätze mit weißen Strichen
-  { const q = P[0]; for (let c = 0; c < 14; c++) for (let rr = 0; rr < 2; rr++) { const l0 = -RC_HW + c, s0 = -1 + rr, cc = (c + rr) % 2 ? [.08, .08, .08] : [.97, .97, .97], y = q.y + .055;
+  { const q = P[0]; for (let c = 0; c < 2 * RC_HW; c++) for (let rr = 0; rr < 2; rr++) { const l0 = -RC_HW + c, s0 = -1 + rr, cc = (c + rr) % 2 ? [.08, .08, .08] : [.97, .97, .97], y = q.y + .055;
       m.quad([q.x + q.nx * l0 + q.tx * s0, y, q.z + q.nz * l0 + q.tz * s0], [q.x + q.nx * (l0 + 1) + q.tx * s0, y, q.z + q.nz * (l0 + 1) + q.tz * s0], [q.x + q.nx * (l0 + 1) + q.tx * (s0 + 1), y, q.z + q.nz * (l0 + 1) + q.tz * (s0 + 1)], [q.x + q.nx * l0 + q.tx * (s0 + 1), y, q.z + q.nz * l0 + q.tz * (s0 + 1)], cc); }
-    for (let k = 0; k < 8; k++) { const p = rcAt(T, -9 - Math.floor(k / 2) * 9 + 2.6, (k % 2 ? -1 : 1) * 3.4); o.box(p.x, p.y + .06, p.z, 2.6, .02, .25, [.95, .95, .95], p.yw); }
+    for (let k = 0; k < 8; k++) { const p = rcAt(T, -9 - Math.floor(k / 2) * 9 + 2.6, (k % 2 ? -1 : 1) * Math.min(3.4, RC_HW - 1.7)); o.box(p.x, p.y + .06, p.z, 2.6, .02, .25, [.95, .95, .95], p.yw); }
   }
   // Leitplanken: Mauer mit Leiste oben, in Kurven rot-weiß; außen in engen Kurven Reifenstapel
   for (let i = 0; i < N; i += 2) {
@@ -12256,10 +12271,12 @@ function rcScene(G, T) {
     for (const sd of [1, -1]) {
       const cx = (q.x + r.x) / 2 + (q.nx + r.nx) / 2 * sd * RC_BAR, cz = (q.z + r.z) / 2 + (q.nz + r.nz) / 2 * sd * RC_BAR;
       const wc = tight ? (Math.floor(i / 2) % 2 ? [.95, .95, .95] : [.86, .14, .12]) : [.72, .74, .78];
-      o.box(cx, y + .45, cz, .45, 1.3, len, wc, yw); o.box(cx, y + 1.16, cz, .55, .12, len, tight ? [.2, .2, .22] : [.2, .38, .8], yw);
-      if (tight && sd === -Math.sign(q.ks) && i % 4 === 0) for (let h = 0; h < 3; h++) o.box(cx - q.nx * sd * .9, y + .25 + h * .5, cz - q.nz * sd * .9, 1.1, .45, 1.1, h % 2 ? [.12, .12, .13] : [.18, .18, .2], yw + h);
+      if (AT) { o.box(cx, y + .62, cz, .2, .34, len, [.78, .8, .83], yw); o.box(cx, y + .3, cz, .14, .9, .14, [.45, .45, .48], yw); }
+      else { o.box(cx, y + .45, cz, .45, 1.3, len, wc, yw); o.box(cx, y + 1.16, cz, .55, .12, len, tight ? [.2, .2, .22] : [.2, .38, .8], yw); }
+      if (GP && tight && sd === -Math.sign(q.ks) && i % 4 === 0) for (let h = 0; h < 3; h++) o.box(cx - q.nx * sd * .9, y + .25 + h * .5, cz - q.nz * sd * .9, 1.1, .45, 1.1, h % 2 ? [.12, .12, .13] : [.18, .18, .2], yw + h);
     }
   }
+  if (GP) {
   // Tribünen außen an der Start-Ziel-Geraden (Stufen, Sitze, Zuschauer, Dach)
   const outS = -T.ins, crowd = [[.95, .3, .3], [.3, .55, .95], [.98, .85, .3], [.95, .95, .95], [.3, .8, .45], [.8, .45, .9], [.15, .15, .2], [.98, .6, .3]];
   for (let st = 0; st < 3; st++) {
@@ -12294,31 +12311,126 @@ function rcScene(G, T) {
     for (const sd of [1, -1]) { const c = rcAt(T, q.s, sd * (RC_BAR + 2.5)), cc = ads[Math.floor(R() * ads.length)];
       o.box(c.x, c.y + 2.6, c.z, .3, 2.8, 12, cc, c.yw); const st = rcAt(T, q.s, sd * (RC_BAR + 2.4)); o.box(st.x, c.y + 2.2, st.z, .32, .6, 11, [.97, .97, .97], c.yw);
       for (const e of [-5, 5]) { const pp = rcAt(T, q.s + e, sd * (RC_BAR + 2.7)); o.box(pp.x, c.y + .4, pp.z, .2, 2, .2, [.4, .4, .45], c.yw); } } }
+  } else rcAlps(T, o, R);
   // Wälder und einzelne Bäume überall um die Strecke (nicht zu nah an der Fahrbahn)
   const far = (x, z, d) => { for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return true; };
   const tree = (x, z) => {
     if (!far(x, z, RC_BAR + 10)) return;
     const h = 5 + R() * 8, ry = R() * 6.28, y0 = rcGround(T, x, z) - .4;
     o.box(x, y0 + h * .2, z, .6, h * .4, .6, [.38, .25, .14], ry);
-    if (R() < .55) { for (let l = 0; l < 3; l++) { const s = (1.1 - l * .3) * h * .42; o.box(x, y0 + h * (.34 + l * .22), z, s, h * .26, s, [.12, .3 + l * .04, .16], ry + l * .5); } }
+    if (R() < (AT ? .85 : .55)) { for (let l = 0; l < 3; l++) { const s = (1.1 - l * .3) * h * .42; o.box(x, y0 + h * (.34 + l * .22), z, s, h * .26, s, [.12, .3 + l * .04, .16], ry + l * .5); } }
     else { const s = h * .55; o.box(x, y0 + h * .62, z, s, s * .9, s, [.24, .45, .18], ry); o.box(x + s * .25, y0 + h * .78, z - s * .2, s * .7, s * .6, s * .7, [.3, .52, .2], ry + .5); o.box(x - s * .3, y0 + h * .55, z + s * .15, s * .6, s * .55, s * .6, [.2, .4, .15], ry + 1.1); }
   };
   const X0 = T.x0 - 850, XW = T.x1 - T.x0 + 1700, Z0 = T.z0 - 850, ZW = T.z1 - T.z0 + 1700;
   for (let c = 0; c < 45; c++) { const cx = X0 + R() * XW, cz = Z0 + R() * ZW, n = 25 + Math.floor(R() * 35), sp = 50 + R() * 90;
     for (let k = 0; k < n; k++) { const a2 = R() * 6.283, rr = sp * Math.sqrt(-2 * Math.log(1 - R() * .98)) * .6; tree(cx + Math.cos(a2) * rr, cz + Math.sin(a2) * rr); } }
-  for (let k = 0; k < 900; k++) tree(X0 + R() * XW, Z0 + R() * ZW);
+  for (let k = 0; k < (AT ? 1500 : 900); k++) tree(X0 + R() * XW, Z0 + R() * ZW);
   // dichter Baumgürtel links und rechts der Strecke (je näher an der Strecke, desto dichter)
-  for (let i = 0; i < N; i += 4) for (const sd of [1, -1]) if (R() < .75) { const q = P[i], lat = sd * (RC_BAR + 12 + 240 * R() ** 1.7), sh = (R() - .5) * 8; tree(q.x + q.nx * lat + q.tx * sh, q.z + q.nz * lat + q.tz * sh); }
+  for (let i = 0; i < N; i += 4) for (const sd of [1, -1]) if (R() < (AT ? .9 : .75)) { const q = P[i], lat = sd * (RC_BAR + 12 + 240 * R() ** 1.7), sh = (R() - .5) * 8; tree(q.x + q.nx * lat + q.tx * sh, q.z + q.nz * lat + q.tz * sh); }
   // Berge rundherum (mit Schnee oben)
-  const D = Math.max(T.x1 - T.x0, T.z1 - T.z0) / 2 + 1050, mx = (T.x0 + T.x1) / 2, mz = (T.z0 + T.z1) / 2;
+  const D = Math.max(T.x1 - T.x0, T.z1 - T.z0) / 2 + (AT ? 650 : 1050), mx = (T.x0 + T.x1) / 2, mz = (T.z0 + T.z1) / 2;
   for (let k = 0; k < 34; k++) {
-    const an = k / 34 * 6.2832 + R() * .1, cx = mx + Math.cos(an) * D * (1 + R() * .3), cz = mz + Math.sin(an) * D * (1 + R() * .3), H = 220 + R() * 320, Rr = 320 + R() * 260, seg = 9;
+    const an = k / 34 * 6.2832 + R() * .1, cx = mx + Math.cos(an) * D * (1 + R() * .3), cz = mz + Math.sin(an) * D * (1 + R() * .3), H = AT ? 520 + R() * 480 : 220 + R() * 320, Rr = AT ? 420 + R() * 300 : 320 + R() * 260, seg = 9;
     const B = o.A, b = B.pos.length / 3;
-    for (let s2 = 0; s2 <= seg; s2++) for (const [lvl, rr] of [[0, 1], [.72, .3], [1, 0]]) { const aa = s2 / seg * 6.2832, px = cx + Math.cos(aa) * Rr * rr, pz = cz + Math.sin(aa) * Rr * rr, nn = [Math.cos(aa) * .7, .7, Math.sin(aa) * .7];
-      B.pos.push(px, H * lvl - 30, pz); B.nor.push(...nn); B.col.push(...(lvl > .6 ? [.95, .96, .98] : [.42, .46, .5])); }
+    for (let s2 = 0; s2 <= seg; s2++) for (const [lvl, rr] of (AT ? [[0, 1], [.5, .48], [1, 0]] : [[0, 1], [.72, .3], [1, 0]])) { const aa = s2 / seg * 6.2832, px = cx + Math.cos(aa) * Rr * rr, pz = cz + Math.sin(aa) * Rr * rr, nn = [Math.cos(aa) * .7, .7, Math.sin(aa) * .7];
+      B.pos.push(px, H * lvl - 30, pz); B.nor.push(...nn); B.col.push(...(lvl > (AT ? .45 : .6) ? [.95, .96, .98] : [.42, .46, .5])); }
     for (let s2 = 0; s2 < seg; s2++) for (let l = 0; l < 2; l++) { const p0 = b + s2 * 3 + l, p1 = p0 + 3; B.idx.push(p0, p1, p0 + 1, p0 + 1, p1, p1 + 1); }
   }
   for (const x of [g, a, m, o]) x.end();
+  return out;
+}
+/* Alpen-Karte: Bauernhäuser (weißes Erdgeschoss, Holz oben, Balkon mit Blumen, flaches Satteldach), Dörfer mit Kirche (Zwiebelturm),
+   Kühe auf den Wiesen, Heustadel, Schneestangen an der Straße, rot-weiß-rote Fahnen und ein Banner am Start. */
+function rcAlps(T, o, R) {
+  const N = T.N, P = T.P, wood = [.42, .25, .13], woodL = [.58, .36, .18], white = [.95, .93, .88], roofC = [.3, .2, .15], red = [.84, .12, .16];
+  const far = (x, z, d) => { for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return true; };
+  // Punkt in Hauskoordinaten (lx nach rechts, lz nach vorn) in die Welt
+  const W = (x, z, ry, lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
+  const bx = (x, z, ry, y, lx, lz, sx, sy, sz, c, tl = 0) => { const [px, pz] = W(x, z, ry, lx, lz); o.box(px, y, pz, sx, sy, sz, c, ry, tl); };
+  const roof = (x, z, ry, y, w, d, c) => { const a = .42, hw = w / 2 + .7; for (const sd of [1, -1]) bx(x, z, ry, y + Math.tan(a) * hw / 2 - .1, sd * hw / 2, 0, hw / Math.cos(a) + .1, .28, d + 1.6, c, -sd * a);
+    for (let k = 0; k < 4; k++) { const f = 1 - (k + .5) / 4; for (const e of [1, -1]) bx(x, z, ry, y + Math.tan(a) * (w / 2) * (k + .5) / 4, 0, e * d / 2, w * f, Math.tan(a) * w / 8, .2, wood); } };
+  const house = (x, z, ry) => {
+    const y0 = rcGround(T, x, z) + 1.4, w = 8 + R() * 3, d = 7 + R() * 2.5;
+    bx(x, z, ry, y0 + .4, 0, 0, w, 5.2, d, white); // Erdgeschoss (reicht in den Hang)
+    bx(x, z, ry, y0 + 4.3, 0, 0, w + .1, 2.6, d + .1, wood); // Holz-Obergeschoss
+    for (const e of [1, -1]) for (const lx of [-w / 4, w / 4]) for (const yy of [y0 + 1.6, y0 + 4.3]) { // Fenster mit grünen Läden vorn und hinten
+      bx(x, z, ry, yy, lx, e * (d / 2 + .06), 1.1, 1.2, .08, [.15, .2, .28]); bx(x, z, ry, yy, lx, e * (d / 2 + .07), 1.3, .12, .08, white);
+      for (const s2 of [-1, 1]) bx(x, z, ry, yy, lx + s2 * .85, e * (d / 2 + .08), .45, 1.25, .08, [.18, .45, .25]); }
+    bx(x, z, ry, y0 + 3.15, 0, d / 2 + .55, w + .6, .2, 1.1, woodL); bx(x, z, ry, y0 + 3.7, 0, d / 2 + 1.05, w + .6, .9, .12, woodL); // Balkon
+    for (let k = -w / 2; k <= w / 2 - .6; k += 1.3) { bx(x, z, ry, y0 + 4.25, k + .5, d / 2 + 1.05, .9, .25, .3, [.35, .22, .1]); bx(x, z, ry, y0 + 4.48, k + .5, d / 2 + 1.05, .85, .25, .32, R() < .5 ? red : [.95, .45, .7]); }
+    bx(x, z, ry, y0 + 1.1, 0, d / 2 + .07, 1.2, 2.2, .1, wood); // Tür
+    roof(x, z, ry, y0 + 5.6, w, d, roofC); bx(x, z, ry, y0 + 8.3, w / 5, -d / 5, .7, 1.8, .7, [.55, .5, .48]); // Dach, Kamin
+  };
+  const church = (x, z, ry) => {
+    const y0 = rcGround(T, x, z) + 1.4;
+    bx(x, z, ry, y0 + 3, 0, 0, 9, 8, 18, white); roof(x, z, ry, y0 + 7, 9, 18, [.55, .2, .15]);
+    bx(x, z, ry, y0 + 9, 0, -11, 5, 20, 5, white); // Turm
+    bx(x, z, ry, y0 + 16, 0, -8.45, 2, 2, .1, [.97, .97, .97]); bx(x, z, ry, y0 + 16, 0, -8.38, .9, .9, .12, [.15, .15, .15]); // Uhr
+    [[4.4, 1, 19.6], [5.2, 1.6, 20.9], [3.6, 1.4, 22.4], [1.9, 1.2, 23.7], [.9, 1.6, 25]].forEach(([s2, h, y]) => bx(x, z, ry, y0 + y, 0, -11, s2, h, s2, [.33, .62, .52])); // Zwiebel
+    bx(x, z, ry, y0 + 26.6, 0, -11, .2, 1.8, .2, [.95, .8, .3]); bx(x, z, ry, y0 + 26.9, 0, -11, .9, .2, .2, [.95, .8, .3]); // Kreuz
+  };
+  const cow = (x, z, ry) => { const y0 = rcGround(T, x, z) - .2;
+    bx(x, z, ry, y0 + 1.1, 0, 0, .75, .8, 1.7, [.97, .97, .95]); bx(x, z, ry, y0 + 1.15, .1, .3, .78, .5, .6, [.1, .1, .1]); bx(x, z, ry, y0 + 1.25, -.05, -.45, .78, .45, .4, [.1, .1, .1]);
+    bx(x, z, ry, y0 + 1.35, 0, 1.05, .45, .45, .55, [.95, .92, .9]); bx(x, z, ry, y0 + 1.2, 0, 1.35, .35, .25, .1, [.95, .7, .7]);
+    for (const [lx, lz] of [[.25, .6], [-.25, .6], [.25, -.6], [-.25, -.6]]) bx(x, z, ry, y0 + .45, lx, lz, .16, .8, .16, [.9, .88, .85]); };
+  const shed = (x, z, ry) => { const y0 = rcGround(T, x, z) + .8; bx(x, z, ry, y0 + .6, 0, 0, 6, 4, 5, [.36, .22, .12]); roof(x, z, ry, y0 + 2.6, 6, 5, [.28, .18, .12]); };
+  // Dörfer: eins am Start (mit Kirche), drei weitere entlang der Strecke
+  const villages = [[-60, T.ins], [T.L * .27, R() < .5 ? 1 : -1], [T.L * .52, R() < .5 ? 1 : -1], [T.L * .78, R() < .5 ? 1 : -1]];
+  villages.forEach(([s0, side], vi) => {
+    for (let k = 0, made = 0; k < 40 && made < 11; k++) {
+      const s = s0 + (R() - .5) * 240, lat = side * (T.bar + 12 + R() * 75), p = rcAt(T, s, lat);
+      if (!far(p.x, p.z, T.bar + 10)) continue;
+      const q = T.P[p.i], ry = Math.atan2(-side * q.nx, -side * q.nz) + (R() - .5) * .3;
+      if (vi === 0 && made === 0) { const c = rcAt(T, s0, side * (T.bar + 40)); if (far(c.x, c.z, T.bar + 22)) church(c.x, c.z, ry); }
+      house(p.x, p.z, ry); made++;
+    }
+    for (let k = 0; k < 14; k++) { const p = rcAt(T, s0 + (R() - .5) * 400, side * (T.bar + 20 + R() * 140)); if (far(p.x, p.z, T.bar + 8)) cow(p.x, p.z, R() * 6.28); }
+  });
+  for (let k = 0; k < 30; k++) { const p = rcAt(T, R() * T.L, (R() < .5 ? 1 : -1) * (T.bar + 25 + R() * 200)); if (far(p.x, p.z, T.bar + 12)) shed(p.x, p.z, R() * 6.28); }
+  // Schneestangen (orange-schwarz) an beiden Straßenrändern
+  for (let i = 0; i < N; i += 10) for (const sd of [1, -1]) { const c = rcAt(T, P[i].s, sd * (T.hw + .9)); o.box(c.x, c.y + .5, c.z, .09, 1, .09, [.08, .08, .08], c.yw); o.box(c.x, c.y + 1.4, c.z, .09, .8, .09, [1, .45, .05], c.yw); }
+  // Start: Holzbogen mit rot-weiß-rotem Banner, Fahnen
+  { const p = rcAt(T, 6, 0); for (const sd of [1, -1]) { const c = rcAt(T, 6, sd * (T.hw + 1.6)); o.box(c.x, p.y + 2.8, c.z, .6, 7.6, .6, wood, p.yw); }
+    [[6.4, red], [5.7, [.97, .97, .97]], [5, red]].forEach(([y, c]) => o.box(p.x, p.y + y, p.z, 2 * T.hw + 3.6, .7, .2, c, p.yw));
+    for (let k = 0; k < 6; k++) { const c = rcAt(T, -20 - k * 12, -T.ins * (T.bar + 2.5)); o.box(c.x, c.y + 4, c.z, .15, 8, .15, [.7, .7, .72], c.yw);
+      [[7.4, red], [6.8, [.97, .97, .97]], [6.2, red]].forEach(([y, cc]) => { const f = rcAt(T, -20 - k * 12 - .9, -T.ins * (T.bar + 2.5)); o.box(f.x, c.y + y, f.z, .05, .6, 1.8, cc, c.yw); }); }
+  }
+}
+/* Regenbogen-Weltraum: leuchtende Regenbogen-Fahrbahn ohne Boden, Leitplanken nur in engen Kurven, Turbo-Felder,
+   Sterne, Planeten (einer mit Ring) und schwebende Felsbrocken. Leuchtendes kommt in out.e (wird mit Eigenleuchten gezeichnet). */
+function rcSpace(G, T) {
+  const R = rngFrom(T.seed ^ 0x2f6b3a91), out = {g:[], a:[], m:[], o:[], e:[], s:[]}, o = rcBatch(G, out.o), e = rcBatch(G, out.e), st = rcBatch(G, out.s);
+  const N = T.N, P = T.P, hw = T.hw, pt = (q, lat, y) => [q.x + q.nx * lat, q.y + y, q.z + q.nz * lat];
+  const rain = [[1, .2, .25], [1, .55, .15], [1, .92, .2], [.25, .95, .35], [.2, .85, 1], [.3, .45, 1], [.75, .3, 1]];
+  for (let i = 0; i < N; i++) {
+    const q = P[i], r = P[(i + 1) % N], w = 2 * hw / 7, pulse = Math.floor(i / 6) % 2 ? 1 : .82;
+    for (let b = 0; b < 7; b++) { const l0 = -hw + b * w, c = rain[b].map(v => v * pulse); e.quad(pt(q, l0, 0), pt(r, l0, 0), pt(r, l0 + w, 0), pt(q, l0 + w, 0), c); }
+    o.quad(pt(q, -hw, -.7), pt(r, -hw, -.7), pt(r, hw, -.7), pt(q, hw, -.7), [.08, .06, .15], [0, -1, 0]); // Unterseite
+    for (const sd of [1, -1]) { e.quad(pt(q, sd * hw, 0), pt(r, sd * hw, 0), pt(r, sd * hw, -.7), pt(q, sd * hw, -.7), [.95, .95, 1], [q.nx * sd, 0, q.nz * sd]); // leuchtende Kante
+      if (T.rail[i] && i % 2 === 0) { const c = rcAt(T, q.s + 1, sd * (hw + .6)); e.box(c.x, c.y + .35, c.z, .25, .7, 2.1, Math.floor(i / 4) % 2 ? [1, .4, .9] : [.4, .9, 1], c.yw); } }
+  }
+  // Turbo-Felder: drei Pfeile auf der Fahrbahn
+  for (const pd of T.pads) for (let k = 0; k < 3; k++) { const c = rcAt(T, pd.s + k * 1.6, pd.lat); for (const sd of [1, -1]) { const a = rcAt(T, pd.s + k * 1.6 + .2, pd.lat + sd * 1.8); e.box((c.x + a.x) / 2, c.y + .05, (c.z + a.z) / 2, .5, .06, 2.2, k % 2 ? [1, .85, .2] : [1, .5, .1], c.yw - sd * .9); } }
+  // Start/Ziel: leuchtendes Schachbrett und ein Torbogen
+  { const q = P[0]; for (let c = 0; c < 2 * hw; c++) for (let rr = 0; rr < 2; rr++) { const l0 = -hw + c, s0 = -1 + rr, cc = (c + rr) % 2 ? [.1, .1, .15] : [1, 1, 1], y = q.y + .03;
+      e.quad([q.x + q.nx * l0 + q.tx * s0, y, q.z + q.nz * l0 + q.tz * s0], [q.x + q.nx * (l0 + 1) + q.tx * s0, y, q.z + q.nz * (l0 + 1) + q.tz * s0], [q.x + q.nx * (l0 + 1) + q.tx * (s0 + 1), y, q.z + q.nz * (l0 + 1) + q.tz * (s0 + 1)], [q.x + q.nx * l0 + q.tx * (s0 + 1), y, q.z + q.nz * l0 + q.tz * (s0 + 1)], cc); }
+    const p = rcAt(T, 6, 0); for (let k = 0; k <= 12; k++) { const a = k / 12 * Math.PI, c = rcAt(T, 6, Math.cos(a) * (hw + 2)); e.box(c.x, p.y + Math.sin(a) * (hw + 4), c.z, .8, .8, .8, rain[k % 7], p.yw); } }
+  // Sterne auf einer großen Kugel rund um die Strecke, Planeten, schwebende Felsbrocken
+  const mx = (T.x0 + T.x1) / 2, mz = (T.z0 + T.z1) / 2;
+  for (let k = 0; k < 2600; k++) { const u = R() * 2 - 1, a = R() * 6.283, r = 3300 + R() * 500, s = Math.sqrt(1 - u * u), sz = 2 + R() * 6; st.box(mx + Math.cos(a) * s * r, u * r * .8, mz + Math.sin(a) * s * r, sz, sz, sz, R() < .2 ? [1, .85, .6] : R() < .3 ? [.6, .75, 1] : [1, 1, 1], R() * 3); }
+  const sphere = (cx, cy, cz, rad, c1, c2) => { const A = o.A, b = A.pos.length / 3, nU = 22, nV = 14;
+    for (let v = 0; v <= nV; v++) for (let u = 0; u <= nU; u++) { const th = v / nV * Math.PI, ph = u / nU * 6.283, nx = Math.sin(th) * Math.cos(ph), ny = Math.cos(th), nz = Math.sin(th) * Math.sin(ph), band = .5 + .5 * Math.sin(ny * 9 + Math.sin(ph * 3));
+      A.pos.push(cx + nx * rad, cy + ny * rad, cz + nz * rad); A.nor.push(nx, ny, nz); A.col.push(...c1.map((v1, i) => v1 + (c2[i] - v1) * band)); }
+    for (let v = 0; v < nV; v++) for (let u = 0; u < nU; u++) { const p0 = b + v * (nU + 1) + u, p1 = p0 + nU + 1; A.idx.push(p0, p1, p0 + 1, p0 + 1, p1, p1 + 1); } };
+  const D = Math.max(T.x1 - T.x0, T.z1 - T.z0) / 2;
+  [[[.85, .45, .25], [.98, .75, .5], 420], [[.25, .45, .95], [.55, .85, 1], 260], [[.6, .3, .85], [.9, .6, 1], 330], [[.3, .75, .5], [.7, .95, .7], 200], [[.95, .85, .6], [.8, .6, .4], 520]].forEach(([c1, c2, rad], k) => {
+    const a = k / 5 * 6.283 + R(), d = D + 1100 + R() * 900, cx = mx + Math.cos(a) * d, cz = mz + Math.sin(a) * d, cy = -200 + R() * 900; sphere(cx, cy, cz, rad, c1, c2);
+    if (k === 4) { const A = o.A, b = A.pos.length / 3; for (let u = 0; u <= 40; u++) { const ph = u / 40 * 6.283; for (const rr of [rad * 1.35, rad * 2]) { A.pos.push(cx + Math.cos(ph) * rr, cy + Math.sin(ph) * rr * .25, cz + Math.sin(ph) * rr); A.nor.push(0, 1, 0); A.col.push(.9, .8, .6); } }
+      for (let u = 0; u < 40; u++) { const p0 = b + u * 2; A.idx.push(p0, p0 + 2, p0 + 1, p0 + 1, p0 + 2, p0 + 3); } } });
+  const farT = (x, z, d) => { for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return true; };
+  for (let k = 0; k < 260; k++) { const q = P[Math.floor(R() * N)], lat = (R() < .5 ? 1 : -1) * (25 + R() * 400), x = q.x + q.nx * lat, z = q.z + q.nz * lat; if (!farT(x, z, 22)) continue;
+    const s = 2 + R() * 9, y = q.y + (R() - .4) * 120; for (let j = 0; j < 3; j++) o.box(x + (R() - .5) * s, y + (R() - .5) * s * .6, z + (R() - .5) * s, s * (.6 + R() * .5), s * (.5 + R() * .4), s * (.6 + R() * .5), [.38 + R() * .1, .33, .36], R() * 6.28, R() * 3); }
+  for (const x of [o, e, st]) x.end();
   return out;
 }
 /* Rennwagen: gleiche Maße für alle (4,7 m lang, 2 m breit), Farbe = Spielerfarbe. +z = vorn, Räder werden extra gezeichnet. */
@@ -12355,12 +12467,12 @@ function rcWheelMesh(G) {
 }
 
 /* ----- Fahren (eigenes Gerät) ----- */
-const rcc = {slip:0, y:0, slope:0, vd:0, drift:0, driftT:0, dBtn:false, slipA:0, smoke:[], gid:'', T:null, G:null, cv:null, hud:null, raf:0, x:0, z:0, yw:0, v:0, steer:0, spin:0, pitch:0, roll:0, pg:0, li:0, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, wrongAt:0, bumpAt:0,
+const rcc = {padAt:0, fall:false, fy:0, slip:0, y:0, slope:0, vd:0, drift:0, driftT:0, dBtn:false, slipA:0, smoke:[], gid:'', T:null, G:null, cv:null, hud:null, raf:0, x:0, z:0, yw:0, v:0, steer:0, spin:0, pitch:0, roll:0, pg:0, li:0, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, wrongAt:0, bumpAt:0,
   keys:{}, joy:null, jx:0, jy:0, cam:null, gh:{}, bots:{}, syncAt:0, syncDue:false, lastF:0, W:0, H:0, dpr:1, eng:null, endSnd:'', preT:'', tickN:-1, msg:'', msgAt:0, meshes:null};
 function rcReset(M) {
   const T = rcTrackOf(M), q = M.p[myPid()], g = rcGrid(M, myPid()), p = rcAt(T, g.pg, g.lat);
-  if (rcc.meshes && rcc.T !== T) { const ms = rcc.meshes; for (const x of [...ms.scene.g, ...ms.scene.a, ...ms.scene.m, ...ms.scene.o]) flFree(rcc.G, x); rcc.meshes = null; } // alte Strecke freigeben
-  Object.assign(rcc, {slip:0, slope:0, drift:0, driftT:0, smoke:[], sPrev:undefined, gid:M.id, T, x:p.x, y:p.y, z:p.z, yw:p.yw, vd:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
+  if (rcc.meshes && rcc.T !== T) { const ms = rcc.meshes; for (const x of Object.values(ms.scene).flat()) flFree(rcc.G, x); rcc.meshes = null; } // alte Strecke freigeben
+  Object.assign(rcc, {padAt:0, fall:false, slip:0, slope:0, drift:0, driftT:0, smoke:[], sPrev:undefined, gid:M.id, T, x:p.x, y:p.y, z:p.z, yw:p.yw, vd:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
   if (q && q.ts) { const r = rcNear(T, q.x, q.z, 0, T.N); Object.assign(rcc, {x:q.x, z:q.z, yw:q.yw, vd:q.yw, pg:q.pg, li:r.i, done:Math.max(0, Math.floor(q.pg / T.L)), bl:q.bl, fin:q.fin, ft:q.ft}); }
   if (!q) setTimeout(() => rcSync(true), 0);
 }
@@ -12374,7 +12486,7 @@ function rcSync(force) {
 }
 /* Zurücksetzen (Taste R / Knopf): nach kurzer Pause mittig auf die Strecke, in Fahrtrichtung */
 function rcResetMe() { const M = S.rc; if (!M || !rcIn() || rcc.wait > 0 || rcc.fin || rcT(M) < 0) return; rcc.wait = RC_WAIT; rcc.v = 0; }
-function rcPlace() { const T = rcc.T, n = rcNear(T, rcc.x, rcc.z, rcc.li, 60), p = rcAt(T, n.s, 0); rcc.x = p.x; rcc.y = p.y; rcc.z = p.z; rcc.yw = rcc.vd = p.yw; rcc.v = 0; rcc.drift = 0; rcc.li = n.i; rcc.sPrev = rcNear(T, p.x, p.z, n.i).s; rcc.cam = null; }
+function rcPlace() { const T = rcc.T, n = rcNear(T, rcc.x, rcc.z, rcc.li, 60), p = rcAt(T, n.s, 0); rcc.x = p.x; rcc.y = p.y; rcc.z = p.z; rcc.yw = rcc.vd = p.yw; rcc.v = 0; rcc.drift = 0; rcc.fall = false; rcc.li = n.i; rcc.sPrev = rcNear(T, p.x, p.z, n.i).s; rcc.cam = null; }
 function rcMsg(t) { rcc.msg = t; rcc.msgAt = performance.now(); }
 function rcSnd(n) {
   if (!actx || muted) return;
@@ -12421,7 +12533,7 @@ function rcStep(M, dt, t) {
     if (f > 4 && f < 35 && Math.abs(lat) < 2.6 && Math.cos(g.yw - rcc.yw) > .8) sl = Math.max(sl, 1 - (f - 4) / 31); }
   sl *= Math.max(0, Math.min(1, (rcc.v - RC_SLIPV) / 6)); // erst ab etwa 140 km/h
   rcc.slip += (sl - rcc.slip) * Math.min(1, dt * 4);
-  const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = Math.abs(n0.lat) > RC_HW + RC_KERB + .3, vmax = off ? RC_GRASS : RC_VMAX + 8 * rcc.slip, v0 = rcc.v;
+  const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = T.map !== 'rb' && Math.abs(n0.lat) > T.hw + (T.map === 'gp' ? RC_KERB : 0) + .3, padOn = performance.now() - rcc.padAt < 1500, vmax = off ? RC_GRASS : RC_VMAX + 8 * rcc.slip + (padOn ? 12 : 0), v0 = rcc.v;
   if (brake) rcc.v = rcc.v > .5 ? rcc.v - RC_BRAKE * dt : Math.max(-9, rcc.v - 7 * dt);
   else if (gas) rcc.v += (rcc.v < 0 ? RC_BRAKE : RC_ACC * (1 + .4 * rcc.slip) * (1 - .55 * Math.max(0, rcc.v) / (RC_VMAX + 8 * rcc.slip))) * dt;
   else rcc.v -= Math.sign(rcc.v) * Math.min(Math.abs(rcc.v), (2 + .012 * rcc.v * rcc.v) * dt);
@@ -12436,7 +12548,7 @@ function rcStep(M, dt, t) {
   const wr = st * 1.75 * (1 + .6 * rcc.drift) * Math.min(1, av / 9) * (1 - .5 * Math.min(1, av / RC_VMAX)) * (rcc.v < 0 ? -1 : 1) * (off ? .8 : 1);
   rcc.yw -= wr * dt; rcc.steer += (st - rcc.steer) * Math.min(1, dt * 8);
   { let dv = rcc.yw - rcc.vd; while (dv > Math.PI) dv -= 6.283; while (dv < -Math.PI) dv += 6.283;
-    rcc.vd += dv * Math.min(1, dt * (12 - 9.5 * rcc.drift)); rcc.slipA = dv; if (rcc.drift > 0) rcc.v -= 9 * Math.abs(Math.sin(dv)) * dt; }
+    rcc.vd += dv * Math.min(1, dt * (T.grip - (T.grip - 2.5) * rcc.drift)); rcc.slipA = dv; if (rcc.drift > 0) rcc.v -= 9 * Math.abs(Math.sin(dv)) * dt; } // Haftung je Karte (Regenbogen rutschig)
   // Bergauf bremst, bergab schiebt (Steigung in Fahrtrichtung)
   { const q = T.P[n0.i], sh = q.g * (Math.sin(rcc.vd) * q.tx + Math.cos(rcc.vd) * q.tz); rcc.v -= 9.81 * .6 * sh * dt; rcc.slope = Math.atan(q.g * (Math.sin(rcc.yw) * q.tx + Math.cos(rcc.yw) * q.tz)); }
   rcc.x += Math.sin(rcc.vd) * rcc.v * dt; rcc.z += Math.cos(rcc.vd) * rcc.v * dt; rcc.spin += rcc.v * dt / .36;
@@ -12445,8 +12557,10 @@ function rcStep(M, dt, t) {
   if (rcc.drift > .3 && av > 10 && Math.random() < .6) for (const sx of [-.9, .9]) rcc.smoke.push({x:rcc.x - Math.sin(rcc.yw) * 1.5 + Math.cos(rcc.yw) * sx, y:rcc.y + .3, z:rcc.z - Math.cos(rcc.yw) * 1.5 - Math.sin(rcc.yw) * sx, t:performance.now()});
   if (rcc.smoke.length > 90) rcc.smoke.splice(0, rcc.smoke.length - 90);
   // Leitplanke: zurückschieben, an der Wand entlang ablenken, kostet Tempo
-  const n = rcNear(T, rcc.x, rcc.z, n0.i), lim = RC_BAR - 1.3;
-  if (Math.abs(n.lat) > lim) {
+  const n = rcNear(T, rcc.x, rcc.z, n0.i), lim = T.bar ? T.bar - 1.3 : T.hw + .4;
+  // Regenbogen: ohne Leitplanke fällt man über den Rand
+  if (!T.bar && !T.rail[n.i] && Math.abs(n.lat) > T.hw + 1.2) { rcc.fall = true; rcc.fy = 0; rcc.wait = 1.6; rcc.drift = 0; rcSnd('bump'); rcMsg('🌌 Runtergefallen!'); return; }
+  if ((T.bar || T.rail[n.i]) && Math.abs(n.lat) > lim) {
     const q = T.P[n.i], sg = Math.sign(n.lat), over = Math.abs(n.lat) - lim, hx = Math.sin(rcc.vd), hz = Math.cos(rcc.vd), hn = (hx * q.nx + hz * q.nz) * sg * Math.sign(rcc.v || 1);
     rcc.x -= q.nx * sg * over; rcc.z -= q.nz * sg * over;
     if (hn > 0) { const s2 = Math.sign(rcc.v || 1), nx2 = hx - 1.6 * hn * q.nx * sg * s2, nz2 = hz - 1.6 * hn * q.nz * sg * s2, ny = Math.atan2(nx2, nz2); rcc.yw += ny - rcc.vd; rcc.vd = ny; rcc.v *= 1 - .55 * hn; rcc.drift *= .5; if (av > 6 && performance.now() - rcc.bumpAt > 400) { rcc.bumpAt = performance.now(); rcSnd('bump'); } }
@@ -12469,6 +12583,8 @@ function rcStep(M, dt, t) {
   // Strecke zählen (vorwärts +, rückwärts -), Runden und Bestzeit
   const n2 = rcNear(T, rcc.x, rcc.z, n.i); let dd = n2.s - (rcc.sPrev ?? n2.s); rcc.y = n2.y; if (dd > T.L / 2) dd -= T.L; if (dd < -T.L / 2) dd += T.L;
   rcc.sPrev = n2.s; rcc.li = n2.i; if (!rcc.fin) rcc.pg += dd;
+  // Turbo-Felder (Regenbogen): drüberfahren gibt kurz viel Tempo
+  for (const pd of T.pads) { let d2 = n2.s - pd.s; if (d2 < -T.L / 2) d2 += T.L; if (d2 >= 0 && d2 < 5 && Math.abs(n2.lat - pd.lat) < 2.3 && performance.now() - rcc.padAt > 800) { rcc.padAt = performance.now(); rcc.v = Math.max(rcc.v, RC_VMAX + 10); rcSnd('go'); } }
   const q2 = T.P[n2.i];
   if (!rcc.fin && rcc.v > 4 && Math.sin(rcc.yw) * q2.tx + Math.cos(rcc.yw) * q2.tz < -.4 && performance.now() - rcc.wrongAt > 2500) { rcc.wrongAt = performance.now(); rcMsg('⚠ Falsche Richtung!'); }
   const laps = Math.floor(rcc.pg / T.L);
@@ -12507,25 +12623,26 @@ function rcRender(M, t, dt) {
   if (!rcc.meshes) rcc.meshes = {scene:rcScene(G, T), wheel:rcWheelMesh(G), disk:flDisk(G), lamp:flBoxes(G, [[0, 0, 0, .9, .9, .25, [1, 1, 1]]]), unit:flBoxes(G, [[0, 0, 0, 1, 1, 1, [1, 1, 1]]]), sun:flSun(G), cars:{}};
   const ms = rcc.meshes, car = hex => ms.cars[hex] || (ms.cars[hex] = rcCarMesh(G, hex));
   // Verfolgerkamera (hinter dem Wagen, etwas erhöht)
-  const fx = Math.sin(rcc.yw), fz = Math.cos(rcc.yw), want = [rcc.x - fx * 8.5, rcc.y + 3.1, rcc.z - fz * 8.5];
+  const fx = Math.sin(rcc.yw), fz = Math.cos(rcc.yw), want = [rcc.x - fx * 8.5, rcc.fall && rcc.cam ? rcc.cam[1] : rcc.y + 3.1, rcc.z - fz * 8.5], space = T.map === 'rb', FR = space ? [1800, 7000] : [900, 3800];
   if (!rcc.cam) rcc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 7); for (let i = 0; i < 3; i++) rcc.cam[i] += (want[i] - rcc.cam[i]) * k; }
   const tgt = [rcc.x + fx * 9, rcc.y + Math.tan(rcc.slope || 0) * 9 + 1.1, rcc.z + fz * 9];
-  gl.viewport(0, 0, rcc.cv.width, rcc.cv.height); gl.clearColor(.97, .8, .62, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
-  gl.uniform1f(G.k.uH, -.05); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP);
+  gl.viewport(0, 0, rcc.cv.width, rcc.cv.height); if (space) gl.clearColor(.01, .005, .04, 1); else gl.clearColor(.97, .8, .62, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (!space) { gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform1f(G.k.uH, -.05); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP); }
   gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
-  const VP = FLM.mul(FLM.persp(1.0, rcc.W / rcc.H, .4, 4800), FLM.look(rcc.cam, tgt, [0, 1, 0]));
-  gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, [.97, .8, .62]); gl.uniform3fv(G.u.uCam, rcc.cam); gl.uniform2fv(G.u.uFR, [900, 3800]);
+  const VP = FLM.mul(FLM.persp(1.0, rcc.W / rcc.H, .4, space ? 9000 : 4800), FLM.look(rcc.cam, tgt, [0, 1, 0]));
+  gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, space ? [.03, .01, .08] : [.97, .8, .62]); gl.uniform3fv(G.u.uCam, rcc.cam); gl.uniform2fv(G.u.uFR, FR);
   const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], TX = v => gl.uniform1f(G.u.uTex, v);
   gl.uniform1f(G.u.uTime, (now / 1000) % 1000);
   { const sd = [-.42, .3, .86], sp = [rcc.cam[0] + sd[0] * 4000, rcc.cam[1] + sd[1] * 4000, rcc.cam[2] + sd[2] * 4000], yw = Math.atan2(-sd[0], -sd[2]), pt = Math.asin(-sd[1]);
     TX(0); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform2fv(G.u.uFR, [1e5, 2e5]);
     flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 460), [1, .9, .6], 1, .18); flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 170), [1, .97, .8], 1, 1);
-    gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2fv(G.u.uFR, [900, 3800]); }
+    gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2fv(G.u.uFR, FR); }
   TX(5); for (const x of ms.scene.g) flDraw(G, x, I);
   TX(2); for (const x of ms.scene.o) flDraw(G, x, I);
   TX(4); for (const x of ms.scene.a) flDraw(G, x, I);
   TX(0); for (const x of ms.scene.m) flDraw(G, x, I);
+  if (ms.scene.e) { for (const x of ms.scene.e) flDraw(G, x, I, [1, 1, 1], .6); gl.uniform2fv(G.u.uFR, [1e5, 2e5]); for (const x of ms.scene.s) flDraw(G, x, I, [1, 1, 1], 1); gl.uniform2fv(G.u.uFR, FR); } // Regenbogen leuchtet, Sterne ohne Nebel
   // Startampel
   const lt = rcLights(t), lp = rcAt(T, 6, 0);
   for (let i = 0; i < 5; i++) for (const side of [-1, 1]) { const off = (i - 2) * 1.6, x = lp.x + T.P[lp.i].nx * off - T.P[lp.i].tx * .45 * side, z = lp.z + T.P[lp.i].nz * off - T.P[lp.i].tz * .45 * side, on = lt === 'g' || (typeof lt === 'number' && i < lt);
@@ -12537,7 +12654,7 @@ function rcRender(M, t, dt) {
   };
   const ghosts = rcGhosts(M, t, dt), me = myPid();
   for (const g of ghosts) { const sp = (rcc.gh[g.id] && rcc.gh[g.id].spin || 0) + (g.v || 0) * dt / .36; if (rcc.gh[g.id]) rcc.gh[g.id].spin = sp; drawCar(g.id, g.x, g.y || 0, g.z, g.yw, g.v, g.st || 0, g.pt || 0, 0, sp); }
-  if (rcIn() && rcc.wait <= 0) drawCar(me, rcc.x, rcc.y, rcc.z, rcc.yw, rcc.v, rcc.steer, rcc.pitch + (rcc.slope || 0), rcc.roll, rcc.spin);
+  if (rcIn() && (rcc.wait <= 0 || rcc.fall)) drawCar(me, rcc.x, rcc.y, rcc.z, rcc.yw, rcc.v, rcc.steer, rcc.pitch + (rcc.slope || 0), rcc.roll, rcc.spin);
   // Schatten unter den Wagen
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
   const shadow = (x, y, z, yw, pt) => { const Mm = FLM.model(x, y + .1, z, yw, pt); for (let i = 0; i < 3; i++) { Mm[i] *= 1.25; Mm[8 + i] *= 2.6; } flDraw(G, ms.disk, Mm, [1, 1, 1], 1, .3); };
@@ -12599,7 +12716,7 @@ function rcHud(M, t) {
   }
   else if (rcc.fin && rcIn()) big('🏁 Ziel!', `${rcTime(rcc.ft)} · Platz ${my ? my.rank : '?'}`);
   else if (t >= rcLimit(M) / 1000 && rcIn()) big('Zeit!', '');
-  else if (rcc.wait > 0 && rcIn()) big('↺', 'Zurück auf die Strecke …');
+  else if (rcc.wait > 0 && rcIn() && !rcc.fall) big('↺', 'Zurück auf die Strecke …');
   else if (rcc.msg && performance.now() - rcc.msgAt < 2200) { c.textAlign = 'center'; c.font = `900 ${fs * 1.2}px ${fd}`; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffcf3f'; c.strokeText(rcc.msg, W / 2, H * .3); c.fillText(rcc.msg, W / 2, H * .3); }
 }
 function rcLoop() {
@@ -12613,7 +12730,7 @@ function rcLoop() {
   if (mine) {
     const lt = rcLights(t);
     if (typeof lt === 'number') { if (rcc.tickN !== lt && lt > 0) { rcc.tickN = lt; rcSnd('red'); } } else if (rcc.tickN !== 'g' && lt === 'g') { rcc.tickN = 'g'; rcSnd('go'); }
-    if (t >= 0 && !roomPaused() && t < rcLimit(M) / 1000) for (let left = dt; left > 1e-4;) { const h = Math.min(.02, left); left -= h; if (rcc.wait > 0) { rcc.wait -= h; if (rcc.wait <= 0) rcPlace(); } else rcStep(M, h, t); }
+    if (t >= 0 && !roomPaused() && t < rcLimit(M) / 1000) for (let left = dt; left > 1e-4;) { const h = Math.min(.02, left); left -= h; if (rcc.wait > 0) { rcc.wait -= h; if (rcc.fall) { rcc.fy += 22 * h; rcc.y -= rcc.fy * h; rcc.x += Math.sin(rcc.vd) * rcc.v * h; rcc.z += Math.cos(rcc.vd) * rcc.v * h; rcc.v *= 1 - h * .5; } if (rcc.wait <= 0) rcPlace(); } else rcStep(M, h, t); }
     rcEngine(!roomPaused() && t > -6, rcc.v, rcc.gas && t >= 0, rcc.drift);
     if (rcc.syncDue || Date.now() - rcc.syncAt > RC_SYNC) rcSync(true);
   } else {
@@ -12643,7 +12760,7 @@ document.addEventListener('keyup', e => { rcc.keys[e.code] = false; });
 window.addEventListener('blur', () => { rcc.keys = {}; rcc.dBtn = false; });
 
 const rcActions = {
-  'rc-cfg': b => { D.rccfg = rcNormCfg({laps:b.dataset.v}); render(); },
+  'rc-cfg': b => { const c = rcNormCfg(D.rccfg || (S.rc && S.rc.cfg) || {}); c[b.dataset.k || 'laps'] = b.dataset.v; D.rccfg = rcNormCfg(c); render(); },
   'rc-start': () => rcStart(),
   'rc-reset': () => rcResetMe(),
   'rc-end': () => confirmBox('Rennen beenden?', 'Das Rennen endet jetzt. Es zählt, wie weit jeder gerade ist.', [{label:'Weiterfahren', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.rc; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true}); }}]),
@@ -12654,6 +12771,7 @@ const rcActions = {
 const rcRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird gefahren</summary><ul>
   <li><b>Ziel:</b> Wer die eingestellten Runden zuerst schafft, gewinnt. Ist die Zeit um, zählt, wer am weitesten gekommen ist.</li>
   <li><b>Start:</b> Alle stehen in der Startaufstellung. Die 5 roten Lichter der Ampel gehen nacheinander an, bei Grün geht es los.</li>
+  <li><b>Karten:</b> 🏁 Grand Prix (Rennstrecke, schnell), 🏔️ Alpen (schmale Bergstraße mit Serpentinen, steil, Leitplanke direkt am Rand), 🌈 Regenbogen-Weltraum (rutschig, Leitplanken nur in engen Kurven: wer über den Rand fährt, fällt runter und startet neu; Turbo-Pfeile geben Tempo).</li>
   <li><b>Strecke:</b> Jedes Rennen hat eine neue Rundstrecke mit vielen Kurven, ein paar engen Haarnadelkurven, bergauf und bergab. Bergauf wirst du langsamer, bergab schneller. Neben der Fahrbahn bremst der Rasen, in engen Kurven liegt außen ein Kiesbett. Die Leitplanke bremst dich ab, explodieren kannst du nicht.</li>
   <li><b>PC:</b> W = Gas, S = Bremse (im Stand rückwärts), A/D = lenken (Pfeiltasten gehen auch), <b>Shift halten = Drift</b>, R = zurück auf die Strecke.</li>
   <li><b>Drift:</b> Ab 50 km/h beim Lenken Shift (Handy: Knopf 🌀 Drift) halten: Das Heck bricht aus, Reifen qualmen, du kommst enger um die Kurve, wirst aber etwas langsamer. Driftest du länger als 1 Sekunde, gibt es beim Loslassen einen Drift-Boost.</li>
@@ -12671,9 +12789,10 @@ function rcSetupHTML() {
   const c = rcNormCfg(D.rccfg || (S.rc && S.rc.cfg) || {}), mem = roomMembers(L), n = mem.filter(id => !isBot(id)).length, nb = mem.length - n;
   return `<section class="section tsec"><div class="card k-setup">
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🏎️ Grand Prix</h2>
-    <p class="muted">Ein Autorennen in 3D auf einer Rundstrecke mit Tribünen, Boxengasse und Startampel. Alle fahren gleichzeitig. Jedes Rennen hat eine neue Strecke.</p>
+    <p class="muted">Ein Autorennen in 3D, alle fahren gleichzeitig. Drei Karten, jede fährt sich anders. Jedes Rennen hat eine neue Strecke.</p>
+    <div class="field"><span class="lbl">Welche Strecke?</span><div class="chips">${Object.entries(RC_MAPS).map(([k, m]) => `<button class="chip" type="button" data-act="rc-cfg" data-k="map" data-v="${k}" aria-pressed="${c.map === k}">${m.i} ${m.n}</button>`).join('')}</div><p class="muted">${esc(RC_MAPS[c.map].d)}</p></div>
     <div class="field"><span class="lbl">Wie viele Runden?</span><div class="chips">${RC_LAPS.map(l => `<button class="chip" type="button" data-act="rc-cfg" data-v="${l}" aria-pressed="${c.laps === l}">${l} ${l === 1 ? 'Runde' : 'Runden'}</button>`).join('')}</div></div>
-    <button class="btn btn-gold btn-big" type="button" data-act="rc-start" ${n ? '' : 'disabled'}>Rennen starten · ${c.laps} ${c.laps === 1 ? 'Runde' : 'Runden'} · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
+    <button class="btn btn-gold btn-big" type="button" data-act="rc-start" ${n ? '' : 'disabled'}>Rennen starten · ${RC_MAPS[c.map].i} ${RC_MAPS[c.map].n} · ${c.laps} ${c.laps === 1 ? 'Runde' : 'Runden'} · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
     <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie fahren dann mit.</p>
   </div>${rcRulesHTML(true)}</section>`;
 }
@@ -12686,7 +12805,7 @@ function rcPlayHTML(M) {
   return `<section class="section tsec flsec">
     <div class="k-top">
       <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
-      <div class="k-head"><b>🏎️ Grand Prix</b><small>${esc(L.name || '')} · ${M.cfg.laps} ${M.cfg.laps === 1 ? 'Runde' : 'Runden'}</small></div>
+      <div class="k-head"><b>🏎️ Grand Prix</b><small>${esc(L.name || '')} · ${RC_MAPS[M.cfg.map].i} ${RC_MAPS[M.cfg.map].n} · ${M.cfg.laps} ${M.cfg.laps === 1 ? 'Runde' : 'Runden'}</small></div>
       ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="rc-end">Beenden</button>` : ''}
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
@@ -12699,7 +12818,7 @@ function rcPlayHTML(M) {
 function rcEndHTML(M) {
   const rows = rcRank(M), host = ctl(), w = rows[0] && (rows[0].fin || rows[0].pg > 0) && ghost(rows[0].id);
   return `<section class="section tsec"><div class="card k-end">
-    <span class="eyebrow">🏎️ Grand Prix · ${M.cfg.laps} ${M.cfg.laps === 1 ? 'Runde' : 'Runden'}</span>
+    <span class="eyebrow">🏎️ ${RC_MAPS[M.cfg.map].i} ${RC_MAPS[M.cfg.map].n} · ${M.cfg.laps} ${M.cfg.laps === 1 ? 'Runde' : 'Runden'}</span>
     ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Rennen beendet</h2>'}
     <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && (r.fin || r.pg > 0) ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.fin ? `🏁 ${rcTime(r.ft)}` : `${r.lap} von ${M.cfg.laps} Runden`}${r.bl ? ` · ⭐ ${rcTime(r.bl)}` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${RC_TOUR[r.rank - 1] || 0} Turnierpunkte` : ''}</span></li>`).join('')}</ol>
     ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="rc-start">Nochmal fahren</button><button class="btn" type="button" data-act="rc-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann ein neues Rennen starten.</p>'}
