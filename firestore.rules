@@ -319,7 +319,6 @@ service cloud.firestore {
         allow delete: if vgOwner(resource.data.pid);
       }
 
-      // Eigenes Banner-Bild im Spielerprofil: nur der Spieler selbst (Schlüsselwechsel wie bei Videogames).
       // Level-System: jeder schreibt nur sein eigenes Level, pro Schreibvorgang höchstens +500 XP / +50 Punkte
       function lvOk(d) {
         return d.keys().hasOnly(['xp', 'pts', 'day', 'g', 'ts'])
@@ -336,6 +335,7 @@ service cloud.firestore {
           && vgOwner(pid));
         allow delete: if isAdmin();
       }
+      // Eigenes Banner-Bild im Spielerprofil: nur der Spieler selbst (Schlüsselwechsel wie bei Videogames).
       match /pbn/{pid} {
         allow read: if true;
         allow create, update: if request.resource.data.keys().hasOnly(['pid', 'img', 'ts'])
