@@ -446,7 +446,7 @@ body.is-bday .tab[aria-selected="true"]{box-shadow:0 0 0 2px #ff6fb5,0 0 18px rg
 @media (orientation:landscape) and (max-height:540px){.ss-stage{max-height:calc(100vh - 70px);aspect-ratio:16/9}.ssec .k-top{margin-bottom:4px}}
 .fl-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.fl-hud{z-index:1}
 .fl-boost{position:fixed;right:6px;bottom:146px;z-index:142;width:66px;height:66px;border-radius:50%;border:0;background:rgba(255,120,40,.85);color:#fff;font-size:26px;display:grid;place-items:center;line-height:1;box-shadow:0 0 0 3px rgba(255,255,255,.5);touch-action:none;user-select:none;-webkit-user-select:none}.fl-boost small{font-size:11px;font-weight:800}
-body:has(#pz-btn) .fl-boost{bottom:222px}@media (max-width:560px){.fl-boost{right:3px;bottom:137px}body:has(#pz-btn) .fl-boost{bottom:196px}}
+.fl-reset{position:absolute;left:10px;top:62px;z-index:3;border:0;border-radius:12px;padding:7px 11px;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:14px;touch-action:manipulation}body:has(#pz-btn) .fl-boost{bottom:222px}@media (max-width:560px){.fl-boost{right:3px;bottom:137px}body:has(#pz-btn) .fl-boost{bottom:196px}}
 .fl-nogl{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#fff}
 .golf-stage{position:relative;min-height:220px;box-shadow:0 0 0 3px var(--edge),0 8px 0 3px var(--shadow);background:#0b0620}
 .gcanvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -11222,7 +11222,7 @@ function flCourse(M) {
     const z = q.z, w = hw(z);
     if (q.fork != null) {
       const f = forks[q.fork];
-      return q.br === 'h' ? {x:xc(z) + f.side * (w - 6), y:11 + R() * 4, z, r:5.5, fork:q.fork, br:'h'} : {x:xc(z) - f.side * 23, y:12 + R() * 14, z, r:9.5, fork:q.fork, br:'e'};
+      return q.br === 'h' ? {x:xc(z) + f.side * (w - 6), y:12 + R() * 3, z, r:4, fork:q.fork, br:'h'} : {x:xc(z) - f.side * 23, y:12 + R() * 14, z, r:9.5, fork:q.fork, br:'e'};
     }
     let off = (k % 2 ? 1 : -1) * (.3 + R() * .4) * w, y = 8 + R() * 40, r = rr;
     if (tunK.has(k) || tunK.has(k - 1)) { off = (R() - .5) * .3 * w; y = 12 + R() * 4; }
@@ -11248,6 +11248,14 @@ function flCourse(M) {
     const a = [A.x + f[0] * 8, A.y + f[1] * 8, A.z + f[2] * 8], mz = (A.z + B.z) / 2;
     return {a, f, rt, up, L:L - 16, R:10, S:hw(mz) + 26, top:rim(mz) - (A.y + B.y) / 2};
   });
+  /* Enger Weg: Mini-Tunnel (Röhre 4,8 m, enger als der Waggon) mit rot-weißem Eingang. Er beginnt 20 m vor dem 2. Ring
+     (der Ring liegt in der Röhre) und endet 6 m vor dem 3. Ring. Die Röhre liegt waagrecht, das Gelände wird darunter ausgehöhlt. */
+  const htun = forks.map(f => {
+    const [, A, B] = rings.filter(g => g.fork === f.id && g.br === 'h'); B.y = A.y; A.r = 3.2;
+    const d = [B.x - A.x, 0, B.z - A.z], L = Math.hypot(...d), fv = d.map(v => v / L), y = Math.atan2(fv[0], fv[2]); A.yaw = B.yaw = y;
+    return {a:[A.x - fv[0] * 20, A.y, A.z - fv[2] * 20], f:fv, rt:[fv[2], 0, -fv[0]], up:[0, 1, 0], L:L + 14, R:4.8, S:11, top:rim(A.z) - A.y, warn:true};
+  });
+  tunnels.push(...htun);
   const wagons = [...wagK].map(k => { const g = rings[k]; return {x:g.x, z:g.z, yaw:g.yaw, y0:g.y - 6.8}; });
   // Felssäulen zwischen normalen Ringen, nie auf der Linie, nicht bei Tunnel, Waggon und Abzweigung
   const pillars = [];
@@ -11290,12 +11298,13 @@ function flCourse(M) {
     }
     Object.assign(rt, {path, ringS, len:s, lastS:ringS.get(rt.idx[rt.idx.length - 1])});
   }
-  return {xc, hw, rim, rings, pillars, tunnels, wagons, pups, forks, forkAt, isle, routes, zEnd, path:routes[0].path, pathLen:routes[0].len, start};
+  return {xc, hw, rim, rings, pillars, tunnels, htun, wagons, pups, forks, forkAt, isle, routes, zEnd, path:routes[0].path, pathLen:routes[0].len, start};
 }
 
 /* Lokale Koordinaten in einem Tunnel: lx seitlich, ly hoch, lz entlang der Röhre */
 function flTunLocal(T, x, y, z) { const p = [x - T.a[0], y - T.a[1], z - T.a[2]], dot = v => p[0] * v[0] + p[1] * v[1] + p[2] * v[2]; return [dot(T.rt), dot(T.up), dot(T.f)]; }
 function flWagLocal(W, x, y, z) { const dx = x - W.x, dz = z - W.z, c = Math.cos(W.yaw), s = Math.sin(W.yaw); return [dx * c - dz * s, y - W.y0, dx * s + dz * c]; }
+const FL_WAIT = 1.5; // Sekunden bis zum Neustart (Absturz und Reset-Knopf)
 const FL_WAG = {W:13.5, H:12, L:26, Wi:11.5, f0:2.6, f1:11};
 const flRiver = z => 4.5 + 1.5 * Math.sin(z / 60); // halbe Breite des Flusses
 function flH(C, x, z) {
@@ -11305,6 +11314,7 @@ function flH(C, x, z) {
   else { const t = Math.min(1, (d - w) / 16), sm = t * t * (3 - 2 * t); h = 1.5 + sm * H + Math.sin(z * .03 + x * .02) * 3 * sm; if (d > w + 50) h += 9 * Math.sin(x * .013) * Math.sin(z * .011) + 6; }
   const I = C.isle && C.isle(z);
   if (I) { const di = Math.abs(x - I.c); if (di < I.iw + 6) { const t = Math.min(1, (I.iw + 6 - di) / 6), sm = t * t * (3 - 2 * t); const kk = Math.max(0, (I.k - .4) / .6); h = Math.max(h, 1.5 + sm * H * kk * kk + Math.sin(z * .05 + x * .03) * 2 * sm); } }
+  if (I && C.htun) for (const T of C.htun) { const [lx, , lz] = flTunLocal(T, x, T.a[1], z); if (lz > -25 && lz < T.L + 4 && Math.abs(lx) < T.R + 3) h = Math.min(h, T.a[1] - T.R - 1.5); }
   return h;
 }
 function flPathAt(P, s) {
@@ -11553,7 +11563,7 @@ function flTunnelMesh(G, T) {
   for (const [z, nz] of [[0, -1], [L, 1]]) for (let i = 0; i < N; i++) {
     const pt = a => { const c = Math.cos(a), sn = Math.sin(a), k = S / Math.max(Math.abs(c), Math.abs(sn)); return [c * k, Math.min(sn * k, top), z]; };
     const a0 = i / N * 6.283, a1 = (i + 1) / N * 6.283, o0 = pt(a0), o1 = pt(a1);
-    quad([Math.cos(a0) * R, Math.sin(a0) * R, z], o0, o1, [Math.cos(a1) * R, Math.sin(a1) * R, z], [0, 0, nz], rock(o0[1] * .5));
+    quad([Math.cos(a0) * R, Math.sin(a0) * R, z], o0, o1, [Math.cos(a1) * R, Math.sin(a1) * R, z], [0, 0, nz], T.warn ? (i % 2 ? [.95, .93, .9] : [.85, .1, .08]) : rock(o0[1] * .5));
   }
   quad([-S, top, 0], [-S, top, L], [S, top, L], [S, top, 0], [0, 1, 0], [.80, .62, .42]);
   return flMesh(G, pos, nor, col, idx);
@@ -11646,6 +11656,8 @@ function flSync(force) {
   const r1 = v => Math.round(v * 10) / 10, v = {cp:flc.cp, ni:flc.ni, pr:Math.round(flc.pr * 1000) / 1000, fin:flc.fin, ft:flc.ft, x:r1(flc.x), y:r1(flc.y), z:r1(flc.z), yw:Math.round(flc.yw * 100) / 100, pt:Math.round(flc.pt * 100) / 100, ts:now};
   M.p[me] = v; roomWrite({['uno.p.' + me]:v});
 }
+/* Reset-Knopf: wie ein Absturz (ohne Explosion), Neustart am letzten Ring */
+function flResetMe() { const M = S.fl; if (!M || !flIn() || flc.crash > 0 || flc.fin || flT(M) < 0) return; flc.crash = FL_WAIT; flc.boosting = false; flc.boom = null; }
 function flMsg(t) { flc.msg = t; flc.msgAt = performance.now(); }
 function flSnd(n) {
   if (!actx || muted) return;
@@ -11705,6 +11717,7 @@ function flStep(M, dt, t) {
       flSync(true);
     }
   }
+  for (const f of C.forks) if (f.z0 - flc.z > 0 && f.z0 - flc.z < 160 && flc.forkMsg !== f.id) { flc.forkMsg = f.id; flMsg(`⚠ ${f.side > 0 ? 'Links' : 'Rechts'} Tunnel: 3 Ringe`); }
   // Power-ups: füllen den Turbo um die Hälfte auf
   for (const u of C.pups) if (!flc.got.has(u.id) && Math.abs(u.z - flc.z) < 8 && Math.hypot(u.x - flc.x, u.y - flc.y, u.z - flc.z) < 5.5) { flc.got.add(u.id); flc.boost = Math.min(100, flc.boost + 50); flSnd('pup'); flMsg('⚡ Turbo +50'); }
   // Absturz: Boden, Canyonwand, Felssäule oder zu weit weg
@@ -11714,8 +11727,8 @@ function flStep(M, dt, t) {
   if (!hit && flc.meshes && performance.now() > (flc.graceUntil || 0)) for (const ch of flc.meshes.ter.values()) if (ch && flc.z >= ch.z0 - 10 && flc.z <= ch.z1 + 10) for (const o of ch.hits) if (Math.abs(o.z - flc.z) < o.r + 2 && flc.y > o.y0 - .8 && flc.y < o.y1 + .8 && Math.hypot(o.x - flc.x, o.z - flc.z) < o.r + 2) { hit = true; break; }
   for (const T of C.tunnels) { const [lx, ly, lz] = flTunLocal(T, flc.x, flc.y, flc.z); if (lz > -.5 && lz < T.L + .5 && Math.abs(lx) < T.S && ly < T.top && Math.hypot(lx, ly) > T.R - 1.4) { hit = true; break; } }
   for (const W of C.wagons) { const [lx, ly, lz] = flWagLocal(W, flc.x, flc.y, flc.z), D = FL_WAG; if (Math.abs(lz) < D.L / 2 + .5 && Math.abs(lx) < D.W / 2 + .8 && ly < D.H + .8 && !(Math.abs(lx) < D.Wi / 2 - 1 && ly > D.f0 + .8 && ly < D.f1 - .8)) { hit = true; break; } }
-  // Absturz: Explosion an Ort und Stelle, nach 3 Sekunden Neustart am letzten Ring
-  if (hit) { flSnd('crash'); flc.crash = 3; flc.boosting = false; flc.boom = {x:flc.x, y:flc.y, z:flc.z, at:performance.now()}; flSync(true); }
+  // Absturz: Explosion an Ort und Stelle, nach FL_WAIT Sekunden Neustart am letzten Ring
+  if (hit) { flSnd('crash'); flc.crash = FL_WAIT; flc.boosting = false; flc.boom = {x:flc.x, y:flc.y, z:flc.z, at:performance.now()}; flSync(true); }
   const a = flc.ni ? C.rings[flc.ni - 1] : C.start, b = C.rings[flc.ni];
   if (b) { const seg = Math.hypot(b.x - a.x, b.z - a.z) || 1; flc.pr = flc.ni + Math.max(0, Math.min(.99, 1 - Math.hypot(b.x - flc.x, b.y - flc.y, b.z - flc.z) / seg)); } else flc.pr = C.rings.length;
 }
@@ -11790,7 +11803,7 @@ function flRender(M, t, dt) {
   C.rings.forEach((g, i) => {
     if (i < flc.ni || g.z > flc.z + 1300) return;
     const gn = C.rings[flc.ni], last = i === C.rings.length - 1, nxt = i === flc.ni || (gn && gn.fork != null && g.fork === gn.fork);
-    flDraw(G, ms.ring, FLM.model(g.x, g.y, g.z, g.yaw, 0, 0, g.r), last ? [.3, 1, .5] : nxt ? [1, .82, .2] : [1, 1, 1], 1, nxt ? .55 + .45 * pulse : i === flc.ni + 1 ? .55 : .3);
+    flDraw(G, ms.ring, FLM.model(g.x, g.y, g.z, g.yaw, 0, 0, g.r), last ? [.3, 1, .5] : g.br === 'h' ? [1, .25, .2] : g.br === 'e' ? [.35, 1, .45] : nxt ? [1, .82, .2] : [1, 1, 1], 1, nxt ? .55 + .45 * pulse : i === flc.ni + 1 ? .55 : .3);
   });
   if (flc.boom && now - flc.boom.at < 1600) {
     const B = flc.boom, k = (now - B.at) / 1600, e = 1 - (1 - k) * (1 - k);
@@ -11832,7 +11845,7 @@ function flHud(M, t, VP) {
   else if (t < .9) big('Los!', '');
   else if (flc.fin && flIn()) big('🏁 Ziel!', `${flTime(flc.ft)} · Platz ${my ? my.rank : '?'}`);
   else if (t >= lim && flIn()) big('Zeit!', '');
-  else if (flc.crash > 0 && flIn()) big('💥', `Neustart in ${Math.ceil(flc.crash)} …`);
+  else if (flc.crash > 0 && flIn()) big(flc.boom ? '💥' : '↺', `Neustart in ${Math.ceil(flc.crash)} …`);
   else if (flc.msg && performance.now() - flc.msgAt < 1800) { c.textAlign = 'center'; c.font = `900 ${fs * 1.2}px ${fd}`; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffcf3f'; c.strokeText(flc.msg, W / 2, H * .3); c.fillText(flc.msg, W / 2, H * .3); }
 }
 function flLoop() {
@@ -11871,6 +11884,7 @@ function flEnsure() {
 document.addEventListener('keydown', e => {
   if (S.tab !== 'fl' || !flIn() || e.target.closest('input,textarea,select,[contenteditable]')) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight'].includes(e.code)) { flc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
+  if (e.code === 'KeyR' && !e.repeat) flResetMe();
 });
 document.addEventListener('keyup', e => { flc.keys[e.code] = false; });
 window.addEventListener('blur', () => { flc.keys = {}; flc.bBtn = false; });
@@ -11878,6 +11892,7 @@ window.addEventListener('blur', () => { flc.keys = {}; flc.bBtn = false; });
 const flActions = {
   'fl-cfg': b => { const c = flNormCfg(D.flcfg || (S.fl && S.fl.cfg) || {}), k = b.dataset.k; c[k] = k === 'lvl' ? Number(b.dataset.v) : b.dataset.v; D.flcfg = c; render(); },
   'fl-start': () => flStart(),
+  'fl-reset': () => flResetMe(),
   'fl-end': () => confirmBox('Rennen beenden?', 'Das Rennen endet jetzt. Es zählt, wie weit jeder gerade ist.', [{label:'Weiterfliegen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.fl; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true}); }}]),
   'fl-setup': () => { if (!ctl()) return; if (S.fl && S.fl.status === 'finished' && !S.fl.transferred) flTransfer(); S.fl = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
 };
@@ -11886,7 +11901,7 @@ const flActions = {
 const flRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird geflogen</summary><ul>
   <li><b>Ziel:</b> Sammle so viele Ringe wie möglich, indem du durch sie hindurchfliegst. Wer am Ende die meisten Ringe hat, gewinnt. Bei Gleichstand gewinnt, wer schneller im Ziel war.</li>
   <li><b>Ringe:</b> Der nächste Ring leuchtet gelb, der letzte ist grün. Ist er nicht im Bild, zeigt ein gelber Pfeil die Richtung. Fliegst du an einem Ring vorbei, ist er weg, und du fliegst einfach weiter.</li>
-  <li><b>Vorsicht:</b> Boden, Canyonwände, Felssäulen und auch Bäume, Palmen, Kakteen, Büsche und Felsbrocken. Wer dagegen fliegt, explodiert und startet nach 3 Sekunden am letzten Ring neu. Die Uhr läuft weiter.</li>
+  <li><b>Vorsicht:</b> Boden, Canyonwände, Felssäulen und auch Bäume, Palmen, Kakteen, Büsche und Felsbrocken. Wer dagegen fliegt, explodiert und startet nach 1,5 Sekunden am letzten Ring neu. Verflogen? <b>↺ Reset</b> (oder Taste R) setzt dich genauso an den letzten Ring zurück. Die Uhr läuft weiter.</li>
   <li><b>Hindernisse:</b> Es gibt Tunnel durch den Fels und Zugwaggons, durch die du mittendurch fliegen musst. Die Ringe hängen genau davor bzw. mitten im Waggon.</li>
   <li><b>Abzweigungen:</b> Etwa alle 15 Ringe teilt ein Felsrücken den Canyon. Der breite Weg ist einfach, hat aber nur 1 Ring. Der enge Weg ist schwer, hat aber 3 Ringe. Du entscheidest.</li>
   <li><b>PC:</b> Pfeiltasten oder WASD zum Lenken (hoch, runter, links, rechts), Leertaste oder Shift für Turbo.</li>
@@ -11923,7 +11938,7 @@ function flPlayHTML(M) {
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
     <div class="ss-wrap">
-      <div class="ss-stage fl-stage" id="fl-stage">${inG && isTouch() ? '<button class="fl-boost" type="button" aria-label="Turbo">🔥<small>Turbo</small></button>' : ''}</div>
+      <div class="ss-stage fl-stage" id="fl-stage">${inG ? '<button class="fl-reset" type="button" data-act="fl-reset" title="Zurück zum letzten Ring (R)">↺ Reset</button>' : ''}${inG && isTouch() ? '<button class="fl-boost" type="button" aria-label="Turbo">🔥<small>Turbo</small></button>' : ''}</div>
       <div id="fl-side">${flSideHTML(M)}</div>
     </div>
   </section>`;
