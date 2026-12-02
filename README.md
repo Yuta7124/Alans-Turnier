@@ -301,7 +301,9 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 
 - Jeder Spieler hat ein Level von 1 bis 100 und ⭐ Punkte für den Shop. Gespeichert in `lvl/{spielerId}` (`xp`, `pts`, `day`, `g` = schon belohnte Spiele, `ts`). Das ersetzt das alte Level aus den eingetragenen Videospielen.
 - Spiel bis zum Ende gespielt (nicht vorzeitig beendet): +10 XP, +1 Punkt. Gewonnen (mindestens 2 Teilnehmer, Bots zählen mit): +100 XP, +10 Punkte zusätzlich. Erster Besuch am Tag (deutsche Zeit): +50 XP, +5 Punkte.
-- Level 1→2 braucht 100 XP, jedes weitere Level 20 XP mehr. Level 100 bei 106.920 XP.
+- Level 1→2 braucht 100 XP, danach jedes Level 50 XP mehr, ab Level 20 je 100 mehr, ab 50 je 200, ab 70 je 300, ab 90 je 600 (`LV_NEED`). Level 100 bei 604.950 XP.
+- Status alle 10 Level (`LV_ST`): Bronze (1–9), Silber, Gold, Platin, Diamant, Meister, Großmeister, Champion, Legende, Mythisch (90–99), Max (100). Die Ringfarbe des Levels zeigt den Status.
+- Der Tagesbonus hängt am Datum im Server-Dokument (`day`), mehrfaches Einloggen oder Neuladen am selben Tag gibt ihn nicht erneut.
 - Das Gerät des Spielers schreibt selbst, dafür braucht es die User-ID (sonst Hinweis im Profil). Firestore-Regel: nur der Spieler selbst (oder der Spielleiter), höchstens +500 XP / +50 Punkte pro Schreibvorgang.
 - Anzeige im Profil (Level, Fortschritt, Punkte, „So bekommst du XP“) und oben im Shop.
 

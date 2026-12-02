@@ -1786,7 +1786,7 @@ body.ah-locked .ah-lockhint{display:none}
 .cer-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,240,180,.95),rgba(255,207,63,.3) 40%,transparent 70%);opacity:0;pointer-events:none;z-index:1}
 .cer-flash.go{animation:cerFlash 1.2s ease-out forwards}
 @keyframes cerFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
-.lv-pts{font-weight:800;color:#ffcf3f;margin-top:6px}.lv-how{margin-top:6px;font-size:13px}.lv-how ul{margin:6px 0 0;padding-left:18px}.lv-box .muted{font-size:12px;margin:6px 0 0}
+.lv-st{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;font-weight:800;font-size:13px;color:var(--lc);box-shadow:inset 0 0 0 2px var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent)}.lv-pts{font-weight:800;color:#ffcf3f;margin-top:6px}.lv-how{margin-top:6px;font-size:13px}.lv-how ul{margin:6px 0 0;padding-left:18px}.lv-box .muted{font-size:12px;margin:6px 0 0}
 .cer-yt{position:absolute;left:0;bottom:0;width:200px;height:113px;opacity:.01;pointer-events:none;border:0}
 .cer-mus{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .cer-prev{position:absolute;top:10px;left:10px;font-size:12px;background:rgba(255,255,255,.12);padding:4px 8px;border-radius:8px;z-index:3}
@@ -5557,7 +5557,12 @@ const cerActions = {
    zusätzlich +100 XP und +10 Punkte. Täglich einloggen: +50 XP und +5 Punkte. Jedes Gerät schreibt nur für seinen eigenen Spieler,
    mit der User-ID (wie Videogames); die Datenbank lässt pro Schreibvorgang höchstens 500 XP und 50 Punkte dazu. */
 const LV_MAX = 100, LV_GAME = [10, 1], LV_WIN = [100, 10], LV_DAY = [50, 5];
-const lvNeed = l => 100 + 20 * (l - 1); // XP von Level l auf l+1
+/* XP von Level l auf l+1: 100, danach je Level +50, ab Level 20 +100, ab 50 +200, ab 70 +300, ab 90 +600 */
+const LV_NEED = [0, 100]; for (let l = 2; l < LV_MAX; l++) LV_NEED[l] = LV_NEED[l - 1] + (l >= 90 ? 600 : l >= 70 ? 300 : l >= 50 ? 200 : l >= 20 ? 100 : 50);
+const lvNeed = l => LV_NEED[l];
+/* Status alle 10 Level, bei Level 100 „Max“ */
+const LV_ST = [['Bronze', '#cd7f32', '🥉'], ['Silber', '#c3cbd6', '🥈'], ['Gold', '#f2c434', '🥇'], ['Platin', '#7fd6d0', '💠'], ['Diamant', '#5fb8ff', '💎'], ['Meister', '#9b59d0', '🔮'], ['Großmeister', '#e0384a', '🔥'], ['Champion', '#f08a24', '🏆'], ['Legende', '#e85aa8', '👑'], ['Mythisch', '#b6ff5c', '🌟'], ['Max', '#ffffff', '⚜️']];
+const lvStatus = l => { const x = LV_ST[l >= LV_MAX ? 10 : Math.floor(l / 10)]; return {n:x[0], c:x[1], i:x[2]}; };
 function lvFromXp(xp) {
   let l = 1, a = 0; while (l < LV_MAX && xp >= a + lvNeed(l)) { a += lvNeed(l); l++; }
   return l >= LV_MAX ? {xp, l, into:1, span:1, next:xp, max:true} : {xp, l, into:xp - a, span:lvNeed(l), next:a + lvNeed(l)};
@@ -5614,10 +5619,10 @@ async function lvAward(me, xp, pts, key, day, why) {
 /* Kleine Übersicht: Level, Fortschritt, Punkte und wie man XP bekommt */
 function lvBoxHTML(pid, mine) {
   const v = lvOf(pid), lv = lvFromXp(v.xp);
-  return `<div class="lv-box"><div class="sp-lvrow"><span class="sp-lvlbl">Level</span>${spLvHTML(lv.l, 'big')}</div>
+  return `<div class="lv-box"><div class="sp-lvrow"><span class="sp-lvlbl">Level</span>${spLvHTML(lv.l, 'big')}<span class="lv-st" style="--lc:${lvStatus(lv.l).c}">${lvStatus(lv.l).i} ${lvStatus(lv.l).n}${lv.max ? '' : '-Status'}</span></div>
     <div class="sp-xp"><span class="vg-bt"><i style="width:${Math.round(lv.into / lv.span * 100)}%;--c:${spLvCol(lv.l)}"></i></span><small>${lv.max ? `${v.xp.toLocaleString('de-DE')} XP · Höchstes Level!` : `${v.xp.toLocaleString('de-DE')} XP · noch ${(lv.next - v.xp).toLocaleString('de-DE')} bis Level ${lv.l + 1}`}</small></div>
     <div class="lv-pts">⭐ <b>${v.pts.toLocaleString('de-DE')}</b> Punkte für den Shop</div>
-    ${mine ? `<details class="lv-how"><summary>So bekommst du XP</summary><ul><li>Spiel bis zum Ende gespielt: +10 XP, +1 Punkt</li><li>Spiel gewonnen: +100 XP, +10 Punkte dazu</li><li>Jeden Tag einloggen: +50 XP, +5 Punkte</li><li>Level 1 bis 100</li></ul></details>${lvNoKey ? '<p class="muted">⚠ Auf diesem Gerät fehlt deine User-ID, deshalb wird gerade nichts gespeichert. Gib sie unter „Spieler“ ein.</p>' : ''}` : ''}</div>`;
+    ${mine ? `<details class="lv-how"><summary>So bekommst du XP</summary><ul><li>Spiel bis zum Ende gespielt: +10 XP, +1 Punkt</li><li>Spiel gewonnen: +100 XP, +10 Punkte dazu</li><li>Jeden Tag einloggen: +50 XP, +5 Punkte</li><li>Level 1 bis 100, alle 10 Level ein neuer Status: ${LV_ST.map(x => x[0]).join(' → ')}</li></ul></details>${lvNoKey ? '<p class="muted">⚠ Auf diesem Gerät fehlt deine User-ID, deshalb wird gerade nichts gespeichert. Gib sie unter „Spieler“ ein.</p>' : ''}` : ''}</div>`;
 }
 function render() {
   try { cerCheck(); } catch (e) {}
@@ -17563,9 +17568,8 @@ function spStatus(pid) {
   return {k:'off', t:'Offline'};
 }
 function spLevel(p, list) { return lvFromXp(lvOf(p.id).xp); } // Level kommt jetzt aus dem Level-System (Spiele, Siege, Login)
-const SP_LVCOL = ['#9b9b9b', '#e0384a', '#f08a24', '#f2c434', '#5fbf3a', '#3f8fe0', '#9b59d0', '#e85aa8', '#9a6a3a', '#cdb38a'];
-const spLvCol = l => SP_LVCOL[Math.floor(l / 10) % 10];
-const spLvHTML = (l, cls = '') => `<span class="sp-lv ${cls}" style="--lc:${spLvCol(l)}" title="Level ${l}">${l}</span>`;
+const spLvCol = l => lvStatus(l).c;
+const spLvHTML = (l, cls = '') => `<span class="sp-lv ${cls}" style="--lc:${spLvCol(l)}" title="Level ${l} · ${lvStatus(l).n}-Status">${l}</span>`;
 function spBadges(p, list) {
   const st = vgStats(list), shots = list.reduce((t, g) => t + g.ms, 0), clips = list.reduce((t, g) => t + g.mv, 0);
   const plats = new Set(), gens = new Set(); list.forEach(g => { g.plat.forEach(x => plats.add(x)); g.gen.forEach(x => gens.add(x)); });
