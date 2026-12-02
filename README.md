@@ -352,9 +352,10 @@ In der Spielauswahl unter „👥 Für mehrere Spieler“. Flugrennen in echtem 
 - **Turbo** lädt sich nicht von selbst auf. Blaue ⚡-Power-ups auf der Strecke (etwa in jeder zweiten Lücke, etwas abseits der Linie) füllen ihn um 50 auf. Jeder sammelt seine Power-ups für sich.
 - **Strecke** (Host): Kurz 40 / Mittel 70 / Lang 100 Ringe. Das Gelände wird stückweise gebaut, wenn man in die Nähe kommt, und hinter einem wieder freigegeben.
 - **Schwierigkeit:** Leicht = breiter Canyon, sanfte Kurven, große Ringe, kaum Felssäulen. Mittel = mehr Kurven links/rechts, engerer Canyon, mehr Säulen. Schwer = enges Zickzack, kleine Ringe, viele Säulen, alle 12 Ringe ein **Tunnel** durch einen Felsblock und alle 9 Ringe ein **Zugwaggon**, durch den man fliegen muss.
-- **Optik:** farbige Gesteinsschichten, Fluss mit grünem Ufer, Palmen, Bäume, Kakteen, Büsche und Felsbrocken (nur Deko, kein Absturz), oben auf den Tafelbergen Bäume und Büsche, Sonne am Himmel.
+- **Optik:** Oberflächen werden im Shader aus der Weltposition berechnet (keine Bilddateien): Fels mit Gesteinsschichten, feinen Linien, Rissen und Körnung, Sand mit Rippeln und Körnern, Deko mit Körnung, Wasser mit Wellen und Sonnenglanz. Feineres Geländegitter (3,5 × 3 m), am Handy höchstens 1,5-fache Pixeldichte. Fluss mit grünem Ufer, Palmen, Bäume, Kakteen, Büsche und Felsbrocken, oben auf den Tafelbergen Bäume und Büsche, Sonne am Himmel.
+- **Deko hat Trefferzonen** (senkrechte Zylinder je Pflanze/Fels, mit 2 m Spielraum für die Flügel): Wer dagegen fliegt, explodiert.
 - **Ton:** weiches Rauschen mit tiefem Brummen statt Sägezahn-Motor, beim Turbo heller.
-- Absturz (Boden, Wand, Säule, Tunnelfels, Waggon): Neustart am letzten Ring, die Zeit läuft weiter.
+- Absturz (Boden, Wand, Säule, Tunnelfels, Waggon, Deko): Explosion an Ort und Stelle, nach **3 Sekunden** Neustart am letzten Ring, die Zeit läuft weiter.
 - **Steuerung PC:** Pfeiltasten/WASD lenken, Leertaste/Shift Turbo. **Handy:** Finger aufs Bild und ziehen wie ein Joystick, Turbo-Knopf rechts über dem Chat-Knopf.
 - Jeder schreibt seine Position höchstens alle 1,4 s und bei jedem Ring (`uno.p.<Spieler>`). Bots fliegen die Ideallinie mit fester Geschwindigkeit je Stufe und treffen je Stufe 62 / 76 / 88 % der Ringe (für jeden Ring fest ausgewürfelt, auf allen Geräten gleich, ohne Schreibzugriffe).
 - Zeitlimit: Ringe × 16 s + 40 s. **Wertung:** Raum-Highscore 3/2/1 für Platz 1–3 (ab 2 Spielern). Turnier: Platz 1–6 = 10/7/5/3/2/1 Punkte, Bots zählen bei den Plätzen, bekommen aber nichts.
