@@ -11195,20 +11195,22 @@ function flCol(M, id) { return SS_OCOL[Math.max(0, M.players.indexOf(id)) % SS_O
 function flCourse(M) {
   const R = rngFrom(M.seed || 1), lv = M.cfg.lvl, n = FL_LENS[M.cfg.len][0];
   // Kurven je Stufe: Leicht sanft, Mittel mehr links/rechts, Schwer enges Zickzack
-  const Q = [null, {a1:[40, 25], f1:[240, 80], a2:[16, 12], f2:[95, 40], per:.4}, {a1:[60, 30], f1:[170, 60], a2:[20, 12], f2:[85, 30], per:1.4}, {a1:[80, 30], f1:[135, 40], a2:[22, 12], f2:[75, 20], per:2.2}][lv];
+  const Q = [null, {a1:[40, 25], f1:[240, 80], a2:[16, 12], f2:[95, 40], per:.4}, {a1:[60, 30], f1:[170, 60], a2:[20, 12], f2:[85, 30], per:1.0}, {a1:[80, 30], f1:[135, 40], a2:[22, 12], f2:[75, 20], per:1.2}][lv];
   const a1 = Q.a1[0] + R() * Q.a1[1], f1 = Q.f1[0] + R() * Q.f1[1], p1 = R() * 6.28, a2 = Q.a2[0] + R() * Q.a2[1], f2 = Q.f2[0] + R() * Q.f2[1], p2 = R() * 6.28, p3 = R() * 6.28;
   const W0 = [0, 46, 36, 27][lv], c0 = a1 * Math.sin(p1) + a2 * Math.sin(p2);
   const xc = z => a1 * Math.sin(z / f1 + p1) + a2 * Math.sin(z / f2 + p2) - c0;
   const hw = z => W0 + 8 * Math.sin(z / 170 + p3);
   const rim = z => 70 + 14 * Math.sin(z / 97 + p1 * 2);
-  const gap = [0, 175, 140, 115][lv], rr = [0, 12, 9.5, 7.5][lv], rings = [], tunK = new Set(), wagK = new Set();
+  const gap = [0, 175, 105, 75][lv], rr = [0, 12, 9.5, 7.5][lv], rings = [], tunK = new Set(), wagK = new Set();
   // Schwer: ab und zu ein Tunnel (von Ring k bis k+1) und ein Zugwaggon (Ring k liegt mitten im Waggon)
   if (lv === 3) for (let k = 3; k < n - 3; k++) { if (k % 12 === 6) tunK.add(k); else if (k % 9 === 4 && !tunK.has(k - 1)) wagK.add(k); }
   for (let k = 0; k < n; k++) {
     const z = 140 + k * gap, w = hw(z);
-    let off = lv === 1 ? (R() - .5) * w * .5 : lv === 2 ? (R() - .5) * w * .7 : (k % 2 ? 1 : -1) * (.2 + R() * .35) * w;
+    let off = lv === 1 ? (R() - .5) * w * .5 : lv === 2 ? (R() - .5) * w * .7 : (k % 2 ? 1 : -1) * (.3 + R() * .4) * w;
     let y = lv === 1 ? 16 + R() * 14 : lv === 2 ? 12 + R() * 24 : 8 + R() * 40, r = rr;
     if (tunK.has(k) || tunK.has(k - 1)) { off = (R() - .5) * .3 * w; y = 12 + R() * 4; }
+    // Ring davor: gerade und flach, damit man sauber in Tunnel bzw. Waggon hineinkommt
+    if (tunK.has(k + 1) || wagK.has(k + 1)) { off = (R() - .5) * .3 * w; y = wagK.has(k + 1) ? 9 + R() * 3 : 13 + R() * 4; }
     if (wagK.has(k)) { off = (R() - .5) * .3 * w; r = 4; }
     const x = xc(z) + off;
     if (wagK.has(k)) y = flH({xc, hw, rim}, x, z) + 6.8;
@@ -11242,7 +11244,7 @@ function flCourse(M) {
   // Power-ups: etwa jede zweite Lücke eins, etwas abseits der Linie (nicht in Tunnel und Waggon)
   const pups = [];
   for (let k = 1; k < n; k++) {
-    if (R() > .55 || tunK.has(k - 1) || wagK.has(k) || wagK.has(k - 1)) continue;
+    if (R() > [0, .55, .45, .33][lv] || tunK.has(k - 1) || wagK.has(k) || wagK.has(k - 1)) continue;
     const A = rings[k - 1], B = rings[k], t = .35 + R() * .3, z = A.z + (B.z - A.z) * t, w = hw(z), lx = A.x + (B.x - A.x) * t;
     const x = Math.max(xc(z) - w + 6, Math.min(xc(z) + w - 6, lx + (R() < .5 ? -1 : 1) * (5 + R() * w * .45)));
     if (pillars.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 6)) continue;
@@ -11457,8 +11459,11 @@ function flAddBox(A, x, y, z, sx, sy, sz, c, ry = 0, tl = 0) {
     A.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
 }
+/* Ideallinie bei Tiefe z (für Deko, die nicht im Weg stehen darf) */
+function flLineAt(C, z) { const P = C.path; let lo = 0, hi = P.length - 1; if (z <= P[0].z) return P[0]; if (z >= P[hi].z) return P[hi]; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P[m].z <= z) lo = m; else hi = m; } const a = P[lo], b = P[hi], k = (z - a.z) / ((b.z - a.z) || 1); return {x:a.x + (b.x - a.x) * k, y:a.y + (b.y - a.y) * k}; }
 function flDeco(G, C, ci, zA, zB) {
   const R = rngFrom(((ci + 1) * 2654435761) >>> 0), A = {pos:[], nor:[], col:[], idx:[]}, H = [], hb = (x, z, r, y0, y1) => H.push({x, z, r, y0, y1});
+  const free = (x, z, top) => { const L = flLineAt(C, z); return Math.abs(x - L.x) > 16 || flH(C, x, z) + top < L.y - 7; };
   const cactus = (x, z) => { const y = flH(C, x, z), h = 3.5 + R() * 3, g = [.27 + R() * .08, .5 + R() * .1, .25], ry = R() * 6.28;
     flAddBox(A, x, y + h / 2, z, .7, h, .7, g, ry); hb(x, z, 1.7, y, y + h + .9);
     for (const sd of [-1, 1]) if (R() < .8) { const ah = y + h * (.35 + R() * .25), c = Math.cos(ry), s2 = Math.sin(ry); flAddBox(A, x + sd * c * .9, ah, z - sd * s2 * .9, 1.2, .5, .5, g, ry); flAddBox(A, x + sd * c * 1.35, ah + .9, z - sd * s2 * 1.35, .5, 1.9, .5, g, ry); } };
@@ -11475,8 +11480,8 @@ function flDeco(G, C, ci, zA, zB) {
     const z = zA + R() * (zB - zA), xc = C.xc(z), w = C.hw(z), rw = flRiver(z), u = (R() * 2 - 1);
     const d = Math.abs(u) * (w - 2), x = xc + Math.sign(u || 1) * d;
     if (d < rw + 1.5) continue; // nicht ins Wasser
-    if (d < rw + 8) { const q = R(); if (q < .3) palm(x, z); else if (q < .55) tree(x, z); else bush(x, z, false); }
-    else { const q = R(); if (q < .35) cactus(x, z); else if (q < .75) bush(x, z, true); else rock(x, z); }
+    if (d < rw + 8) { const q = R(); if (q < .3) { if (free(x, z, 11)) palm(x, z); } else if (q < .55) { if (free(x, z, 8)) tree(x, z); } else if (free(x, z, 2.5)) bush(x, z, false); }
+    else { const q = R(); if (q < .35) { if (free(x, z, 7.5)) cactus(x, z); } else if (q < .75) { if (free(x, z, 2.5)) bush(x, z, true); } else if (free(x, z, 4)) rock(x, z); }
   }
   for (let i = 0; i < 22; i++) { const z = zA + R() * (zB - zA), sd = R() < .5 ? -1 : 1; rock(C.xc(z) + sd * (C.hw(z) + 1 + R() * 5), z); }
   for (let i = 0; i < 55; i++) {
@@ -11578,7 +11583,7 @@ function flReset(M) {
 function flcCourse(M) { return flc.gid === M.id && flc.C ? flc.C : flCourse(M); }
 function flRespawn(cp) {
   const C = flc.C, a = cp ? C.rings[cp - 1] : C.start, b = C.rings[cp] || a;
-  flc.x = a.x; flc.y = a.y; flc.z = a.z; // Ringmitte ist immer frei (auch im Waggon) flc.yw = Math.atan2(b.x - a.x, b.z - a.z); flc.pt = 0; flc.rl = 0; flc.v = FL_SPEED; flc.cam = null;
+  flc.x = a.x; flc.y = a.y; flc.z = a.z; flc.graceUntil = performance.now() + 1500; // Ringmitte ist immer frei (auch im Waggon) flc.yw = Math.atan2(b.x - a.x, b.z - a.z); flc.pt = 0; flc.rl = 0; flc.v = FL_SPEED; flc.cam = null;
 }
 function flT(M) { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - M.startAt) / 1000; }
 function flSync(force) {
@@ -11653,7 +11658,7 @@ function flStep(M, dt, t) {
   let hit = flc.y < flH(C, flc.x, flc.z) + 1.4 || Math.abs(flc.x - C.xc(flc.z)) > 200;
   for (const p of C.pillars) if (Math.abs(p.z - flc.z) < 12 && Math.hypot(p.x - flc.x, p.z - flc.z) < p.r + 1.2 && flc.y < p.h) { hit = true; break; }
   // Deko hat eine Trefferzone (Flügel mitgerechnet: seitlich 2 m Spielraum)
-  if (!hit && flc.meshes) for (const ch of flc.meshes.ter.values()) if (ch && flc.z >= ch.z0 - 10 && flc.z <= ch.z1 + 10) for (const o of ch.hits) if (Math.abs(o.z - flc.z) < o.r + 2 && flc.y > o.y0 - .8 && flc.y < o.y1 + .8 && Math.hypot(o.x - flc.x, o.z - flc.z) < o.r + 2) { hit = true; break; }
+  if (!hit && flc.meshes && performance.now() > (flc.graceUntil || 0)) for (const ch of flc.meshes.ter.values()) if (ch && flc.z >= ch.z0 - 10 && flc.z <= ch.z1 + 10) for (const o of ch.hits) if (Math.abs(o.z - flc.z) < o.r + 2 && flc.y > o.y0 - .8 && flc.y < o.y1 + .8 && Math.hypot(o.x - flc.x, o.z - flc.z) < o.r + 2) { hit = true; break; }
   for (const T of C.tunnels) { const [lx, ly, lz] = flTunLocal(T, flc.x, flc.y, flc.z); if (lz > -.5 && lz < T.L + .5 && Math.abs(lx) < T.S && ly < T.top && Math.hypot(lx, ly) > T.R - 1.4) { hit = true; break; } }
   for (const W of C.wagons) { const [lx, ly, lz] = flWagLocal(W, flc.x, flc.y, flc.z), D = FL_WAG; if (Math.abs(lz) < D.L / 2 + .5 && Math.abs(lx) < D.W / 2 + .8 && ly < D.H + .8 && !(Math.abs(lx) < D.Wi / 2 - 1 && ly > D.f0 + .8 && ly < D.f1 - .8)) { hit = true; break; } }
   // Absturz: Explosion an Ort und Stelle, nach 3 Sekunden Neustart am letzten Ring
