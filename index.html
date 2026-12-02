@@ -11381,20 +11381,20 @@ function ssMount() {
    Strecke, Ringe und Felssäulen entstehen aus dem Zufallswert, sind also bei allen gleich. Jeder fliegt auf seinem Gerät und schreibt
    nur seinen eigenen Stand (alle 1,4 s und bei jedem Ring). Bots rechnet jedes Gerät selbst aus (feste Geschwindigkeit auf der Ideallinie).
    Welt: x seitlich, y Höhe, z nach vorn (Meter). */
-const FL_LENS = {l:[100, '100 Ringe']};
+const FL_LENS = {l:[90, '90 Ringe']}; // 90 Ringe = ca. 2:20 Flugzeit bis zur Ziellinie
 const FL_LVLS = [[1, '🙂 Leicht'], [2, '😎 Mittel'], [3, '🔥 Schwer']];
 const FL_LVL_TXT = {1:'Breiter Canyon mit sanften Kurven, große Ringe, kaum Felssäulen.', 2:'Mehr Kurven nach links und rechts, engerer Canyon und mehr Felssäulen im Weg.', 3:'Enges Zickzack links und rechts, kleine Ringe, viele Felssäulen, dazu Tunnel durch den Fels und Zugwaggons zum Durchfliegen.'};
 const FL_SPEED = 55, FL_BOOST = 82, FL_BOT_V = {e:40, m:46, h:52};
 // Turnierpunkte: je 5 Ringe 1 Punkt (gerundet), dazu Platz 1/2/3 = 5/3/1 extra (Bots zählen bei den Plätzen, bekommen aber nichts)
 const flTourPts = r => Math.round(r.cp / 5) + (r.cp > 0 || r.fin ? [5, 3, 1][r.rank - 1] || 0 : 0);
 const FL_SYNC = 1400;
-/* Drei Welten für den Flug (gleiche Regeln, 100 Ringe, schwer): Wüsten-Canyon, Alpen-Tal mit Schneebergen, großes Höhlensystem mit Decke */
+/* Drei Welten für den Flug (gleiche Regeln, 90 Ringe, schwer): Wüsten-Canyon, Alpen-Tal mit Schneebergen, großes Höhlensystem mit Decke */
 const FL_MAPS = {
   cy:{n:'Wüsten-Canyon', i:'🏜️', d:'Roter Canyon mit Fluss, Kakteen, Palmen und Felsenhäusern.'},
   al:{n:'Alpen', i:'🏔️', d:'Grünes Tal zwischen hohen Schneebergen: Nadelwald, Bauernhäuser, Kühe und ein türkiser Gebirgsbach.'},
   hl:{n:'Höhle', i:'🦇', d:'Riesiges Höhlensystem mit Decke: Tropfsteine hängen von oben und wachsen von unten, leuchtende Kristalle, unterirdischer Fluss. Nicht zu hoch fliegen!'}
 };
-function flNormCfg(c) { const m = c && c.map; return {len:'l', lvl:3, map:FL_MAPS[m] ? m : 'cy'}; } // nur noch eine Strecke: schwer, 100 Ringe
+function flNormCfg(c) { const m = c && c.map; return {len:'l', lvl:3, map:FL_MAPS[m] ? m : 'cy'}; } // nur noch eine Strecke: schwer, 90 Ringe
 /* Farben je Welt (Boden, Ufer, Hochfläche, Gesteinsschichten, Wasser, Säulen) */
 const FL_PAL = {
   cy:{sand:[.88, .7, .47], grass:[.45, .6, .27], top:[.80, .62, .42], strata:[[.95, .82, .62], [.88, .55, .3], [.66, .3, .17], [.78, .44, .26], [.58, .32, .3], [.9, .66, .42]], water:[.25, .55, .72], pil:[[.68, .33, .18], [.18, .22, .14]], fog:[.97, .8, .62], sky:[[.97, .8, .62], [.36, .6, .88]]},
@@ -11415,8 +11415,8 @@ function flCol(M, id) { return SS_OCOL[Math.max(0, M.players.indexOf(id)) % SS_O
 
 /* ----- Strecke ----- */
 function flCourse(M) {
-  // Es gibt nur noch die schwere Strecke mit 100 Ringen (frühere Einstellungen werden ignoriert)
-  const R = rngFrom(M.seed || 1), n = 100;
+  // Es gibt nur noch die schwere Strecke (frühere Einstellungen werden ignoriert)
+  const R = rngFrom(M.seed || 1), n = FL_LENS.l[0];
   const a1 = 80 + R() * 30, f1 = 135 + R() * 40, p1 = R() * 6.28, a2 = 22 + R() * 12, f2 = 75 + R() * 20, p2 = R() * 6.28, p3 = R() * 6.28;
   const W0 = 27, c0 = a1 * Math.sin(p1) + a2 * Math.sin(p2), gap = 75, rr = 7.5;
   const xb = z => a1 * Math.sin(z / f1 + p1) + a2 * Math.sin(z / f2 + p2) - c0;
@@ -12301,7 +12301,7 @@ const flRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Vorsicht:</b> Boden, Wände, Höhlendecke, Felssäulen, Tropfsteine und auch Bäume, Palmen, Kakteen, Büsche und Felsbrocken. Wer dagegen fliegt, explodiert und startet nach 1,5 Sekunden am letzten Ring neu. Verflogen? Taste <b>R</b> (Handy: Knopf <b>↺ Reset</b>) setzt dich genauso an den letzten Ring zurück. Die Uhr läuft weiter.</li>
   <li><b>Hindernisse:</b> Es gibt Tunnel durch den Fels und Zugwaggons, durch die du mittendurch fliegen musst. Die Ringe hängen genau davor bzw. mitten im Waggon.</li>
   <li><b>Abzweigungen:</b> Etwa alle 15 Ringe teilt ein Felsrücken den Canyon. Der breite Weg ist einfach, hat aber nur 1 Ring. Der enge Weg ist schwer, hat aber 3 Ringe. Du entscheidest.</li>
-  <li><b>Doppelringe:</b> Ab und zu hängen zwei Ringe weit auseinander nebeneinander (einer oben, einer unten). Nur einen davon schaffst du. Alle 100 Ringe bekommt also niemand.</li>
+  <li><b>Doppelringe:</b> Ab und zu hängen zwei Ringe weit auseinander nebeneinander (einer oben, einer unten). Nur einen davon schaffst du. Alle 90 Ringe bekommt also niemand.</li>
   <li><b>PC:</b> Pfeiltasten oder WASD zum Lenken (hoch, runter, links, rechts), Leertaste oder Shift für Turbo, R setzt dich zum letzten Ring zurück.</li>
   <li><b>Handy:</b> Finger aufs Bild legen und ziehen, wie ein Joystick. Der Turbo-Knopf ist unten rechts. Quer halten gibt ein größeres Bild.</li>
   <li><b>Turbo:</b> macht schneller, ist aber nach ein paar Sekunden leer und lädt sich nicht von selbst auf. Fliegst du durch ein blaues ⚡ Power-up, füllt sich der Turbo wieder.</li>
@@ -12318,7 +12318,7 @@ function flSetupHTML() {
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">✈️ Flugrennen</h2>
     <div class="field"><span class="lbl">Welche Welt?</span><div class="chips">${Object.entries(FL_MAPS).map(([k, m]) => `<button class="chip" type="button" data-act="fl-cfg" data-k="map" data-v="${k}" aria-pressed="${c.map === k}">${m.i} ${m.n}</button>`).join('')}</div><p class="muted">${esc(FL_MAPS[c.map].d)}</p></div>
     <p class="muted">Ein Flugrennen in 3D: Alle fliegen gleichzeitig dieselbe Strecke. Wer die meisten Ringe einsammelt, gewinnt.</p>
-    <p class="muted">100 Ringe durch einen engen Canyon im Zickzack, mit Felssäulen, Tunneln, Zugwaggons und Abzweigungen: Etwa alle 15 Ringe teilt sich der Canyon in einen breiten Weg mit 1 Ring und einen engen Weg mit 3 Ringen. Dazu Doppelringe, von denen man nur einen schafft: Alle 100 bekommt niemand.</p>
+    <p class="muted">90 Ringe durch einen engen Canyon im Zickzack, mit Felssäulen, Tunneln, Zugwaggons und Abzweigungen: Etwa alle 15 Ringe teilt sich der Canyon in einen breiten Weg mit 1 Ring und einen engen Weg mit 3 Ringen. Dazu Doppelringe, von denen man nur einen schafft: Alle 100 bekommt niemand.</p>
     <button class="btn btn-gold btn-big" type="button" data-act="fl-start" ${n ? '' : 'disabled'}>Rennen starten · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
     <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie fliegen dann mit.</p>
   </div>${flRulesHTML(true)}</section>`;
