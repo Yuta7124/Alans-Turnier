@@ -2625,7 +2625,7 @@ body.is-xmas .sh-floaty{display:none}
 .rc-pick .pick-big{justify-content:center;gap:10px;padding:18px 12px;min-height:188px}
 .rc-pick .pick-big small{display:none}
 .rc-pick .pick-big span{font-size:76px}
-.rc-pick .pick-big b{font-size:30px;hyphens:none;overflow-wrap:normal;word-break:normal}
+.rc-pick .pick-big b{font-size:30px;hyphens:manual;overflow-wrap:anywhere;word-break:normal}
 @media (max-width:560px){.rc-pick{grid-template-columns:minmax(0,1fr);gap:14px;width:100%}.room-choose{padding:22px 12px}.pick-big{margin:4px 6px;padding:18px 12px}.pick-big b{font-size:clamp(20px,7vw,28px)}.pick-big span{font-size:42px}.rc-pick .pick-big span{font-size:60px}.rc-pick .pick-big{min-height:175px}.rc-pick .pick-big b{font-size:clamp(24px,8vw,32px)}.pick-big small{font-size:13px}}
 
 /* Wortwahl-Fenster */
@@ -8365,12 +8365,12 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="ap" style="--tc:#ffb52e"><span aria-hidden="true">💰</span><b>Wer wird der nächste ApoRed?</b><small>30 Fragen bis zur Million, mit Jokern. Alle spielen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="slf" style="--tc:#4ff08f"><span aria-hidden="true">🏙️</span><b>Stadt, Land, Fluss</b><small>Ein Buchstabe, alle schreiben gleichzeitig. Wer fertig ist, ruft STOPP.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="fl" style="--tc:#ffb347"><span aria-hidden="true">✈️</span><b>Canyon-Flug</b><small>Flugrennen in 3D durch einen Wüsten-Canyon: durch alle Ringe, an Felssäulen vorbei. Alle fliegen gleichzeitig.</small></button>
-        <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schießstand</b><small>Zielscheiben auf Zeit mit dem Sniper. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schieß&shy;stand</b><small>Zielscheiben auf Zeit mit dem Sniper. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sv" data-m="multi" style="--tc:#3f8cff"><span aria-hidden="true">🚢</span><b>Schiffe versenken Krieg</b><small>Jeder gegen jeden, 3 bis 7 Spieler. Du suchst dir aus, auf wen du schießt, und siehst nur deine eigenen Schüsse.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="malen" style="--tc:#ff7fc3"><span aria-hidden="true">🎨</span><b>Malen</b><small>Einer malt, alle anderen raten. Wie skribbl.io.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="golf" style="--tc:#4ff08f"><span aria-hidden="true">⛳</span><b>Golf</b><small>Minigolf in 3D mit 30 Bahnen, von kurz und leicht bis extrem. Alle spielen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="mad" style="--tc:#ff9f5a"><span aria-hidden="true">🎲</span><b>Uncle Grandpa ärgere dich</b><small>Das Brettspiel für 2 bis 4: Würfeln, mit einer 6 rauskommen, Gegner rauswerfen und alle Figuren ins Ziel bringen.</small></button>
-        <button class="pick-big" type="button" data-act="room-kind" data-v="karten" style="--tc:#ffcf3f"><span aria-hidden="true">🃏</span><b>Kartenwahn</b><small>Das Ablegespiel für 2 bis 8: Farbe oder Zahl ablegen, +2, +4, Aussetzen, Richtungswechsel.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="karten" style="--tc:#ffcf3f"><span aria-hidden="true">🃏</span><b>Karten&shy;wahn</b><small>Das Ablegespiel für 2 bis 8: Farbe oder Zahl ablegen, +2, +4, Aussetzen, Richtungswechsel.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="bj" style="--tc:#2ecc71"><span aria-hidden="true">🂡</span><b>Blackjack</b><small>Alle gegen die Bank: Komm näher an 21 als die Bank. Mit Chips, Verdoppeln und Teilen. Auch allein spielbar.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="dt" style="--tc:#39d6f2"><span aria-hidden="true">🧱</span><b>Dicktris</b><small>Fallende Blöcke: Reihen voll machen, im Battle-Modus Müllzeilen an die anderen schicken. Alle spielen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="bw" style="--tc:#ff4f9a"><span aria-hidden="true">🎳</span><b>Bowling</b><small>Reihum werfen, mit Strikes, Spares und Effet. Für alle im Raum, auch mit Bots.</small></button>
@@ -8383,7 +8383,7 @@ function viewRoom() {
       <h3 class="rc-grp">⚔️ Nur zu zweit · 1 gegen 1</h3>
       <p class="muted rc-sub">Sind mehr im Raum, wählst du aus, wer spielt. Die anderen schauen zu.</p>
       <div class="rc-pick">
-        <button class="pick-big" type="button" data-act="room-kind" data-v="tt" style="--tc:#ff8a3d"><span aria-hidden="true">🏓</span><b>Tischtennis</b><small>1 gegen 1 an der Platte, auch gegen einen Bot. Sind mehr im Raum, schauen die anderen zu.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="tt" style="--tc:#ff8a3d"><span aria-hidden="true">🏓</span><b>Tisch&shy;tennis</b><small>1 gegen 1 an der Platte, auch gegen einen Bot. Sind mehr im Raum, schauen die anderen zu.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="ah" style="--tc:#39d6f2"><span aria-hidden="true">🏒</span><b>Air-Hockey</b><small>1 gegen 1 am Tisch, auch gegen einen Bot. Sind mehr im Raum, schauen die anderen zu.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="ch" style="--tc:#e8d9b5"><span aria-hidden="true">♟️</span><b>Schach</b><small>1 gegen 1, auch gegen einen Bot. Mit allen Regeln und auf Wunsch mit Uhr.</small></button>
         ${L.tour ? '' : `<button class="pick-big" type="button" data-act="room-kind" data-v="sv" data-m="duel" style="--tc:#39d6f2"><span aria-hidden="true">🚢</span><b>Schiffe versenken</b><small>1 gegen 1, ganz normal wie man es kennt. Auch gegen einen Bot.</small></button>`}
