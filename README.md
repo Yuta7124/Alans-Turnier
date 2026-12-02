@@ -348,9 +348,10 @@ Liste aller Schiffe des Gegners (bzw. des angesehenen Gegners im Krieg-Modus): v
 
 ## Canyon-Flug (Raum-Spiel, alle gleichzeitig, 3D)
 In der Spielauswahl unter „👥 Für mehrere Spieler“. Flugrennen in echtem 3D (eigener kleiner WebGL-Renderer, keine Bibliothek) durch einen Wüsten-Canyon: Ringe der Reihe nach durchfliegen, wer zuerst durch den letzten (grünen) Ring fliegt, gewinnt. Feld `uno` mit `g:'fl'`.
-- **Strecke** (Host): Kurz 8 / Mittel 14 / Lang 20 Ringe. **Schwierigkeit:** Leicht = breiter Canyon, große Ringe, kaum Felssäulen; Mittel; Schwer = enger Canyon, kleine Ringe auf allen Höhen, viele Felssäulen.
+- **Strecke** (Host): Kurz 40 / Mittel 70 / Lang 100 Ringe. Das Gelände wird stückweise gebaut, wenn man in die Nähe kommt, und hinter einem wieder freigegeben.
+- **Schwierigkeit:** Leicht = breiter Canyon, sanfte Kurven, große Ringe, kaum Felssäulen. Mittel = mehr Kurven links/rechts, engerer Canyon, mehr Säulen. Schwer = enges Zickzack (Ringe abwechselnd links und rechts), kleine Ringe, viele Säulen, alle 12 Ringe ein **Tunnel** durch einen Felsblock (gerade Röhre von Ring zu Ring, außen herum ist alles Fels) und alle 9 Ringe ein **Zugwaggon** auf Schienen, durch den man fliegen muss (Ring mitten im Waggon).
 - Canyon, Ringe und Felssäulen kommen aus dem Zufallswert (für alle gleich). Absturz (Boden, Wand, Säule) oder verpasster Ring: Neustart am letzten Ring, die Zeit läuft weiter.
-- **Steuerung PC:** Pfeiltasten/WASD lenken (hoch, runter, links, rechts), Leertaste/Shift Turbo (leert sich, lädt nach). **Handy:** Finger aufs Bild und ziehen wie ein Joystick, Turbo-Knopf unten rechts.
+- **Steuerung PC:** Pfeiltasten/WASD lenken (hoch, runter, links, rechts), Leertaste/Shift Turbo (leert sich, lädt nach). **Handy:** Finger aufs Bild und ziehen wie ein Joystick, Turbo-Knopf rechts über dem Chat-Knopf (damit Chat und Pause ihn im Querformat nicht verdecken).
 - Jeder schreibt seine Position höchstens alle 1,4 s und bei jedem Ring (`uno.p.<Spieler>`); die anderen Flugzeuge werden dazwischen weitergerechnet. Bots fliegen mit fester Geschwindigkeit je Stufe die Ideallinie; das rechnet jedes Gerät selbst aus (keine Schreibzugriffe).
 - Zeitlimit: Ringe × 16 s + 40 s. **Wertung:** Raum-Highscore 3/2/1 für Platz 1–3 (ab 2 Spielern). Turnier: Platz 1–6 = 10/7/5/3/2/1 Punkte, Bots zählen bei den Plätzen, bekommen aber nichts.
 - Ohne WebGL erscheint ein Hinweis statt des Spiels.
