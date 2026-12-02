@@ -299,6 +299,8 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 
 ## Vorlage: The Game Awards 2026
 Im Formular „+ Neue Ankündigung“ (nur Admin) füllt der Knopf „🏆 Vorlage: The Game Awards 2026“ alles aus: Countdown auf 11.12.2026, 1:30 Uhr deutscher Zeit (= 10.12. 16:30 Uhr Los Angeles), Text mit den 6 Nominierten für Spiel des Jahres (Stand 17.11.2026). Trailer-Link selbst eintragen, dann veröffentlichen. Der Text behält Zeilenumbrüche, auch in der großen Ansicht der letzten 5 Stunden.
+Bild: Jede Ankündigung mit „Game Awards“ im Titel ohne eigenes Bild zeigt das eingebaute Game-Awards-Bild (`TGA_IMG`, auch `img:'builtin:tga26'`).
+Attack on Titan 3 zählt bis zur Digital Deluxe Edition (72 Stunden Early Access = So, 7.12.2026, 00:00 Uhr deutsche Zeit, `AOT3_EA`). Bestehende Daten stellt `newsFix()` einmalig um, sobald ein Admin die Seite offen hat: neues Datum, neuer Text (nur wenn der alte Standardtext drinsteht), Attack on Titan über die Game Awards. Erkennt sich am alten Datum, danach passiert nichts mehr.
 
 ## Trailer zu Ankündigungen
 
