@@ -11839,7 +11839,8 @@ function flRender(M, t, dt) {
   if (!flc.meshes) flc.meshes = {ter:new Map(), ring:flTorus(G, 1, .07), prop:flPropMesh(G), pil:flPillar(G), disk:flDisk(G), pup:flGem(G), sun:flSun(G), wag:flWagonMesh(G), tun:C.tunnels.map(T => flTunnelMesh(G, T)), planes:{}};
   const ms = flc.meshes, plane = hex => ms.planes[hex] || (ms.planes[hex] = flPlaneMesh(G, hex));
   // Verfolgerkamera
-  const fx = Math.sin(flc.yw), fz = Math.cos(flc.yw), want = [flc.x - fx * 15, flc.y + 4.5 - Math.sin(flc.pt) * 6, flc.z - fz * 15];
+  const cd = isTouch() ? 10 : 15, ch = isTouch() ? 3.2 : 4.5; // am Handy näher am Flugzeug
+  const fx = Math.sin(flc.yw), fz = Math.cos(flc.yw), want = [flc.x - fx * cd, flc.y + ch - Math.sin(flc.pt) * 6 * cd / 15, flc.z - fz * cd];
   if (!flc.cam) flc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 6); for (let i = 0; i < 3; i++) flc.cam[i] += (want[i] - flc.cam[i]) * k; }
   const camH = flH(C, flc.cam[0], flc.cam[2]) + 2; if (flc.cam[1] < camH) flc.cam[1] = camH;
   const tgt = [flc.x + fx * 25, flc.y + Math.sin(flc.pt) * 25 + 1.5, flc.z + fz * 25];
@@ -12071,7 +12072,7 @@ const RC_MAPS = {
   at:{n:'Alpen', i:'🏔️', d:'Schmale Bergstraße in Österreich: Serpentinen, steil bergauf und bergab, Leitplanke direkt neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:4.2, bar:8, pts:[24, 6], rad:[520, 260], pin:[4, 2, .45, .15], kmin:17, hills:2.6, grip:11},
   rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig, mit Turbo-Feldern.', hw:5.5, bar:0, pts:[22, 6], rad:[560, 300], pin:[3, 1, .5, .15], kmin:22, hills:2, grip:6.5}
 };
-const RC_TOUR = [10, 7, 5, 3, 2, 1], RC_SLIPV = 39; // Windschatten ab 39 m/s (140 km/h), voll ab 45 m/s
+const RC_TOUR = [10, 7, 5, 3, 2, 1], RC_SLIPV = 39, RC_SLIPL = 20; // Windschatten ab 39 m/s (140 km/h), voll ab 45 m/s; Zone bis 20 m hinter dem Auto
 function rcNormCfg(c) { const l = Math.round(Number(c && c.laps)), m = c && c.map; return {laps:RC_LAPS.includes(l) ? l : 3, map:RC_MAPS[m] ? m : 'gp'}; }
 function rcNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'rc' || !['running', 'finished'].includes(x.status)) return null;
@@ -12526,11 +12527,11 @@ function rcStep(M, dt, t) {
     st = Math.max(-1, Math.min(1, -d * 3)); gas = rcc.v < 20; brake = rcc.v > 24;
   }
   rcc.gas = gas;
-  /* Windschatten: ab 140 km/h, 4 bis 35 m direkt hinter einem anderen Auto (seitlich höchstens 2,6 m, gleiche Richtung). Je näher, desto stärker:
+  /* Windschatten: ab 140 km/h, 4 bis 20 m direkt hinter einem anderen Auto (seitlich höchstens 2,6 m, gleiche Richtung). Je näher, desto stärker:
      bis zu 8 m/s (29 km/h) mehr Höchsttempo und 40 % mehr Beschleunigung. Gilt für alle Autos vor dir, auch Bots. */
   let sl = 0; const hx = Math.sin(rcc.yw), hz = Math.cos(rcc.yw);
   for (const id in rcc.gh) { const g = rcc.gh[id]; if (!M.players.includes(id) || g.x == null) continue; const dx = g.x - rcc.x, dz = g.z - rcc.z, f = dx * hx + dz * hz, lat = dx * hz - dz * hx;
-    if (f > 4 && f < 35 && Math.abs(lat) < 2.6 && Math.cos(g.yw - rcc.yw) > .8) sl = Math.max(sl, 1 - (f - 4) / 31); }
+    if (f > 4 && f < RC_SLIPL && Math.abs(lat) < 2.6 && Math.cos(g.yw - rcc.yw) > .8) sl = Math.max(sl, 1 - (f - 4) / (RC_SLIPL - 4)); }
   sl *= Math.max(0, Math.min(1, (rcc.v - RC_SLIPV) / 6)); // erst ab etwa 140 km/h
   rcc.slip += (sl - rcc.slip) * Math.min(1, dt * 4);
   const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = T.map !== 'rb' && Math.abs(n0.lat) > T.hw + (T.map === 'gp' ? RC_KERB : 0) + .3, padOn = performance.now() - rcc.padAt < 1500, vmax = off ? RC_GRASS : RC_VMAX + 8 * rcc.slip + (padOn ? 12 : 0), v0 = rcc.v;
@@ -12623,7 +12624,7 @@ function rcRender(M, t, dt) {
   if (!rcc.meshes) rcc.meshes = {scene:rcScene(G, T), wheel:rcWheelMesh(G), disk:flDisk(G), lamp:flBoxes(G, [[0, 0, 0, .9, .9, .25, [1, 1, 1]]]), unit:flBoxes(G, [[0, 0, 0, 1, 1, 1, [1, 1, 1]]]), sun:flSun(G), cars:{}};
   const ms = rcc.meshes, car = hex => ms.cars[hex] || (ms.cars[hex] = rcCarMesh(G, hex));
   // Verfolgerkamera (hinter dem Wagen, etwas erhöht)
-  const fx = Math.sin(rcc.yw), fz = Math.cos(rcc.yw), want = [rcc.x - fx * 8.5, rcc.fall && rcc.cam ? rcc.cam[1] : rcc.y + 3.1, rcc.z - fz * 8.5], space = T.map === 'rb', FR = space ? [1800, 7000] : [900, 3800];
+  const fx = Math.sin(rcc.yw), fz = Math.cos(rcc.yw), cd = isTouch() ? 6.3 : 8.5, want = [rcc.x - fx * cd, rcc.fall && rcc.cam ? rcc.cam[1] : rcc.y + (isTouch() ? 2.5 : 3.1), rcc.z - fz * cd], space = T.map === 'rb', FR = space ? [1800, 7000] : [900, 3800];
   if (!rcc.cam) rcc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 7); for (let i = 0; i < 3; i++) rcc.cam[i] += (want[i] - rcc.cam[i]) * k; }
   const tgt = [rcc.x + fx * 9, rcc.y + Math.tan(rcc.slope || 0) * 9 + 1.1, rcc.z + fz * 9];
   gl.viewport(0, 0, rcc.cv.width, rcc.cv.height); if (space) gl.clearColor(.01, .005, .04, 1); else gl.clearColor(.97, .8, .62, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -12667,7 +12668,7 @@ function rcRender(M, t, dt) {
   for (const g of ghosts) { const f = Math.max(0, Math.min(1, ((g.v || 0) - RC_SLIPV) / 6)); if (f <= 0) continue;
     const Mc = FLM.model(g.x, (g.y || 0) + .02, g.z, g.yw, g.pt || 0);
     for (const sx of [-1, 1]) for (const yy of [.55, 1.15]) for (let k = 0; k < 7; k++) {
-      const d = 3 + ((k * 5 + ph * 14 + (yy > 1 ? 2.5 : 0)) % 35), al = .55 * f * (1 - d / 38), wx = sx * (1.02 + d * .012);
+      const d = 3 + ((k * 2.6 + ph * 9 + (yy > 1 ? 1.3 : 0)) % (RC_SLIPL - 3)), al = .55 * f * (1 - d / (RC_SLIPL + 2)), wx = sx * (1.02 + d * .012);
       flDraw(G, ms.unit, FLM.mul(Mc, [.05, 0, 0, 0, 0, .035, 0, 0, 0, 0, 3.2, 0, wx, yy, -d, 1]), [1, 1, 1], 1, al);
     } }
   gl.disable(gl.BLEND); gl.depthMask(true);
