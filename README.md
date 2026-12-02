@@ -374,6 +374,10 @@ In der Spielauswahl unter „👥 Für mehrere Spieler“. Flugrennen in echtem 
 - Jeder schreibt seine Position höchstens alle 1,4 s und bei jedem Ring (`uno.p.<Spieler>`). Bots fliegen die Ideallinie ihres Wegs mit fester Geschwindigkeit je Stufe und treffen je Stufe 62 / 76 / 88 % der Ringe (für jeden Ring fest ausgewürfelt, auf allen Geräten gleich, ohne Schreibzugriffe).
 - Zeitlimit: Ringe × 16 s + 40 s. **Wertung:** Raum-Highscore 3/2/1 für Platz 1–3 (ab 2 Spielern). Turnier: je 5 Ringe 1 Punkt (gerundet) plus Platz 1/2/3 = 5/3/1 extra (`flTourPts`), Bots zählen bei den Plätzen, bekommen aber nichts.
 
+## Siegerehrung (Turnier)
+In den Einstellungen unter „Turnier“: **👀 Vorschau ansehen** (nur für den Spielleiter) und **📣 Für alle zeigen** (setzt `settings.cer` = Zeitpunkt; jedes Gerät, das die Seite offen hat, zeigt sie einmal, solange sie höchstens 2 Minuten alt ist; geschlossen = `cer-seen` im Browser).
+Ablauf (`cerShow`, ca. 17 s): dunkle Bühne mit drehenden Lichtstrahlen, Trommelwirbel → **„Platz 3“** groß, Bronze-Treppchen fährt hoch, Karte (Bild, Name, Punkte, Preisgeld) fällt darauf → **„Platz 2“** (Silber) → langer Trommelwirbel → **„Platz 1“** mit Lichtblitz, goldenen Strahlen, Krone, Fanfare und Konfetti → „Herzlichen Glückwunsch!“ + Schließen. Daten aus `standings()` (im Team-Modus die Teams); fehlen Plätze, stehen dort Platzhalter „Spieler A/B/C“. Escape schließt.
+
 ## Grand Prix (Raum-Spiel, alle gleichzeitig, 3D)
 In der Spielauswahl unter „👥 Für mehrere Spieler“. Autorennen in 3D mit derselben kleinen WebGL-Technik wie der Canyon-Flug (`flGL`, `flDraw`, `FLM`). Feld `uno` mit `g:'rc'`.
 - **Drei Karten** (`RC_MAPS`, der Host wählt sie vor dem Rennen, `cfg.map`), jede fährt sich anders:

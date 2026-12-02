@@ -1753,6 +1753,42 @@ body.ah-locked .ah-lockhint{display:none}
 .ch-pro{animation:chPop .2s cubic-bezier(.3,1.5,.5,1)}
 .ch-fin{animation:chPop2 .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes chPop2{from{transform:scale(.6);opacity:0}}
+.cer{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#2a1458 0%,#0b0620 60%,#03010a 100%);color:#fff;font-family:var(--body);padding:max(4vh,46px) 10px 10px;opacity:0;transition:opacity .6s}
+.cer.on{opacity:1}
+.cer-beams{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,220,120,.10) 0deg 9deg,transparent 9deg 24deg);animation:cerSpin 18s linear infinite;pointer-events:none}
+.cer.gold .cer-beams{background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,207,63,.26) 0deg 9deg,transparent 9deg 22deg);animation-duration:7s}
+@keyframes cerSpin{to{transform:rotate(360deg)}}
+.cer-title{position:relative;font-family:var(--display);font-weight:900;font-size:clamp(20px,4vw,40px);letter-spacing:.04em;text-align:center;text-shadow:0 0 18px rgba(255,207,63,.6);transform:translateY(-30px);opacity:0;transition:all .8s cubic-bezier(.2,1.4,.4,1)}
+.cer.on .cer-title{transform:none;opacity:1}
+.cer-call{position:absolute;top:36%;left:0;right:0;text-align:center;font-family:var(--display);font-weight:900;font-size:clamp(54px,13vw,150px);line-height:1;opacity:0;transform:scale(3);pointer-events:none;text-shadow:0 0 30px currentColor,0 6px 0 rgba(0,0,0,.5);z-index:2}
+.cer-call.go{animation:cerCall 1.6s cubic-bezier(.2,1,.3,1) forwards}
+@keyframes cerCall{0%{opacity:0;transform:scale(3)}25%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(.6) translateY(-40px)}}
+.cer-stage{position:relative;flex:1;width:min(980px,100%);display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:min(2vw,18px);margin-top:2vh}
+.cer-slot{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.cer-card{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;opacity:0;transform:translateY(-70vh) scale(.6);transition:transform 1s cubic-bezier(.2,1.5,.4,1),opacity .4s;padding:0 4px;max-width:100%}
+.cer-slot.on .cer-card{opacity:1;transform:none}
+.cer-av{border-radius:50%;box-shadow:0 0 0 5px var(--mc),0 0 40px var(--mc);display:grid;place-items:center}
+.cer-av>*{width:clamp(64px,14vw,130px)!important;height:clamp(64px,14vw,130px)!important}
+.cer-nm{font-family:var(--display);font-weight:900;font-size:clamp(15px,2.6vw,28px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cer-pts{font-weight:800;color:var(--mc);font-size:clamp(13px,2vw,20px)}
+.cer-money{font-weight:900;color:#ffcf3f;font-size:clamp(14px,2.2vw,22px)}
+.cer-crown{font-size:clamp(34px,7vw,64px);line-height:1;animation:cerBob 1.4s ease-in-out infinite}
+@keyframes cerBob{50%{transform:translateY(-8px) rotate(-6deg)}}
+.cer-pod{width:100%;margin-top:10px;border-radius:12px 12px 0 0;display:grid;place-items:start center;padding-top:10px;font-family:var(--display);font-weight:900;font-size:clamp(34px,7vw,72px);color:rgba(0,0,0,.35);background:linear-gradient(180deg,var(--mc),var(--md));box-shadow:inset 0 6px 0 rgba(255,255,255,.35),0 0 40px rgba(0,0,0,.5);height:0;transition:height 1s cubic-bezier(.3,1.3,.5,1);overflow:hidden}
+.cer-slot.s1{--mc:#ffcf3f;--md:#b07d10}.cer-slot.s2{--mc:#d8e2ee;--md:#7d8a9a}.cer-slot.s3{--mc:#e59a5b;--md:#8a4f22}
+.cer-slot.s1.up .cer-pod{height:30vh}.cer-slot.s2.up .cer-pod{height:21vh}.cer-slot.s3.up .cer-pod{height:14vh}
+.cer-slot.s1.on .cer-card{animation:cerPulse 1.8s ease-in-out 1s infinite}
+@keyframes cerPulse{50%{transform:scale(1.05)}}
+.cer-foot{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:center;margin-top:10px;opacity:0;transition:opacity .6s;pointer-events:none}
+.cer-foot.on{opacity:1;pointer-events:auto}
+.cer-foot b{font-family:var(--display);font-size:clamp(16px,3vw,26px);color:#ffcf3f}
+.cer-x{position:absolute;top:8px;right:10px;z-index:3}
+.cer-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,240,180,.95),rgba(255,207,63,.3) 40%,transparent 70%);opacity:0;pointer-events:none;z-index:1}
+.cer-flash.go{animation:cerFlash 1.2s ease-out forwards}
+@keyframes cerFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.cer-prev{position:absolute;top:10px;left:10px;font-size:12px;background:rgba(255,255,255,.12);padding:4px 8px;border-radius:8px;z-index:3}
+.cer~.ch-conf{z-index:410}
+@media (max-width:560px){.cer-stage{gap:4px}.cer-slot.s1.up .cer-pod{height:22vh}.cer-slot.s2.up .cer-pod{height:15vh}.cer-slot.s3.up .cer-pod{height:10vh}.cer-call{top:30%}}
 .ch-conf{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .ch-conf i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:chFall linear forwards}
 @keyframes chDot{from{transform:scale(0)}to{transform:scale(1)}}
@@ -5006,6 +5042,7 @@ function normSettings(x) {
     fmt: [1, 2, 3, 4].includes(Number(x.fmt)) ? Number(x.fmt) : 1, teams: normTeams(x.teams),
     afk: Math.min(30, Math.max(1, Math.round(Number(x.afk)) || 30)),
     pshow: ['places', 'total', 'both'].includes(x.pshow) ? x.pshow : 'places',
+    cer: Number(x.cer) || 0, // Zeitpunkt, an dem der Spielleiter die Siegerehrung für alle gestartet hat
     tgo: x.tgo && typeof x.tgo === 'object' && ['r1', 'r2', 'r3', 'rt'].includes(x.tgo.room) ? {id:str(x.tgo.id, 40), room:x.tgo.room, kind:str(x.tgo.kind, 8), at:Number(x.tgo.at) || 0, go:Number(x.tgo.go) || 0} : null
   };
 }
@@ -5437,7 +5474,60 @@ function designCardHTML() {
   return `<div class="card share-card"><h3>🎨 Design</h3><p class="m-text">So sieht die Webseite für alle aus. Du kannst jederzeit wechseln, neue Designs kommen hier dazu.</p>
     <div class="design-picks">${DESIGNS.map(([id, n, d, c]) => `<button class="pick-big design-pick" type="button" data-act="design-set" data-v="${id}" aria-pressed="${id === cur}"><span class="design-sw" aria-hidden="true">${c.map(x => `<i style="background:${x}"></i>`).join('')}</span><b>${esc(n)}</b><small>${esc(d)}</small>${id === cur ? '<em>✓ Aktiv</em>' : ''}</button>`).join('')}</div></div>`;
 }
+/* ---------- Siegerehrung: großes Finale mit Platz 3, dann 2, dann 1 (Licht, Trommelwirbel, Treppchen, Konfetti, Fanfare) ----------
+   Der Spielleiter startet sie für alle (settings.cer = Zeitpunkt; jedes Gerät zeigt sie einmal, solange sie höchstens 2 Minuten alt ist)
+   oder schaut sie sich nur selbst als Vorschau an. Gezeigt werden die ersten drei der Rangliste (im Team-Modus die Teams). */
+let cerOpenAt = 0;
+function cerCheck() {
+  const at = S.settings && S.settings.cer; if (!at || cerOpenAt === at || Date.now() - at > 120000 || lsGet('cer-seen', '') === String(at)) return;
+  cerOpenAt = at; setTimeout(() => cerShow(false, at), 0);
+}
+function cerShow(preview, at = 0) {
+  document.querySelectorAll('.cer').forEach(x => { if (x._stop) x._stop(); x.remove(); }); if (at) cerOpenAt = at;
+  const top = standings().slice(0, 3), demo = ['Spieler A', 'Spieler B', 'Spieler C'];
+  while (top.length < 3) top.push({id:'demo' + top.length, name:demo[top.length], pts:0, prize:0, demo:true});
+  const st = S.settings, card = (p, k) => `<div class="cer-slot s${k}" data-k="${k}"><div class="cer-card">${k === 1 ? '<div class="cer-crown">👑</div>' : ''}
+      <div class="cer-av">${p.demo ? avatar({name:p.name}, 120) : entAvatar(p, 120)}</div><div class="cer-nm">${p.demo ? esc(p.name) : entName(p)}</div>
+      <div class="cer-pts">${p.pts} Punkte</div>${p.prize > 0 ? `<div class="cer-money">🪙 ${moneyHTML(p.prize)}</div>` : ''}</div><div class="cer-pod">${k}</div></div>`;
+  const el = document.createElement('div'); el.className = 'cer'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Siegerehrung');
+  el.innerHTML = `<div class="cer-beams"></div><div class="cer-flash"></div>${preview ? '<span class="cer-prev">👀 Vorschau, nur du siehst das</span>' : ''}
+    <button class="btn btn-sm btn-ghost cer-x" type="button" data-act="cer-close" aria-label="Siegerehrung schließen">✕</button>
+    <div class="cer-title">🏆 Siegerehrung · ${esc(st.title || 'Turnier')}</div>
+    <div class="cer-stage">${card(top[1], 2)}${card(top[0], 1)}${card(top[2], 3)}</div>
+    <div class="cer-call" aria-live="polite"></div>
+    <div class="cer-foot"><b>Herzlichen Glückwunsch!</b><button class="btn btn-gold" type="button" data-act="cer-close">Schließen</button>${preview ? '<button class="btn" type="button" data-act="cer-again">↺ Nochmal</button>' : ''}</div>`;
+  document.body.appendChild(el);
+  try { ensureAudio(); } catch (e) {}
+  const q = c => el.querySelector(c), slot = k => el.querySelector(`.cer-slot[data-k="${k}"]`), T = [];
+  const later = (ms, fn) => T.push(setTimeout(() => { if (el.isConnected) fn(); }, ms));
+  const call = (txt, col) => { const c = q('.cer-call'); c.textContent = txt; c.style.color = col; c.classList.remove('go'); void c.offsetWidth; c.classList.add('go'); };
+  const snd = fn => { try { if (actx && !muted) fn(); } catch (e) {} };
+  const roll = ms => snd(() => { for (let t = 0; t < ms; t += 55) kNoise(.06, 1400, 300, .05 + .06 * t / ms, t / 1000, .6); }); // Trommelwirbel, wird lauter
+  const hit = f => snd(() => { kNoise(.35, 300, 60, .25, 0, .7); tone(f, .5, 'triangle', .09, 0); tone(f * 1.5, .5, 'triangle', .06, .05); });
+  const fanfare = () => snd(() => [[523, 0], [659, .14], [784, .28], [1046, .42], [784, .62], [1046, .76], [1318, .9]].forEach(([f, w]) => { tone(f, .32, 'square', .05, w); tone(f / 2, .32, 'triangle', .05, w); }));
+  const reveal = (k, f) => { const s2 = slot(k); s2.classList.add('up'); later(700, () => { s2.classList.add('on'); hit(f); }); };
+  later(50, () => el.classList.add('on'));
+  later(600, () => roll(1900));
+  later(2600, () => call('Platz 3', '#e59a5b')); later(3300, () => reveal(3, 392));
+  later(5600, () => roll(1700));
+  later(7400, () => call('Platz 2', '#d8e2ee')); later(8100, () => reveal(2, 494));
+  later(10400, () => roll(3000));
+  later(13500, () => call('Platz 1', '#ffcf3f'));
+  later(14200, () => { reveal(1, 659); el.classList.add('gold'); q('.cer-flash').classList.add('go'); later(700, () => { fanfare(); try { chConfetti(); } catch (e) {} }); });
+  later(16400, () => { try { chConfetti(); } catch (e) {} q('.cer-foot').classList.add('on'); });
+  later(19000, () => { try { chConfetti(); } catch (e) {} });
+  el._stop = () => T.forEach(clearTimeout);
+}
+function cerClose() { document.querySelectorAll('.cer').forEach(x => { if (x._stop) x._stop(); x.remove(); }); if (cerOpenAt) lsSet('cer-seen', String(cerOpenAt)); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.cer')) cerClose(); });
+const cerActions = {
+  'cer-close': () => cerClose(),
+  'cer-again': () => cerShow(true),
+  'cer-preview': () => cerShow(true),
+  'cer-all': () => { if (!S.admin) return; confirmBox('Siegerehrung für alle zeigen?', 'Alle, die die Seite gerade offen haben, sehen jetzt groß erst Platz 3, dann Platz 2 und dann Platz 1 aus der Rangliste.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Jetzt zeigen', cls:'btn-gold', fn:() => { ops.saveSettings(normSettings({...S.settings, cer:Date.now()})); }}]); }
+};
 function render() {
+  try { cerCheck(); } catch (e) {}
   if (!newsFixed && S.admin && S.loaded) setTimeout(newsFix, 0);
   applyDesign();
   eventSync();
@@ -6203,6 +6293,8 @@ function viewSettings() {
       <p class="muted">„Noch keine“: Der Spieler hat seine ID noch nicht erstellt. Sie entsteht automatisch, wenn er das nächste Mal etwas speichert, oder du vergibst eine.</p>`}</div>`; },
     turnier: () => `    <div class="card share-card ts-card"><h3>🏆 Turnier</h3><p class="m-text">Steht noch kein Turnier an, sehen alle im Turnier-Tab den Wartebildschirm. Hier stellst du ein, was dort steht: kein Turnier geplant, bald, oder ein fester Termin mit Countdown.</p>${tourStatusFormHTML(false)}
       <div class="chips"><button class="btn btn-sm" type="button" data-act="gate-preview">Wartebildschirm ansehen</button></div>
+      <div class="ts-run"><span><b>🏆 Siegerehrung</b><small>Große Animation zum Schluss: erst Platz 3, dann Platz 2, dann Platz 1 aus der Rangliste.</small></span>
+        <div class="chips"><button class="btn btn-sm" type="button" data-act="cer-preview">👀 Vorschau ansehen</button><button class="btn btn-sm btn-gold" type="button" data-act="cer-all">📣 Für alle zeigen</button></div></div>
       ${tourKey() ? `<div class="ts-run"><span><b>🟢 Das Turnier läuft gerade</b><small>${tourCheckin() ? `Check-in läuft · ${tourIn().length} angemeldet` : 'Gestartet, alle sind drin.'}</small></span>
         <div class="chips"><button class="btn btn-sm btn-gold" type="button" data-act="tour-stop">⏹ Turnier stoppen</button><button class="btn btn-sm" type="button" data-act="tour-restart">↺ Neu starten mit Check-in</button></div></div>` : ''}</div>
     <div class="card share-card">
@@ -19920,7 +20012,7 @@ const actions = {
   'quiz-again': () => { const base = clone(S.quiz); withPending(() => quizStart(base)); },
   'quiz-new': () => withPending(() => quizDiscard())
 };
-Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, bjActions, dtActions, ssActions, flActions, rcActions, ttActions, ahActions, bwActions);
+Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, bjActions, dtActions, ssActions, flActions, rcActions, cerActions, ttActions, ahActions, bwActions);
 document.addEventListener('click', e => {
   if (bgm.open && !(e.target.closest && e.target.closest('#bgm-root'))) { bgm.open = false; renderBgm(); }
   if (e.target.classList && e.target.classList.contains('scrim')) { if (!(S.modal && S.modal.type === 'bday-ask')) closeModal(); return; }
