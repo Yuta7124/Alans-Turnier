@@ -372,5 +372,16 @@ In der Spielauswahl unter „👥 Für mehrere Spieler“. Flugrennen in echtem 
 - Jeder schreibt seine Position höchstens alle 1,4 s und bei jedem Ring (`uno.p.<Spieler>`). Bots fliegen die Ideallinie ihres Wegs mit fester Geschwindigkeit je Stufe und treffen je Stufe 62 / 76 / 88 % der Ringe (für jeden Ring fest ausgewürfelt, auf allen Geräten gleich, ohne Schreibzugriffe).
 - Zeitlimit: Ringe × 16 s + 40 s. **Wertung:** Raum-Highscore 3/2/1 für Platz 1–3 (ab 2 Spielern). Turnier: je 5 Ringe 1 Punkt (gerundet) plus Platz 1/2/3 = 5/3/1 extra (`flTourPts`), Bots zählen bei den Plätzen, bekommen aber nichts.
 
+## Grand Prix (Raum-Spiel, alle gleichzeitig, 3D)
+In der Spielauswahl unter „👥 Für mehrere Spieler“. Autorennen in 3D mit derselben kleinen WebGL-Technik wie der Canyon-Flug (`flGL`, `flDraw`, `FLM`). Feld `uno` mit `g:'rc'`.
+- **Runden** wählt der Host vor dem Rennen: 1, 2, 3, 5 oder 10 (`RC_LAPS`). Wer zuerst alle Runden schafft, gewinnt; sonst zählt die gefahrene Strecke (`pg`, Meter ab der Startlinie).
+- **Strecke** (`rcTrack`): jedes Rennen neu aus dem Zufallswert, geschlossene Kurve durch 8–12 Punkte, Mittellinie alle 2 m. Geprüft wird: keine Kurve enger als 40 m Radius, keine Stelle näher als 52 m an einem anderen Teil der Strecke. Start/Ziel liegt auf dem geradesten Stück.
+- **Optik:** Asphalt (Shader `uTex 4`), Rasen mit gemähten Streifen (`uTex 5`), weiße Randlinien, rot-weiße Randsteine und Kiesbetten in Kurven, Leitplanken (in Kurven rot-weiß mit Reifenstapeln), Schachbrett-Startlinie und Startplätze, Startampel-Brücke mit 5 Lichtern, drei Tribünen mit Zuschauern und Dach, Boxengebäude mit Garagen in Teamfarben, Werbetafeln, Nadel- und Laubbäume, Berge mit Schnee. Wagen mit Kanzel, Heckflügel, Licht, Streifen und vier Rädern (drehen sich, vorne mit Lenkeinschlag).
+- **Fahren:** PC W/↑ Gas, S/↓ Bremse (im Stand rückwärts), A/D oder ←/→ lenken, R zurück auf die Strecke. Handy: Gas von selbst, Finger ziehen = lenken, nach unten = bremsen, Knopf ↺ Reset. Rasen bremst (max. 24 m/s), Leitplanke schiebt zurück und kostet Tempo (kein Unfall). Falsche Richtung wird angezeigt.
+- **Anzeige:** Zeit, Runde, Platz, Tacho in km/h, schnellste Runde ⭐, Mini-Karte mit allen Autos, Startampel groß im Bild.
+- **Bots:** Tempo-Plan je Stufe (Höchsttempo und Kurventempo, vorher bremsen), einmal pro Rennen auf jedem Gerät gleich vorausberechnet (`rcBotPlan`); innen in den Kurven.
+- Jeder schreibt seinen Stand höchstens alle 1,2 s und bei jeder Runde (`uno.p.<Spieler>`). Zeitlimit: Runden × Rundenlänge / 18 m/s + 60 s.
+- **Wertung:** Raum 3/2/1 für Platz 1–3 (ab 2 Spielern). Turnier: Platz 1–6 = 10/7/5/3/2/1, Bots zählen bei den Plätzen, bekommen aber nichts.
+
 ## Keine Raum-Highscores mehr bei den Spielen
 Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highscore-Kasten unter dem Ergebnis, kein „🏆 Highscore“-Knopf im Raum, keine „+3/+2/+1“-Abzeichen und keine Hinweise darauf in Regeln und Texten. Im Turnier bleibt die Regelkarte mit den Turnierpunkten. Im Hintergrund wird das Feld `hs` im Raum weiter hochgezählt (`lobbyAward`), es wird nur nicht mehr angezeigt.

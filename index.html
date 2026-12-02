@@ -4609,7 +4609,7 @@ function normTicker(x) {
   };
 }
 const COLORS = ['#f5b83d', '#3fd49c', '#ff8080', '#6ea8ff', '#c493ff', '#ff9f5a', '#5fdde3', '#f58fb8'];
-const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢', ss:'🎯', fl:'✈️'};
+const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢', ss:'🎯', fl:'✈️', rc:'🏎️'};
 const FMTS = [[1, 'Alle gegen alle', '⚔️'], [2, 'Duos', '👥'], [3, 'Trios', '👥'], [4, 'Squads', '👥']];
 const TEAM_COLS = ['#ffcf3f', '#39d6f2', '#ff4f6d', '#4ff08f', '#c493ff', '#ff9f5a', '#6ea8ff', '#f58fb8'];
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -4633,7 +4633,7 @@ function groupPick(g) {
   return GROUPS[g].some(x => x[0] === last) ? last : GROUPS[g][0][0];
 }
 /* Ansichten: "Spiele" ist der Ober-Tab für Quiz und Malen */
-const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'support', 'einstellungen'];
+const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'support', 'einstellungen'];
 const HUB = ['quiz', 'malen'];
 const viewOk = t => VIEWS.includes(t);
 /* Im Turnier entscheidet nur der Spielleiter, ob alle den Highscore oder das Zufallsrad sehen (settings.tview) */
@@ -4648,7 +4648,7 @@ function viewFor(t) {
   if (t === 'vg') return 'spieler';
   if (t === 'liste') t = 'rad'; // Spieleliste gibt es im Turnier nicht mehr
   if (!S.admin && (t === 'turnier' || t === 'rangliste' || t === 'rad')) return S.settings.tview;
-  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss' || t === 'fl') return S.room ? roomView() : 'spiele';
+  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss' || t === 'fl' || t === 'rc') return S.room ? roomView() : 'spiele';
   return GROUPS[t] ? groupPick(t) : viewOk(t) ? t : 'start';
 }
 
@@ -5453,7 +5453,7 @@ function render() {
   else if (S.mode === 'lock') html = lockHTML();
   else if (blocked()) html = `<div style="min-height:70vh"></div>`;
   else if (S.tab === 'spiele-pick') html = `<div class="loading">${COIN(48, 'spin')}</div>`;
-  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, fl:viewFl, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
+  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, fl:viewFl, rc:viewRc, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
   if (groupOf(S.tab) === 'turnier' && tourLocked()) html = tourCheckin() && !D.tourPeek ? tourCheckinHTML() : tourPreviewHTML();
   else if (groupOf(S.tab) === 'turnier' && tourKey() && !tourCheckin() && (D.tourIntro || lsGet('turnier-intro', '') !== tourKey())) html = tourIntroHTML();
   else if (groupOf(S.tab) === 'turnier' && S.admin && D.tourEdit && !['live', 'today'].includes(tourState().k)) html = `<div class="tour-editbar"><span>✏️ Bearbeitungsmodus: Nur du siehst das so. Für die Spieler ist das Turnier noch gesperrt.</span><button class="btn btn-sm" type="button" data-act="tour-preview">Zur Vorschau</button></div>` + html;
@@ -5478,6 +5478,7 @@ function render() {
   dtMount();
   try { ssMount(); } catch (e) { console.error(e); }
   try { flMount(); } catch (e) { console.error(e); }
+  try { rcMount(); } catch (e) { console.error(e); }
   ttMount();
   ahMount();
   bwMount();
@@ -5504,7 +5505,7 @@ function render() {
 function tabsHidden() { return S.mode === 'loading' || S.mode === 'setup' || S.mode === 'lock' || S.mode === 'firstrun' || (S.mode === 'db' && !S.loaded) || blocked(); }
 function inGame() {
   if (tabsHidden() || S.mode !== 'db') return false;
-  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running') || (S.tab === 'fl' && !!S.fl && S.fl.status === 'running');
+  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running') || (S.tab === 'fl' && !!S.fl && S.fl.status === 'running') || (S.tab === 'rc' && !!S.rc && S.rc.status === 'running');
 }
 const isTouch = () => { try { return matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } };
 const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -5532,7 +5533,7 @@ function renderSubnav() {
     if (S.admin && tourKey()) h += `<div class="hub-admin"><button class="btn btn-sm hub-stop" type="button" data-act="tour-stop">⏹ Turnier stoppen</button></div>`;
   } else if (!hide && inRoom) {
     h = roomBarHTML();
-    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
+    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl' && S.tab !== 'rc') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
   }
   el.setAttribute('aria-label', tx(inRoom ? 'Raum' : 'Turnier'));
   el.classList.toggle('wide', (!!grp || inRoom) && $('#main').classList.contains('wide'));
@@ -6394,7 +6395,7 @@ function wheelFollow() {
   else if (sp.id === wheelSeenSpin) return;
   wheelSeenSpin = sp.id;
   if (!wheelSpinning(w) || S.tab === 'rad') return;
-  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.fl && S.fl.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
+  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.fl && S.fl.status === 'running') || (S.rc && S.rc.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
   if (busy) { toast('🎡 Das Zufallsrad dreht sich! Schau im Turnier vorbei.'); return; }
   if (S.modal) closeModal();
   setTab('rad');
@@ -7863,7 +7864,7 @@ function normLobby(id, x) {
   const host = x.host && typeof x.host === 'object' && x.host.dev ? {pid:str(x.host.pid, 40), dev:str(x.host.dev, 60)} : null;
   const inv = Object.fromEntries(Object.keys(x.inv && typeof x.inv === 'object' && !Array.isArray(x.inv) ? x.inv : {}).filter(k => k && k.length <= 40).slice(0, 40).map(k => [k, true]));
   const tour = id === 'rt' || x.name === TOUR_ROOM || x.tour === true;
-  return {id, name:tour ? '🏆 Turnier-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl'].includes(x.kind) ? x.kind : '',
+  return {id, name:tour ? '🏆 Turnier-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc'].includes(x.kind) ? x.kind : '',
     quiz:x.quiz && typeof x.quiz === 'object' ? x.quiz : null, draw:x.draw && typeof x.draw === 'object' ? x.draw : null, golf:x.golf && typeof x.golf === 'object' ? x.golf : null, uno:x.uno && typeof x.uno === 'object' ? x.uno : null,
     hs:Object.fromEntries(Object.entries(x.hs && typeof x.hs === 'object' && !Array.isArray(x.hs) ? x.hs : {}).filter(([pid, v]) => pid.length <= 40 && Number.isFinite(Number(v))).map(([pid, v]) => [pid, Math.round(Number(v))])),
     bots:Object.fromEntries(Object.entries(x.bots && typeof x.bots === 'object' && !Array.isArray(x.bots) ? x.bots : {}).filter(([id, b]) => id.startsWith('bot_') && id.length <= 40 && b && typeof b === 'object').slice(0, ROOM_MAX)
@@ -7907,10 +7908,11 @@ const TOUR_RULES = {
   slf:['Deine Punkte im Spiel geteilt durch 10.', 'Beispiel: 230 Punkte = 23 Turnierpunkte.'],
   sv:['Jedes Schiff, das du versenkst = 2 Punkte.', 'Wer am Ende als Letzter noch Schiffe hat, bekommt 5 Punkte extra.'],
   fl:['Je 5 Ringe = 1 Turnierpunkt.', 'Dazu für den Platz: 1. Platz 5 Punkte extra, 2. Platz 3, 3. Platz 1.', 'Beispiel: 60 Ringe als Erster = 12 + 5 = 17 Turnierpunkte.', 'Tipp: Die Tunnel an den Abzweigungen bringen 3 Ringe statt 1.', 'Bots fliegen mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
+  rc:['Es zählt dein Platz: 1. Platz = 10 Punkte, 2. = 7, 3. = 5, 4. = 3, 5. = 2, 6. = 1.', 'Bots fahren mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   ss:['Je 5 Punkte am Schießstand = 1 Turnierpunkt.', 'Wer am Ende die meisten Punkte hat, bekommt 3 Turnierpunkte extra.', 'Beispiel: 60 Punkte geschossen = 12 Turnierpunkte, als Sieger 15.']
 };
 const tourRuleList = k => `<ul class="tour-rule-list">${(TOUR_RULES[k] || []).map(t => `<li>${t}</li>`).join('')}</ul>`;
-function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss, fl:S.fl})[kind] || null; }
+function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss, fl:S.fl, rc:S.rc})[kind] || null; }
 /* Turnierpunkte eines Spiels: [{id, pts}] (bei Quiz auch während des Spiels), sonst null */
 function tourRows(kind, M) {
   if (!M) return null;
@@ -7931,6 +7933,7 @@ function tourRows(kind, M) {
     case 'cn': return M.win < 0 ? null : [...M.teams[0], ...M.teams[1]].map(id => { const t = cnTeamOf(M, id); return {id, pts:cnFound(M, t) + (t === M.win ? 5 : 0)}; });
     case 'slf': { const t = slfTotals(M); return M.players.map(id => ({id, pts:Math.round(t[id] / 10)})); }
     case 'fl': { const rows = flRank(M); return rows.filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:flTourPts(r)})); }
+    case 'rc': return rcRank(M).filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:RC_TOUR[r.rank - 1] || 0}));
     case 'ss': { const rows = ssRank(M); return rows.map(r => ({id:r.id, pts:ssTourPts(M, r, rows)})); }
     case 'sv': return M.win ? M.players.map(id => ({id, pts:svSunkBy(M, id) * 2 + (id === M.win ? 5 : 0)})) : null;
   }
@@ -7985,6 +7988,7 @@ function lobbyAutoAward() {
   if (S.sv && S.sv.status === 'finished' && !S.sv.transferred && !lhsDone.has('v' + S.sv.id)) { lhsDone.add('v' + S.sv.id); svTransfer(); }
   if (S.ss && S.ss.status === 'finished' && !S.ss.transferred && !lhsDone.has('x' + S.ss.id)) { lhsDone.add('x' + S.ss.id); ssTransfer(); }
   if (S.fl && S.fl.status === 'finished' && !S.fl.transferred && !lhsDone.has('f' + S.fl.id)) { lhsDone.add('f' + S.fl.id); flTransfer(); }
+  if (S.rc && S.rc.status === 'finished' && !S.rc.transferred && !lhsDone.has('r' + S.rc.id)) { lhsDone.add('r' + S.rc.id); rcTransfer(); }
   const APM = S.ap;
   if (APM && APM.status === 'finished' && !APM.transferred && !lhsDone.has('a' + APM.id)) { lhsDone.add('a' + APM.id); apTransfer(); }
 }
@@ -8038,19 +8042,19 @@ function roomInviteModalHTML() {
 function hostStale(L) { return !L || !L.host || Date.now() - (L.hostSeen || 0) > HOST_STALE_MS; }
 function roomState(L) {
   if (!L) return 'free';
-  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : L.kind === 'fl' ? (L.uno && L.uno.g === 'fl' ? L.uno : null) : null;
+  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : L.kind === 'fl' ? (L.uno && L.uno.g === 'fl' ? L.uno : null) : L.kind === 'rc' ? (L.uno && L.uno.g === 'rc' ? L.uno : null) : null;
   if (g && (g.status === 'running' || g.status === 'place')) return 'running';
   if (g && g.status === 'finished') return 'finished';
   return roomMembers(L).length ? 'waiting' : 'free';
 }
-function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : L.kind === 'fl' ? 'fl' : 'raum'; }
-const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl'];
+function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : L.kind === 'fl' ? 'fl' : L.kind === 'rc' ? 'rc' : 'raum'; }
+const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc'];
 const FV = () => window.firebase && firebase.firestore && firebase.firestore.FieldValue;
 function roomRef(r = S.room) { return db.collection('lobbies').doc(r); }
 function roomSet(r, spectate = false) {
   if (S.room === r && S.spectate === spectate) return;
   S.room = r; S.spectate = !!(r && spectate);
-  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; S.fl = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
+  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; S.fl = null; S.rc = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
   roomApply();
 }
 /* ---------- Pause für alle Raum-Spiele ----------
@@ -8058,7 +8062,7 @@ function roomSet(r, spectate = false) {
    Während der Pause laufen keine Zeiten, Host-Abläufe und Bots. Beim Weiterspielen schiebt der, der „Weiter“ drückt,
    die gespeicherten Zeitpunkte um die Pausenlänge nach hinten; jedes Gerät verschiebt seine eigenen Zähler genauso.
    Spielt man allein (nur Bots oder niemand sonst), pausiert das Spiel automatisch, wenn man die Seite verlässt. */
-const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno', fl:'uno'};
+const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno', fl:'uno', rc:'uno'};
 function pzField(L = lobby()) { return (L && PZ_FIELD[L.kind]) || ''; }
 function pzGame(L = lobby()) { const f = pzField(L), g = f && L[f]; return g && g.status === 'running' && (L.kind !== 'karten' || !g.g) ? g : null; }
 function roomPaused(L = lobby()) { const g = pzGame(L); return g && g.pz && g.pz.at ? g.pz : null; }
@@ -8083,7 +8087,7 @@ function pzSet(on, auto = false) {
   else if (L.kind === 'slf' && g.ph === 'write') sh('at', g.at);
   else if (L.kind === 'sv') { sh('at', g.at); sh('placeAt', g.placeAt); sh('ph.at', g.ph && g.ph.at); }
   else if (L.kind === 'ap' && g.pr) for (const [pid, r] of Object.entries(g.pr)) if (r && r.st === 'play') sh('pr.' + pid + '.at', r.at);
-  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah' || L.kind === 'ss' || L.kind === 'fl') sh('startAt', g.startAt);
+  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah' || L.kind === 'ss' || L.kind === 'fl' || L.kind === 'rc') sh('startAt', g.startAt);
   else if (L.kind === 'golf') sh('holeAt', g.holeAt);
   const ng = clone(g); delete ng.pz;
   for (const [k, v] of Object.entries(patch)) { const path = k.split('.').slice(1); if (!path.length || path[0] === 'pz') continue; let o = ng; for (const q of path.slice(0, -1)) o = o[q] = o[q] && typeof o[q] === 'object' ? o[q] : {}; o[path[path.length - 1]] = v; }
@@ -8225,6 +8229,7 @@ function roomApply() {
   S.sv = L && L.kind === 'sv' && L.uno ? svNorm(L.uno) : null;
   S.ss = L && L.kind === 'ss' && L.uno ? ssNorm(L.uno) : null;
   S.fl = L && L.kind === 'fl' && L.uno ? flNorm(L.uno) : null;
+  S.rc = L && L.kind === 'rc' && L.uno ? rcNorm(L.uno) : null;
   handleAnswers();
   if (S.room && roomTabs.includes(S.tab)) { const v = roomView(); if (S.tab !== v) { S.tab = v; try { history.replaceState(null, '', '#' + v); } catch (e) {} } }
   if (!S.room && roomTabs.includes(S.tab)) S.tab = 'spiele';
@@ -8327,7 +8332,7 @@ const ROOM_STATE = {free:['Frei', '#4ff08f'], waiting:['Wartet', '#ffcf3f'], run
 function roomCardHTML(r) {
   const L = lobby(r), mem = roomMembers(L), n = mem.length, me = myPid(), mine = !!(me && L.members[me]);
   const st = roomState(L), sl = ROOM_STATE[st];
-  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Canyon-Flug'] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
+  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Canyon-Flug'] : L.kind === 'rc' ? ['🏎️', 'Grand Prix'] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
   const hostP = L.host && playerById(L.host.pid);
   const slots = Array.from({length:roomMax(L)}, (_, i) => mem[i] ? `<span class="rc-slot" title="${esc(ghost(mem[i]).name)}">${avatar(ghost(mem[i]), 34)}</span>` : '<span class="rc-slot empty"></span>').join('');
   const priv = roomPriv(L), invd = !mine && priv && !!(me && L.inv[me]);
@@ -8367,6 +8372,7 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="ap" style="--tc:#ffb52e"><span aria-hidden="true">💰</span><b>Wer wird der nächste ApoRed?</b><small>30 Fragen bis zur Million, mit Jokern. Alle spielen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="slf" style="--tc:#4ff08f"><span aria-hidden="true">🏙️</span><b>Stadt, Land, Fluss</b><small>Ein Buchstabe, alle schreiben gleichzeitig. Wer fertig ist, ruft STOPP.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="fl" style="--tc:#ffb347"><span aria-hidden="true">✈️</span><b>Canyon-Flug</b><small>Flugrennen in 3D durch einen Wüsten-Canyon: Ringe einsammeln, Turbo-Power-ups schnappen, an Felssäulen vorbei. Alle fliegen gleichzeitig.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="rc" style="--tc:#ff4f6d"><span aria-hidden="true">🏎️</span><b>Grand Prix</b><small>Autorennen in 3D auf einer Rundstrecke mit Startampel, Tribünen und Boxengasse. Runden wählst du vorher. Alle fahren gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schieß&shy;stand</b><small>Zielscheiben auf Zeit mit dem Sniper. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sv" data-m="multi" style="--tc:#3f8cff"><span aria-hidden="true">🚢</span><b>Schiffe versenken Krieg</b><small>Jeder gegen jeden, 3 bis 7 Spieler. Du suchst dir aus, auf wen du schießt, und siehst nur deine eigenen Schüsse.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="malen" style="--tc:#ff7fc3"><span aria-hidden="true">🎨</span><b>Malen</b><small>Einer malt, alle anderen raten. Wie skribbl.io.</small></button>
@@ -8400,7 +8406,7 @@ function roomBarHTML() {
   const L = lobby(); if (!L) return '';
   const mem = roomMembers(L), me = myPid(), member = !!(me && L.members[me]), host = ctl();
   const st = roomState(L);
-  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Canyon-Flug' : 'Spiel wird gewählt';
+  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Canyon-Flug' : L.kind === 'rc' ? '🏎️ Grand Prix' : 'Spiel wird gewählt';
   const chips = mem.map(pid => { const p = ghost(pid), isHost = L.host && L.host.pid === pid, bot = isBot(pid);
     return `<span class="rb-mem ${pid === me ? 'me' : ''} ${bot ? 'bot' : ''}">${avatar(p, 26)}<span>${esc(p.name)}</span>${bot ? `<small class="rb-lvl">${botLvlName(p.lvl)}</small>` : ''}${isHost ? '<i title="Host" aria-label="Host">👑</i>' : ''}${(host || S.admin) && !bot && !isHost && pid !== me ? `<button class="rb-crown" type="button" data-act="room-host" data-pid="${esc(pid)}" aria-label="${esc(p.name)} zum Host machen" title="Zum Host machen">👑<b>+</b></button>` : ''}${(host || S.admin) && pid !== me ? `<button class="x" type="button" data-act="room-kick" data-pid="${esc(pid)}" aria-label="${esc(p.name)} aus dem Raum werfen" title="Rauswerfen">×</button>` : ''}</span>`; }).join('');
   return `<div class="roombar">
@@ -11449,14 +11455,16 @@ void main(){
   } else if (uTex > 1.5 && uTex < 2.5) {
     float g = fbm(vec2(w.x * 1.6 + w.z * 1.2, w.y * 2.6));
     c *= 0.8 + 0.4 * mix(0.5, g, 0.4 + 0.6 * fade);
-  } else if (uTex > 2.5) {
+  } else if (uTex > 2.5 && uTex < 3.5) {
     float r1 = sin(w.x * 0.7 + uTime * 1.7 + fbm(w.xz * 0.15) * 5.0) * sin(w.z * 0.5 - uTime * 1.2);
     c = mix(c, vec3(0.8, 0.93, 1.0), 0.14 * r1 + 0.06); n = normalize(n + vec3(r1 * 0.18, 0.0, r1 * 0.12));
   }
+  else if (uTex > 3.5 && uTex < 4.5) { float a = fbm(w.xz * 1.3), sp = vn(w.xz * 9.0); c *= 0.86 + 0.18 * a + 0.12 * (sp - 0.5) * fade; }
+  else if (uTex > 4.5) { float st = step(0.5, fract((w.x * 0.6 + w.z * 0.8) / 18.0)), g = fbm(w.xz * 0.06), bl = vn(w.xz * 3.1); c *= (0.9 + 0.1 * st) * (0.84 + 0.32 * g) * (0.9 + 0.2 * (bl - 0.5) * fade); }
   float d = max(dot(n, uSun), 0.0);
   vec3 amb = mix(vec3(0.40, 0.30, 0.24), vec3(0.42, 0.50, 0.62), n.y * 0.5 + 0.5);
   vec3 l = c * (amb + vec3(1.0, 0.93, 0.8) * 0.72 * d);
-  if (uTex > 2.5) { vec3 v = normalize(uCam - vW), hv = normalize(v + uSun); l += vec3(1.0, 0.95, 0.85) * pow(max(dot(n, hv), 0.0), 60.0) * 0.7; }
+  if (uTex > 2.5 && uTex < 3.5) { vec3 v = normalize(uCam - vW), hv = normalize(v + uSun); l += vec3(1.0, 0.95, 0.85) * pow(max(dot(n, hv), 0.0), 60.0) * 0.7; }
   l = mix(l, c, uE);
   float f = smoothstep(uFR.x, uFR.y, dist); gl_FragColor = vec4(mix(l, uFog, f), uA);
 }`;
@@ -12042,6 +12050,583 @@ function flMount() {
 }
 /* Rangliste rechts ohne komplettes Neuzeichnen aktuell halten (Bots bewegen sich ohne Datenbank-Änderung) */
 setInterval(() => { const M = S.fl, el = document.getElementById('fl-side'); if (M && M.status === 'running' && S.tab === 'fl' && el) el.innerHTML = flSideHTML(M); }, 1000);
+
+/* ---------- Grand Prix: 3D-Autorennen auf einer Rundstrecke (WebGL wie beim Canyon-Flug, alle gleichzeitig, auch mit Bots) ----------
+   Raum-Feld uno (g:'rc'): {g, id, status, cfg:{laps}, players, startAt, seed, endAt, p:{Spieler:{pg, fin, ft, bl, x, z, yw, v, ts}}, transferred, early, tour}.
+   pg = gefahrene Strecke in Metern ab der Startlinie (die Startplätze liegen dahinter, also negativ). Fertige Runden = floor(pg / Rundenlänge).
+   Strecke, Deko und Bots entstehen aus dem Zufallswert, sind also auf allen Geräten gleich. Jeder fährt auf seinem Gerät und schreibt
+   nur seinen eigenen Stand (alle 1,2 s und bei jeder Runde). Bots rechnet jedes Gerät selbst aus. Welt: flach, x/z Boden, y Höhe (Meter),
+   +x liegt aus Sicht der Kamera links (wie beim Flug). */
+const RC_LAPS = [1, 2, 3, 5, 10];
+const RC_HW = 7, RC_KERB = 1.4, RC_BAR = 19, RC_DS = 2; // halbe Fahrbahn, Randstein, Leitplanke (Abstand zur Mitte), Punktabstand der Mittellinie
+const RC_VMAX = 58, RC_ACC = 13, RC_BRAKE = 30, RC_GRASS = 24, RC_SYNC = 1200, RC_WAIT = 1;
+const RC_BOT = {e:{v:44, a:15}, m:{v:50, a:22}, h:{v:56, a:30}}; // Bots: Höchsttempo (m/s) und Querbeschleunigung in Kurven
+const RC_TOUR = [10, 7, 5, 3, 2, 1];
+function rcNormCfg(c) { const l = Math.round(Number(c && c.laps)); return {laps:RC_LAPS.includes(l) ? l : 3}; }
+function rcNorm(x) {
+  if (!x || typeof x !== 'object' || x.g !== 'rc' || !['running', 'finished'].includes(x.status)) return null;
+  const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
+  const p = {}, n = v => Number(v) || 0;
+  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {pg:n(q.pg), fin:q.fin === true, ft:Math.max(0, n(q.ft)), bl:Math.max(0, n(q.bl)), x:n(q.x), z:n(q.z), yw:n(q.yw), v:n(q.v), ts:n(q.ts)}; }
+  return {g:'rc', id:str(x.id, 40), status:x.status, cfg:rcNormCfg(x.cfg), players, startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
+}
+const rcIn = () => { const M = S.rc, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
+const rcLimit = M => (M.cfg.laps * rcTrackOf(M).L / 18 + 60) * 1000;
+function rcCol(M, id) { return SS_OCOL[Math.max(0, M.players.indexOf(id)) % SS_OCOL.length]; }
+const rcTime = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')},${Math.floor(ms / 100) % 10}`;
+
+/* ----- Strecke: geschlossene Kurve durch 8 bis 12 zufällige Punkte rund um die Mitte ----- */
+const rcTrackCache = new Map();
+function rcTrackOf(M) { let T = rcTrackCache.get(M.seed); if (!T) { T = rcTrack(M.seed); rcTrackCache.clear(); rcTrackCache.set(M.seed, T); } return T; }
+function rcTrack(seed) { for (let k = 0; k < 60; k++) { const T = rcTry(seed + k * 7919, k === 59); if (T) return T; } return null; }
+function rcTry(seed, force) {
+  const R = rngFrom(seed), n = 8 + Math.floor(R() * 5), sx = 1.2 + R() * .5, C = [];
+  for (let i = 0; i < n; i++) { const a = (i + (R() - .5) * .5) / n * 6.2832, r = 210 + R() * 190; C.push([Math.cos(a) * r * sx, Math.sin(a) * r]); }
+  if (force) C.splice(0, C.length, ...Array.from({length:8}, (_, i) => [Math.cos(i / 8 * 6.2832) * 380, Math.sin(i / 8 * 6.2832) * 260]));
+  // Catmull-Rom (geschlossen), fein abgetastet, dann in gleichen Abständen neu verteilt
+  const F = [];
+  for (let i = 0; i < C.length; i++) {
+    const p0 = C[(i - 1 + C.length) % C.length], p1 = C[i], p2 = C[(i + 1) % C.length], p3 = C[(i + 2) % C.length];
+    for (let j = 0; j < 40; j++) { const t = j / 40, t2 = t * t, t3 = t2 * t, f = q => .5 * (2 * p1[q] + (-p0[q] + p2[q]) * t + (2 * p0[q] - 5 * p1[q] + 4 * p2[q] - p3[q]) * t2 + (-p0[q] + 3 * p1[q] - 3 * p2[q] + p3[q]) * t3); F.push([f(0), f(1)]); }
+  }
+  let tot = 0; const cum = [0];
+  for (let i = 1; i <= F.length; i++) { const a = F[i - 1], b = F[i % F.length]; tot += Math.hypot(b[0] - a[0], b[1] - a[1]); cum.push(tot); }
+  const N = Math.round(tot / RC_DS), ds = tot / N, P = []; let j = 0;
+  for (let i = 0; i < N; i++) { const s = i * ds; while (cum[j + 1] < s) j++; const a = F[j], b = F[(j + 1) % F.length], k = (s - cum[j]) / ((cum[j + 1] - cum[j]) || 1); P.push({x:a[0] + (b[0] - a[0]) * k, z:a[1] + (b[1] - a[1]) * k}); }
+  for (let i = 0; i < N; i++) { const a = P[(i - 1 + N) % N], b = P[(i + 1) % N], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; P[i].tx = (b.x - a.x) / l; P[i].tz = (b.z - a.z) / l; P[i].nx = P[i].tz; P[i].nz = -P[i].tx; }
+  // Krümmung mit Vorzeichen: > 0 = Kurve zur Seite der Normalen n (links)
+  for (let i = 0; i < N; i++) { const a = P[(i - 1 + N) % N], b = P[(i + 1) % N], q = P[i]; q.k = ((b.tx - a.tx) * q.nx + (b.tz - a.tz) * q.nz) / (2 * ds); }
+  for (let i = 0; i < N; i++) { let s = 0; for (let d = -6; d <= 6; d++) s += P[(i + d + N) % N].k; P[i].ks = s / 13; } // geglättet (Randsteine, Kiesbetten, Bots)
+  let kmax = 0; for (const q of P) kmax = Math.max(kmax, Math.abs(q.ks));
+  if (!force && kmax > 1 / 40) return null;
+  // Die Strecke darf sich nicht zu nah kommen (sonst berühren sich die Leitplanken)
+  if (!force) for (let i = 0; i < N; i += 3) for (let k = i + 3; k < N; k += 3) { if (Math.min(k - i, N - (k - i)) * ds < 160) continue; if (Math.hypot(P[i].x - P[k].x, P[i].z - P[k].z) < 2 * RC_BAR + 14) return null; }
+  // Start/Ziel auf dem geradesten Stück (dahinter Platz für die Startaufstellung)
+  let best = 0, bs = 1e9;
+  for (let i = 0; i < N; i += 2) { let sm = 0; for (let d = -70; d <= 30; d++) sm += Math.abs(P[(i + d + N) % N].ks); if (sm < bs) { bs = sm; best = i; } }
+  const Q = P.slice(best).concat(P.slice(0, best)); Q.forEach((q, i) => { q.s = i * ds; });
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, cx = 0, cz = 0;
+  for (const q of Q) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); cx += q.x / N; cz += q.z / N; }
+  // Seite des Innenfelds an der Startlinie (für Boxengebäude innen, Tribünen außen)
+  const ins = Math.sign((cx - Q[0].x) * Q[0].nx + (cz - Q[0].z) * Q[0].nz) || 1;
+  return {P:Q, N, ds, L:tot, x0, x1, z0, z1, cx, cz, ins, seed};
+}
+/* Nächster Punkt der Mittellinie (lokale Suche um den letzten Index): Index, Abstand seitlich (lat, + = links) und Strecke s */
+function rcNear(T, x, z, i0, w = 40) {
+  let bi = i0, bd = 1e18;
+  for (let d = -w; d <= w; d++) { const i = ((i0 + d) % T.N + T.N) % T.N, q = T.P[i], dd = (q.x - x) * (q.x - x) + (q.z - z) * (q.z - z); if (dd < bd) { bd = dd; bi = i; } }
+  const q = T.P[bi];
+  return {i:bi, lat:(x - q.x) * q.nx + (z - q.z) * q.nz, s:bi * T.ds + (x - q.x) * q.tx + (z - q.z) * q.tz};
+}
+/* Ort zu einer gefahrenen Strecke pg und seitlichem Versatz lat */
+function rcAt(T, pg, lat = 0) {
+  const s = ((pg % T.L) + T.L) % T.L, f = s / T.ds, i = Math.floor(f) % T.N, a = T.P[i], b = T.P[(i + 1) % T.N], k = f - Math.floor(f);
+  const nx = a.nx + (b.nx - a.nx) * k, nz = a.nz + (b.nz - a.nz) * k;
+  return {x:a.x + (b.x - a.x) * k + nx * lat, z:a.z + (b.z - a.z) * k + nz * lat, yw:Math.atan2(a.tx + (b.tx - a.tx) * k, a.tz + (b.tz - a.tz) * k), i};
+}
+/* Startaufstellung: zwei Spalten, 9 m Abstand je Reihe, hinter der Startlinie */
+const rcGrid = (M, id) => { const g = Math.max(0, M.players.indexOf(id)); return {pg:-9 - Math.floor(g / 2) * 9, lat:(g % 2 ? -1 : 1) * 3.4}; };
+
+/* ----- Bots: fahren die Strecke mit einem Tempo-Plan (Kurven langsamer, vorher bremsen), auf allen Geräten gleich ----- */
+function rcBotPlan(M, id) {
+  const key = M.id + ':' + id; if (rcc.bots[key]) return rcc.bots[key];
+  const T = rcTrackOf(M), lv = (botById(id) || {}).lvl, B = RC_BOT[lv] || RC_BOT.m, h = [...(id + M.seed)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), f = .97 + (h % 1000) / 1000 * .05;
+  const vp = T.P.map(q => Math.min(B.v * f, Math.sqrt(B.a * f / Math.max(1e-4, Math.abs(q.ks)))));
+  for (let rep = 0; rep < 2; rep++) for (let i = T.N - 1; i >= 0; i--) vp[i] = Math.min(vp[i], Math.sqrt(vp[(i + 1) % T.N] ** 2 + 2 * 22 * T.ds));
+  const end = M.cfg.laps * T.L, lim = rcLimit(M) / 1000, arr = [], g = rcGrid(M, id);
+  let pg = g.pg, v = 0, ft = 0;
+  for (let t = 0, n = 0; t <= lim + 1; t += .05, n++) {
+    if (n % 2 === 0) arr.push(pg);
+    const i = Math.floor((((pg % T.L) + T.L) % T.L) / T.ds) % T.N, tv = vp[i];
+    v += Math.max(-24 * .05, Math.min(11 * .05 * (1 - .4 * v / 60), tv - v)); pg += v * .05;
+    if (!ft && pg >= end) ft = Math.round((t + .05) * 1000);
+    if (ft && t * 1000 > ft + 30000) break;
+  }
+  return (rcc.bots[key] = {arr, ft, g, off:((h >> 4) % 3 - 1) * 1.3});
+}
+function rcBot(M, id, t) {
+  const T = rcTrackOf(M), B = rcBotPlan(M, id), k = Math.max(0, t) / .1, i = Math.min(B.arr.length - 2, Math.floor(k)), pg = B.arr[i] + (B.arr[i + 1] - B.arr[i]) * Math.min(1, k - i);
+  const end = M.cfg.laps * T.L, fin = !!B.ft && t * 1000 >= B.ft;
+  // Ideallinie: in Kurven innen, am Start aus der eigenen Spalte langsam in die Linie
+  const q = T.P[Math.floor((((pg % T.L) + T.L) % T.L) / T.ds) % T.N], fade = Math.max(0, Math.min(1, 1 - (pg - B.g.pg) / 250));
+  const lat = B.g.lat * fade + (Math.sign(q.ks) * Math.min(4.5, Math.abs(q.ks) * 260) + B.off) * (1 - fade), p = rcAt(T, pg, lat);
+  return {pg:Math.min(pg, end + 400), fin, ft:fin ? B.ft : 0, bl:0, x:p.x, z:p.z, yw:p.yw, v:Math.max(0, (B.arr[i + 1] - B.arr[i]) * 10)};
+}
+
+/* ----- Host ----- */
+function rcStart() {
+  if (!ctl()) return;
+  if (S.rc && S.rc.status === 'finished' && !S.rc.transferred) rcTransfer();
+  const L = lobby(), mem = roomMembers(L);
+  if (!mem.some(id => !isBot(id))) { toast('Es braucht mindestens einen echten Spieler.'); return; }
+  const cfg = rcNormCfg(D.rccfg || (S.rc && S.rc.cfg) || {});
+  const M = {g:'rc', id:uid(), status:'running', cfg, players:mem.slice(0, ROOM_MAX), startAt:Date.now() + 7000, seed:Math.floor(Math.random() * 1e9), endAt:0, p:{}, transferred:false, early:false, tour:!!(L && L.tour)};
+  S.lobbies[S.room] = {...L, uno:M}; S.rc = rcNorm(M);
+  roomWrite({uno:M}); render();
+}
+function rcHostTick() {
+  const M = S.rc, L = lobby(); if (!M || M.status !== 'running' || !ctl() || !L || roomPaused()) return;
+  const now = Date.now(), hum = M.players.filter(id => !isBot(id) && L.members[id]);
+  if (now > M.startAt + rcLimit(M) + 3000 || (hum.length && hum.every(id => M.p[id] && M.p[id].fin)) || (now > M.startAt + 3000 && !hum.length)) {
+    M.status = 'finished'; roomWrite({'uno.status':'finished', 'uno.endAt':now}); render();
+  }
+}
+function rcRank(M) {
+  const t = ((M.status === 'finished' ? M.endAt || Date.now() : Date.now()) - M.startAt) / 1000, me = myPid();
+  const rows = M.players.map(id => {
+    const q = isBot(id) ? rcBot(M, id, t) : (id === me && rcc.gid === M.id && rcIn() ? {pg:rcc.pg, fin:rcc.fin, ft:rcc.ft, bl:rcc.bl} : M.p[id] || {pg:rcGrid(M, id).pg, fin:false, ft:0, bl:0});
+    return {id, pg:q.pg, fin:q.fin, ft:q.ft, bl:q.bl || 0};
+  }).sort((a, b) => (b.fin - a.fin) || (a.fin ? a.ft - b.ft : b.pg - a.pg));
+  const L = rcTrackOf(M).L;
+  return rows.map((r, i) => ({...r, rank:i + 1, lap:Math.max(0, Math.min(M.cfg.laps, Math.floor(r.pg / L)))}));
+}
+function rcTransfer() {
+  const M = S.rc; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
+  const rows = rcRank(M);
+  if (M.tour) rows.filter(r => !isBot(r.id)).forEach(r => tourPay(`tg_rc_${M.id}_${r.id}`, r.id, RC_TOUR[r.rank - 1] || 0, 'Grand Prix · Turnier'));
+  const entries = rows.length >= 2 ? rows.filter(r => r.rank <= 3 && (r.fin || r.pg > 0) && playerById(r.id)).map(r => ({playerId:r.id, delta:K_PLACE_PTS[r.rank - 1]})) : [];
+  lobbyAward({'uno.transferred':true}, entries);
+}
+
+/* ----- 3D-Modelle ----- */
+/* Sammelt Flächen und teilt sie in mehrere Meshes (je < 65536 Ecken) */
+function rcBatch(G, list) {
+  let A = {pos:[], nor:[], col:[], idx:[]};
+  const flush = () => { if (A.idx.length) list.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); A = {pos:[], nor:[], col:[], idx:[]}; };
+  return {
+    get A() { if (A.pos.length > 180000) flush(); return A; },
+    quad(a, b, c, d, col, n = [0, 1, 0], col2) { const B = this.A, o = B.pos.length / 3; [a, b, c, d].forEach((v, i) => { B.pos.push(...v); B.nor.push(...n); B.col.push(...(col2 && (i === 1 || i === 2) ? col2 : col)); }); B.idx.push(o, o + 1, o + 2, o, o + 2, o + 3); },
+    box(...a) { flAddBox(this.A, ...a); },
+    end:flush
+  };
+}
+/* Strecke, Randsteine, Kiesbetten, Leitplanken, Tribünen mit Zuschauern, Boxengebäude, Startampel, Werbetafeln, Bäume, Berge */
+function rcScene(G, T) {
+  const R = rngFrom(T.seed ^ 0x5bd1e995), out = {g:[], a:[], m:[], o:[]}, g = rcBatch(G, out.g), a = rcBatch(G, out.a), m = rcBatch(G, out.m), o = rcBatch(G, out.o);
+  const N = T.N, P = T.P, pt = (q, lat, y) => [q.x + q.nx * lat, y, q.z + q.nz * lat], yawOf = q => Math.atan2(q.tx, q.tz);
+  // Boden: großes Gitter mit Rasenfarbe (gemähte Streifen macht der Shader)
+  const gx0 = T.x0 - 900, gx1 = T.x1 + 900, gz0 = T.z0 - 900, gz1 = T.z1 + 900, cs = 30, nx = Math.ceil((gx1 - gx0) / cs), nz = Math.ceil((gz1 - gz0) / cs);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+    const x = gx0 + i * cs, z = gz0 + j * cs, c = (xx, zz) => { const v = .9 + .12 * Math.sin(xx * .013 + zz * .007) * Math.sin(zz * .011 - xx * .005); return [.34 * v, .54 * v, .22 * v]; };
+    const B = g.A, b = B.pos.length / 3; for (const [px, pz] of [[x, z], [x + cs, z], [x + cs, z + cs], [x, z + cs]]) { B.pos.push(px, 0, pz); B.nor.push(0, 1, 0); B.col.push(...c(px, pz)); } B.idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  }
+  // Fahrbahn, weiße Randlinien, Randsteine (rot-weiß, außen etwas höher), Kiesbett außen in engen Kurven
+  for (let i = 0; i < N; i++) {
+    const q = P[i], r = P[(i + 1) % N], tight = Math.abs(q.ks) > 1 / 170, outer = -Math.sign(q.ks);
+    a.quad(pt(q, RC_HW, .03), pt(r, RC_HW, .03), pt(r, -RC_HW, .03), pt(q, -RC_HW, .03), [.3, .3, .32]);
+    for (const sd of [1, -1]) m.quad(pt(q, sd * (RC_HW - .55), .05), pt(r, sd * (RC_HW - .55), .05), pt(r, sd * (RC_HW - .25), .05), pt(q, sd * (RC_HW - .25), .05), [.93, .93, .93]);
+    if (tight) for (const sd of [1, -1]) { const cc = Math.floor(i / 2) % 2 ? [.95, .95, .95] : [.85, .12, .1]; m.quad(pt(q, sd * RC_HW, .05), pt(r, sd * RC_HW, .05), pt(r, sd * (RC_HW + RC_KERB), .13), pt(q, sd * (RC_HW + RC_KERB), .13), cc, [0, 1, 0]); }
+    if (Math.abs(q.ks) > 1 / 110) o.quad(pt(q, outer * (RC_HW + RC_KERB + .4), .02), pt(r, outer * (RC_HW + RC_KERB + .4), .02), pt(r, outer * (RC_BAR - 1.5), .02), pt(q, outer * (RC_BAR - 1.5), .02), [.8, .72, .55]);
+  }
+  // Start/Ziel: Schachbrett über die ganze Breite, Startplätze mit weißen Winkeln
+  { const q = P[0]; for (let c = 0; c < 14; c++) for (let rr = 0; rr < 2; rr++) { const l0 = -RC_HW + c, s0 = -1 + rr, cc = (c + rr) % 2 ? [.08, .08, .08] : [.97, .97, .97];
+      m.quad([q.x + q.nx * l0 + q.tx * s0, .055, q.z + q.nz * l0 + q.tz * s0], [q.x + q.nx * (l0 + 1) + q.tx * s0, .055, q.z + q.nz * (l0 + 1) + q.tz * s0], [q.x + q.nx * (l0 + 1) + q.tx * (s0 + 1), .055, q.z + q.nz * (l0 + 1) + q.tz * (s0 + 1)], [q.x + q.nx * l0 + q.tx * (s0 + 1), .055, q.z + q.nz * l0 + q.tz * (s0 + 1)], cc); }
+    for (let k = 0; k < 8; k++) { const pg = -9 - Math.floor(k / 2) * 9 + 2.6, lat = (k % 2 ? -1 : 1) * 3.4, p = rcAt(T, pg, lat), yw = p.yw; o.box(p.x, .06, p.z, 2.6, .02, .25, [.95, .95, .95], yw); }
+  }
+  // Leitplanken: Mauer mit Leiste oben, in Kurven rot-weiß gestreift; dahinter Reifenstapel in engen Kurven
+  for (let i = 0; i < N; i += 2) {
+    const q = P[i], r = P[(i + 2) % N], yw = Math.atan2(r.x - q.x, r.z - q.z), len = Math.hypot(r.x - q.x, r.z - q.z) + .15, tight = Math.abs(q.ks) > 1 / 130;
+    for (const sd of [1, -1]) {
+      const cx = (q.x + r.x) / 2 + (q.nx + r.nx) / 2 * sd * RC_BAR, cz = (q.z + r.z) / 2 + (q.nz + r.nz) / 2 * sd * RC_BAR;
+      const wc = tight ? (Math.floor(i / 2) % 2 ? [.95, .95, .95] : [.86, .14, .12]) : [.72, .74, .78];
+      o.box(cx, .55, cz, .45, 1.1, len, wc, yw); o.box(cx, 1.16, cz, .55, .12, len, tight ? [.2, .2, .22] : [.2, .38, .8], yw);
+      if (tight && sd === -Math.sign(q.ks) && i % 4 === 0) for (let h = 0; h < 3; h++) o.box(cx - q.nx * sd * .9, .25 + h * .5, cz - q.nz * sd * .9, 1.1, .45, 1.1, h % 2 ? [.12, .12, .13] : [.18, .18, .2], yw + h);
+    }
+  }
+  // Tribünen außen an der Start-Ziel-Geraden (Stufen, Sitze, Zuschauer, Dach)
+  const outS = -T.ins, crowd = [[.95, .3, .3], [.3, .55, .95], [.98, .85, .3], [.95, .95, .95], [.3, .8, .45], [.8, .45, .9], [.15, .15, .2], [.98, .6, .3]];
+  for (let st = 0; st < 3; st++) {
+    const s0 = -170 + st * 48;
+    for (let seg = 0; seg < 10; seg++) {
+      const p = rcAt(T, s0 + seg * 4, 0), q = T.P[p.i];
+      for (let row = 0; row < 7; row++) {
+        const lat = outS * (RC_BAR + 4 + row * 1.6), y = .6 + row * 1.1, c = rcAt(T, s0 + seg * 4 + 2, lat);
+        o.box(c.x, y / 2, c.z, 1.6, y, 4.05, [.55, .57, .62], p.yw);
+        o.box(c.x, y + .25, c.z, 1, .35, 4, st === 1 ? [.2, .35, .75] : [.75, .2, .22], p.yw);
+        for (let k = 0; k < 5; k++) if (R() < .82) { const d = -1.6 + k * .8, px = c.x + q.tx * d, pz = c.z + q.tz * d, cc = crowd[Math.floor(R() * crowd.length)]; o.box(px, y + .72, pz, .42, .6, .42, cc, p.yw); o.box(px, y + 1.15, pz, .28, .28, .28, [.93, .76, .6], p.yw); }
+      }
+      const rf = rcAt(T, s0 + seg * 4 + 2, outS * (RC_BAR + 8.8));
+      o.box(rf.x, 10.6, rf.z, 12.5, .3, 4.1, [.88, .88, .9], p.yw);
+      if (seg % 3 === 0) { const pl = rcAt(T, s0 + seg * 4 + 2, outS * (RC_BAR + 14.5)); o.box(pl.x, 5.3, pl.z, .4, 10.6, .4, [.5, .5, .55], p.yw); }
+    }
+  }
+  // Boxengebäude innen: Garagen mit Toren in Teamfarben, Fensterband, Dachkante
+  for (let seg = 0; seg < 22; seg++) {
+    const pg = -150 + seg * 8, c = rcAt(T, pg + 4, T.ins * (RC_BAR + 11)), door = rcAt(T, pg + 4, T.ins * (RC_BAR + 4.95));
+    o.box(c.x, 4, c.z, 12, 8, 8.1, [.86, .87, .9], c.yw);
+    o.box(door.x, 2, door.z, .1, 3.6, 6, SS_OCOL.map(flHex)[seg % 8], c.yw);
+    const win = rcAt(T, pg + 4, T.ins * (RC_BAR + 4.94)); o.box(win.x, 6, win.z, .1, 1.4, 7.4, [.15, .22, .32], c.yw);
+    const rf = rcAt(T, pg + 4, T.ins * (RC_BAR + 10.5)); o.box(rf.x, 8.15, rf.z, 13.4, .3, 8.1, [.3, .32, .36], c.yw);
+  }
+  // Startampel-Brücke über der Fahrbahn (die Lichter selbst werden je Bild gezeichnet)
+  { const p = rcAt(T, 6, 0); for (const sd of [1, -1]) { const c = rcAt(T, 6, sd * (RC_HW + 2.2)); o.box(c.x, 3.8, c.z, .7, 7.6, .7, [.25, .26, .3], p.yw); }
+    o.box(p.x, 7.4, p.z, 2 * RC_HW + 5, 1.2, .8, [.18, .19, .22], p.yw);
+    const bn = rcAt(T, 6, 0); o.box(bn.x, 8.6, bn.z, 2 * RC_HW + 3, 1.1, .3, [.9, .15, .15], p.yw); }
+  // Werbetafeln entlang der Geraden
+  const ads = [[.95, .78, .2], [.2, .55, .95], [.9, .2, .3], [.25, .8, .5], [.6, .3, .9], [1, .5, .15]];
+  for (let i = 40; i < N - 40; i += 55) { const q = P[i]; if (Math.abs(q.ks) > 1 / 300) continue;
+    for (const sd of [1, -1]) { const c = rcAt(T, q.s, sd * (RC_BAR + 2.5)), cc = ads[Math.floor(R() * ads.length)];
+      o.box(c.x, 2.6, c.z, .3, 2.8, 12, cc, c.yw); const st = rcAt(T, q.s, sd * (RC_BAR + 2.4)); o.box(st.x, 2.2, st.z, .32, .6, 11, [.97, .97, .97], c.yw);
+      for (const e of [-5, 5]) { const pp = rcAt(T, q.s + e, sd * (RC_BAR + 2.7)); o.box(pp.x, .7, pp.z, .2, 1.4, .2, [.4, .4, .45], c.yw); } } }
+  // Bäume (Nadel- und Laubbäume) nicht zu nah an der Strecke
+  const far = (x, z, d) => { for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return true; };
+  for (let k = 0; k < 900; k++) {
+    const x = T.x0 - 500 + R() * (T.x1 - T.x0 + 1000), z = T.z0 - 500 + R() * (T.z1 - T.z0 + 1000);
+    if (!far(x, z, RC_BAR + 9)) continue;
+    const h = 5 + R() * 7, ry = R() * 6.28;
+    o.box(x, h * .2, z, .6, h * .4, .6, [.38, .25, .14], ry);
+    if (R() < .55) { for (let l = 0; l < 4; l++) { const s = (1.15 - l * .25) * h * .42; o.box(x, h * (.32 + l * .18), z, s, h * .2, s, [.12, .3 + l * .03, .16], ry + l * .4); } }
+    else { const s = h * .55; o.box(x, h * .62, z, s, s * .9, s, [.24, .45, .18], ry); o.box(x + s * .25, h * .78, z - s * .2, s * .7, s * .6, s * .7, [.3, .52, .2], ry + .5); o.box(x - s * .3, h * .55, z + s * .15, s * .6, s * .55, s * .6, [.2, .4, .15], ry + 1.1); }
+  }
+  // Berge rundherum (mit Schnee oben)
+  const D = Math.max(T.x1 - T.x0, T.z1 - T.z0) / 2 + 950, mx = (T.x0 + T.x1) / 2, mz = (T.z0 + T.z1) / 2;
+  for (let k = 0; k < 30; k++) {
+    const an = k / 30 * 6.2832 + R() * .1, cx = mx + Math.cos(an) * D * (1 + R() * .3), cz = mz + Math.sin(an) * D * (1 + R() * .3), H = 160 + R() * 260, Rr = 260 + R() * 220, seg = 9;
+    const B = o.A, b = B.pos.length / 3;
+    for (let s2 = 0; s2 <= seg; s2++) for (const [lvl, rr] of [[0, 1], [.72, .3], [1, 0]]) { const aa = s2 / seg * 6.2832, px = cx + Math.cos(aa) * Rr * rr, pz = cz + Math.sin(aa) * Rr * rr, nn = [Math.cos(aa) * .7, .7, Math.sin(aa) * .7];
+      B.pos.push(px, H * lvl, pz); B.nor.push(...nn); B.col.push(...(lvl > .6 ? [.95, .96, .98] : [.42, .46, .5])); }
+    for (let s2 = 0; s2 < seg; s2++) for (let l = 0; l < 2; l++) { const p0 = b + s2 * 3 + l, p1 = p0 + 3; B.idx.push(p0, p1, p0 + 1, p0 + 1, p1, p1 + 1); }
+  }
+  for (const x of [g, a, m, o]) x.end();
+  return out;
+}
+/* Rennwagen: gleiche Maße für alle (4,7 m lang, 2 m breit), Farbe = Spielerfarbe. +z = vorn, Räder werden extra gezeichnet. */
+function rcCarMesh(G, hex) {
+  const c = flHex(hex), d = c.map(v => v * .55), w = [.95, .95, .97], k = [.08, .08, .09], gl2 = [.12, .17, .24], list = [], B = rcBatch(G, list);
+  const loft = (S, top, belly, N = 12) => { const A = B.A, o = A.pos.length / 3;
+    for (const [z, rx, ry, yc] of S) for (let i = 0; i <= N; i++) { const an = i / N * 6.283, ca = Math.cos(an), sa = Math.sin(an), l = Math.hypot(ca / rx, sa / ry) || 1;
+      A.pos.push(ca * rx, yc + sa * ry, z); A.nor.push(ca / rx / l, sa / ry / l, 0); A.col.push(...(sa < -.2 ? belly : top)); }
+    for (let j = 0; j < S.length - 1; j++) for (let i = 0; i < N; i++) { const a2 = o + j * (N + 1) + i, b2 = a2 + N + 1; A.idx.push(a2, b2, a2 + 1, a2 + 1, b2, b2 + 1); } };
+  loft([[2.38, .62, .16, .42], [2.1, .9, .27, .48], [1.2, .98, .34, .55], [-.3, 1, .38, .58], [-1.7, .98, .37, .58], [-2.3, .86, .3, .56]], c, d);
+  loft([[1.05, .02, .02, .9], [.75, .62, .3, .92], [-.4, .66, .34, .95], [-1.15, .52, .25, .9], [-1.4, .05, .05, .85]], gl2, gl2, 10); // Kanzel (Glas)
+  B.box(0, 1.265, -.25, .9, .06, 1.1, c); // Dach
+  B.box(0, .85, 1.65, .34, .03, 1.2, w); B.box(0, 1.25, -.25, .36, .07, 1.12, w); // Streifen auf Haube und Dach
+  B.box(0, .22, 2.42, 1.9, .07, .35, k); B.box(0, .3, -2.3, 1.8, .2, .3, k); // Frontsplitter, Diffusor
+  for (const sx of [1, -1]) {
+    B.box(sx * .62, .55, 2.32, .38, .12, .06, [1, .97, .8]); B.box(sx * .62, .62, -2.34, .42, .1, .05, [1, .1, .08]); // Scheinwerfer, Rücklichter
+    B.box(sx * .93, .98, .7, .22, .1, .14, c); B.box(sx * 1.01, .6, 0, .04, .1, 2.6, w); // Spiegel, Seitenstreifen
+    B.box(sx * .55, 1.05, -2.1, .06, .5, .1, k); B.box(sx * .98, 1.25, -2.12, .05, .32, .5, c); // Flügelstützen, Endplatten
+    B.box(sx * .96, .35, 1.45, .2, .5, 1.05, d); B.box(sx * .96, .35, -1.45, .2, .5, 1.05, d); // Radkästen
+  }
+  B.box(0, 1.32, -2.12, 1.95, .06, .5, k); // Heckflügel
+  B.end(); return list[0];
+}
+/* Rad: Reifen mit Lauffläche, Felge mit 5 Speichen. Achse = x */
+function rcWheelMesh(G) {
+  const list = [], B = rcBatch(G, list), A = B.A, Nn = 18, r = .36, wd = .3, o = A.pos.length / 3;
+  for (let i = 0; i <= Nn; i++) { const an = i / Nn * 6.283, cy = Math.cos(an), sz = Math.sin(an); for (const x of [-wd / 2, wd / 2]) { A.pos.push(x, cy * r, sz * r); A.nor.push(0, cy, sz); A.col.push(.07, .07, .08); } }
+  for (let i = 0; i < Nn; i++) { const a2 = o + i * 2; A.idx.push(a2, a2 + 2, a2 + 1, a2 + 1, a2 + 2, a2 + 3); }
+  for (const sx of [1, -1]) { const c0 = A.pos.length / 3; A.pos.push(sx * wd / 2, 0, 0); A.nor.push(sx, 0, 0); A.col.push(.07, .07, .08);
+    for (let i = 0; i <= Nn; i++) { const an = i / Nn * 6.283; A.pos.push(sx * wd / 2, Math.cos(an) * r, Math.sin(an) * r); A.nor.push(sx, 0, 0); A.col.push(.07, .07, .08); }
+    for (let i = 0; i < Nn; i++) A.idx.push(c0, c0 + 1 + i, c0 + 2 + i); }
+  for (const sx of [1, -1]) { B.box(sx * .16, 0, 0, .03, .44, .44, [.75, .76, .8]); B.box(sx * .17, 0, 0, .035, .42, .06, [.9, .9, .93]); B.box(sx * .17, 0, 0, .035, .06, .42, [.9, .9, .93]); B.box(sx * .18, 0, 0, .04, .12, .12, [.3, .3, .32]); }
+  B.end(); return list[0];
+}
+
+/* ----- Fahren (eigenes Gerät) ----- */
+const rcc = {gid:'', T:null, G:null, cv:null, hud:null, raf:0, x:0, z:0, yw:0, v:0, steer:0, spin:0, pitch:0, roll:0, pg:0, li:0, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, wrongAt:0, bumpAt:0,
+  keys:{}, joy:null, jx:0, jy:0, cam:null, gh:{}, bots:{}, syncAt:0, syncDue:false, lastF:0, W:0, H:0, dpr:1, eng:null, endSnd:'', preT:'', tickN:-1, msg:'', msgAt:0, meshes:null};
+function rcReset(M) {
+  const T = rcTrackOf(M), q = M.p[myPid()], g = rcGrid(M, myPid()), p = rcAt(T, g.pg, g.lat);
+  if (rcc.meshes && rcc.T !== T) { const ms = rcc.meshes; for (const x of [...ms.scene.g, ...ms.scene.a, ...ms.scene.m, ...ms.scene.o]) flFree(rcc.G, x); rcc.meshes = null; } // alte Strecke freigeben
+  Object.assign(rcc, {sPrev:undefined, gid:M.id, T, x:p.x, z:p.z, yw:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
+  if (q && q.ts) { const r = rcNear(T, q.x, q.z, 0, T.N); Object.assign(rcc, {x:q.x, z:q.z, yw:q.yw, pg:q.pg, li:r.i, done:Math.max(0, Math.floor(q.pg / T.L)), bl:q.bl, fin:q.fin, ft:q.ft}); }
+  if (!q) setTimeout(() => rcSync(true), 0);
+}
+function rcT(M) { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - M.startAt) / 1000; }
+function rcSync(force) {
+  const M = S.rc, me = myPid(); if (!M || !rcIn() || rcc.gid !== M.id) return;
+  const now = Date.now(); if (!force && now - rcc.syncAt < RC_SYNC) { rcc.syncDue = true; return; }
+  rcc.syncAt = now; rcc.syncDue = false;
+  const r1 = v => Math.round(v * 10) / 10, v = {pg:r1(rcc.pg), fin:rcc.fin, ft:rcc.ft, bl:rcc.bl, x:r1(rcc.x), z:r1(rcc.z), yw:Math.round(rcc.yw * 100) / 100, v:r1(rcc.v), ts:now};
+  M.p[me] = v; roomWrite({['uno.p.' + me]:v});
+}
+/* Zurücksetzen (Taste R / Knopf): nach kurzer Pause mittig auf die Strecke, in Fahrtrichtung */
+function rcResetMe() { const M = S.rc; if (!M || !rcIn() || rcc.wait > 0 || rcc.fin || rcT(M) < 0) return; rcc.wait = RC_WAIT; rcc.v = 0; }
+function rcPlace() { const T = rcc.T, n = rcNear(T, rcc.x, rcc.z, rcc.li, 60), p = rcAt(T, n.s, 0); rcc.x = p.x; rcc.z = p.z; rcc.yw = p.yw; rcc.v = 0; rcc.li = n.i; rcc.sPrev = rcNear(T, p.x, p.z, n.i).s; rcc.cam = null; }
+function rcMsg(t) { rcc.msg = t; rcc.msgAt = performance.now(); }
+function rcSnd(n) {
+  if (!actx || muted) return;
+  if (n === 'lap') { tone(784, .14, 'triangle', .08, 0); tone(1046, .22, 'triangle', .08, .1); }
+  else if (n === 'red') tone(520, .16, 'square', .05, 0);
+  else if (n === 'go') { tone(880, .4, 'square', .06, 0); tone(1320, .4, 'triangle', .05, 0); }
+  else if (n === 'bump') { kNoise(.18, 700, 90, .14, 0, .8); tone(85, .15, 'square', .05, 0); }
+  else if (n === 'fin') [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .3, 'triangle', .08, i * .1));
+}
+/* Motor: Sägezahn durch Tiefpass, Drehzahl steigt je Gang an und fällt beim Schalten (6 Gänge) */
+function rcEngine(on, v, gas) {
+  try {
+    if (on && actx && !muted) {
+      if (!rcc.eng) {
+        const o = actx.createOscillator(), o2 = actx.createOscillator(), lp = actx.createBiquadFilter(), g = actx.createGain();
+        o.type = 'sawtooth'; o2.type = 'square'; lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = 3; g.gain.value = 0;
+        o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(actx.destination); o.start(); o2.start(); rcc.eng = {o, o2, lp, g};
+      }
+      const e = rcc.eng, t = actx.currentTime, sp = Math.abs(v), gears = [0, 12, 22, 31, 40, 49, 70];
+      let gi = 1; while (gi < gears.length - 1 && sp > gears[gi]) gi++;
+      const fr = Math.min(1, (sp - gears[gi - 1]) / (gears[gi] - gears[gi - 1])), f = 48 + fr * 85 + gi * 6;
+      e.o.frequency.setTargetAtTime(f, t, .05); e.o2.frequency.setTargetAtTime(f / 2, t, .05); e.lp.frequency.setTargetAtTime(500 + fr * 900 + (gas ? 400 : 0), t, .1); e.g.gain.setTargetAtTime(gas ? .035 : .02, t, .15);
+    } else if (rcc.eng) { const e = rcc.eng; rcc.eng = null; e.g.gain.setTargetAtTime(0, actx.currentTime, .1); setTimeout(() => { try { e.o.stop(); e.o2.stop(); } catch (_) {} }, 500); }
+  } catch (e) {}
+}
+function rcStep(M, dt, t) {
+  const T = rcc.T, k = rcc.keys, tch = isTouch();
+  let st = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0) + rcc.jx; st = Math.max(-1, Math.min(1, st));
+  let gas = !!(k.ArrowUp || k.KeyW) || (tch && rcc.jy > -.35), brake = !!(k.ArrowDown || k.KeyS) || rcc.jy < -.35;
+  if (rcc.fin) { // nach dem Ziel fährt der Wagen langsam allein weiter
+    const p = rcAt(T, rcc.pg + 25, 0); let d = Math.atan2(p.x - rcc.x, p.z - rcc.z) - rcc.yw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283;
+    st = Math.max(-1, Math.min(1, -d * 3)); gas = rcc.v < 20; brake = rcc.v > 24;
+  }
+  rcc.gas = gas;
+  const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = Math.abs(n0.lat) > RC_HW + RC_KERB + .3, vmax = off ? RC_GRASS : RC_VMAX, v0 = rcc.v;
+  if (brake) rcc.v = rcc.v > .5 ? rcc.v - RC_BRAKE * dt : Math.max(-9, rcc.v - 7 * dt);
+  else if (gas) rcc.v += (rcc.v < 0 ? RC_BRAKE : RC_ACC * (1 - .55 * Math.max(0, rcc.v) / RC_VMAX)) * dt;
+  else rcc.v -= Math.sign(rcc.v) * Math.min(Math.abs(rcc.v), (2 + .012 * rcc.v * rcc.v) * dt);
+  if (rcc.v > vmax) rcc.v = Math.max(vmax, rcc.v - (off ? 26 : 10) * dt);
+  // Lenken wirkt erst mit Tempo und wird bei hohem Tempo weniger. +x liegt links im Bild: rechts lenken = Kurswinkel kleiner.
+  const av = Math.abs(rcc.v), wr = st * 1.75 * Math.min(1, av / 9) * (1 - .5 * Math.min(1, av / RC_VMAX)) * (rcc.v < 0 ? -1 : 1) * (off ? .8 : 1);
+  rcc.yw -= wr * dt; rcc.steer += (st - rcc.steer) * Math.min(1, dt * 8);
+  rcc.x += Math.sin(rcc.yw) * rcc.v * dt; rcc.z += Math.cos(rcc.yw) * rcc.v * dt; rcc.spin += rcc.v * dt / .36;
+  rcc.pitch += (Math.max(-.05, Math.min(.05, (rcc.v - v0) / dt * .0025)) - rcc.pitch) * Math.min(1, dt * 6); rcc.roll += (-st * Math.min(1, av / 40) * .05 - rcc.roll) * Math.min(1, dt * 6);
+  // Leitplanke: zurückschieben, an der Wand entlang ablenken, kostet Tempo
+  const n = rcNear(T, rcc.x, rcc.z, n0.i), lim = RC_BAR - 1.3;
+  if (Math.abs(n.lat) > lim) {
+    const q = T.P[n.i], sg = Math.sign(n.lat), over = Math.abs(n.lat) - lim, hx = Math.sin(rcc.yw), hz = Math.cos(rcc.yw), hn = (hx * q.nx + hz * q.nz) * sg;
+    rcc.x -= q.nx * sg * over; rcc.z -= q.nz * sg * over;
+    if (hn > 0) { const nx2 = hx - 1.6 * hn * q.nx * sg, nz2 = hz - 1.6 * hn * q.nz * sg; rcc.yw = Math.atan2(nx2, nz2); rcc.v *= 1 - .55 * hn; if (av > 6 && performance.now() - rcc.bumpAt > 400) { rcc.bumpAt = performance.now(); rcSnd('bump'); } }
+  }
+  // Strecke zählen (vorwärts +, rückwärts -), Runden und Bestzeit
+  const n2 = rcNear(T, rcc.x, rcc.z, n.i); let dd = n2.s - (rcc.sPrev ?? n2.s); if (dd > T.L / 2) dd -= T.L; if (dd < -T.L / 2) dd += T.L;
+  rcc.sPrev = n2.s; rcc.li = n2.i; if (!rcc.fin) rcc.pg += dd;
+  const q2 = T.P[n2.i];
+  if (!rcc.fin && rcc.v > 4 && Math.sin(rcc.yw) * q2.tx + Math.cos(rcc.yw) * q2.tz < -.4 && performance.now() - rcc.wrongAt > 2500) { rcc.wrongAt = performance.now(); rcMsg('⚠ Falsche Richtung!'); }
+  const laps = Math.floor(rcc.pg / T.L);
+  if (!rcc.fin && laps > rcc.done) {
+    rcc.done = laps; const lt = Math.round(t * 1000 - rcc.lapAt); rcc.lapAt = t * 1000; const best = !rcc.bl || lt < rcc.bl; if (best) rcc.bl = lt;
+    if (laps >= M.cfg.laps) { rcc.fin = true; rcc.ft = Math.round(t * 1000); rcSnd('fin'); rcMsg('🏁 Ziel!'); }
+    else { rcSnd('lap'); rcMsg(`${laps + 1 === M.cfg.laps ? 'Letzte Runde!' : `Runde ${laps + 1}`} · ${rcTime(lt)}${best && laps > 1 ? ' ⭐' : ''}`); }
+    rcSync(true);
+  }
+}
+function rcGhosts(M, t, dt) {
+  const me = myPid(), now = performance.now(), out = [];
+  for (const id of M.players) {
+    if (id === me) continue;
+    let q;
+    if (isBot(id)) { const b = rcBot(M, id, t), g0 = rcc.gh[id]; q = {x:b.x, z:b.z, yw:b.yw, v:b.v, st:g0 ? Math.max(-1, Math.min(1, -(b.yw - g0.yw) / Math.max(dt, .001) * .9)) : 0}; rcc.gh[id] = q; }
+    else {
+      const r = M.p[id]; if (!r || !r.ts) continue;
+      let g = rcc.gh[id]; if (!g || g.ts !== r.ts) g = rcc.gh[id] = {...(g || {x:r.x, z:r.z, yw:r.yw, v:r.v}), ts:r.ts, at:now, r};
+      const age = Math.min(1.5, (now - g.at) / 1000), v = r.fin ? 20 : r.v, tx = r.x + Math.sin(r.yw) * v * age, tz = r.z + Math.cos(r.yw) * v * age, k = 1 - Math.exp(-dt * 5);
+      g.x += (tx - g.x) * k; g.z += (tz - g.z) * k; let dy = r.yw - g.yw; while (dy > Math.PI) dy -= 6.283; while (dy < -Math.PI) dy += 6.283; g.yw += dy * k; g.v = v; g.st = 0; q = g;
+    }
+    out.push({id, ...q});
+  }
+  return out;
+}
+function rcResize() {
+  const st = rcc.cv.parentNode, w = st.clientWidth, h = st.clientHeight, dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  if (w === rcc.W && h === rcc.H && dpr === rcc.dpr) return;
+  rcc.W = w; rcc.H = h; rcc.dpr = dpr; for (const c of [rcc.cv, rcc.hud]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+}
+/* Ampel: 5 rote Lichter gehen nacheinander an, bei 0 alle grün */
+const rcLights = t => t >= 0 ? (t < 1.2 ? 'g' : '') : Math.max(0, Math.min(5, Math.floor(t + 6)));
+function rcRender(M, t, dt) {
+  const G = rcc.G, gl = G.gl, T = rcc.T, now = performance.now();
+  if (!rcc.meshes) rcc.meshes = {scene:rcScene(G, T), wheel:rcWheelMesh(G), disk:flDisk(G), lamp:flBoxes(G, [[0, 0, 0, .9, .9, .25, [1, 1, 1]]]), sun:flSun(G), cars:{}};
+  const ms = rcc.meshes, car = hex => ms.cars[hex] || (ms.cars[hex] = rcCarMesh(G, hex));
+  // Verfolgerkamera (hinter dem Wagen, etwas erhöht)
+  const fx = Math.sin(rcc.yw), fz = Math.cos(rcc.yw), want = [rcc.x - fx * 8.5, 3.1, rcc.z - fz * 8.5];
+  if (!rcc.cam) rcc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 7); for (let i = 0; i < 3; i++) rcc.cam[i] += (want[i] - rcc.cam[i]) * k; }
+  const tgt = [rcc.x + fx * 9, 1.1, rcc.z + fz * 9];
+  gl.viewport(0, 0, rcc.cv.width, rcc.cv.height); gl.clearColor(.97, .8, .62, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform1f(G.k.uH, -.05); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP);
+  gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
+  const VP = FLM.mul(FLM.persp(1.0, rcc.W / rcc.H, .4, 3200), FLM.look(rcc.cam, tgt, [0, 1, 0]));
+  gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, [.97, .8, .62]); gl.uniform3fv(G.u.uCam, rcc.cam); gl.uniform2fv(G.u.uFR, [700, 2700]);
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], TX = v => gl.uniform1f(G.u.uTex, v);
+  gl.uniform1f(G.u.uTime, (now / 1000) % 1000);
+  { const sd = [-.42, .3, .86], sp = [rcc.cam[0] + sd[0] * 2600, rcc.cam[1] + sd[1] * 2600, rcc.cam[2] + sd[2] * 2600], yw = Math.atan2(-sd[0], -sd[2]), pt = Math.asin(-sd[1]);
+    TX(0); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform2fv(G.u.uFR, [1e5, 2e5]);
+    flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 300), [1, .9, .6], 1, .18); flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 110), [1, .97, .8], 1, 1);
+    gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2fv(G.u.uFR, [700, 2700]); }
+  TX(5); for (const x of ms.scene.g) flDraw(G, x, I);
+  TX(2); for (const x of ms.scene.o) flDraw(G, x, I);
+  TX(4); for (const x of ms.scene.a) flDraw(G, x, I);
+  TX(0); for (const x of ms.scene.m) flDraw(G, x, I);
+  // Startampel
+  const lt = rcLights(t), lp = rcAt(T, 6, 0);
+  for (let i = 0; i < 5; i++) for (const side of [-1, 1]) { const off = (i - 2) * 1.6, x = lp.x + T.P[lp.i].nx * off - T.P[lp.i].tx * .45 * side, z = lp.z + T.P[lp.i].nz * off - T.P[lp.i].tz * .45 * side, on = lt === 'g' || (typeof lt === 'number' && i < lt);
+    flDraw(G, ms.lamp, FLM.model(x, 7.4, z, lp.yw), lt === 'g' ? [.2, 1, .35] : on ? [1, .12, .1] : [.15, .12, .12], on ? 1 : 0, 1); }
+  // Wagen: Karosserie plus vier Räder (vorne mit Lenkeinschlag, alle drehen sich)
+  const drawCar = (id, x, z, yw, v, st, pitch = 0, roll = 0, spin = 0) => {
+    const Mc = FLM.model(x, .02, z, yw, pitch, roll); flDraw(G, car(rcCol(M, id)), Mc);
+    for (const [wx, wz] of [[.92, 1.45], [-.92, 1.45], [.92, -1.45], [-.92, -1.45]]) flDraw(G, ms.wheel, FLM.mul(Mc, FLM.model(wx, .36, wz, wz > 0 ? -st * .4 : 0, -spin)));
+  };
+  const ghosts = rcGhosts(M, t, dt), me = myPid();
+  for (const g of ghosts) { const sp = (rcc.gh[g.id] && rcc.gh[g.id].spin || 0) + (g.v || 0) * dt / .36; if (rcc.gh[g.id]) rcc.gh[g.id].spin = sp; drawCar(g.id, g.x, g.z, g.yw, g.v, g.st || 0, 0, 0, sp); }
+  if (rcIn() && rcc.wait <= 0) drawCar(me, rcc.x, rcc.z, rcc.yw, rcc.v, rcc.steer, rcc.pitch, rcc.roll, rcc.spin);
+  // Schatten unter den Wagen
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  const shadow = (x, z, yw) => { const Mm = FLM.model(x, .08, z, yw); for (let i = 0; i < 3; i++) { Mm[i] *= 1.25; Mm[8 + i] *= 2.6; } flDraw(G, ms.disk, Mm, [1, 1, 1], 1, .3); };
+  for (const g of ghosts) shadow(g.x, g.z, g.yw); if (rcIn()) shadow(rcc.x, rcc.z, rcc.yw);
+  gl.disable(gl.BLEND); gl.depthMask(true);
+  return {VP};
+}
+function rcHud(M, t) {
+  const c = rcc.hud.getContext('2d'), W = rcc.W, H = rcc.H, T = rcc.T, m = Math.min(W, H), fs = Math.max(13, Math.min(22, m * .045)), fd = cssFont('display');
+  c.setTransform(rcc.dpr, 0, 0, rcc.dpr, 0, 0); c.clearRect(0, 0, W, H); c.textBaseline = 'middle';
+  const box = (x, y, w, h) => { c.fillStyle = 'rgba(10,6,30,.62)'; c.fillRect(x, y, w, h); };
+  const el = Math.max(0, Math.min(t, rcc.fin ? rcc.ft / 1000 : 1e9)), rows = rcRank(M), my = rows.find(r => r.id === myPid());
+  box(10, 10, fs * 6.2, fs * 2); c.fillStyle = '#fff'; c.font = `800 ${fs}px ${fd}`; c.textAlign = 'left'; c.fillText(`⏱ ${rcTime(el * 1000)}`, 18, 10 + fs);
+  const lapNow = Math.max(1, Math.min(M.cfg.laps, rcc.done + 1));
+  box(W - 10 - fs * 6.6, 10, fs * 6.6, fs * 2); c.textAlign = 'right'; c.fillStyle = '#ffcf3f'; c.fillText(`Runde ${rcIn() ? lapNow : Math.min(M.cfg.laps, (rows[0] ? rows[0].lap : 0) + 1)}/${M.cfg.laps}`, W - 18, 10 + fs);
+  if (my && rcIn()) { c.textAlign = 'center'; c.font = `900 ${fs * 1.1}px ${fd}`; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 4; const s = `Platz ${my.rank}/${rows.length}`; c.strokeText(s, W / 2, 10 + fs); c.fillText(s, W / 2, 10 + fs); }
+  if (rcIn()) { // Tacho und Bestzeit
+    const kmh = Math.round(Math.abs(rcc.v) * 3.6), bw = fs * 5.4;
+    box(W - 10 - bw, H - 10 - fs * 2.6, bw, fs * 2.6); c.textAlign = 'right'; c.fillStyle = '#fff'; c.font = `900 ${fs * 1.5}px ${fd}`; c.fillText(String(kmh), W - 18 - fs * 2.2, H - 10 - fs * 1.3);
+    c.font = `800 ${fs * .7}px ${cssFont('body')}`; c.fillStyle = '#ffcf3f'; c.fillText('km/h', W - 18, H - 10 - fs * 1.3);
+    if (rcc.bl) { c.textAlign = 'left'; c.font = `700 ${fs * .7}px ${cssFont('body')}`; c.fillStyle = '#fff'; box(10, 10 + fs * 2.2, fs * 6.2, fs * 1.3); c.fillText(`⭐ ${rcTime(rcc.bl)}`, 18, 10 + fs * 2.85); }
+  }
+  // Mini-Karte unten links: Strecke, alle Wagen als Punkte
+  { const sz = Math.min(150, m * .3), x0 = 10, y0 = H - 10 - sz, sc = (sz - 16) / Math.max(T.x1 - T.x0, T.z1 - T.z0), ox = x0 + sz / 2, oy = y0 + sz / 2, mx = (T.x0 + T.x1) / 2, mz = (T.z0 + T.z1) / 2;
+    const mp = (x, z) => [ox - (x - mx) * sc, oy - (z - mz) * sc]; // +x links, +z oben (wie aus der Luft in Fahrtrichtung)
+    box(x0, y0, sz, sz); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.beginPath();
+    for (let i = 0; i <= T.N; i += 4) { const q = T.P[i % T.N], [px, py] = mp(q.x, q.z); i ? c.lineTo(px, py) : c.moveTo(px, py); } c.closePath(); c.stroke();
+    { const q = T.P[0], [px, py] = mp(q.x, q.z); c.fillStyle = '#fff'; c.fillRect(px - 3, py - 3, 6, 6); }
+    const dot = (x, z, col, big) => { const [px, py] = mp(x, z); c.fillStyle = col; c.beginPath(); c.arc(px, py, big ? 5 : 3.5, 0, 6.283); c.fill(); if (big) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); } };
+    for (const g of Object.entries(rcc.gh)) if (M.players.includes(g[0])) dot(g[1].x, g[1].z, rcCol(M, g[0]));
+    if (rcIn()) dot(rcc.x, rcc.z, rcCol(M, myPid()), true);
+  }
+  if (rcc.joy) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(rcc.joy.ox, rcc.joy.oy, 60, 0, 6.283); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(rcc.joy.ox + rcc.jx * 60, rcc.joy.oy - rcc.jy * 60, 18, 0, 6.283); c.fill(); }
+  const big = (txt, sub) => { box(0, H * .32, W, H * .28); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .14}px ${fd}`; c.fillText(txt, W / 2, H * .44); if (sub) { c.font = `700 ${fs}px ${cssFont('body')}`; c.fillStyle = 'rgba(255,255,255,.9)'; c.fillText(sub, W / 2, H * .54); } };
+  const lt = rcLights(t);
+  if (roomPaused()) big('⏸', 'Pause');
+  else if (t < 0 || lt === 'g') { // Startampel groß im Bild
+    box(0, H * .3, W, H * .32); const r = Math.min(W / 16, H * .07);
+    for (let i = 0; i < 5; i++) { const x = W / 2 + (i - 2) * r * 2.6, on = lt === 'g' || (typeof lt === 'number' && i < lt); c.fillStyle = '#111'; c.beginPath(); c.arc(x, H * .42, r * 1.15, 0, 6.283); c.fill(); c.fillStyle = lt === 'g' ? '#3dff6a' : on ? '#ff2a2a' : '#3a1414'; c.beginPath(); c.arc(x, H * .42, r, 0, 6.283); c.fill(); }
+    c.textAlign = 'center'; c.font = `700 ${fs}px ${cssFont('body')}`; c.fillStyle = '#fff';
+    c.fillText(lt === 'g' ? 'LOS!' : rcIn() ? (isTouch() ? 'Gas geht von selbst · Finger ziehen = lenken · nach unten = bremsen' : 'W/↑ = Gas · S/↓ = Bremse · A/D oder ←/→ = lenken · R = zurücksetzen') : '👀 Du schaust zu', W / 2, H * .55);
+  }
+  else if (rcc.fin && rcIn()) big('🏁 Ziel!', `${rcTime(rcc.ft)} · Platz ${my ? my.rank : '?'}`);
+  else if (t >= rcLimit(M) / 1000 && rcIn()) big('Zeit!', '');
+  else if (rcc.wait > 0 && rcIn()) big('↺', 'Zurück auf die Strecke …');
+  else if (rcc.msg && performance.now() - rcc.msgAt < 2200) { c.textAlign = 'center'; c.font = `900 ${fs * 1.2}px ${fd}`; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffcf3f'; c.strokeText(rcc.msg, W / 2, H * .3); c.fillText(rcc.msg, W / 2, H * .3); }
+}
+function rcLoop() {
+  rcc.raf = 0;
+  const M = S.rc;
+  if (!M || M.status !== 'running' || S.tab !== 'rc' || !rcc.cv || !rcc.cv.isConnected) { rcEngine(false); return; }
+  rcc.raf = requestAnimationFrame(rcLoop);
+  rcResize(); if (!rcc.W || !rcc.G) return;
+  const now = performance.now(), dt = Math.min(.25, (now - (rcc.lastF || now)) / 1000), t = rcT(M), mine = rcIn();
+  rcc.lastF = now;
+  if (mine) {
+    const lt = rcLights(t);
+    if (typeof lt === 'number') { if (rcc.tickN !== lt && lt > 0) { rcc.tickN = lt; rcSnd('red'); } } else if (rcc.tickN !== 'g' && lt === 'g') { rcc.tickN = 'g'; rcSnd('go'); }
+    if (t >= 0 && !roomPaused() && t < rcLimit(M) / 1000) for (let left = dt; left > 1e-4;) { const h = Math.min(.02, left); left -= h; if (rcc.wait > 0) { rcc.wait -= h; if (rcc.wait <= 0) rcPlace(); } else rcStep(M, h, t); }
+    rcEngine(!roomPaused() && t > -6, rcc.v, rcc.gas && t >= 0);
+    if (rcc.syncDue || Date.now() - rcc.syncAt > RC_SYNC) rcSync(true);
+  } else {
+    // Zuschauer: Kamera fährt hinter dem Führenden her
+    const r = rcRank(M)[0], q = r && (isBot(r.id) ? rcBot(M, r.id, t) : M.p[r.id]);
+    if (q && q.ts !== 0) { rcc.x = q.x; rcc.z = q.z; rcc.yw = q.yw; }
+  }
+  rcRender(M, t, dt);
+  rcHud(M, t);
+}
+function rcEnsure() {
+  if (rcc.cv) return;
+  const cv = document.createElement('canvas'), hud = document.createElement('canvas');
+  cv.className = 'fl-cv'; hud.className = 'fl-hud'; cv.setAttribute('aria-label', 'Grand Prix'); rcc.cv = cv; rcc.hud = hud;
+  try { rcc.G = flGL(cv); } catch (e) { console.error(e); rcc.G = null; }
+  hud.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || !rcIn()) return; ensureAudio(); e.preventDefault(); try { hud.setPointerCapture(e.pointerId); } catch (_) {} const r = hud.getBoundingClientRect(); rcc.joy = {id:e.pointerId, ox:e.clientX - r.left, oy:e.clientY - r.top}; });
+  hud.addEventListener('pointermove', e => { const j = rcc.joy; if (!j || j.id !== e.pointerId) return; e.preventDefault(); const r = hud.getBoundingClientRect(); rcc.jx = Math.max(-1, Math.min(1, (e.clientX - r.left - j.ox) / 60)); rcc.jy = Math.max(-1, Math.min(1, -(e.clientY - r.top - j.oy) / 60)); });
+  const up = e => { if (rcc.joy && rcc.joy.id === e.pointerId) { rcc.joy = null; rcc.jx = 0; rcc.jy = 0; } };
+  hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up); hud.addEventListener('mousedown', () => ensureAudio());
+}
+document.addEventListener('keydown', e => {
+  if (S.tab !== 'rc' || !rcIn() || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) { rcc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
+  if (e.code === 'KeyR' && !e.repeat) rcResetMe();
+});
+document.addEventListener('keyup', e => { rcc.keys[e.code] = false; });
+window.addEventListener('blur', () => { rcc.keys = {}; });
+
+const rcActions = {
+  'rc-cfg': b => { D.rccfg = rcNormCfg({laps:b.dataset.v}); render(); },
+  'rc-start': () => rcStart(),
+  'rc-reset': () => rcResetMe(),
+  'rc-end': () => confirmBox('Rennen beenden?', 'Das Rennen endet jetzt. Es zählt, wie weit jeder gerade ist.', [{label:'Weiterfahren', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.rc; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true}); }}]),
+  'rc-setup': () => { if (!ctl()) return; if (S.rc && S.rc.status === 'finished' && !S.rc.transferred) rcTransfer(); S.rc = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
+};
+
+/* ----- Ansichten ----- */
+const rcRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird gefahren</summary><ul>
+  <li><b>Ziel:</b> Wer die eingestellten Runden zuerst schafft, gewinnt. Ist die Zeit um, zählt, wer am weitesten gekommen ist.</li>
+  <li><b>Start:</b> Alle stehen in der Startaufstellung. Die 5 roten Lichter der Ampel gehen nacheinander an, bei Grün geht es los.</li>
+  <li><b>Strecke:</b> Jedes Rennen hat eine neue Rundstrecke mit Geraden, schnellen und engen Kurven. Neben der Fahrbahn bremst der Rasen, in engen Kurven liegt außen ein Kiesbett. Die Leitplanke bremst dich ab, explodieren kannst du nicht.</li>
+  <li><b>PC:</b> W oder ↑ = Gas, S oder ↓ = Bremse (im Stand rückwärts), A/D oder ←/→ = lenken, R = zurück auf die Strecke.</li>
+  <li><b>Handy:</b> Gas gibt das Auto von selbst. Finger aufs Bild legen und nach links oder rechts ziehen = lenken, nach unten ziehen = bremsen. Quer halten gibt ein größeres Bild. Knopf <b>↺ Reset</b> = zurück auf die Strecke.</li>
+  <li><b>Tipp:</b> Vor engen Kurven bremsen. Unten links siehst du die Karte mit allen Autos, unten rechts dein Tempo. Deine schnellste Runde bekommt einen ⭐.</li>
+  <li><b>Bots:</b> Fahren mit, je nach Stufe langsamer oder schneller.</li>
+  <li><b>Ende:</b> Im Turnier gibt es Punkte nach Platz.</li></ul></details>`;
+function rcSetupHTML() {
+  const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
+  if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🏎️ Grand Prix</span><h2>Gleich geht's los</h2>
+    <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Rennen gerade ein.` : 'Gerade ist niemand Host.'}</p>
+    ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>${rcRulesHTML(false)}</section>`;
+  const c = rcNormCfg(D.rccfg || (S.rc && S.rc.cfg) || {}), mem = roomMembers(L), n = mem.filter(id => !isBot(id)).length, nb = mem.length - n;
+  return `<section class="section tsec"><div class="card k-setup">
+    <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🏎️ Grand Prix</h2>
+    <p class="muted">Ein Autorennen in 3D auf einer Rundstrecke mit Tribünen, Boxengasse und Startampel. Alle fahren gleichzeitig. Jedes Rennen hat eine neue Strecke.</p>
+    <div class="field"><span class="lbl">Wie viele Runden?</span><div class="chips">${RC_LAPS.map(l => `<button class="chip" type="button" data-act="rc-cfg" data-v="${l}" aria-pressed="${c.laps === l}">${l} ${l === 1 ? 'Runde' : 'Runden'}</button>`).join('')}</div></div>
+    <button class="btn btn-gold btn-big" type="button" data-act="rc-start" ${n ? '' : 'disabled'}>Rennen starten · ${c.laps} ${c.laps === 1 ? 'Runde' : 'Runden'} · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
+    <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie fahren dann mit.</p>
+  </div>${rcRulesHTML(true)}</section>`;
+}
+function rcSideHTML(M) {
+  const me = myPid();
+  return `<ol class="ss-side">${rcRank(M).map(r => { const p = ghost(r.id); return `<li class="${r.id === me ? 'me' : ''}" style="--pc:${rcCol(M, r.id)}"><b>${r.rank}.</b>${avatar(p, 26)}<span class="ss-nm">${esc(p.name)}</span><em>${r.fin ? '🏁' : `R ${Math.min(M.cfg.laps, r.lap + 1)}/${M.cfg.laps}`}</em></li>`; }).join('')}</ol>`;
+}
+function rcPlayHTML(M) {
+  const host = ctl(), L = lobby() || {}, inG = rcIn();
+  return `<section class="section tsec flsec">
+    <div class="k-top">
+      <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
+      <div class="k-head"><b>🏎️ Grand Prix</b><small>${esc(L.name || '')} · ${M.cfg.laps} ${M.cfg.laps === 1 ? 'Runde' : 'Runden'}</small></div>
+      ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="rc-end">Beenden</button>` : ''}
+    </div>
+    ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
+    <div class="ss-wrap">
+      <div class="ss-stage fl-stage" id="rc-stage">${inG && isTouch() ? '<button class="fl-reset" type="button" data-act="rc-reset" title="Zurück auf die Strecke">↺ Reset</button>' : ''}</div>
+      <div id="rc-side">${rcSideHTML(M)}</div>
+    </div>
+  </section>`;
+}
+function rcEndHTML(M) {
+  const rows = rcRank(M), host = ctl(), w = rows[0] && (rows[0].fin || rows[0].pg > 0) && ghost(rows[0].id);
+  return `<section class="section tsec"><div class="card k-end">
+    <span class="eyebrow">🏎️ Grand Prix · ${M.cfg.laps} ${M.cfg.laps === 1 ? 'Runde' : 'Runden'}</span>
+    ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} gewinnt!</h2></div>` : '<h2>Rennen beendet</h2>'}
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && (r.fin || r.pg > 0) ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.fin ? `🏁 ${rcTime(r.ft)}` : `${r.lap} von ${M.cfg.laps} Runden`}${r.bl ? ` · ⭐ ${rcTime(r.bl)}` : ''}${M.tour && !isBot(r.id) ? ` · 🏆 +${RC_TOUR[r.rank - 1] || 0} Turnierpunkte` : ''}</span></li>`).join('')}</ol>
+    ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="rc-start">Nochmal fahren</button><button class="btn" type="button" data-act="rc-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann ein neues Rennen starten.</p>'}
+  </div>${lobbyHsHTML()}</section>`;
+}
+function viewRc() { const M = S.rc; if (!M) return rcSetupHTML(); return M.status === 'finished' ? rcEndHTML(M) : rcPlayHTML(M); }
+function rcMount() {
+  const M = S.rc;
+  if (M && M.status === 'finished' && S.tab === 'rc' && rcc.endSnd !== M.id) { rcc.endSnd = M.id; rcEngine(false); if (M.players.includes(myPid())) { const r = rcRank(M); kSnd(r[0] && r[0].id === myPid() ? 'win' : 'lose', .3); } }
+  const stage = document.getElementById('rc-stage'); if (!stage || !M || M.status !== 'running') { rcEngine(false); return; }
+  rcEnsure();
+  if (!rcc.G) { if (!stage.querySelector('.fl-nogl')) stage.insertAdjacentHTML('beforeend', '<p class="fl-nogl">Dein Gerät oder Browser kann leider kein 3D (WebGL). Probier einen anderen Browser.</p>'); return; }
+  if (rcc.gid !== M.id) rcReset(M);
+  if (rcc.cv.parentNode !== stage) { stage.prepend(rcc.hud); stage.prepend(rcc.cv); }
+  if (!rcc.raf) rcc.raf = requestAnimationFrame(rcLoop);
+  if (Date.now() < M.startAt && rcc.preT !== M.id) { rcc.preT = M.id; setTimeout(() => { if (S.tab === 'rc') render(); }, M.startAt - Date.now() + 80); }
+}
+setInterval(() => { const M = S.rc, el = document.getElementById('rc-side'); if (M && M.status === 'running' && S.tab === 'rc' && el) el.innerHTML = rcSideHTML(M); }, 1000);
 
 /* ---------- Tischtennis: 1 gegen 1 im Raum (auch gegen einen Bot) ----------
    Gespeichert im Raum-Feld uno (mit g:'tt'): {g, id, status, to, p:[A, B], sc:[a, b], s0, ball, pt, n, rally, best, startAt, win, transferred}.
@@ -16500,7 +17085,7 @@ async function vgmLinkSubmit() {
 /* ---------- Spieler-Profile im Steam-Stil ----------
    Der Tab „Spieler“ zeigt alle Spieler. Ein Tipp auf einen Spieler öffnet sein Profil: Kopfbereich mit Level und Status,
    Lieblingsspiel, Screenshots, kürzliche Aktivität, Spielebibliothek; daneben Abzeichen, Zahlen und die anderen Spieler. */
-const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Canyon-Flug'};
+const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Canyon-Flug', rc:'Grand Prix'};
 /* Status wie bei Steam: im Spiel (in einem Raum mit laufendem Spiel), online oder offline */
 function spStatus(pid) {
   const now = Date.now();
@@ -16793,7 +17378,7 @@ const TK_TYPES = [
 ];
 const TK_AREAS = [
   ['menu', 'Main-Menü', '🏠'], ['turnier', 'Turnier', '🏆'], ['raeume', 'Spiele-Räume', '🚪'], ['quiz', 'Quiz', '❔'], ['malen', 'Malen', '🎨'],
-  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Canyon-Flug', '✈️'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
+  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Canyon-Flug', '✈️'], ['rc', 'Grand Prix', '🏎️'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
   ['shop', 'Shop', '🛒'], ['support', 'Support', '🛟'], ['musik', 'Musik und Sound', '🎵'], ['optionen', 'Optionen', '⚙️'], ['login', 'Login und Einladungen', '🔑'], ['handy', 'Handy-Ansicht', '📱'], ['other', 'Sonstiges', '🧩']
 ];
 const TK_SUB = {
@@ -16866,7 +17451,7 @@ function tkContext() {
   const t = S.tab, L = typeof lobby === 'function' ? lobby() : null, me = myPid();
   const map = {start:'menu', turnier:'turnier', rangliste:'turnier', rad:'turnier', liste:'turnier', spiele:'raeume', raum:'raeume', spieler:'profile', einstellungen:'optionen'};
   let area = map[t] || '', hole = 0, sub = '';
-  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl'].includes(t)) area = t;
+  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc'].includes(t)) area = t;
   if (t === 'spieler' && D.vgP) area = 'games';
   if (area === 'golf' && S.golf && S.golf.status === 'running') { const p = S.golf.pos && S.golf.pos[me]; hole = (Array.isArray(p) ? p[3] : S.golf.hi) + 1 || 0; }
   if (area === 'turnier') sub = {rangliste:'Rangliste', rad:'Glücksrad', liste:'Spieleliste'}[t] || '';
@@ -18448,6 +19033,7 @@ function tick() {
     try { svLogic(); } catch (e) {}
     try { ssHostTick(); } catch (e) {}
     try { flHostTick(); } catch (e) {}
+    try { rcHostTick(); } catch (e) {}
     try { cnLogic(); } catch (e) {}
     botTick();
   }
@@ -19055,7 +19641,7 @@ const actions = {
   'quiz-again': () => { const base = clone(S.quiz); withPending(() => quizStart(base)); },
   'quiz-new': () => withPending(() => quizDiscard())
 };
-Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, bjActions, dtActions, ssActions, flActions, ttActions, ahActions, bwActions);
+Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, bjActions, dtActions, ssActions, flActions, rcActions, ttActions, ahActions, bwActions);
 document.addEventListener('click', e => {
   if (bgm.open && !(e.target.closest && e.target.closest('#bgm-root'))) { bgm.open = false; renderBgm(); }
   if (e.target.classList && e.target.classList.contains('scrim')) { if (!(S.modal && S.modal.type === 'bday-ask')) closeModal(); return; }
@@ -21133,7 +21719,7 @@ function boot() {
   if (!S.deco) S.deco = normDeco(null);
   renderBgm();
   const h = (location.hash || '').slice(1);
-  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl'].includes(h) ? 'spiele-pick' : viewFor(h);
+  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc'].includes(h) ? 'spiele-pick' : viewFor(h);
   const fc = CFG && CFG.firebase;
   if (!fc || !fc.apiKey || /HIER_EINTRAGEN/.test(fc.apiKey) || /DEIN-PROJEKT/.test(fc.projectId || '') || !window.firebase) {
     S.mode = 'setup'; S.loaded = true;
