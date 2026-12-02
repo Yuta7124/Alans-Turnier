@@ -294,8 +294,16 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 
 - Ober-Tab „Shop“ zwischen Turnier und Spiele. Versteckt, bis der Spielleiter ihn unter **Optionen → Shop** mit „Shop für alle Spieler anzeigen“ freischaltet (`meta/settings.shop`). Der Spielleiter sieht den Tab immer (in der Spieler-Ansicht nicht).
 - Oben rechts „⭐ Deine Punkte“, darunter beliebig viele Reihen (Anzahl unter Optionen → Shop mit − / ＋, Reihenfolge mit ▲ ▼), jede mit optionalem Übertitel, und quadratischen Angeboten, die man nach links und rechts wischt (am PC mit Pfeilen).
-- Antippen öffnet das Angebot groß (Bild, Preis, Währung, Beschreibung) mit „Einlösen“. Einlösen schickt ein Ticket (Bereich „Shop“) an den Spielleiter; Punkte werden nicht automatisch abgezogen.
+- Antippen öffnet das Angebot groß (Bild, Preis, Währung, Beschreibung) mit „Einlösen“. Einlösen schickt ein Ticket (Bereich „Shop“) an den Spielleiter; Punkte (aus dem Level-System) werden nicht automatisch abgezogen.
 - Alles wird unter Optionen → Shop eingestellt: Reihen anlegen, benennen, löschen; Angebote mit Bild, Name, Preis, Währung und Beschreibung, verschieben, löschen. Daten: `meta/shop`, Bilder in `shopimg/{id}` (quadratisch zugeschnitten), Originale fürs spätere Neu-Zuschneiden in `shopsrc/{id}`. Beim Hochladen öffnet sich der Zuschnitt (ziehen, rein- und rauszoomen, außerhalb des Bilds wird schwarz), später per „✂️ Zuschneiden“.
+
+## Level-System
+
+- Jeder Spieler hat ein Level von 1 bis 100 und ⭐ Punkte für den Shop. Gespeichert in `lvl/{spielerId}` (`xp`, `pts`, `day`, `g` = schon belohnte Spiele, `ts`). Das ersetzt das alte Level aus den eingetragenen Videospielen.
+- Spiel bis zum Ende gespielt (nicht vorzeitig beendet): +10 XP, +1 Punkt. Gewonnen (mindestens 2 Teilnehmer, Bots zählen mit): +100 XP, +10 Punkte zusätzlich. Erster Besuch am Tag (deutsche Zeit): +50 XP, +5 Punkte.
+- Level 1→2 braucht 100 XP, jedes weitere Level 20 XP mehr. Level 100 bei 106.920 XP.
+- Das Gerät des Spielers schreibt selbst, dafür braucht es die User-ID (sonst Hinweis im Profil). Firestore-Regel: nur der Spieler selbst (oder der Spielleiter), höchstens +500 XP / +50 Punkte pro Schreibvorgang.
+- Anzeige im Profil (Level, Fortschritt, Punkte, „So bekommst du XP“) und oben im Shop.
 
 ## Vorlage: The Game Awards 2026
 Im Formular „+ Neue Ankündigung“ (nur Admin) füllt der Knopf „🏆 Vorlage: The Game Awards 2026“ alles aus: Countdown auf 11.12.2026, 1:30 Uhr deutscher Zeit (= 10.12. 16:30 Uhr Los Angeles), Text mit den 6 Nominierten für Spiel des Jahres (Stand 17.11.2026). Trailer-Link selbst eintragen, dann veröffentlichen. Der Text behält Zeilenumbrüche, auch in der großen Ansicht der letzten 5 Stunden.
