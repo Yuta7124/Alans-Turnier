@@ -10763,11 +10763,11 @@ const SS_TIMES = [[60, '1 Min'], [90, '1,5 Min'], [120, '2 Min'], [180, '3 Min']
 const SS_LVLS = [[1, '🙂 Leicht'], [2, '😎 Mittel'], [3, '🔥 Schwer']];
 const SS_LVL_TXT = {1:'Freie Sicht auf alle Scheiben.', 2:'Ein paar Hindernisse: Manche Scheiben stehen halb hinter Kisten, Mauern oder Heuballen.', 3:'Viele Hindernisse, Scheiben verstecken sich dahinter und schauen nur kurz raus. Schneller und weiter weg.'};
 const SS_DEF_CFG = {time:90, lvl:2, mv:true};
-const SS_R = .7, SS_CAM = 1.6, SS_BACK = 34, SS_RELOAD = 1100;
+const SS_R = .62, SS_CAM = 1.6, SS_BACK = 34, SS_RELOAD = 1100;
 const SS_SYNC = 1400; // höchstens so oft (ms) schreibt ein Gerät seinen Stand, damit das Raum-Dokument nicht überlastet
 const SS_RING = ['', '#f4efe6', '#2b2b33', '#2a7de1', '#e8322f'];
 const SS_FX_COL = ['#c9c3d9', '#f4efe6', '#9fe8ff', '#5aa9ff', '#ff8a7a', '', '', '#ffe04a'];
-const SS_GOLD = .09; // gelber Punkt in der Mitte (Anteil vom Scheibenradius) = 7 Punkte
+const SS_GOLD = .075; // gelber Punkt in der Mitte (Anteil vom Scheibenradius) = 7 Punkte
 const SS_OCOL = ['#39d6f2', '#ff7fc3', '#4ff08f', '#ff9f43', '#c493ff', '#ffcf3f', '#5b8cff', '#ff4f6d'];
 /* Bots: Zeit zwischen zwei Schüssen (ms) und Streuung (Anteil vom Scheibenradius) je Stufe */
 const SS_BOT = {e:{gap:[2300, 3400], sd:.55}, m:{gap:[1600, 2500], sd:.36}, h:{gap:[1200, 1700], sd:.2}};
@@ -11173,12 +11173,50 @@ function ssScene(c, t, now) {
 function ssWeapon(c) {
   const {W, H} = ssg;
   if (ssg.zp > .6) return;
-  c.save(); c.globalAlpha = 1 - ssg.zp / .6; c.translate(W * .78 + (ssg.ax - W / 2) * .05, H * .97 + ssg.kick * H * .05); c.rotate(-.42 + (ssg.ay - H / 2) / H * .1 - ssg.kick * .08);
-  const s = Math.min(W, H) / 420;
-  c.fillStyle = '#1f1d27'; c.fillRect(-10 * s, -150 * s, 9 * s, 130 * s); // Lauf
-  c.fillStyle = '#2f2b3a'; c.beginPath(); c.moveTo(-22 * s, -30 * s); c.lineTo(14 * s, -30 * s); c.lineTo(30 * s, 90 * s); c.lineTo(-30 * s, 90 * s); c.closePath(); c.fill(); // Schaft
-  c.fillStyle = '#121018'; c.fillRect(-16 * s, -95 * s, 22 * s, 60 * s); // Zielfernrohr
-  c.fillStyle = '#3d8cff'; c.globalAlpha *= .6; c.fillRect(-14 * s, -97 * s, 18 * s, 4 * s);
+  c.save(); c.globalAlpha = 1 - ssg.zp / .6; c.translate(W * .8 + (ssg.ax - W / 2) * .05, H * .92 + ssg.kick * H * .05); c.rotate(-.42 + (ssg.ay - H / 2) / H * .1 - ssg.kick * .08);
+  const s = Math.min(W, H) / 320; c.scale(s, s * .62); // in der Länge gestaucht = schräg von hinten gesehen
+  // Repetier-Scharfschützengewehr von hinten oben: Nussbaum-Schaft, brünierter Stahl, schwarzes Zielfernrohr (y < 0 = nach vorne)
+  const cyl = (w, cols) => { const g = c.createLinearGradient(-w, 0, w, 0); cols.forEach((k, i) => g.addColorStop(i / (cols.length - 1), k)); return g; };
+  const trap = (y0, y1, w0, w1, cols, x = 0) => { c.beginPath(); c.moveTo(x - w0, y0); c.lineTo(x + w0, y0); c.lineTo(x + w1, y1); c.lineTo(x - w1, y1); c.closePath(); c.fillStyle = cyl(Math.max(w0, w1), cols); c.fill(); };
+  const STEEL = ['#07080b', '#1d2129', '#4c5463', '#8d96a8', '#262a33', '#07080a'];
+  const BLACK = ['#030304', '#17181d', '#454852', '#80848f', '#1d1e24', '#030304'];
+  const WOOD = ['#241005', '#5e3115', '#9c5f33', '#c4844d', '#6a3817', '#1c0b03'];
+  // Schaft hinten mit Pistolengriff und Schaftkappe
+  c.beginPath(); c.moveTo(-14, -12); c.lineTo(14, -12); c.lineTo(17, 38); c.lineTo(28, 92); c.lineTo(32, 150); c.lineTo(-32, 150); c.lineTo(-28, 92); c.lineTo(-18, 38); c.closePath();
+  c.fillStyle = cyl(32, WOOD); c.fill();
+  c.save(); c.clip(); c.lineWidth = .8; c.strokeStyle = 'rgba(28,10,2,.35)';
+  for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(-9 + i * 3, -12); c.bezierCurveTo(-14 + i * 4, 40, -4 + i * 5, 80, -20 + i * 7, 150); c.stroke(); }
+  c.strokeStyle = 'rgba(20,8,2,.3)'; c.lineWidth = .6;
+  for (let k = -24; k <= 24; k += 3) { c.beginPath(); c.moveTo(k - 10, 30); c.lineTo(k + 10, 52); c.moveTo(k + 10, 30); c.lineTo(k - 10, 52); c.stroke(); }
+  c.fillStyle = 'rgba(255,225,180,.12)'; c.beginPath(); c.ellipse(-7, 92, 8, 34, 0, 0, 6.283); c.fill();
+  c.fillStyle = '#0c0c0e'; c.fillRect(-33, 141, 66, 10);
+  c.restore();
+  // Vorderschaft
+  trap(-132, -12, 9, 14, WOOD); c.beginPath(); c.ellipse(0, -132, 9, 6, 0, Math.PI, 0); c.fillStyle = cyl(9, WOOD); c.fill();
+  c.fillStyle = 'rgba(20,8,2,.35)'; c.fillRect(-1, -118, 2, 96);
+  // Lauf mit Mündungsbremse
+  trap(-202, -40, 2.9, 4.4, STEEL);
+  trap(-218, -200, 5, 5.4, BLACK); c.fillStyle = '#000'; for (const y of [-214, -208]) { c.fillRect(-5.4, y, 2, 3); c.fillRect(3.4, y, 2, 3); }
+  // System mit Auswurffenster und Kammerstängel
+  trap(-46, 36, 9.5, 11.5, STEEL);
+  c.fillStyle = '#050608'; c.fillRect(3, -22, 5, 24); c.fillStyle = 'rgba(200,210,225,.35)'; c.fillRect(3, -22, 5, 1.2);
+  c.lineCap = 'round'; c.strokeStyle = '#2b2f38'; c.lineWidth = 4.2; c.beginPath(); c.moveTo(8, 20); c.lineTo(27, 31); c.stroke();
+  c.strokeStyle = 'rgba(190,200,215,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(9, 18.6); c.lineTo(27, 29.4); c.stroke();
+  { const g = c.createRadialGradient(27, 29, 1, 29, 32, 7); g.addColorStop(0, '#9aa2b2'); g.addColorStop(.45, '#2e323b'); g.addColorStop(1, '#07080a'); c.fillStyle = g; c.beginPath(); c.arc(29, 32, 6, 0, 6.283); c.fill(); }
+  // Zielfernrohr (etwas zur Seite versetzt, damit Schaft und System daneben zu sehen sind): Montageringe, Objektiv vorne, Tubus, Okular hinten
+  c.translate(-7, 0);
+  for (const y of [-30, 8]) trap(y, y + 8, 11, 11, BLACK);
+  trap(-130, -102, 10.5, 10.5, BLACK); trap(-102, -88, 10.5, 6.8, BLACK);
+  trap(-88, 40, 6.8, 7.3, BLACK);
+  trap(40, 54, 7.3, 9.6, BLACK); trap(54, 74, 9.6, 10.2, BLACK);
+  c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(-10.2, 67, 20.4, 7); c.fillRect(-10.5, -112, 21, 2);
+  c.fillStyle = 'rgba(80,150,255,.6)'; c.fillRect(-9.5, -131, 19, 2);
+  c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(1.8, -126); c.lineTo(1.8, -104); c.moveTo(1.4, -86); c.lineTo(1.4, 38); c.moveTo(2.4, 56); c.lineTo(2.4, 66); c.stroke();
+  // Seitenturm rechts und Höhenturm oben (von oben ein Kreis mit Riffelung)
+  trap(-24, -8, 4, 4, BLACK, 11); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = .6; for (let y = -22; y < -9; y += 2) { c.beginPath(); c.moveTo(14, y); c.lineTo(15, y); c.stroke(); }
+  { const g = c.createRadialGradient(-2.5, -19, 1, 0, -16, 10); g.addColorStop(0, '#6d717c'); g.addColorStop(.6, '#1b1c22'); g.addColorStop(1, '#030304'); c.fillStyle = g; c.beginPath(); c.arc(0, -16, 9, 0, 6.283); c.fill(); }
+  c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = .7; c.beginPath(); for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283; c.moveTo(Math.cos(a) * 7.2, -16 + Math.sin(a) * 7.2); c.lineTo(Math.cos(a) * 9, -16 + Math.sin(a) * 9); } c.stroke();
+  c.strokeStyle = '#f2f2f2'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -22); c.lineTo(0, -18); c.stroke();
   c.restore();
 }
 function ssHud(c, M, t) {
