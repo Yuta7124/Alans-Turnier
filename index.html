@@ -11170,53 +11170,71 @@ function ssScene(c, t, now) {
     c.globalAlpha = 1;
   }
 }
+/* Sniper in der Hand wie bei Ego-Shootern: kleines 3D-Modell (Meter, a = nach vorne, h = hoch, s = rechts), rechts unten im Bild, zeigt geradeaus ins Bild.
+   Flächen werden perspektivisch projiziert, Rückseiten weggelassen, von hinten nach vorne gezeichnet und nach Licht schattiert. */
+function ssGunModel() {
+  const F = [], WOOD = [118, 64, 30, .15], STEEL = [58, 62, 72, .7], BLK = [36, 38, 45, .8], LENS = [28, 52, 92, 1];
+  const rect = (w, h0, h1) => [[-w, h0], [w, h0], [w, h1], [-w, h1]];
+  // abgerundeter Querschnitt für den Holzschaft (8 Ecken)
+  const rr = (w, h0, h1) => { const b = Math.min(w, (h1 - h0) / 2) * .45; return [[-w + b, h0], [w - b, h0], [w, h0 + b], [w, h1 - b], [w - b, h1], [-w + b, h1], [-w, h1 - b], [-w, h0 + b]]; };
+  const circ = (r, h, n = 14, sx = 0) => Array.from({length:n}, (_, i) => [sx + Math.cos(i / n * 6.283) * r, h + Math.sin(i / n * 6.283) * r]);
+  const loft = (a0, a1, S0, S1, col, caps = [1, 1], capCol) => {
+    const P = (a, q) => [a, q[1], q[0]], n = S0.length;
+    for (let i = 0; i < n; i++) { const k = (i + 1) % n; F.push({v:[P(a0, S0[i]), P(a0, S0[k]), P(a1, S1[k]), P(a1, S1[i])], col}); }
+    if (caps[0]) F.push({v:S0.map(q => P(a0, q)).reverse(), col:capCol || col});
+    if (caps[1]) F.push({v:S1.map(q => P(a1, q)), col});
+  };
+  // Schaft (Nussbaum): Kolben, Griff, Vorderschaft
+  loft(-.3, -.04, rr(.021, -.15, .016), rr(.02, -.075, .004), WOOD);
+  loft(-.04, .07, rr(.02, -.075, .004), rr(.021, -.05, .002), WOOD);
+  loft(.07, .5, rr(.021, -.05, .002), rr(.016, -.036, .002), WOOD);
+  // System, Lauf, Mündungsbremse
+  loft(-.07, .19, circ(.018, .014), circ(.018, .014), STEEL);
+  loft(.19, .86, circ(.011, .014, 12), circ(.0085, .014, 12), STEEL);
+  loft(.86, .93, circ(.0135, .014, 12), circ(.0135, .014, 12), BLK, [1, 1], [8, 8, 10, 0]);
+  // Kammerstängel mit Kugel
+  loft(.0, .016, rect(.005, .006, .014).map(q => [q[0] + .03, q[1]]), rect(.005, -.004, .004).map(q => [q[0] + .062, q[1]]), STEEL);
+  loft(.0, .026, circ(.004, -.002, 10, .068), circ(.004, -.002, 10, .068), STEEL, [0, 0]);
+  loft(-.004, .0, circ(.002, -.002, 10, .068), circ(.011, -.002, 10, .068), STEEL, [0, 0]);
+  loft(.026, .03, circ(.011, -.002, 10, .068), circ(.002, -.002, 10, .068), STEEL, [0, 0]);
+  // Zielfernrohr: Okular, Tubus, Objektiv, Ringe, Türme
+  const H = .068;
+  loft(-.11, -.03, circ(.021, H, 18), circ(.021, H, 18), BLK, [1, 1], LENS);
+  loft(-.03, -.005, circ(.021, H, 18), circ(.0135, H, 18), BLK, [0, 0]);
+  loft(-.005, .24, circ(.0135, H, 18), circ(.0135, H, 18), BLK, [0, 0]);
+  loft(.24, .29, circ(.0135, H, 18), circ(.025, H, 18), BLK, [0, 0]);
+  loft(.29, .37, circ(.025, H, 18), circ(.025, H, 18), BLK);
+  for (const a of [.02, .17]) { loft(a, a + .016, circ(.016, H, 18), circ(.016, H, 18), BLK); loft(a, a + .016, rect(.007, .03, H - .012), rect(.007, .03, H - .012), BLK); }
+  loft(.095, .118, circ(.009, H + .01, 12).map(q => [q[0], q[1] * .5 + (H + .01) * .5 + .006]), circ(.009, H + .01, 12).map(q => [q[0], q[1] * .5 + (H + .01) * .5 + .006]), BLK);
+  loft(.095, .118, rect(.005, H - .007, H + .007).map(q => [q[0] + .018, q[1]]), rect(.005, H - .007, H + .007).map(q => [q[0] + .018, q[1]]), BLK);
+  return F;
+}
 function ssWeapon(c) {
   const {W, H} = ssg;
   if (ssg.zp > .6) return;
-  c.save(); c.globalAlpha = 1 - ssg.zp / .6; c.translate(W * .8 + (ssg.ax - W / 2) * .05, H * .92 + ssg.kick * H * .05); c.rotate(-.42 + (ssg.ay - H / 2) / H * .1 - ssg.kick * .08);
-  const s = Math.min(W, H) / 320; c.scale(s, s * .62); // in der Länge gestaucht = schräg von hinten gesehen
-  // Repetier-Scharfschützengewehr von hinten oben: Nussbaum-Schaft, brünierter Stahl, schwarzes Zielfernrohr (y < 0 = nach vorne)
-  const cyl = (w, cols) => { const g = c.createLinearGradient(-w, 0, w, 0); cols.forEach((k, i) => g.addColorStop(i / (cols.length - 1), k)); return g; };
-  const trap = (y0, y1, w0, w1, cols, x = 0) => { c.beginPath(); c.moveTo(x - w0, y0); c.lineTo(x + w0, y0); c.lineTo(x + w1, y1); c.lineTo(x - w1, y1); c.closePath(); c.fillStyle = cyl(Math.max(w0, w1), cols); c.fill(); };
-  const STEEL = ['#07080b', '#1d2129', '#4c5463', '#8d96a8', '#262a33', '#07080a'];
-  const BLACK = ['#030304', '#17181d', '#454852', '#80848f', '#1d1e24', '#030304'];
-  const WOOD = ['#241005', '#5e3115', '#9c5f33', '#c4844d', '#6a3817', '#1c0b03'];
-  // Schaft hinten mit Pistolengriff und Schaftkappe
-  c.beginPath(); c.moveTo(-14, -12); c.lineTo(14, -12); c.lineTo(17, 38); c.lineTo(28, 92); c.lineTo(32, 150); c.lineTo(-32, 150); c.lineTo(-28, 92); c.lineTo(-18, 38); c.closePath();
-  c.fillStyle = cyl(32, WOOD); c.fill();
-  c.save(); c.clip(); c.lineWidth = .8; c.strokeStyle = 'rgba(28,10,2,.35)';
-  for (let i = 0; i < 7; i++) { c.beginPath(); c.moveTo(-9 + i * 3, -12); c.bezierCurveTo(-14 + i * 4, 40, -4 + i * 5, 80, -20 + i * 7, 150); c.stroke(); }
-  c.strokeStyle = 'rgba(20,8,2,.3)'; c.lineWidth = .6;
-  for (let k = -24; k <= 24; k += 3) { c.beginPath(); c.moveTo(k - 10, 30); c.lineTo(k + 10, 52); c.moveTo(k + 10, 30); c.lineTo(k - 10, 52); c.stroke(); }
-  c.fillStyle = 'rgba(255,225,180,.12)'; c.beginPath(); c.ellipse(-7, 92, 8, 34, 0, 0, 6.283); c.fill();
-  c.fillStyle = '#0c0c0e'; c.fillRect(-33, 141, 66, 10);
-  c.restore();
-  // Vorderschaft
-  trap(-132, -12, 9, 14, WOOD); c.beginPath(); c.ellipse(0, -132, 9, 6, 0, Math.PI, 0); c.fillStyle = cyl(9, WOOD); c.fill();
-  c.fillStyle = 'rgba(20,8,2,.35)'; c.fillRect(-1, -118, 2, 96);
-  // Lauf mit Mündungsbremse
-  trap(-202, -40, 2.9, 4.4, STEEL);
-  trap(-218, -200, 5, 5.4, BLACK); c.fillStyle = '#000'; for (const y of [-214, -208]) { c.fillRect(-5.4, y, 2, 3); c.fillRect(3.4, y, 2, 3); }
-  // System mit Auswurffenster und Kammerstängel
-  trap(-46, 36, 9.5, 11.5, STEEL);
-  c.fillStyle = '#050608'; c.fillRect(3, -22, 5, 24); c.fillStyle = 'rgba(200,210,225,.35)'; c.fillRect(3, -22, 5, 1.2);
-  c.lineCap = 'round'; c.strokeStyle = '#2b2f38'; c.lineWidth = 4.2; c.beginPath(); c.moveTo(8, 20); c.lineTo(27, 31); c.stroke();
-  c.strokeStyle = 'rgba(190,200,215,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(9, 18.6); c.lineTo(27, 29.4); c.stroke();
-  { const g = c.createRadialGradient(27, 29, 1, 29, 32, 7); g.addColorStop(0, '#9aa2b2'); g.addColorStop(.45, '#2e323b'); g.addColorStop(1, '#07080a'); c.fillStyle = g; c.beginPath(); c.arc(29, 32, 6, 0, 6.283); c.fill(); }
-  // Zielfernrohr (etwas zur Seite versetzt, damit Schaft und System daneben zu sehen sind): Montageringe, Objektiv vorne, Tubus, Okular hinten
-  c.translate(-7, 0);
-  for (const y of [-30, 8]) trap(y, y + 8, 11, 11, BLACK);
-  trap(-130, -102, 10.5, 10.5, BLACK); trap(-102, -88, 10.5, 6.8, BLACK);
-  trap(-88, 40, 6.8, 7.3, BLACK);
-  trap(40, 54, 7.3, 9.6, BLACK); trap(54, 74, 9.6, 10.2, BLACK);
-  c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(-10.2, 67, 20.4, 7); c.fillRect(-10.5, -112, 21, 2);
-  c.fillStyle = 'rgba(80,150,255,.6)'; c.fillRect(-9.5, -131, 19, 2);
-  c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(1.8, -126); c.lineTo(1.8, -104); c.moveTo(1.4, -86); c.lineTo(1.4, 38); c.moveTo(2.4, 56); c.lineTo(2.4, 66); c.stroke();
-  // Seitenturm rechts und Höhenturm oben (von oben ein Kreis mit Riffelung)
-  trap(-24, -8, 4, 4, BLACK, 11); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = .6; for (let y = -22; y < -9; y += 2) { c.beginPath(); c.moveTo(14, y); c.lineTo(15, y); c.stroke(); }
-  { const g = c.createRadialGradient(-2.5, -19, 1, 0, -16, 10); g.addColorStop(0, '#6d717c'); g.addColorStop(.6, '#1b1c22'); g.addColorStop(1, '#030304'); c.fillStyle = g; c.beginPath(); c.arc(0, -16, 9, 0, 6.283); c.fill(); }
-  c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = .7; c.beginPath(); for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283; c.moveTo(Math.cos(a) * 7.2, -16 + Math.sin(a) * 7.2); c.lineTo(Math.cos(a) * 9, -16 + Math.sin(a) * 9); } c.stroke();
-  c.strokeStyle = '#f2f2f2'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -22); c.lineTo(0, -18); c.stroke();
+  const M = ssg.gun || (ssg.gun = ssGunModel()), k = ssg.kick, sw = (ssg.ax - W / 2) / W, sv = (ssg.ay - H / 2) / H;
+  // Lage der Waffe vor der Kamera: rechts unten, Lauf zeigt fast geradeaus (leicht zur Bildmitte), Rückstoß drückt sie zurück und hoch
+  const O = [.17 + sw * .02, -.18 + sv * .015 + k * .012, .48 - k * .05];
+  const nz = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
+  const d = nz([-.035 - sw * .03, .045 + k * .12 - sv * .02, 1]), r = nz([d[2], 0, -d[0]]), u = [d[1] * r[2] - d[2] * r[1], d[2] * r[0] - d[0] * r[2], d[0] * r[1] - d[1] * r[0]];
+  const w = ([a, h, s]) => [O[0] + d[0] * a + u[0] * h + r[0] * s, O[1] + d[1] * a + u[1] * h + r[1] * s, O[2] + d[2] * a + u[2] * h + r[2] * s];
+  const f = Math.min(W * .95, H * 1.5), cx = W / 2, cy = H / 2, L = nz([-.45, .75, -.5]);
+  const out = [];
+  for (const fc of M) {
+    const p = fc.v.map(w); if (p.some(q => q[2] < .04)) continue;
+    const e1 = p[1].map((x, i) => x - p[0][i]), e2 = p[2].map((x, i) => x - p[0][i]);
+    let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+    if (!n[0] && !n[1] && !n[2]) { const e3 = p[3] ? p[3].map((x, i) => x - p[0][i]) : e2; n = [e1[1] * e3[2] - e1[2] * e3[1], e1[2] * e3[0] - e1[0] * e3[2], e1[0] * e3[1] - e1[1] * e3[0]]; }
+    const m = p.reduce((A, q) => [A[0] + q[0] / p.length, A[1] + q[1] / p.length, A[2] + q[2] / p.length], [0, 0, 0]);
+    if (n[0] * m[0] + n[1] * m[1] + n[2] * m[2] >= 0) continue;
+    n = nz(n); const V = nz(m.map(x => -x)), Hh = nz([L[0] + V[0], L[1] + V[1], L[2] + V[2]]);
+    const df = Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]), sp = Math.pow(Math.max(0, n[0] * Hh[0] + n[1] * Hh[1] + n[2] * Hh[2]), 24) * fc.col[3] * 230;
+    const col = fc.col.slice(0, 3).map(x => Math.min(255, Math.round(x * (.38 + .9 * df) + sp)));
+    out.push({z:Math.hypot(...m), pts:p.map(q => [cx + q[0] * f / q[2], cy - q[1] * f / q[2]]), col:`rgb(${col})`});
+  }
+  out.sort((a, b) => b.z - a.z);
+  c.save(); c.globalAlpha = 1 - ssg.zp / .6; c.lineJoin = 'round'; c.lineWidth = 1;
+  for (const o of out) { c.beginPath(); o.pts.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.fillStyle = o.col; c.strokeStyle = o.col; c.fill(); c.stroke(); }
   c.restore();
 }
 function ssHud(c, M, t) {

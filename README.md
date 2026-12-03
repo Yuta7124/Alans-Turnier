@@ -336,7 +336,7 @@ Unten rechts (über dem ♪-Knopf) sitzt immer ein kleiner 💬-Knopf, auch auf 
 In der Spielauswahl unter „👥 Für mehrere Spieler“. Alle schießen mit dem **Sniper** gleichzeitig auf Zeit auf dieselben Zielscheiben (gleicher Zufallswert für alle, Feld `uno` mit `g:'ss'`).
 - **Punkte:** äußerer Ring 1, dann 2, 3, roter Ring 4, der **gelbe Punkt in der Mitte 7**. Scheibenradius 0,62 m (`SS_R`), der gelbe Punkt ist 7,5 % davon (`SS_GOLD`).
 - **Scheiben** stehen still, fahren links/rechts, hoch/runter, vor/zurück oder tauchen kurz aus dem Boden auf, in 9 bis 30 m Entfernung. Je weiter die Runde, desto weiter weg und schneller.
-- **Sniper:** gezeichnet als Repetiergewehr schräg von hinten (`ssWeapon`: Nussbaum-Schaft mit Fischhaut, brünierter Lauf mit Mündungsbremse, Kammerstängel, Zielfernrohr mit Türmen). Zielfernrohr zum Ranzoomen (leichtes Wackeln), Kugel trifft sofort, 1,1 s Nachladen, ohne Zielfernrohr große Streuung.
+- **Sniper:** in der Hand wie bei Ego-Shootern: kleines 3D-Modell (`ssGunModel`, Meter) rechts unten, Lauf zeigt geradeaus ins Bild; `ssWeapon` projiziert die Flächen perspektivisch, lässt Rückseiten weg, zeichnet von hinten nach vorne und schattiert nach Licht. Holzschaft, Stahl-Lauf mit Mündungsbremse, Kammerstängel, Zielfernrohr mit Ringen und Türmen. Bewegt sich leicht mit dem Zielen, Rückstoß drückt es zurück und hoch. Zielfernrohr zum Ranzoomen (leichtes Wackeln), Kugel trifft sofort, 1,1 s Nachladen, ohne Zielfernrohr große Streuung.
 - **Einstellungen (Host):** Dauer 1 / 1,5 / 2 / 3 Minuten; Zielscheiben bewegen sich oder stehen still (`cfg.mv`); Schwierigkeit:
   - **Leicht:** freie Sicht, keine Hindernisse.
   - **Mittel:** 4 bis 5 Hindernisse (Kisten, Mauern, Heuballen, Fässer), etwa jede dritte Scheibe steht halb dahinter.
