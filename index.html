@@ -12060,7 +12060,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-varying vec3 vC; varying vec3 vN; varying vec3 vW; uniform vec3 uT; uniform vec3 uSun; uniform vec3 uFog; uniform vec3 uCam; uniform float uE; uniform float uA; uniform vec2 uFR; uniform float uTex; uniform float uTime;
+varying vec3 vC; varying vec3 vN; varying vec3 vW; uniform vec3 uT; uniform vec3 uSun; uniform vec3 uFog; uniform vec3 uCam; uniform float uE; uniform float uA; uniform vec2 uFR; uniform float uTex; uniform float uStyle; uniform float uTime;
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), u.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), u.x), u.y); }
 float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 3; i++) { s += a * vn(p); p *= 2.03; a *= 0.5; } return s / 0.875; }
@@ -12126,6 +12126,13 @@ void main(){
   float d = max(dot(n, uSun), 0.0);
   vec3 amb = mix(vec3(0.40, 0.30, 0.24), vec3(0.42, 0.50, 0.62), n.y * 0.5 + 0.5);
   vec3 l = c * (amb + vec3(1.0, 0.93, 0.8) * 0.72 * d);
+  if (uStyle > 0.5) { // Battle Royale: weicheres, comicartiges Licht mit Himmelslicht, Randlicht und kräftigeren Farben
+    vec3 v = normalize(uCam - vW); float dd = smoothstep(-0.05, 0.4, dot(n, uSun)) * 0.7 + d * 0.3;
+    vec3 sk = mix(vec3(0.46, 0.42, 0.36), vec3(0.56, 0.68, 0.9), n.y * 0.5 + 0.5);
+    l = c * (sk * 0.78 + vec3(1.0, 0.9, 0.74) * 0.78 * dd);
+    float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0); l += c * rim * 0.22 + vec3(0.85, 0.92, 1.0) * rim * 0.05;
+    l = mix(vec3(dot(l, vec3(0.299, 0.587, 0.114))), l, 1.18);
+  }
   if (uTex > 2.5 && uTex < 3.5) { vec3 v = normalize(uCam - vW), hv = normalize(v + uSun); l += vec3(1.0, 0.95, 0.85) * pow(max(dot(n, hv), 0.0), 60.0) * 0.7; }
   if (uTex > 6.5 && uTex < 7.5) { vec3 v = normalize(uCam - vW), hv = normalize(v + uSun); l += vec3(1.0, 0.97, 0.9) * pow(max(dot(n, hv), 0.0), 30.0) * 0.35; } // Metall glänzt
   if (uTex > 8.5 && uTex < 9.5) l = mix(l, c, 0.35); // Wolken leuchten weich
@@ -12135,7 +12142,7 @@ void main(){
     l = mix(l, sky, fr * 0.45) + vec3(1.0, 0.97, 0.92) * (pow(max(dot(n, hv), 0.0), 90.0) * 1.1 + pow(max(dot(n, hv), 0.0), 12.0) * 0.12);
   }
   l = mix(l, c, uE);
-  float f = smoothstep(uFR.x, uFR.y, dist); gl_FragColor = vec4(mix(l, uFog, f), uA);
+  float f = smoothstep(uFR.x, uFR.y, dist); if (uTex > 13.5 && uTex < 14.5) f *= 0.1; gl_FragColor = vec4(mix(l, uFog, f), uA);
 }`;
 const FL_SKY_VS = `attribute vec2 aP; varying float vY; void main(){ vY = aP.y; gl_Position = vec4(aP, 0.999, 1.0); }`;
 const FL_SKY_FS = `precision mediump float; varying float vY; uniform float uH; uniform vec3 uS0; uniform vec3 uS1; void main(){ float t = clamp((vY - uH) * 1.3, 0.0, 1.0); gl_FragColor = vec4(mix(uS0, uS1, t), 1.0); }`;
@@ -12143,7 +12150,7 @@ function flGL(cv) {
   const gl = cv.getContext('webgl', {antialias:true, alpha:false}) || cv.getContext('experimental-webgl'); if (!gl) return null;
   const prog = (vs, fs) => { const p = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); } gl.linkProgram(p); return p; };
   const P = prog(FL_VS, FL_FS), K = prog(FL_SKY_VS, FL_SKY_FS), u = {}, k = {};
-  for (const n of ['uVP', 'uM', 'uT', 'uSun', 'uFog', 'uCam', 'uE', 'uA', 'uFR', 'uTex', 'uTime']) u[n] = gl.getUniformLocation(P, n);
+  for (const n of ['uVP', 'uM', 'uT', 'uSun', 'uFog', 'uCam', 'uE', 'uA', 'uFR', 'uTex', 'uTime', 'uStyle']) u[n] = gl.getUniformLocation(P, n);
   k.uH = gl.getUniformLocation(K, 'uH'); k.uS0 = gl.getUniformLocation(K, 'uS0'); k.uS1 = gl.getUniformLocation(K, 'uS1');
   const sky = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, sky); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   return {gl, P, K, u, k, sky, aP:gl.getAttribLocation(P, 'aP'), aN:gl.getAttribLocation(P, 'aN'), aC:gl.getAttribLocation(P, 'aC'), kP:gl.getAttribLocation(K, 'aP')};
@@ -14339,7 +14346,7 @@ function brMap(seed) {
     for (let i = Math.floor((x - b.hx - 1) / BR_CELL); i <= Math.floor((x + b.hx + 1) / BR_CELL); i++) for (let j = Math.floor((z - b.hz - 1) / BR_CELL); j <= Math.floor((z + b.hz + 1) / BR_CELL); j++) { const key = i + ',' + j; if (!C.cells.has(key)) C.cells.set(key, []); C.cells.get(key).push(b); } };
   const deco = (x, y, z, sx, sy, sz, c, tex, ry = 0, tl = 0) => C.parts.push([x, y, z, sx, sy, sz, c, ry, tex, tl]);
   let ln = 0; const loot = (x, y, z, ex) => C.loot.push({i:'l' + (ln++), x, y, z, ...brRollLoot(R), ...(ex || {})});
-  C.roofs = [];
+  C.roofs = []; C.props = [];
   // Haus: Sockel, 4 Wände (eine mit Tür samt Rahmen und offener Tür), Fenster mit Rahmen, Sprossen und Läden, Eckbalken, Satteldach oder Flachdach; innen Beute
   const house = (x, z, y0, w, d, ht, side, wc, wt, rc, rt, gw = 1.7, nl = 1 + (R() < .5 ? 1 : 0), roof = 'gable', trim = [.96, .95, .9]) => {
     const t = .3, hy = y0 + ht / 2, glass = [.42, .62, .78], shut = [[.22, .42, .62], [.6, .22, .16], [.26, .48, .3], [.36, .3, .24]][Math.floor(R() * 4)];
@@ -14360,7 +14367,9 @@ function brMap(seed) {
         if (roof === 'gable') for (const q of [-1, 1]) at(a + q * .9, wy, .45, 1.15, .06, shut, 6, t / 2 + .05); } };
     for (let k = 0; k < 4; k++) wall(k, k === side);
     for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) deco(x + a * (w / 2 - .05), hy, z + b * (d / 2 - .05), .24, ht, .24, trim, 2);
-    if (roof === 'gable') { box(x, y0 + ht + .12, z, w, .24, d, rc, rt, true, false); C.roofs.push({x, z, y:y0 + ht, w, d, c:rc, wc, ph:Math.min(w, d) * .34, ov:.5});
+    if (roof === 'gable') { box(x, y0 + ht + .12, z, w, .24, d, rc, rt, true, false); const ph = Math.min(w, d) * .34; C.roofs.push({x, z, y:y0 + ht, w, d, c:rc, wc, ph, ov:.5});
+      // begehbares Dach: drei Stufen unter der Dachfläche, damit man oben auf dem Dach steht
+      for (let q = 0; q < 3; q++) { const k = 1 - (q + .5) / 3, top = y0 + ht + ph * (q + 1) / 3 - .08; if (w >= d) box(x, top - ph / 6, z, w, ph / 3, d * k, null, 0, true, false); else box(x, top - ph / 6, z, w * k, ph / 3, d, null, 0, true, false); }
       if (R() < .55) deco(x + w * .22, y0 + ht + Math.min(w, d) * .3, z - d * .15, .6, 1.6, .6, [.6, .45, .38], 8); }
     else { box(x, y0 + ht + .15, z, w + .4, .3, d + .4, rc, rt); for (const [a, b, la, lb] of [[0, d / 2, w + .4, .2], [0, -d / 2, w + .4, .2], [w / 2, 0, .2, d + .4], [-w / 2, 0, .2, d + .4]]) deco(x + a, y0 + ht + .45, z + b, la, .35, lb, rc.map(v => v * .85), rt);
       deco(x - w * .2, y0 + ht + .55, z, 1.6, .5, 1.2, [.7, .72, .75], 7); }
@@ -14372,6 +14381,15 @@ function brMap(seed) {
   for (const P of C.pois) {
     const placed = [], free = (x, z, hw, hd) => Math.hypot(x - P.x, z - P.z) < P.r - 4 && placed.every(q => Math.abs(q[0] - x) > q[2] + hw + 4 || Math.abs(q[1] - z) > q[3] + hd + 4);
     const want = P.kind === 'town' ? 13 : P.kind === 'fab' ? 5 : P.kind === 'farm' ? 5 : 4;
+    // Wahrzeichen: Kirche im ersten Dorf, Leuchtturm am Hafen, Windmühle auf dem Hof
+    const out = Math.atan2(P.x, P.z);
+    if (P.kind === 'town' && P === C.pois.find(q => q.kind === 'town')) { const x = P.x + 13, z = P.z + 2; placed.push([x, z, 6, 9]);
+      house(x, z, P.h, 10, 15, 6.2, 3, [.93, .91, .86], 4, [.36, .38, .46], 6, 2.2, 2);
+      box(x, P.h + 8, z - 9.5, 4.4, 16, 4.4, [.93, .91, .86], 4); C.roofs.push({x, z:z - 9.5, y:P.h + 16, w:4.4, d:4.6, c:[.36, .38, .46], wc:[.93, .91, .86], ph:4.5, ov:.3});
+      deco(x - 2.25, P.h + 13, z - 9.5, .1, 1.6, 1.6, [.95, .95, .9], 2); deco(x - 2.31, P.h + 13, z - 9.5, .06, .8, .1, [.15, .15, .2], 2); deco(x - 2.31, P.h + 13.3, z - 9.5, .06, .1, .6, [.15, .15, .2], 2);
+      for (const q of [-1, 1]) deco(x - 2.25, P.h + 3.5, z + q * 3.5, .1, 2.6, 1.2, [.45, .35, .75], 7); }
+    if (P.kind === 'port') { const x = P.x + Math.sin(out) * (P.r - 5), z = P.z + Math.cos(out) * (P.r - 5); placed.push([x, z, 3, 3]); C.props.push({k:'light', x, y:P.h, z}); box(x, P.h + 9, z, 3.2, 18, 3.2, null, 0, true, false); }
+    if (P.kind === 'farm') { const x = P.x - Math.sin(out) * 12, z = P.z - Math.cos(out) * 12; placed.push([x, z, 3, 3]); C.props.push({k:'mill', x, y:P.h, z, r:out}); box(x, P.h + 6, z, 4, 12, 4, null, 0, true, false); }
     for (let k = 0, tr = 0; k < want && tr < 300; tr++) {
       let w, d, ht, wc, wt, rc, rt, gw = 1.7, nl;
       let roof = 'gable';
@@ -14383,6 +14401,10 @@ function brMap(seed) {
       if (!free(x, z, w / 2, d / 2)) continue;
       placed.push([x, z, w / 2, d / 2]); const dx = P.x - x, dz = P.z - z, side = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 2 : 3) : (dz > 0 ? 0 : 1);
       house(x, z, P.h, w, d, ht, side, wc, wt, rc, rt, gw, nl, roof); k++;
+      // Gartenzaun um manche Dorfhäuser (vorne offen)
+      if (P.kind === 'town' && R() < .45) { const fw = w / 2 + 2.2, fd = d / 2 + 2.2, fc = [.95, .94, .9], sides = [[0, fd, fw, 0], [0, -fd, fw, 1], [fw, 0, fd, 2], [-fw, 0, fd, 3]];
+        for (const [ox, oz, L2, sd] of sides) { if (sd === side) continue; const ax = sd < 2; deco(x + ox, P.h + .55, z + oz, ax ? 2 * L2 : .07, .08, ax ? .07 : 2 * L2, fc, 2); deco(x + ox, P.h + .25, z + oz, ax ? 2 * L2 : .07, .08, ax ? .07 : 2 * L2, fc, 2);
+          for (let q = -L2; q <= L2 + .01; q += 1) deco(x + ox + (ax ? q : 0), P.h + .4, z + oz + (ax ? 0 : q), .09, .8, .09, fc, 2); } }
     }
     if (P.kind === 'port' || P.kind === 'fab') for (let k = 0, tr = 0; k < (P.kind === 'port' ? 12 : 6) && tr < 200; tr++) {
       const a = R() * 6.283, rr = R() * (P.r - 6), x = P.x + Math.sin(a) * rr, z = P.z + Math.cos(a) * rr, rot = R() < .5, sx = rot ? 2.5 : 6, sz = rot ? 6 : 2.5;
@@ -14394,13 +14416,17 @@ function brMap(seed) {
     if (P.kind === 'rock') for (let k = 0; k < 14; k++) { const a = R() * 6.283, rr = 6 + R() * (P.r - 6), x = P.x + Math.sin(a) * rr, z = P.z + Math.cos(a) * rr, sz = 2.5 + R() * 4;
       if (!free(x, z, sz / 2, sz / 2)) continue; placed.push([x, z, sz / 2, sz / 2]); box(x, P.h + sz * .4, z, sz, sz * .8, sz * .9, [.6, .58, .55], 8); }
     if (P.kind === 'farm') for (let k = 0; k < 10; k++) { const x = P.x + (R() - .5) * P.r * 1.4, z = P.z + (R() - .5) * P.r * 1.4; if (!free(x, z, 1, 1)) continue; placed.push([x, z, .7, .7]); box(x, P.h + .55, z, 1.3, 1.1, 1.3, [.85, .75, .35], 2); }
+    // Laternen und Bänke im Dorf
+    if (P.kind === 'town') { for (let k = 0, tr = 0; k < 7 && tr < 80; tr++) { const a = R() * 6.283, rr = 7 + R() * (P.r - 10), x = P.x + Math.sin(a) * rr, z = P.z + Math.cos(a) * rr; if (!free(x, z, .4, .4)) continue; k++; placed.push([x, z, .3, .3]);
+        box(x, P.h + 2, z, .16, 4, .16, [.18, .2, .22], 7); deco(x, P.h + 4.1, z, .55, .35, .55, [1, .88, .55], 15); deco(x, P.h + 4.33, z, .7, .1, .7, [.18, .2, .22], 7); }
+      for (let k = 0; k < 4; k++) { const a = k * 1.571 + .785, x = P.x + Math.sin(a) * 4.5, z = P.z + Math.cos(a) * 4.5, ax = k % 2 === 0; deco(x, P.h + .45, z, ax ? 1.8 : .5, .08, ax ? .5 : 1.8, [.55, .36, .2], 6); deco(x + (ax ? 0 : (k === 1 ? .22 : -.22)), P.h + .75, z + (ax ? (k === 0 ? .22 : -.22) : 0), ax ? 1.8 : .08, .5, ax ? .08 : 1.8, [.55, .36, .2], 6); } }
     if (P.kind === 'town') { box(P.x, P.h + .4, P.z, 4, .8, 4, [.7, .7, .72], 8); deco(P.x, P.h + 1.3, P.z, .8, 1.8, .8, [.7, .7, .72], 8); deco(P.x, P.h + .82, P.z, 3.3, .06, 3.3, [.3, .55, .8], 3); }
     for (let k = 0; k < 4; k++) { const a = R() * 6.283, rr = R() * P.r, x = P.x + Math.sin(a) * rr, z = P.z + Math.cos(a) * rr; if (free(x, z, .5, .5)) loot(x, P.h + .05, z); }
   }
   for (const c of cabins) house(c.x, c.z, c.h, 5.5, 5.5, 2.9, Math.floor(R() * 4), [.6, .44, .28], 6, [.32, .25, .2], 6, 1.7, 1);
   // Bäume, Felsen, Büsche: gezeichnet als runde Formen (brTree/brRock/brBush), hier nur Lage und Kollision
   const clear = (x, z, m) => C.pois.every(p => Math.hypot(p.x - x, p.z - z) > p.r + m) && cabins.every(c => Math.hypot(c.x - x, c.z - z) > 10 + m);
-  C.trees = []; C.rocks = []; C.bushes = [];
+  C.trees = C.trees || []; C.rocks = []; C.bushes = [];
   for (let k = 0, tr = 0; k < 500 && tr < 6000; tr++) { const a = R() * 6.283, rr = Math.sqrt(R()) * BR_MAP * 1.02, x = Math.sin(a) * rr, z = Math.cos(a) * rr, h = H(x, z);
     if (h < 1.6 || h > 44 || !clear(x, z, 4)) continue; k++;
     const sc = .85 + R() * .6, pine = h > 12 ? R() < .75 : R() < .45;
@@ -14698,7 +14724,7 @@ function brHostSim(M, t, dt) {
 const brc = {gid:'', C:null, G:null, cv:null, hud:null, raf:0, keys:{}, joy:null, look:null, jx:0, jy:0, W:0, H:0, dpr:1, lastF:0, meshes:null, gh:{}, texs:{}};
 function brReset(M) {
   const C = brMapOf(M), q = M.p[myPid()];
-  if (brc.meshes && brc.C !== C) { for (const x of brc.meshes.all) flFree(brc.G, x); brc.meshes = null; }
+  if (brc.meshes && brc.C !== C) { for (const x of brc.meshes.all) flFree(brc.G, x); for (const x of brc.meshes.grass.values()) if (x) flFree(brc.G, x); brc.meshes = null; }
   Object.assign(brc, {gid:M.id, C, x:0, y:BR_SHIP_Y, z:0, vx:0, vy:0, vz:0, yw:C.ship.yw, gr:false, s:0, cy:C.ship.yw, cp:-.25, an:0, jb:0, fire:false, fireQ:false, aim:false,
     inv:[null, null, null], cur:0, heals:{bd:0, sh:0, mk:0}, hp:100, sh:0, use:null, rlUntil:0, nextShot:0, dmg:{}, fs:0, dead:false, dt:0, by:'', seen:null, syncAt:0, syncDue:false, dirtyAt:0,
     feed:[], feedSeen:{}, nums:[], tr:[], msg:'', msgAt:0, hitAt:0, hurtAt:0, killAt:0, stAcc:0, spec:'', gh:{}, dn:0, cam:null, recoil:0, near:null, place:0, win:false});
@@ -15081,8 +15107,36 @@ function brMeshes(G, C) {
     const prof = [[-34, .04, rk], [-27, .28, rk], [-19, .55, rk], [-11, .8, rk], [-5, .95, dirt], [-1.4, 1.02, dirt], [-.9, 1.02, gr], [-.05, .99, gr]];
     brGrid(isl, BR_I, prof.map(([dy, k], i) => Array.from({length:20}, (_, j) => { const a = j / 20 * 6.283, w = F.r * k * (1 + (lzN(j * .7 + i * .3, i * .9) - .5) * (i < 6 ? .35 : .08)); return [F.x + Math.sin(a) * w, F.y + dy, F.z + Math.cos(a) * w]; })), i => prof[i][2], [false, true]);
     for (let k = 0; k < 7; k++) { const a = R() * 6.283, d = F.r + 6 + R() * 14, sz = 1.2 + R() * 2.5; brEll(isl, BR_I, F.x + Math.sin(a) * d, F.y - 6 + R() * 12, F.z + Math.cos(a) * d, sz, sz * .8, sz, rk, 7, 5, .4, R, .2); } }
+  // Wahrzeichen: Leuchtturm (rot-weiß, leuchtende Laterne) und Windmühle (Flügel drehen sich)
+  const props = brMB(), glow = brMB(), mills = [];
+  for (const q of C.props || []) {
+    if (q.k === 'light') { const M = FLM.model(q.x, q.y, q.z, 0), red = [.85, .18, .14], wh = [.96, .96, .94], prof = [];
+      for (let i = 0; i <= 8; i++) { const y = i * 1.9, r = 1.9 - i * .1, c = i % 2 ? red : wh; prof.push([y, r, c]); if (i < 8) prof.push([y + 1.85, r - .1, c]); }
+      brLathe(props, M, [[-.5, 2.6, [.5, .5, .52]], [.4, 2.6, [.5, .5, .52]], [.4, 1.95, wh], ...prof], wh, 16);
+      brLathe(props, M, [[15.4, 1.6, [.2, .2, .22]], [15.7, 1.6, [.2, .2, .22]], [15.7, 1.1, [.2, .2, .22]]], wh, 16, [true, false]);
+      brLathe(glow, M, [[15.7, .9], [17.3, .9]], [1, .92, .55], 14); brLathe(props, M, [[17.3, 1.05, red], [17.5, 1.05, red], [18.6, .2, red], [18.9, 0, red]], red, 14); }
+    if (q.k === 'mill') { const M = FLM.model(q.x, q.y, q.z, q.r), st = [.93, .9, .84], wd = [.45, .3, .2];
+      brLathe(props, M, [[-.4, 2.4, [.55, .52, .5]], [.6, 2.4, [.55, .52, .5]], [.6, 2.2, st], [10, 1.6, st], [10.2, 1.9, wd], [10.5, 1.9, wd], [12.4, .6, wd], [12.8, 0, wd]], st, 16);
+      brBox(props, M, 0, 1.1, 2.2, 1.2, 2.2, .2, [.4, .27, .17]);
+      const bl = brMB(); brLathe(bl, brZ(0, 0, -.6), [[0, .35], [.9, .35]], wd, 10);
+      for (let k = 0; k < 4; k++) { const R2 = FLM.model(0, 0, 0, 0, 0, k * Math.PI / 2); brBox(bl, R2, 0, 3.4, .1, .22, 6.6, .18, wd); brBox(bl, R2, .75, 4, .08, 1.3, 5, .05, [.95, .94, .9]); }
+      mills.push({x:q.x + Math.sin(q.r) * 2.3, y:q.y + 10.6, z:q.z + Math.cos(q.r) * 2.3, r:q.r, m:brMk(G, bl)[0]}); }
+  }
+  // weiche Schatten unter Bäumen, Häusern und Wahrzeichen (dunkle Flecken, dem Gelände folgend)
+  const shd = brMB(), sd = [.42, -.48], blob = (x, z, rx, rz, k = 12) => { const A = shd.room(k + 1), v0 = A.pos.length / 3, y0 = brFloor(C, x, 200, z);
+    A.pos.push(x, y0 + .1, z); A.nor.push(0, 1, 0); A.col.push(0, 0, 0);
+    for (let i = 0; i < k; i++) { const a = i / k * 6.283, px = x + Math.cos(a) * rx, pz = z + Math.sin(a) * rz; A.pos.push(px, Math.max(brH(C, px, pz), y0 - .4) + .1, pz); A.nor.push(0, 1, 0); A.col.push(0, 0, 0); A.idx.push(v0, v0 + 1 + i, v0 + 1 + (i + 1) % k); } };
+  for (const t of C.trees) blob(t.x + sd[0] * 1.6 * t.s, t.z - sd[1] * 1.6 * t.s, 2.3 * t.s, 2.3 * t.s);
+  for (const f of C.roofs) if (f.y - brH(C, f.x, f.z) < 30) blob(f.x + sd[0] * 2, f.z - sd[1] * 2, f.w * .62 + 1, f.d * .62 + 1, 16);
+  for (const q of C.props || []) blob(q.x + sd[0] * 4, q.z - sd[1] * 4, 3.2, 3.2);
+  // ferne Inseln am Horizont
+  const far = brMB(), R3 = rngFrom((C.seed ^ 0x51a7) >>> 0);
+  for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283 + R3() * .5, d = 1050 + R3() * 450, x = Math.sin(a) * d, z = Math.cos(a) * d, r = 70 + R3() * 120, hh = 25 + R3() * 70;
+    const prof = [[-8, 1.1, [.8, .74, .55]], [1, 1, [.86, .8, .6]], [3, .85, [.3, .55, .25]], [hh * .45, .55, [.28, .5, .24]], [hh * .8, .25, [.45, .47, .42]], [hh, .02, [.6, .6, .58]]];
+    brGrid(far, BR_I, prof.map(([y, kk], i) => Array.from({length:18}, (_, j) => { const b = j / 18 * 6.283, w = r * kk * (1 + (lzN(j * .6 + k * 5, i) - .5) * .4); return [x + Math.sin(b) * w, y + BR_WATER, z + Math.cos(b) * w]; })), i => prof[i][2], [false, true]); }
   const ship = brShipMB(), m = {terrain:brTerrain(G, C), groups:[...groups].map(([k, list]) => [k, brPack(G, list)]),
-    trees:brMk(G, trees), rocks:brMk(G, rocks), isl:brMk(G, isl), bush:brMk(G, bush), roofs:brMk(G, roofs), clouds:brMk(G, brCloudMB(C)),
+    sun:(() => { const pos = [0, 0, 0], nor = [0, 1, 0], col = [1, 1, 1], idx = []; for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.283; pos.push(Math.cos(a), 0, Math.sin(a)); nor.push(0, 1, 0); col.push(1, 1, 1); if (i) idx.push(0, i, i + 1); } return flMesh(G, pos, nor, col, idx); })(),
+    trees:brMk(G, trees), rocks:brMk(G, rocks), isl:brMk(G, isl), props:brMk(G, props), glow:brMk(G, glow), shd:brMk(G, shd), far:brMk(G, far), mills:mills, grass:new Map(), bush:brMk(G, bush), roofs:brMk(G, roofs), clouds:brMk(G, brCloudMB(C)),
     water:flMesh(G, [-4000, BR_WATER, -4000, 4000, BR_WATER, -4000, 4000, BR_WATER, 4000, -4000, BR_WATER, 4000], [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], [.1, .5, .62, .1, .5, .62, .1, .5, .62, .1, .5, .62], [0, 2, 1, 0, 3, 2]),
     ship:brMk(G, ship.B), shipE:brMk(G, ship.E), shipG:brMk(G, ship.gl), cube:flBoxes(G, [[0, 0, 0, 1, 1, 1, [1, 1, 1]]]), disk:flDisk(G), ring:null, ppl:{}, guns:{}, heal:{}, glider:brMk(G, brGliderMB(G))[0]};
   { const pos = [], nor = [], col = [], idx = [], n = 96; for (let i = 0; i <= n; i++) { const a = i / n * 6.283, x = Math.sin(a), z = Math.cos(a); pos.push(x, 0, z, x, 1, z); nor.push(x, 0, z, x, 0, z); col.push(1, 1, 1, 1, 1, 1); if (i < n) { const b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } }
@@ -15094,8 +15148,24 @@ function brMeshes(G, C) {
     else { brLathe(B, BR_I, [[-.2, .13, [.2, .5, 1]], [.08, .15, [.3, .6, 1]], [.16, .06, [.75, .88, 1]], [.26, .05, [.75, .88, 1]], [.27, .07, [.3, .3, .35]], [.33, .07, [.3, .3, .35]]], [.3, .6, 1], 12); }
     return brMk(G, B)[0]; };
   for (const k of ['bd', 'mk', 'sh']) m.heal[k] = hb(k);
-  m.all = [m.terrain, ...m.groups.flatMap(g => g[1]), ...m.trees, ...m.rocks, ...m.isl, ...m.bush, ...m.roofs, ...m.clouds, m.water, ...m.ship, ...m.shipE, ...m.shipG, m.cube, m.disk, m.ring, m.glider, m.storm, ...Object.values(m.guns).flatMap(g => [g.a, g.b]), ...Object.values(m.heal)];
+  m.all = [m.sun, m.terrain, ...m.groups.flatMap(g => g[1]), ...m.trees, ...m.rocks, ...m.isl, ...m.props, ...m.glow, ...m.shd, ...m.far, ...mills.map(q => q.m), ...m.bush, ...m.roofs, ...m.clouds, m.water, ...m.ship, ...m.shipE, ...m.shipG, m.cube, m.disk, m.ring, m.glider, m.storm, ...Object.values(m.guns).flatMap(g => [g.a, g.b]), ...Object.values(m.heal)];
   return m;
+}
+// Gras-Büschel und Blumen in 40-m-Feldern, nur nahe der Kamera (wird nach und nach gebaut)
+function brGrassCell(G, C, ci, cj) {
+  const B = brMB(), R = rngFrom(((C.seed ^ (ci * 73856093) ^ (cj * 19349663)) >>> 0) || 1), S = 40, flw = [[1, 1, 1], [1, .85, .2], [.95, .3, .3], [.7, .45, 1], [1, .6, .8]];
+  const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
+  for (let k = 0; k < 1100; k++) {
+    const x = ci * S + R() * S, z = cj * S + R() * S, h = brH(C, x, z); if (h < 2.3 || h > 40) continue;
+    const ny = 4 / Math.hypot(brH(C, x - 2, z) - brH(C, x + 2, z), 4, brH(C, x, z - 2) - brH(C, x, z + 2)); if (ny < .88) continue;
+    if (C.pois.some(P => Math.hypot(P.x - x, P.z - z) < P.r + 1) || C.near(x, z).some(b => Math.abs(x - b.x) < b.hx + .4 && Math.abs(z - b.z) < b.hz + .4) || (C.paths || []).some(p2 => segD(x, z, p2[0], p2[1]) < 3)) continue;
+    const v = lzN(x * .012 + 3, z * .012), g = [.3 + v * .16, .58 + v * .14, .2], A = B.room(13), hg = .22 + R() * .28;
+    for (let q = 0; q < 3; q++) { const a = R() * 6.283, w = .045, lx = Math.sin(a + 1.57) * w, lz = Math.cos(a + 1.57) * w, tx = x + Math.sin(a) * .18 + (R() - .5) * .2, tz = z + Math.cos(a) * .18 + (R() - .5) * .2, v0 = A.pos.length / 3;
+      A.pos.push(x - lx, h - .05, z - lz, x + lx, h - .05, z + lz, tx, h + hg * (.8 + R() * .4), tz); for (let i = 0; i < 3; i++) A.nor.push(0, 1, 0);
+      A.col.push(...g.map(c => c * .62), ...g.map(c => c * .62), ...g.map(c => c * 1.18)); A.idx.push(v0, v0 + 1, v0 + 2); }
+    if (R() < .07) { const c = flw[Math.floor(R() * flw.length)], y = h + hg + .05, r = .11, v0 = A.pos.length / 3; A.pos.push(x - r, y, z, x, y, z - r, x + r, y, z, x, y, z + r); for (let i = 0; i < 4; i++) { A.nor.push(0, 1, 0); A.col.push(...c); } A.idx.push(v0, v0 + 1, v0 + 2, v0, v0 + 2, v0 + 3); }
+  }
+  return brMk(G, B)[0] || null;
 }
 function brSegM(a, b, w) {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d) || 1, f = d.map(v => v / L), up = Math.abs(f[1]) > .95 ? [1, 0, 0] : [0, 1, 0];
@@ -15158,12 +15228,17 @@ function brRender(M, t, dt) {
   gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
   const VP = FLM.mul(FLM.persp(fov, brc.W / brc.H, .15, 6000), FLM.look(cam, tgt, [0, 1, 0])); brc.VP = VP;
   gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, brNrm([-.4, .78, .45])); gl.uniform3fv(G.u.uFog, s0); gl.uniform3fv(G.u.uCam, cam); gl.uniform2fv(G.u.uFR, FR);
-  gl.uniform1f(G.u.uTime, (now / 1000) % 1000);
+  gl.uniform1f(G.u.uTime, (now / 1000) % 1000); gl.uniform1f(G.u.uStyle, 1);
   const I = BR_I, TX = v => gl.uniform1f(G.u.uTex, v), all = list => { for (const x of list) flDraw(G, x, I); };
-  TX(12); flDraw(G, ms.terrain, I); all(ms.rocks); all(ms.isl);
-  for (const [k, list] of ms.groups) { TX(k); all(list); }
+  TX(12); flDraw(G, ms.terrain, I); all(ms.rocks); all(ms.isl); all(ms.far);
+  for (const [k, list] of ms.groups) { TX(k); if (k === 15) for (const x of list) flDraw(G, x, I, [1, 1, 1], .9); else all(list); }
+  TX(4); all(ms.props); TX(0); for (const x of ms.glow) flDraw(G, x, I, [1, 1, 1], 1);
+  TX(6); for (const q of ms.mills) flDraw(G, q.m, FLM.model(q.x, q.y, q.z, q.r, 0, now / 1400));
+  // Gras nahe der Kamera
+  TX(0); if (cam[1] - brH(C, cam[0], cam[2]) < 90) { const ci = Math.floor(cam[0] / 40), cj = Math.floor(cam[2] / 40); let built = 0;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const key = (ci + a) + ',' + (cj + b); if (!ms.grass.has(key)) { if (built++ >= 2) continue; ms.grass.set(key, brGrassCell(G, C, ci + a, cj + b)); } const g = ms.grass.get(key); if (g) flDraw(G, g, I); } }
   TX(6); all(ms.roofs); TX(4); all(ms.trees); all(ms.bush);
-  TX(9); for (const x of ms.clouds) flDraw(G, x, I, [1, 1, 1], .62);
+  TX(9); for (const x of ms.clouds) flDraw(G, x, I, [1, 1, 1], .93);
   // Schiff
   if (t < C.ship.T + 6) { const p = brShipPos(C, Math.max(0, t)), Ms = FLM.model(p[0], p[1], p[2], C.ship.yw, 0, Math.sin(now / 900) * .02); TX(11); for (const x of ms.ship) flDraw(G, x, Ms); for (const x of ms.shipG) flDraw(G, x, Ms); TX(0); for (const x of ms.shipE) flDraw(G, x, Ms, [1, 1, 1], 1); }
   // Beute
@@ -15180,7 +15255,10 @@ function brRender(M, t, dt) {
   // durchsichtig: Wasser, Schatten, Lichtsäulen, Schüsse, Sturm
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
   TX(3); flDraw(G, ms.water, I, [1, 1, 1], 0, .78);
-  TX(0);
+  TX(0); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4); for (const x of ms.shd) flDraw(G, x, I, [1, 1, 1], 0, .2); gl.disable(gl.POLYGON_OFFSET_FILL);
+  // Sonne
+  { const sn = brNrm([-.4, .78, .45]), sp = cam.map((v, i) => v + sn[i] * 1100), up = Math.abs(sn[1]) > .9 ? [1, 0, 0] : [0, 1, 0]; let r = brNrm(brCr(up, sn)); const u = brCr(sn, r), Ms = k => [r[0] * k, r[1] * k, r[2] * k, 0, sn[0], sn[1], sn[2], 0, u[0] * k, u[1] * k, u[2] * k, 0, sp[0], sp[1], sp[2], 1];
+    TX(14); flDraw(G, ms.sun, Ms(150), [1, .95, .75], 1, .18); flDraw(G, ms.sun, Ms(60), [1, .97, .85], 1, .9); TX(0); }
   const shadow = (x, y, z, r) => flDraw(G, ms.disk, brScaleM(x, y + .04, z, r, 1, r), [1, 1, 1], 0, .32);
   for (const g of gh) if (!g.dead && g.s === 3 && Math.hypot(g.x - cam[0], g.z - cam[2]) < 120) shadow(g.x, g.y, g.z, .5);
   if (mine && !brc.dead && brc.s === 3) shadow(brc.x, brc.y, brc.z, .5);
@@ -15209,6 +15287,7 @@ function brHud(M, t) {
   const box = (x, y, w, h, a = .55) => { c.fillStyle = `rgba(10,6,30,${a})`; c.fillRect(x, y, w, h); };
   const txt = (s, x, y, size, col = '#fff', al = 'center', wt = 800, font = fb) => { c.font = `${wt} ${size}px ${font}`; c.textAlign = al; c.lineWidth = Math.max(3, size * .22); c.strokeStyle = 'rgba(0,0,0,.6)'; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); };
   const C = brc.C, st = brStormAt(C, Math.max(0, t)), alive = brAll(M).filter(id => !brState(M, id).dead).length, rows = brRank(M), myKills = (rows.find(r => r.id === myPid()) || {kills:0}).kills;
+  { const g = c.createRadialGradient(W / 2, H / 2, m * .45, W / 2, H / 2, Math.hypot(W, H) * .62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,10,30,.32)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
   // Sturm-Färbung, Treffer
   if (mine && brc.out && !brc.dead) { c.fillStyle = 'rgba(120,40,200,.22)'; c.fillRect(0, 0, W, H); }
   if (now - brc.hurtAt < 300) { const g = c.createRadialGradient(W / 2, H / 2, m * .3, W / 2, H / 2, m * .8); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(255,0,0,${.45 * (1 - (now - brc.hurtAt) / 300)})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
