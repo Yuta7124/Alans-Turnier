@@ -8417,6 +8417,8 @@ function tourLobbyTick() {
 var fastKeyLast = '';
 function fastGameKey() {
   const L = S.room ? S.lobbies[S.room] : null, M = S.tab === 'tt' ? S.tt : S.tab === 'ah' ? S.ah : null;
+  // Snake: neue Schritte der anderen zeichnet die Spielschleife selbst, die Seite wird nur bei Raus/Ende/Pause neu aufgebaut
+  if (L && S.tab === 'sn' && S.sn && S.sn.status === 'running') { const N = S.sn; return JSON.stringify(['sn', Object.keys(L.members).sort(), L.host && L.host.pid, L.kind, N.id, N.status, N.players.map(id => !!(N.p[id] && N.p[id].dead)), !!roomPaused(L)]); }
   if (!L || !M || M.status !== 'running') return '';
   return JSON.stringify([S.tab, Object.keys(L.members).sort(), L.host && L.host.pid, L.kind, M.id, M.sc, M.status, (M.pt || M.gl || {}).n, !!roomPaused(L)]);
 }
@@ -10915,25 +10917,31 @@ function snColor(M, id) { return SN_COLS[Math.max(0, M.players.indexOf(id)) % SN
 function snDrawAll(M, dt) {
   const me = myPid(), wid = M.status === 'running' ? snWatchId(M) : '';
   const states = {};
-  for (const id of M.players) states[id] = id === me && snIn() && sng.st && sng.gid === M.id ? sng.st : snView(M, id, dt);
+  // f = wie weit die Schlange schon Richtung nächstes Feld gerutscht ist (0…1), nd = Richtung des nächsten Schritts
+  const fr = {};
+  for (const id of M.players) {
+    if (id === me && snIn() && sng.st && sng.gid === M.id) { const st = sng.st, run = !st.dead && !roomPaused() && Date.now() >= M.startAt && !(M.cfg.time && Date.now() > M.startAt + M.cfg.time * 1000); states[id] = st; fr[id] = [run ? Math.min(1, sng.acc / snMs(M)) : 0, sng.q.find(d => d !== st.d && d !== SN_OPP[st.d]) || st.d]; }
+    else { states[id] = snView(M, id, dt); const V = sng.view[id], st = states[id], e = V && V.mv.find(m => m[0] === st.t + 1); fr[id] = [V && !st.dead ? Math.max(0, Math.min(1, V.vt - st.t)) : 0, e ? e[1] : st.d]; }
+  }
   const cv = document.getElementById('sn-cv');
-  if (cv && wid && states[wid]) snDraw(cv, states[wid], snColor(M, wid), M, wid === me && snIn());
-  document.querySelectorAll('canvas[data-snopp]').forEach(c => { const id = c.dataset.snopp; if (states[id]) snDraw(c, states[id], snColor(M, id), M, false, true); });
+  if (cv && wid && states[wid]) snDraw(cv, states[wid], snColor(M, wid), M, wid === me && snIn(), false, ...fr[wid]);
+  document.querySelectorAll('canvas[data-snopp]').forEach(c => { const id = c.dataset.snopp; if (states[id]) snDraw(c, states[id], snColor(M, id), M, false, true, ...fr[id]); });
   const st = document.getElementById('sn-stat'); const ws = states[wid];
   if (st && ws) { const k = `${wid}|${ws.b.length}|${ws.dead}`; if (st.dataset.k !== k) { st.dataset.k = k; const p = ghost(wid); st.innerHTML = `${wid === me && snIn() ? '<b>Du</b>' : `👀 Du schaust <b>${esc(p.name)}</b> zu`} · 🍎 ${ws.ate} · Länge <b>${ws.b.length}</b>${ws.dead ? ' · raus' : ''}`; } }
   document.querySelectorAll('[data-snlen]').forEach(el => { const s = states[el.dataset.snlen]; if (s) { const txt = `Länge ${s.b.length}${s.dead ? ' · raus' : ''}`; if (el.textContent !== txt) el.textContent = txt; el.closest('.dt-opp') && el.closest('.dt-opp').classList.toggle('dead', s.dead); } });
   const tm = document.getElementById('sn-time');
   if (tm) { const left = M.cfg.time ? Math.max(0, Math.ceil((M.startAt + M.cfg.time * 1000 - Math.max(roomPaused() ? roomPaused().at : Date.now(), M.startAt)) / 1000)) : 0; const txt = M.cfg.time ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : '∞'; if (tm.textContent !== txt) tm.textContent = txt; tm.classList.toggle('low', !!M.cfg.time && left <= 15); }
 }
-function snDraw(cv, st, col, M, mine, mini) {
+function snDraw(cv, st, col, M, mine, mini, f = 0, nd = st.d) {
   const W = cv.clientWidth; if (!W) return;
   const dpr = Math.min(2, devicePixelRatio || 1), px = Math.round(W * dpr);
   if (cv.width !== px) { cv.width = px; cv.height = px; }
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
   const s = W / SN_W;
   // Rasen im Schachbrettmuster
-  c.fillStyle = '#a2d149'; c.fillRect(0, 0, W, W); c.fillStyle = '#aad751';
-  for (let y = 0; y < SN_H; y++) for (let x = (y & 1); x < SN_W; x += 2) c.fillRect(x * s, y * s, s, s);
+  c.fillStyle = '#a2d149'; c.fillRect(0, 0, W, W); c.fillStyle = '#aad751'; c.beginPath();
+  for (let y = 0; y < SN_H; y++) for (let x = (y & 1); x < SN_W; x += 2) c.rect(x * s, y * s, s, s);
+  c.fill();
   // Äpfel
   for (const a of st.ap) {
     const x = (a % SN_W + .5) * s, y = (Math.floor(a / SN_W) + .55) * s;
@@ -10945,13 +10953,19 @@ function snDraw(cv, st, col, M, mine, mini) {
   }
   // Schlange als dicker, runder Strang vom Schwanz zum Kopf
   const P = st.b.map(i => [(i % SN_W + .5) * s, (Math.floor(i / SN_W) + .5) * s]);
+  // flüssig: Kopf schon ein Stück ins nächste Feld, Schwanz rückt nach (außer der nächste Schritt frisst einen Apfel)
+  if (f > 0 && !st.dead) {
+    const [ndx, ndy] = SN_DIR[nd], h = st.b[0], nx = h % SN_W + ndx, ny = Math.floor(h / SN_W) + ndy, grow = nx >= 0 && ny >= 0 && nx < SN_W && ny < SN_H && st.ap.includes(ny * SN_W + nx);
+    P.unshift([P[0][0] + ndx * s * f, P[0][1] + ndy * s * f]);
+    if (!grow) { const a = P[P.length - 1], b = P[P.length - 2]; P[P.length - 1] = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+  }
   c.lineCap = 'round'; c.lineJoin = 'round';
   const path = () => { c.beginPath(); for (let i = P.length - 1; i >= 0; i--) i === P.length - 1 ? c.moveTo(P[i][0], P[i][1]) : c.lineTo(P[i][0], P[i][1]); };
   path(); c.strokeStyle = 'rgba(0,0,0,.28)'; c.lineWidth = s * .86; c.stroke();
   path(); c.strokeStyle = col; c.lineWidth = s * .74; c.stroke();
   if (!mini) { path(); c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = s * .22; c.stroke(); }
   // Kopf mit Augen
-  const [hx, hy] = P[0], [dx, dy] = SN_DIR[st.d];
+  const [hx, hy] = P[0], [dx, dy] = SN_DIR[f > .3 ? nd : st.d];
   c.fillStyle = col; c.beginPath(); c.arc(hx, hy, s * .48, 0, 6.283); c.fill();
   if (!mini) {
     for (const k of [-1, 1]) {
