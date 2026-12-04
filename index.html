@@ -14251,7 +14251,7 @@ setInterval(() => { const M = S.lz, el = document.getElementById('lz-side'); if 
    bd.<Opfer>.<Bot> = Schaden, den Bots echten Spielern gemacht haben. lt.<Beute> = wer sie aufgehoben hat. dl.<id> = fallengelassene Beute.
    Karte, Beute, Flugroute und Sturmkreise ergeben sich aus seed, sind also bei allen gleich. */
 const BR_NAME = 'Battle Royale';
-const BR_N = 20, BR_SYNC = 350, BR_BSYNC = 450, BR_MAP = 430, BR_PRE = 7000, BR_SHIP_Y = 150, BR_SHIP_V = 30, BR_TOUR = [10, 7, 5, 3, 2, 1];
+const BR_N = 20, BR_SYNC = 350, BR_BSYNC = 450, BR_MAP = 452, BR_PRE = 7000, BR_SHIP_Y = 150, BR_SHIP_V = 30, BR_TOUR = [10, 7, 5, 3, 2, 1];
 const BR_G = 22, BR_RUN = 6.4, BR_JV = 7.8, BR_R = .38, BR_HGT = 1.8, BR_WATER = -1.2, BR_CELL = 10;
 const BR_HF = {n:601, s:2, o:-600};
 const BR_RAR = [['Gewöhnlich', '#c8c8c8', 1], ['Ungewöhnlich', '#4fd65a', 1.06], ['Selten', '#3fa2ff', 1.12], ['Episch', '#c065ff', 1.19], ['Legendär', '#ffb02e', 1.27]];
@@ -14265,7 +14265,7 @@ const BR_W = {
 };
 const BR_HEAL = {bd:{n:'Verband', ic:'🩹', t:2.2, hp:20, max:75, cap:10}, sh:{n:'Schildtrank', ic:'🛡️', t:2.5, sh:50, cap:3}, mk:{n:'Medikit', ic:'💊', t:5, hp:100, max:100, cap:3}};
 const BR_STORM = {r:[560, 300, 170, 95, 50, 22, 0], wait:[70, 45, 35, 30, 25, 20], move:[45, 35, 30, 25, 20, 20], dmg:[1, 2, 4, 6, 8, 12]};
-const BR_POI = [['Pixelhausen', 'town'], ['Turnierstadt', 'town'], ['Glitch-Hafen', 'port'], ['Bot-Fabrik', 'fab'], ['Mühlental', 'farm'], ['Sonnenhain', 'town'], ['Steinbruch', 'rock'], ['Darkime-Dorf', 'town']];
+const BR_POI = [['Pixelhausen', 'town'], ['Turnierstadt', 'town'], ['Glitch-Hafen', 'port'], ['Bot-Fabrik', 'fab'], ['Mühlental', 'farm'], ['Sonnenhain', 'town'], ['Steinbruch', 'rock'], ['Darkime-Dorf', 'town'], ['Seeblick', 'town'], ['Waldheim', 'town']];
 const BR_BOTN = ['Blitz', 'Kiwi', 'Funke', 'Rakete', 'Nebel', 'Komet', 'Krümel', 'Turbo', 'Nova', 'Zack', 'Flummi', 'Keks', 'Sturm', 'Laser', 'Bolzen', 'Echo', 'Panda', 'Nugget', 'Wirbel', 'Ninja'];
 const BR_COLS = ['#4f8cff', '#ff6b4a', '#4fd65a', '#c065ff', '#ffcf3f', '#39d6f2', '#ff7ad9', '#ff9f43', '#8d6e63', '#26a69a', '#e53935', '#7e57c2', '#9ccc65', '#ffa726', '#5c6bc0', '#ec407a', '#26c6da', '#d4e157', '#8e24aa', '#78909c'];
 
@@ -14299,15 +14299,37 @@ function brMap(seed) {
   // Gelände einebnen (für Orte und Hütten)
   const flat = (x, z, r, h) => { const e = r + 18, i0 = Math.max(0, Math.floor((x - e - o0) / s)), i1 = Math.min(n - 1, Math.ceil((x + e - o0) / s)), j0 = Math.max(0, Math.floor((z - e - o0) / s)), j1 = Math.min(n - 1, Math.ceil((z + e - o0) / s));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(o0 + i * s - x, o0 + j * s - z); if (d >= e) continue; const t = Math.max(0, (d - r) / 18), w = 1 - t * t * (3 - 2 * t); hf[j * n + i] += (h - hf[j * n + i]) * w; } };
-  const land = (x, z, r) => { for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; if (H(x + Math.sin(a) * r, z + Math.cos(a) * r) < 1.3) return false; } return H(x, z) > 1.5; };
+  // Gelände formen: Berge, Seen, Flüsse (Wasseroberfläche überall auf Meereshöhe)
+  const edit = (x, z, e, f) => { const i0 = Math.max(0, Math.floor((x - e - o0) / s)), i1 = Math.min(n - 1, Math.ceil((x + e - o0) / s)), j0 = Math.max(0, Math.floor((z - e - o0) / s)), j1 = Math.min(n - 1, Math.ceil((z + e - o0) / s));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const px = o0 + i * s, pz = o0 + j * s, d = Math.hypot(px - x, pz - z); if (d < e) hf[j * n + i] = f(hf[j * n + i], d, px, pz); } };
+  const sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, WL = BR_WATER - .6;
+  C.mtns = []; C.lakes = []; C.rivers = [];
+  for (let k = 0, tr = 0; k < 3 && tr < 300; tr++) { const a = R() * 6.283, rr = (.22 + R() * .45) * BR_MAP, x = Math.sin(a) * rr, z = Math.cos(a) * rr, r = 70 + R() * 40, hh = 40 + R() * 28;
+    if (H(x, z) < 3 || C.mtns.some(m => Math.hypot(m.x - x, m.z - z) < m.r + r + 40)) continue;
+    edit(x, z, r * 1.7, (h, d, px, pz) => h + hh * Math.exp(-((d / r) ** 2) * 2.2) * (.65 + .7 * lzN(px / 34 + 11, pz / 34 - 7)));
+    C.mtns.push({x, z, r, h:hh}); k++; }
+  for (let k = 0, tr = 0; k < 3 && tr < 400; tr++) { const a = R() * 6.283, rr = (.15 + R() * .6) * BR_MAP, x = Math.sin(a) * rr, z = Math.cos(a) * rr, r = 26 + R() * 18, h0 = H(x, z);
+    if (h0 < 3 || h0 > 18 || C.mtns.some(m => Math.hypot(m.x - x, m.z - z) < m.r + r) || C.lakes.some(l => Math.hypot(l.x - x, l.z - z) < l.r + r + 70)) continue;
+    edit(x, z, r + 46, (h, d) => d < r ? Math.min(h, WL - 2.6 * (1 - d / r)) : Math.min(h, WL + (h - WL) * sm((d - r) / 46)));
+    C.lakes.push({x, z, r}); k++; }
+  // Flüsse: vom Fuß eines Berges (oder aus einem See) in Schlangenlinien zum Meer
+  const srcs = [...C.lakes.map(l => ({x:l.x, z:l.z, r:l.r})), ...C.mtns.map(m => ({x:m.x, z:m.z, r:m.r * .75}))];
+  for (let k = 0; k < Math.min(3, srcs.length); k++) { const S0 = srcs[k]; let a = Math.atan2(S0.x, S0.z) + (R() - .5) * 1.2, x = S0.x + Math.sin(a) * S0.r, z = S0.z + Math.cos(a) * S0.r; const pts = [];
+    // erst den Hang hinunter, damit keine tiefe Schlucht entsteht
+    for (let q = 0; q < 40 && H(x, z) > 9; q++) { x += Math.sin(a) * 5; z += Math.cos(a) * 5; }
+    for (let q = 0; q < 160; q++) { pts.push([x, z]); const out = Math.atan2(x, z); a += (lzN(q * .23 + k * 9, 3.3) - .5) * .7; a += Math.atan2(Math.sin(out - a), Math.cos(out - a)) * .08; x += Math.sin(a) * 6; z += Math.cos(a) * 6; if ((q > 30 || Math.hypot(x, z) > BR_MAP * .9) && H(x, z) < BR_WATER - .8) { pts.push([x, z]); break; } }
+    for (const [px, pz] of pts) edit(px, pz, 24, (h, d) => d < 5 ? Math.min(h, WL - 1.2) : Math.min(h, WL - 1.2 + (h - WL + 1.2) * sm((d - 5) / 19)));
+    C.rivers.push(pts); }
+  const wet = (x, z, m) => C.rivers.some(pts => pts.some(p => Math.hypot(p[0] - x, p[1] - z) < m)) || C.lakes.some(l => Math.hypot(l.x - x, l.z - z) < l.r + m);
+  const land = (x, z, r) => { for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; if (H(x + Math.sin(a) * r, z + Math.cos(a) * r) < 1.3) return false; } return H(x, z) > 1.5 && H(x, z) < 22 && !wet(x, z, r + 8); };
   for (const [name, kind] of BR_POI) for (let tr = 0; tr < 400; tr++) {
-    const a = R() * 6.283, rr = (.12 + R() * .6) * BR_MAP, x = Math.sin(a) * rr, z = Math.cos(a) * rr, r = kind === 'town' ? 46 : 40;
-    if (!land(x, z, r) || C.pois.some(p => Math.hypot(p.x - x, p.z - z) < p.r + r + 40)) continue;
+    const a = R() * 6.283, rr = (.12 + R() * .62) * BR_MAP, x = Math.sin(a) * rr, z = Math.cos(a) * rr, r = kind === 'town' ? 50 : 40;
+    if (!land(x, z, r) || C.pois.some(p => Math.hypot(p.x - x, p.z - z) < p.r + r + 34) || C.mtns.some(m => Math.hypot(m.x - x, m.z - z) < m.r * .9 + r)) continue;
     let hs = 0; for (let k = 0; k < 9; k++) { const b = k / 9 * 6.283; hs += H(x + Math.sin(b) * r * .6, z + Math.cos(b) * r * .6); }
     const h = Math.max(2.4, hs / 9); flat(x, z, r, h); C.pois.push({name, kind, x, z, r, h}); break;
   }
   const cabins = [];
-  for (let k = 0, tr = 0; k < 14 && tr < 600; tr++) { const a = R() * 6.283, rr = R() * BR_MAP * .85, x = Math.sin(a) * rr, z = Math.cos(a) * rr;
+  for (let k = 0, tr = 0; k < 24 && tr < 900; tr++) { const a = R() * 6.283, rr = R() * BR_MAP * .85, x = Math.sin(a) * rr, z = Math.cos(a) * rr;
     if (!land(x, z, 10) || C.pois.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 30) || cabins.some(c => Math.hypot(c.x - x, c.z - z) < 40)) continue;
     const h = Math.max(2.2, H(x, z)); flat(x, z, 9, h); cabins.push({x, z, h}); k++; }
   // Kollision: Kisten achsenparallel; ins Raster mit 1 m Rand
@@ -14349,7 +14371,7 @@ function brMap(seed) {
   const pastel = [[.95, .93, .87], [.93, .86, .72], [.86, .9, .94], [.94, .82, .8], [.84, .92, .82], [.9, .88, .95]];
   for (const P of C.pois) {
     const placed = [], free = (x, z, hw, hd) => Math.hypot(x - P.x, z - P.z) < P.r - 4 && placed.every(q => Math.abs(q[0] - x) > q[2] + hw + 4 || Math.abs(q[1] - z) > q[3] + hd + 4);
-    const want = P.kind === 'town' ? 9 : P.kind === 'fab' ? 4 : P.kind === 'farm' ? 4 : 3;
+    const want = P.kind === 'town' ? 13 : P.kind === 'fab' ? 5 : P.kind === 'farm' ? 5 : 4;
     for (let k = 0, tr = 0; k < want && tr < 300; tr++) {
       let w, d, ht, wc, wt, rc, rt, gw = 1.7, nl;
       let roof = 'gable';
@@ -14379,19 +14401,41 @@ function brMap(seed) {
   // Bäume, Felsen, Büsche: gezeichnet als runde Formen (brTree/brRock/brBush), hier nur Lage und Kollision
   const clear = (x, z, m) => C.pois.every(p => Math.hypot(p.x - x, p.z - z) > p.r + m) && cabins.every(c => Math.hypot(c.x - x, c.z - z) > 10 + m);
   C.trees = []; C.rocks = []; C.bushes = [];
-  for (let k = 0, tr = 0; k < 430 && tr < 5000; tr++) { const a = R() * 6.283, rr = Math.sqrt(R()) * BR_MAP * 1.02, x = Math.sin(a) * rr, z = Math.cos(a) * rr, h = H(x, z);
-    if (h < 1.6 || !clear(x, z, 4)) continue; k++;
+  for (let k = 0, tr = 0; k < 500 && tr < 6000; tr++) { const a = R() * 6.283, rr = Math.sqrt(R()) * BR_MAP * 1.02, x = Math.sin(a) * rr, z = Math.cos(a) * rr, h = H(x, z);
+    if (h < 1.6 || h > 44 || !clear(x, z, 4)) continue; k++;
     const sc = .85 + R() * .6, pine = h > 12 ? R() < .75 : R() < .45;
     C.trees.push({x, y:h - .15, z, s:sc, k:pine ? 'pine' : 'oak', r:R() * 6.283, g:pine ? [.12 + R() * .05, .36 + R() * .08, .22] : [.32 + R() * .14, .56 + R() * .12, .16]});
     box(x, h + 1.5 * sc, z, .5 * sc, 3 * sc, .5 * sc, null, 6, true, false); }
-  for (let k = 0, tr = 0; k < 90 && tr < 2000; tr++) { const a = R() * 6.283, rr = Math.sqrt(R()) * BR_MAP, x = Math.sin(a) * rr, z = Math.cos(a) * rr, h = H(x, z), sz = 1.6 + R() * 3.5;
+  for (let k = 0, tr = 0; k < 120 && tr < 2500; tr++) { const a = R() * 6.283, rr = Math.sqrt(R()) * BR_MAP, x = Math.sin(a) * rr, z = Math.cos(a) * rr, h = H(x, z), sz = 1.6 + R() * 3.5;
     if (h < 1 || !clear(x, z, sz)) continue; k++; C.rocks.push({x, y:h, z, s:sz * 1.25, r:R() * 6.283}); box(x, h + sz * .3, z, sz * .8, sz * .75, sz * .8, null, 8, true, false); }
-  for (let k = 0, tr = 0; k < 200 && tr < 2000; tr++) { const a = R() * 6.283, rr = Math.sqrt(R()) * BR_MAP, x = Math.sin(a) * rr, z = Math.cos(a) * rr, h = H(x, z);
+  for (let k = 0, tr = 0; k < 240 && tr < 2500; tr++) { const a = R() * 6.283, rr = Math.sqrt(R()) * BR_MAP, x = Math.sin(a) * rr, z = Math.cos(a) * rr, h = H(x, z);
     if (h < 1.6 || !clear(x, z, 2)) continue; k++; C.bushes.push({x, y:h - .1, z, r:R() * 6.283, g:[.22 + R() * .08, .45 + R() * .12, .17]}); }
   // Feldwege zwischen benachbarten Orten
   C.paths = []; for (const P of C.pois) { const nb = C.pois.filter(q => q !== P).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 2); for (const q of nb) if (!C.paths.some(s2 => s2[2] === P && s2[3] === q || s2[2] === q && s2[3] === P)) C.paths.push([[P.x, P.z], [q.x, q.z], P, q]); }
   for (let k = 0, tr = 0; k < 45 && tr < 2000; tr++) { const a = R() * 6.283, rr = Math.sqrt(R()) * BR_MAP * .95, x = Math.sin(a) * rr, z = Math.cos(a) * rr, h = H(x, z);
     if (h < 1.6 || !clear(x, z, 3)) continue; k++; loot(x, h + .05, z); }
+  // Holzbrücken, wo ein Feldweg einen Fluss kreuzt (als flache Stufen, damit man hochlaufen kann)
+  for (const [A2, B2] of C.paths) for (const pts of C.rivers) {
+    const dx = B2[0] - A2[0], dz = B2[1] - A2[1], L2 = Math.hypot(dx, dz); let hit = null;
+    for (const q of pts) { const t2 = ((q[0] - A2[0]) * dx + (q[1] - A2[1]) * dz) / (L2 * L2); if (t2 < .05 || t2 > .95) continue; if (Math.hypot(A2[0] + dx * t2 - q[0], A2[1] + dz * t2 - q[1]) < 3.5) { hit = q; break; } }
+    if (!hit) continue; const ax = Math.abs(dx) > Math.abs(dz), sg = ax ? Math.sign(dx) : Math.sign(dz), N2 = 12, len = 24, wd = 3.4, at = k => ax ? [hit[0] + sg * (k - len / 2), hit[1]] : [hit[0], hit[1] + sg * (k - len / 2)];
+    const h0 = Math.max(BR_WATER + 1, H(...at(0))), h1 = Math.max(BR_WATER + 1, H(...at(len))), wood = [.5, .34, .2];
+    for (let k = 0; k < N2; k++) { const f = (k + .5) / N2, top = Math.max(h0 + (h1 - h0) * f, BR_WATER + 1.3 + Math.sin(f * Math.PI) * .6), [px, pz] = at(f * len), sl = len / N2 + .05;
+      if (ax) box(px, top - .15, pz, sl, .3, wd, wood, 6); else box(px, top - .15, pz, wd, .3, sl, wood, 6);
+      for (const q of [-1, 1]) { if (ax) deco(px, top + .5, pz + q * (wd / 2 - .06), sl, .1, .1, wood, 6); else deco(px + q * (wd / 2 - .06), top + .5, pz, .1, .1, sl, wood, 6);
+        if (k % 3 === 0) { if (ax) deco(px, top + .25, pz + q * (wd / 2 - .06), .12, .6, .12, wood, 6); else deco(px + q * (wd / 2 - .06), top + .25, pz, .12, .6, .12, wood, 6); } } }
+  }
+  // Fliegende Insel mit Haus, Bäumen und goldener Beute; daneben ein Aufwind, der einen hochträgt
+  for (let tr = 0; tr < 400 && !C.float; tr++) { const a = R() * 6.283, rr = (.2 + R() * .55) * BR_MAP, x = Math.sin(a) * rr, z = Math.cos(a) * rr, r = 21;
+    if (H(x, z) < 3 || C.pois.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 40) || C.mtns.some(m => Math.hypot(m.x - x, m.z - z) < m.r * 1.2)) continue;
+    let lift = null; for (let q = 0; q < 8 && !lift; q++) { const b = q / 8 * 6.283, lx = x + Math.sin(b) * (r + 8), lz = z + Math.cos(b) * (r + 8); if (H(lx, lz) > 1.6 && !wet(lx, lz, 4)) lift = {x:lx, z:lz, y:H(lx, lz)}; }
+    if (!lift) continue;
+    const y = Math.max(H(x, z), 10) + 78; C.float = {x, z, y, r}; C.lift = lift;
+    for (let k = -3; k <= 3; k++) { const st = 2 * r / 7, px = x + k * st, hl = Math.sqrt(Math.max(0, r * r - (k * st) ** 2)) * .95; box(px, y - .5, z, st + .05, 1, 2 * hl, null, 0, true, false); }
+    house(x + 3, z - 3, y, 7.5, 6.5, 3.1, 0, [.94, .9, .82], 4, [.55, .32, .62], 6, 1.7, 0);
+    for (const [lx, lz] of [[x + 3, z - 3], [x - 9, z + 6], [x + 10, z + 9]]) C.loot.push({i:'l' + (ln++), x:lx, y:y + .12, z:lz, k:'w', t:['ar', 'sn', 'sg'][Math.floor(R() * 3)], r:4});
+    for (const [tx, tz] of [[x - 10, z - 6], [x + 12, z - 2], [x - 4, z + 12]]) { C.trees.push({x:tx, y:y - .1, z:tz, s:.9, k:'oak', r:R() * 6.283, g:[.36, .62, .2]}); box(tx, y + 1.4, tz, .45, 2.8, .45, null, 6, true, false); }
+  }
   // Flugroute des Schiffs: gerade quer über die Insel
   { const a = R() * 6.283, dx = Math.sin(a), dz = Math.cos(a), off = (R() - .5) * 200, L = 640;
     // tOut: ab hier ist das Schiff wieder über dem Meer, spätestens dann springen alle
@@ -14677,19 +14721,22 @@ function brInput() {
   const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
   return [Math.sin(brc.cy) * f - Math.cos(brc.cy) * s, Math.cos(brc.cy) * f + Math.sin(brc.cy) * s, l];
 }
+// Aufwind neben der fliegenden Insel: trägt hoch bis knapp über die Insel
+const brInLift = (C, e) => !!C.lift && Math.hypot(e.x - C.lift.x, e.z - C.lift.z) < 3.4 && e.y < C.float.y + 14 && e.y >= C.lift.y - .5;
 function brJump() { if (brc.s !== 0) return; brc.s = 1; brc.vx = brc.C.ship.dx * 8; brc.vz = brc.C.ship.dz * 8; brc.vy = 0; brc.cp = -.5; brSnd('jump'); brMsg('🪂 Abgesprungen!'); brSync(true); }
 function brStepLocal(M, h, t) {
   const s = brc, C = s.C, [ix, iz, il] = brInput();
   if (s.s === 0) { const p = brShipPos(C, t); s.x = p[0]; s.y = p[1] - 3; s.z = p[2]; if (s.jb > 0 || t > C.ship.tOut) { s.jb = 0; brJump(); } return; }
   if (s.s === 1 || s.s === 2) {
-    const gl = s.s === 2, sp = gl ? 13 : 24, k = Math.min(1, h * (gl ? 1.6 : 2.4));
-    s.vx += (ix * sp - s.vx) * k; s.vz += (iz * sp - s.vz) * k; s.vy = gl ? -6.5 : Math.max(-40 - (il > .5 ? 12 : 0), s.vy - 25 * h);
+    const gl = s.s === 2, sp = gl ? 13 : 24, k = Math.min(1, h * (gl ? 1.6 : 2.4)), up = brInLift(C, s);
+    s.vx += (ix * sp - s.vx) * k; s.vz += (iz * sp - s.vz) * k; s.vy = up ? 22 : gl ? -6.5 : Math.max(-40 - (il > .5 ? 12 : 0), s.vy - 25 * h);
     s.x += s.vx * h; s.y += s.vy * h; s.z += s.vz * h; s.yw = s.cy; s.jb = 0;
     const g = brFloor(C, s.x, s.y, s.z);
     if (!gl && s.y - g < 55) { s.s = 2; brSnd('glide'); }
     if (s.y <= g) { s.y = g; s.s = 3; s.vy = 0; s.gr = true; s.vx *= .3; s.vz *= .3; brSnd('land'); brSync(true); }
     return;
   }
+  if (brInLift(C, s)) { s.s = 2; s.gr = false; s.vy = 22; s.use = null; s.aim = false; brSnd('glide'); brMsg('⬆️ Aufwind!'); return; }
   const W = s.inv[s.cur], sp = BR_RUN * (s.aim ? .6 : 1) * (s.use ? .45 : 1) * (s.sw ? .55 : 1);
   if (brPhys(C, s, h, ix * sp, iz * sp, s.jb > 0 && !s.sw)) { s.jb = 0; brSnd('jump2'); }
   s.jb -= h; s.yw = s.cy;
@@ -15010,6 +15057,8 @@ function brTerrain(G, C) {
     let c = h < BR_WATER + .4 ? sand.map(q => q * .82) : h < 1.8 ? sand : grass;
     if (h >= 1.8 && h < 2.6) c = sand.map((q, k) => q + (grass[k] - q) * (h - 1.8) / .8);
     if (h > 18) c = c.map((q, k) => q + ([.5, .55, .4][k] - q) * Math.min(1, (h - 18) / 10));
+    if (h > 30) c = c.map((q, k) => q + ([.55, .53, .5][k] - q) * Math.min(1, (h - 30) / 10));
+    if (h > 46 && ny > .7) c = c.map(q => q + (.97 - q) * Math.min(1, (h - 46) / 6));
     const rk = Math.max(0, Math.min(1, (.84 - ny) * 5)); c = c.map((q, k) => q + (rock[k] - q) * rk);
     let pd = 99; for (const s2 of C.paths || []) pd = Math.min(pd, segD(x, z, s2[0], s2[1]));
     if (pd < 4.5 && h > 1.8) { const k = 1 - Math.max(0, pd - 2) / 2.5; c = c.map((q, m) => q + ([.62, .5, .34][m] - q) * k * .85); }
@@ -15026,8 +15075,14 @@ function brMeshes(G, C) {
   for (const r of C.rocks) brRock(rocks, r, R);
   for (const b of C.bushes) brBush(bush, b, R);
   for (const f of C.roofs) brRoof(roofs, f);
+  // Fliegende Insel: unten spitzer Fels, oben Wiese; kleine schwebende Brocken drumherum
+  const isl = brMB();
+  if (C.float) { const F = C.float, rk = [.5, .44, .38], gr = [.36, .6, .22], dirt = [.45, .34, .22];
+    const prof = [[-34, .04, rk], [-27, .28, rk], [-19, .55, rk], [-11, .8, rk], [-5, .95, dirt], [-1.4, 1.02, dirt], [-.9, 1.02, gr], [-.05, .99, gr]];
+    brGrid(isl, BR_I, prof.map(([dy, k], i) => Array.from({length:20}, (_, j) => { const a = j / 20 * 6.283, w = F.r * k * (1 + (lzN(j * .7 + i * .3, i * .9) - .5) * (i < 6 ? .35 : .08)); return [F.x + Math.sin(a) * w, F.y + dy, F.z + Math.cos(a) * w]; })), i => prof[i][2], [false, true]);
+    for (let k = 0; k < 7; k++) { const a = R() * 6.283, d = F.r + 6 + R() * 14, sz = 1.2 + R() * 2.5; brEll(isl, BR_I, F.x + Math.sin(a) * d, F.y - 6 + R() * 12, F.z + Math.cos(a) * d, sz, sz * .8, sz, rk, 7, 5, .4, R, .2); } }
   const ship = brShipMB(), m = {terrain:brTerrain(G, C), groups:[...groups].map(([k, list]) => [k, brPack(G, list)]),
-    trees:brMk(G, trees), rocks:brMk(G, rocks), bush:brMk(G, bush), roofs:brMk(G, roofs), clouds:brMk(G, brCloudMB(C)),
+    trees:brMk(G, trees), rocks:brMk(G, rocks), isl:brMk(G, isl), bush:brMk(G, bush), roofs:brMk(G, roofs), clouds:brMk(G, brCloudMB(C)),
     water:flMesh(G, [-4000, BR_WATER, -4000, 4000, BR_WATER, -4000, 4000, BR_WATER, 4000, -4000, BR_WATER, 4000], [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], [.1, .5, .62, .1, .5, .62, .1, .5, .62, .1, .5, .62], [0, 2, 1, 0, 3, 2]),
     ship:brMk(G, ship.B), shipE:brMk(G, ship.E), shipG:brMk(G, ship.gl), cube:flBoxes(G, [[0, 0, 0, 1, 1, 1, [1, 1, 1]]]), disk:flDisk(G), ring:null, ppl:{}, guns:{}, heal:{}, glider:brMk(G, brGliderMB(G))[0]};
   { const pos = [], nor = [], col = [], idx = [], n = 96; for (let i = 0; i <= n; i++) { const a = i / n * 6.283, x = Math.sin(a), z = Math.cos(a); pos.push(x, 0, z, x, 1, z); nor.push(x, 0, z, x, 0, z); col.push(1, 1, 1, 1, 1, 1); if (i < n) { const b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } }
@@ -15039,7 +15094,7 @@ function brMeshes(G, C) {
     else { brLathe(B, BR_I, [[-.2, .13, [.2, .5, 1]], [.08, .15, [.3, .6, 1]], [.16, .06, [.75, .88, 1]], [.26, .05, [.75, .88, 1]], [.27, .07, [.3, .3, .35]], [.33, .07, [.3, .3, .35]]], [.3, .6, 1], 12); }
     return brMk(G, B)[0]; };
   for (const k of ['bd', 'mk', 'sh']) m.heal[k] = hb(k);
-  m.all = [m.terrain, ...m.groups.flatMap(g => g[1]), ...m.trees, ...m.rocks, ...m.bush, ...m.roofs, ...m.clouds, m.water, ...m.ship, ...m.shipE, ...m.shipG, m.cube, m.disk, m.ring, m.glider, m.storm, ...Object.values(m.guns).flatMap(g => [g.a, g.b]), ...Object.values(m.heal)];
+  m.all = [m.terrain, ...m.groups.flatMap(g => g[1]), ...m.trees, ...m.rocks, ...m.isl, ...m.bush, ...m.roofs, ...m.clouds, m.water, ...m.ship, ...m.shipE, ...m.shipG, m.cube, m.disk, m.ring, m.glider, m.storm, ...Object.values(m.guns).flatMap(g => [g.a, g.b]), ...Object.values(m.heal)];
   return m;
 }
 function brSegM(a, b, w) {
@@ -15105,7 +15160,7 @@ function brRender(M, t, dt) {
   gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, brNrm([-.4, .78, .45])); gl.uniform3fv(G.u.uFog, s0); gl.uniform3fv(G.u.uCam, cam); gl.uniform2fv(G.u.uFR, FR);
   gl.uniform1f(G.u.uTime, (now / 1000) % 1000);
   const I = BR_I, TX = v => gl.uniform1f(G.u.uTex, v), all = list => { for (const x of list) flDraw(G, x, I); };
-  TX(12); flDraw(G, ms.terrain, I); all(ms.rocks);
+  TX(12); flDraw(G, ms.terrain, I); all(ms.rocks); all(ms.isl);
   for (const [k, list] of ms.groups) { TX(k); all(list); }
   TX(6); all(ms.roofs); TX(4); all(ms.trees); all(ms.bush);
   TX(9); for (const x of ms.clouds) flDraw(G, x, I, [1, 1, 1], .62);
@@ -15133,6 +15188,7 @@ function brRender(M, t, dt) {
   brc.tr = brc.tr.filter(q => now - q.at < 90); for (const q of brc.tr) flDraw(G, ms.cube, brSegM(q.a, q.b, .035), [1, .92, .6], 1, .75);
   for (const g of gh) if (!g.dead && g.s === 3 && g.w && now - g.flash < 80) { const f = brFwd(g.yw, g.pt || 0), a = [g.x - Math.cos(g.yw) * .05 + f[0] * 1.1, g.y + 1.25 + f[1] * 1.1, g.z + Math.sin(g.yw) * .05 + f[2] * 1.1]; flDraw(G, ms.cube, brSegM(a, a.map((v, i) => v + f[i] * 35), .03), [1, .9, .6], 1, .6); }
   // Sturmwand: erst ab der ersten Verkleinerung; je näher, desto kräftiger
+  if (C.lift) { const L2 = C.lift, top = C.float.y + 14; flDraw(G, ms.ring, FLM.model(L2.x, L2.y + .05, L2.z, now / 500, 0, 0, 3.6), [.4, .95, 1], 1, .8); TX(13); flDraw(G, ms.storm, brScaleM(L2.x, L2.y, L2.z, 3.4, top - L2.y, 3.4), [.4, .9, 1], .6, .22); TX(0); }
   const st = brStormAt(C, Math.max(0, t)), sc = st.c, wd = Math.abs(Math.hypot(cam[0] - sc.x, cam[2] - sc.z) - sc.r);
   if (st.ph > 0 || st.mv) { TX(13); flDraw(G, ms.storm, brScaleM(sc.x, -30, sc.z, Math.max(.5, sc.r), 420, Math.max(.5, sc.r)), [.62, .3, .95], .45, .45 * Math.max(.15, Math.min(1, 1 - (wd - 120) / 450))); TX(0); }
   gl.depthMask(true); gl.disable(gl.BLEND);
@@ -15178,6 +15234,7 @@ function brHud(M, t) {
   c.save(); c.beginPath(); c.rect(mx, my, ms, ms); c.clip(); c.drawImage(brMini(C), mx, my, ms, ms);
   c.fillStyle = 'rgba(120,40,200,.4)'; c.beginPath(); c.rect(mx, my, ms, ms); c.arc(X(st.c.x), Y(st.c.z), st.c.r * sc, 0, Math.PI * 2); c.fill('evenodd');
   c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.beginPath(); c.arc(X(st.n.x), Y(st.n.z), Math.max(1, st.n.r * sc), 0, 6.283); c.stroke(); c.setLineDash([]);
+  if (C.float) { c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(X(C.float.x), Y(C.float.z), Math.max(3, C.float.r * sc), 0, 6.283); c.fill(); c.font = `${Math.max(9, ms * .07)}px ${fb}`; c.textAlign = 'center'; c.fillText('☁️', X(C.float.x), Y(C.float.z) - 8); }
   if (t < C.ship.T) { const S2 = C.ship; c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(S2.x0), Y(S2.z0)); c.lineTo(X(S2.x0 + S2.dx * S2.T * BR_SHIP_V), Y(S2.z0 + S2.dz * S2.T * BR_SHIP_V)); c.stroke(); const p = brShipPos(C, Math.max(0, t)); c.fillStyle = '#39d6f2'; c.beginPath(); c.arc(X(p[0]), Y(p[2]), 4, 0, 6.283); c.fill(); }
   c.font = `700 ${Math.max(7, ms * .045)}px ${fb}`; c.textAlign = 'center'; for (const P of C.pois) { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillText(P.name, X(P.x) + 1, Y(P.z) + 1); c.fillStyle = '#fff'; c.fillText(P.name, X(P.x), Y(P.z)); }
   const me2 = mine && !brc.dead ? {x:brc.x, z:brc.z, yw:brc.cy} : (() => { const g = (brc.ghosts || []).find(q => q.id === brc.spec); return g ? {x:g.x, z:g.z, yw:g.yw} : null; })();
@@ -15203,6 +15260,7 @@ function brHud(M, t) {
         if (!touch) txt(String(i + 1), x + 6, sy + 8, sw * .17, 'rgba(255,255,255,.7)', 'left', 700);
         brc.ui.push({x, y:sy, w:sw, h:sw, act:() => brSlot(i)}); }
       else { txt(BR_HEAL[hk].ic, x + sw / 2, sy + sw * .4, sw * .36); txt(`${brc.heals[hk]}`, x + sw / 2, sy + sw * .76, sw * .22, brc.heals[hk] ? '#fff' : 'rgba(255,255,255,.4)', 'center', 900); if (!touch) txt(String(i + 1), x + 6, sy + 8, sw * .17, 'rgba(255,255,255,.7)', 'left', 700); brc.ui.push({x, y:sy, w:sw, h:sw, act:() => brUse(hk)}); } }
+    if (C.lift && Math.hypot(brc.x - C.lift.x, brc.z - C.lift.z) < 14 && brc.y < C.lift.y + 3) txt('⬆️ Aufwind: hineinlaufen und zur fliegenden Insel schweben', W / 2, H * .68, fs * .85, '#7ff0ff');
     if (brc.near) { const l = brc.near; txt(`${touch ? '✋' : 'E'} – ${BR_W[l.t].n} (${BR_RAR[l.r][0]}) aufheben`, W / 2, H * .62, fs * .95, BR_RAR[l.r][1]); }
   }
   if (brc.joy) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(brc.joy.ox, brc.joy.oy, 55, 0, 6.283); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(brc.joy.ox + brc.jx * 55, brc.joy.oy - brc.jy * 55, 18, 0, 6.283); c.fill(); }
