@@ -3607,8 +3607,8 @@ body.icrop-open{overflow:hidden}
 .br-btns{position:absolute;inset:0;pointer-events:none;z-index:3}
 .br-b{position:absolute;pointer-events:auto;width:58px;height:58px;border-radius:50%;border:0;background:rgba(10,6,30,.5);color:#fff;font-size:24px;display:grid;place-items:center;box-shadow:0 0 0 2px rgba(255,255,255,.45);touch-action:none;user-select:none;-webkit-user-select:none}
 .br-b.on{background:rgba(255,207,63,.75)}
-.br-fire{right:88px;bottom:32%;width:78px;height:78px;font-size:32px;background:rgba(230,60,60,.75)}
-.br-aim{right:176px;bottom:calc(32% + 46px)}.br-jump{right:98px;bottom:calc(32% - 70px)}.br-rel{right:98px;bottom:calc(32% + 90px)}.br-pick{right:180px;bottom:calc(32% - 48px)}
+.br-fire{right:88px;bottom:26%;width:78px;height:78px;font-size:32px;background:rgba(230,60,60,.75)}
+.br-aim{right:178px;bottom:calc(26% + 40px)}.br-jump{right:98px;bottom:calc(26% - 68px)}.br-rel{right:180px;bottom:calc(26% - 32px)}.br-pick{right:262px;bottom:calc(26% + 4px)}
 /* WARUM BIST DU SO GROß?! (Snake) */
 .sn-wrap{display:flex;justify-content:center;margin-top:6px}
 .sn-cv{display:block;width:min(92vw,64vh,640px);aspect-ratio:1;border-radius:12px;box-shadow:0 0 0 4px #578a34,0 0 40px -10px rgba(80,200,80,.6);touch-action:none}
@@ -14523,6 +14523,8 @@ function brPhys(C, e, h, tx, tz, jump) {
   }
   const tg = brH(C, e.x, e.z), g = Math.max(tg, BR_WATER - 1.1);
   if (e.y <= g) { e.y = g; e.vy = 0; e.gr = true; }
+  // Hang oder Stufe hinunter: am Boden bleiben (bis 0,7 m), statt kurz in die Luft zu geraten
+  if (!e.gr && wasGr && !jumped && e.vy <= 0) { const f = brFloor(C, e.x, e.y + .05, e.z); if (e.y - f < .7) { e.y = f; e.vy = 0; e.gr = true; } }
   e.sw = tg < BR_WATER - .9;
   const r = Math.hypot(e.x, e.z); if (r > 640) { e.x *= 640 / r; e.z *= 640 / r; }
   return jumped;
@@ -15202,6 +15204,8 @@ function brGhosts(M, dt) {
   return out;
 }
 const BR_MUZ = {pi:.26, smg:.52, ar:.84, sg:.9, sn:1.14};
+// Sichtfeld beim Zielen (durchs Zielfernrohr): kleiner = stärker vergrößert
+const BR_ZOOM = {pi:.72, smg:.7, ar:.48, sg:.85, sn:.22};
 const BR_HAND = brXP(FLM.mul(FLM.model(-.245, 1.44, 0, .12, .55), FLM.model(0, -.3, 0, 0, 1.05)), [0, -.29, 0]);
 function brDrawPerson(M, G, ms, g, A, me) {
   const fem = me ? lzSex() === 'w' : brIsBot(g.id) ? Number(g.id.slice(4)) % 2 === 1 : !!(M.p[g.id] && M.p[g.id].sx === 'w'), col = brCol(M, g.id), h = brHash(g.id), key = col + fem + (h % 160);
@@ -15226,7 +15230,7 @@ function brRender(M, t, dt) {
   else if (spec) { if (focus.s === 0) { const p = brShipPos(C, Math.max(0, t)); head = [p[0], p[1] + 6, p[2]]; back = 70; } else { head = [focus.x, focus.y + 1.62, focus.z]; back = focus.s === 3 ? 4.2 : 8; } fwd = brFwd(brc.cy, brc.cp); side = 0; }
   else if (brc.s === 0) { const p = brShipPos(C, Math.max(0, t)); head = [p[0], p[1] + 6, p[2]]; fwd = brFwd(brc.cy, brc.cp); back = 70; side = 0; }
   else if (brc.s === 1 || brc.s === 2) { head = [brc.x, brc.y + 1.2, brc.z]; fwd = brFwd(brc.cy, brc.cp); back = 8; side = 0; }
-  else { head = brHead(); fwd = brFwd(brc.cy, brc.cp + brc.recoil); const w = brc.inv[brc.cur]; if (brc.aim && w && w.t === 'sn') { back = -.3; side = 0; fov = .22; } else if (brc.aim) { back = 1.9; side = .62; fov = .82; } else { back = 3.4; side = .85; } }
+  else { head = brHead(); fwd = brFwd(brc.cy, brc.cp + brc.recoil); const w = brc.inv[brc.cur]; if (brc.aim && w) { back = -.3; side = 0; fov = BR_ZOOM[w.t]; } else { back = 3.4; side = .85; } }
   const right = [-Math.cos(brc.cy), 0, Math.sin(brc.cy)];
   let cam = head.map((v, i) => v - fwd[i] * back + right[i] * side + (i === 1 && back > 0 && back < 20 ? .15 : 0));
   if (back > 0 && back < 20) { const v = cam.map((q, i) => q - head[i]), L = Math.hypot(...v), hitT = brRay(C, head, v.map(q => q / L), L); if (hitT < L) cam = head.map((q, i) => q + v[i] / L * Math.max(.3, hitT - .25)); }
@@ -15261,7 +15265,7 @@ function brRender(M, t, dt) {
   TX(0);
   for (const g of gh) { if (g.dead || g.s === 0) continue; const d = Math.hypot(g.x - cam[0], g.z - cam[2]); if (d > 320) continue; brDrawPerson(M, G, ms, g, 1, false); }
   const myW = brc.inv && brc.inv[brc.cur];
-  if (mine && !brc.dead && brc.s !== 0 && !(brc.aim && myW && myW.t === 'sn')) brDrawPerson(M, G, ms, {id:myPid(), x:brc.x, y:brc.y, z:brc.z, yw:brc.yw, pt:brc.cp, an:brc.an, spd:brc.gr ? Math.hypot(brc.vx, brc.vz) : 0, s:brc.s, w:myW ? myW.t : '', r:myW ? myW.r : 0, flash:brc.nextShot - 1000 * (myW ? BR_W[myW.t].rt : 0)}, 1, true);
+  if (mine && !brc.dead && brc.s !== 0 && !(brc.aim && myW)) brDrawPerson(M, G, ms, {id:myPid(), x:brc.x, y:brc.y, z:brc.z, yw:brc.yw, pt:brc.cp, an:brc.an, spd:brc.gr ? Math.hypot(brc.vx, brc.vz) : 0, s:brc.s, w:myW ? myW.t : '', r:myW ? myW.r : 0, flash:brc.nextShot - 1000 * (myW ? BR_W[myW.t].rt : 0)}, 1, true);
   lzDrawPics(G, VP); lzc.texs = saveT;
   // durchsichtig: Wasser, Schatten, Lichtsäulen, Schüsse, Sturm
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
@@ -15279,16 +15283,24 @@ function brRender(M, t, dt) {
   // Sturmwand: erst ab der ersten Verkleinerung; je näher, desto kräftiger
   if (C.lift) { const L2 = C.lift, top = C.float.y + 14; flDraw(G, ms.ring, FLM.model(L2.x, L2.y + .05, L2.z, now / 500, 0, 0, 3.6), [.4, .95, 1], 1, .8); TX(13); flDraw(G, ms.storm, brScaleM(L2.x, L2.y, L2.z, 3.4, top - L2.y, 3.4), [.4, .9, 1], .6, .22); TX(0); }
   const st = brStormAt(C, Math.max(0, t)), sc = st.c, wd = Math.abs(Math.hypot(cam[0] - sc.x, cam[2] - sc.z) - sc.r);
-  if (st.ph > 0 || st.mv) { TX(13); flDraw(G, ms.storm, brScaleM(sc.x, -30, sc.z, Math.max(.5, sc.r), 420, Math.max(.5, sc.r)), [.62, .3, .95], .45, .45 * Math.max(.15, Math.min(1, 1 - (wd - 120) / 450))); TX(0); }
+  if (st.ph > 0 || st.mv) { TX(13); flDraw(G, ms.storm, brScaleM(sc.x, -30, sc.z, Math.max(.5, sc.r), 420, Math.max(.5, sc.r)), [.4, .1, .66], .35, .58 * Math.max(.2, Math.min(1, 1 - (wd - 120) / 450))); TX(0); }
   gl.depthMask(true); gl.disable(gl.BLEND);
 }
 /* ----- Anzeige über dem Bild ----- */
-function brMini(C) {
-  if (C.mini) return C.mini; const cv = document.createElement('canvas'), N = 160; cv.width = cv.height = N; const c = cv.getContext('2d'), img = c.createImageData(N, N);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = -600 + (i + .5) * 1200 / N, z = -600 + (j + .5) * 1200 / N, h = brH(C, x, z), k = (j * N + i) * 4;
-    const col = h < BR_WATER ? [40, 110, 150] : h < 1.7 ? [220, 205, 150] : h > 20 ? [120, 130, 100] : [80 + h * 2, 140 - h, 60]; img.data.set([...col, 255], k); }
-  c.putImageData(img, 0, 0); for (const b of C.B) if (b.hx > 2 && b.hz > 2) { c.fillStyle = 'rgba(70,60,60,.85)'; c.fillRect((b.x - b.hx + 600) / 1200 * N, (b.z - b.hz + 600) / 1200 * N, Math.max(1, b.hx * 2 / 1200 * N), Math.max(1, b.hz * 2 / 1200 * N)); }
-  return C.mini = cv;
+// Kartenbild (2 m pro Pixel) mit Hangschattierung; Häuser, Bäume usw. zeichnet die Karte selbst darüber
+function brMapImg(C) {
+  if (C.mapImg) return C.mapImg; const N = 600, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d'), img = c.createImageData(N, N), d = img.data;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = -600 + i * 2 + 1, z = -600 + j * 2 + 1, h = brH(C, x, z), k = (j * N + i) * 4; let col;
+    if (h < BR_WATER) { const dp = Math.min(1, (BR_WATER - h) / 8); col = [80 - 45 * dp, 185 - 70 * dp, 205 - 45 * dp]; }
+    else { const hx = brH(C, x + 2, z) - h, hz = brH(C, x, z + 2) - h, sl = Math.hypot(hx, hz) / 2, sh = Math.max(.62, Math.min(1.22, 1 + (hx - hz) * .12));
+      col = h < 1.8 ? [230, 214, 160] : h > 46 ? [242, 244, 248] : sl > .55 ? [150, 144, 132] : [92 + h * .8, 160 - h * .5, 66]; col = col.map(q => Math.min(255, q * sh)); }
+    d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = 255; }
+  c.putImageData(img, 0, 0); c.lineCap = 'round';
+  for (const P of C.pois) { c.fillStyle = 'rgba(200,190,168,.6)'; c.beginPath(); c.arc((P.x + 600) / 2, (P.z + 600) / 2, P.r / 2, 0, 6.283); c.fill(); }
+  c.strokeStyle = 'rgba(176,138,92,.9)'; c.lineWidth = 2; for (const p2 of C.paths || []) { c.beginPath(); c.moveTo((p2[0][0] + 600) / 2, (p2[0][1] + 600) / 2); c.lineTo((p2[1][0] + 600) / 2, (p2[1][1] + 600) / 2); c.stroke(); }
+  for (const f of C.roofs) if (f.y - brH(C, f.x, f.z) < 30) { c.fillStyle = `rgb(${f.c.map(v => Math.round(v * 255)).join(',')})`; c.fillRect((f.x - f.w / 2 + 600) / 2, (f.z - f.d / 2 + 600) / 2, f.w / 2, f.d / 2); }
+  return C.mapImg = cv;
 }
 function brProj(x, y, z) { const m = brc.VP, cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w <= .1) return null; return [(cx / w * .5 + .5) * brc.W, (1 - (cy / w * .5 + .5)) * brc.H]; }
 const brClock = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -15300,18 +15312,28 @@ function brHud(M, t) {
   const C = brc.C, st = brStormAt(C, Math.max(0, t)), alive = brAll(M).filter(id => !brState(M, id).dead).length, rows = brRank(M), myKills = (rows.find(r => r.id === myPid()) || {kills:0}).kills;
   { const g = c.createRadialGradient(W / 2, H / 2, m * .45, W / 2, H / 2, Math.hypot(W, H) * .62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,10,30,.32)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
   // Sturm-Färbung, Treffer
-  if (mine && brc.out && !brc.dead) { c.fillStyle = 'rgba(120,40,200,.22)'; c.fillRect(0, 0, W, H); }
+  if (mine && brc.out && !brc.dead) { c.fillStyle = 'rgba(60,10,120,.34)'; c.fillRect(0, 0, W, H); }
   if (now - brc.hurtAt < 300) { const g = c.createRadialGradient(W / 2, H / 2, m * .3, W / 2, H / 2, m * .8); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(255,0,0,${.45 * (1 - (now - brc.hurtAt) / 300)})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
   // Zielfernrohr
   const w = brc.inv && brc.inv[brc.cur];
-  if (mine && !brc.dead && brc.aim && w && w.t === 'sn') { const r = m * .42; c.fillStyle = '#000'; c.beginPath(); c.rect(0, 0, W, H); c.arc(W / 2, H / 2, r, 0, Math.PI * 2); c.fill('evenodd'); c.strokeStyle = '#000'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(W / 2 - r, H / 2); c.lineTo(W / 2 + r, H / 2); c.moveTo(W / 2, H / 2 - r); c.lineTo(W / 2, H / 2 + r); c.stroke(); c.fillStyle = '#e33'; c.beginPath(); c.arc(W / 2, H / 2, 2.5, 0, 6.283); c.fill(); }
+  // Zielfernrohr (alle Waffen): Sniper mit Fadenkreuz, sonst Rotpunkt mit Ring
+  if (mine && !brc.dead && brc.aim && w && brc.s === 3) { const sn = w.t === 'sn', r = m * (sn ? .42 : .46), cx = W / 2, cy = H / 2;
+    c.fillStyle = sn ? '#000' : 'rgba(0,0,0,.93)'; c.beginPath(); c.rect(0, 0, W, H); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill('evenodd');
+    const g = c.createRadialGradient(cx, cy, r * .75, cx, cy, r); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.65)'); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#111'; c.lineWidth = 7; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
+    if (sn) { c.strokeStyle = '#000'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(cx - r, cy); c.lineTo(cx + r, cy); c.moveTo(cx, cy - r); c.lineTo(cx, cy + r); c.stroke(); c.lineWidth = 4; c.beginPath(); c.moveTo(cx - r, cy); c.lineTo(cx - r * .3, cy); c.moveTo(cx + r * .3, cy); c.lineTo(cx + r, cy); c.moveTo(cx, cy + r * .3); c.lineTo(cx, cy + r); c.stroke();
+      for (let k = 1; k <= 4; k++) { c.lineWidth = 1.2; c.beginPath(); c.moveTo(cx - 5, cy + k * r * .06); c.lineTo(cx + 5, cy + k * r * .06); c.stroke(); } }
+    else { c.strokeStyle = 'rgba(255,60,60,.55)'; c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, r * .09, 0, Math.PI * 2); c.stroke(); c.beginPath(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(cx + dx * r * .12, cy + dy * r * .12); c.lineTo(cx + dx * r * .18, cy + dy * r * .18); } c.stroke(); }
+    c.fillStyle = '#ff2b2b'; c.shadowColor = '#ff2b2b'; c.shadowBlur = 8; c.beginPath(); c.arc(cx, cy, sn ? 2.2 : 3, 0, 6.283); c.fill(); c.shadowBlur = 0;
+    if (now - brc.hitAt < 160) { c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath(); for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { c.moveTo(cx + dx * 8, cy + dy * 8); c.lineTo(cx + dx * 15, cy + dy * 15); } c.stroke(); }
+    txt(`${w.ammo}`, cx + r * .55, cy + r * .55, fs, '#ffcf3f', 'center', 900); }
   // Namen über den Köpfen (nah)
   if (brc.VP) for (const g of brc.ghosts || []) { if (g.dead || g.s === 0) continue; const d = Math.hypot(g.x - brc.camPos[0], g.z - brc.camPos[2]); if (d > 40) continue; const p = brProj(g.x, g.y + 2.15, g.z); if (!p) continue; txt(brWho(g.id).name, p[0], p[1], fs * .62, '#fff', 'center', 700); }
   // Schadenszahlen
   brc.nums = brc.nums.filter(n => now - n.at < 900);
   for (const n of brc.nums) { const p = brProj(n.p[0], n.p[1] + .4 + (now - n.at) / 900, n.p[2]); if (p) txt(String(n.v), p[0], p[1], fs * (n.head ? 1.3 : 1.05), n.head ? '#ffb02e' : '#fff', 'center', 900, fd); }
   // Fadenkreuz
-  if (mine && !brc.dead && brc.s === 3 && !(brc.aim && w && w.t === 'sn')) {
+  if (mine && !brc.dead && brc.s === 3 && !(brc.aim && w)) {
     const sp = w ? (BR_W[w.t].sp * (brc.aim ? .45 : 1) * (Math.hypot(brc.vx, brc.vz) > 1 ? 1.4 : 1)) : .02, g = Math.max(5, sp * H / brc.fov * 1.2 + 4);
     c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 2; c.beginPath(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(W / 2 + dx * g, H / 2 + dy * g); c.lineTo(W / 2 + dx * (g + 7), H / 2 + dy * (g + 7)); } c.stroke();
     c.fillStyle = '#fff'; c.fillRect(W / 2 - 1, H / 2 - 1, 2, 2);
@@ -15319,30 +15341,41 @@ function brHud(M, t) {
     if (brc.rlUntil > now && brc.rlW) { const k = 1 - (brc.rlUntil - now) / (BR_W[brc.rlW.t].rl * 1000); c.strokeStyle = '#ffcf3f'; c.lineWidth = 3; c.beginPath(); c.arc(W / 2, H / 2, 22, -1.57, -1.57 + k * 6.283); c.stroke(); txt('Nachladen …', W / 2, H / 2 + 38, fs * .7, '#ffcf3f'); }
   }
   if (brc.use) { const k = 1 - (brc.use.until - now) / (brc.use.t * 1000), bw = Math.min(260, W * .5); box(W / 2 - bw / 2, H * .62, bw, 12, .6); c.fillStyle = '#4fd65a'; c.fillRect(W / 2 - bw / 2, H * .62, bw * k, 12); txt(`${BR_HEAL[brc.use.k].ic} ${BR_HEAL[brc.use.k].n} …`, W / 2, H * .62 - 12, fs * .8); }
-  // Karte oben rechts
-  const ms = Math.min(170, m * .3), mx = touch ? 10 : W - ms - 10, my = 10, sc = ms / 1200, X = x => mx + (x + 600) * sc, Y = z => my + (z + 600) * sc;
-  c.save(); c.beginPath(); c.rect(mx, my, ms, ms); c.clip(); c.drawImage(brMini(C), mx, my, ms, ms);
-  c.fillStyle = 'rgba(120,40,200,.4)'; c.beginPath(); c.rect(mx, my, ms, ms); c.arc(X(st.c.x), Y(st.c.z), st.c.r * sc, 0, Math.PI * 2); c.fill('evenodd');
-  c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.beginPath(); c.arc(X(st.n.x), Y(st.n.z), Math.max(1, st.n.r * sc), 0, 6.283); c.stroke(); c.setLineDash([]);
-  if (C.float) { c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(X(C.float.x), Y(C.float.z), Math.max(3, C.float.r * sc), 0, 6.283); c.fill(); c.font = `${Math.max(9, ms * .07)}px ${fb}`; c.textAlign = 'center'; c.fillText('☁️', X(C.float.x), Y(C.float.z) - 8); }
-  if (t < C.ship.T) { const S2 = C.ship; c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(S2.x0), Y(S2.z0)); c.lineTo(X(S2.x0 + S2.dx * S2.T * BR_SHIP_V), Y(S2.z0 + S2.dz * S2.T * BR_SHIP_V)); c.stroke(); const p = brShipPos(C, Math.max(0, t)); c.fillStyle = '#39d6f2'; c.beginPath(); c.arc(X(p[0]), Y(p[2]), 4, 0, 6.283); c.fill(); }
-  c.font = `700 ${Math.max(7, ms * .045)}px ${fb}`; c.textAlign = 'center'; for (const P of C.pois) { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillText(P.name, X(P.x) + 1, Y(P.z) + 1); c.fillStyle = '#fff'; c.fillText(P.name, X(P.x), Y(P.z)); }
-  const me2 = mine && !brc.dead ? {x:brc.x, z:brc.z, yw:brc.cy} : (() => { const g = (brc.ghosts || []).find(q => q.id === brc.spec); return g ? {x:g.x, z:g.z, yw:g.yw} : null; })();
-  if (me2) { c.save(); c.translate(X(me2.x), Y(me2.z)); c.rotate(-me2.yw + Math.PI); c.fillStyle = '#ffcf3f'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -7); c.lineTo(5, 5); c.lineTo(-5, 5); c.closePath(); c.fill(); c.stroke(); c.restore(); }
-  c.restore(); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.strokeRect(mx, my, ms, ms);
-  // unter der Karte: Übrige, Kills, Sturm
-  const ibw = Math.max(ms, fs * 11.5), ibx = touch ? 10 : W - 10 - ibw, ia = touch ? 'left' : 'right', itx = touch ? 18 : W - 18; box(ibx, my + ms + 4, ibw, fs * 3.3);
-  txt(`👥 ${alive}   💀 ${mine ? myKills : '–'}`, itx, my + ms + 4 + fs * .9, fs * .95, '#fff', ia, 900);
-  txt(st.ph >= 6 ? '⛈️ Der Sturm ist geschlossen!' : `⛈️ ${st.mv ? 'Sturm zieht zu' : 'Sturm schrumpft in'} ${brClock(st.left)}`, itx, my + ms + 4 + fs * 2.3, fs * .72, st.mv ? '#d29bff' : '#fff', ia, 700);
+  // Karte oben rechts: folgt dem Spieler (Norden oben) und zeigt 40 m Umkreis mit Häusern, Bäumen, Zäunen
+  const me2 = mine && !brc.dead && brc.s !== 0 ? {x:brc.x, z:brc.z, yw:brc.cy} : (() => { const g = (brc.ghosts || []).find(q => q.id === brc.spec); if (g && g.s !== 0) return {x:g.x, z:g.z, yw:g.yw}; const p = brShipPos(C, Math.max(0, t)); return {x:p[0], z:p[2], yw:C.ship.yw}; })();
+  const ms = touch ? Math.min(150, m * .42) : Math.min(210, m * .36), mx = W - ms - 10, my = 10, R0 = 40, sc = ms / (2 * R0), X = x => mx + ms / 2 + (x - me2.x) * sc, Y = z => my + ms / 2 + (z - me2.z) * sc;
+  const near = (x, z, r) => Math.abs(x - me2.x) < R0 + r && Math.abs(z - me2.z) < R0 + r;
+  c.save(); c.beginPath(); c.roundRect(mx, my, ms, ms, 10); c.clip(); c.fillStyle = '#2c6f8c'; c.fillRect(mx, my, ms, ms);
+  c.imageSmoothingEnabled = true; c.drawImage(brMapImg(C), (me2.x - R0 + 600) / 2, (me2.z - R0 + 600) / 2, R0, R0, mx, my, ms, ms);
+  for (const b of C.B) if (near(b.x, b.z, Math.max(b.hx, b.hz)) && b.y - brH(C, b.x, b.z) < 30 && b.hx > .1 && b.hz > .1 && !(b.hx < .3 && b.hz < .3 && b.hy > 1)) { c.fillStyle = 'rgba(95,85,80,.95)'; c.fillRect(X(b.x - b.hx), Y(b.z - b.hz), Math.max(1.2, b.hx * 2 * sc), Math.max(1.2, b.hz * 2 * sc)); }
+  for (const f of C.roofs) if (near(f.x, f.z, 12) && f.y - brH(C, f.x, f.z) < 30) { c.fillStyle = `rgb(${f.c.map(v => Math.round(v * 255)).join(',')})`; c.fillRect(X(f.x - f.w / 2 - .4), Y(f.z - f.d / 2 - .4), (f.w + .8) * sc, (f.d + .8) * sc); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1; c.beginPath(); if (f.w >= f.d) { c.moveTo(X(f.x - f.w / 2), Y(f.z)); c.lineTo(X(f.x + f.w / 2), Y(f.z)); } else { c.moveTo(X(f.x), Y(f.z - f.d / 2)); c.lineTo(X(f.x), Y(f.z + f.d / 2)); } c.stroke(); }
+  for (const tr of C.trees) if (near(tr.x, tr.z, 4) && tr.y - brH(C, tr.x, tr.z) < 5) { c.fillStyle = tr.k === 'pine' ? '#2f6a2c' : '#4f9a38'; c.beginPath(); c.arc(X(tr.x), Y(tr.z), (tr.k === 'pine' ? 1.8 : 2.3) * tr.s * sc, 0, 6.283); c.fill(); c.strokeStyle = 'rgba(0,0,0,.25)'; c.stroke(); }
+  for (const r of C.rocks) if (near(r.x, r.z, 4)) { c.fillStyle = '#9a958c'; c.beginPath(); c.arc(X(r.x), Y(r.z), r.s * .5 * sc, 0, 6.283); c.fill(); }
+  if (C.lift && near(C.lift.x, C.lift.z, 4)) { c.strokeStyle = '#7ff0ff'; c.lineWidth = 2; c.beginPath(); c.arc(X(C.lift.x), Y(C.lift.z), 3.4 * sc, 0, 6.283); c.stroke(); }
+  if (C.float && near(C.float.x, C.float.z, C.float.r)) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.setLineDash([3, 3]); c.lineWidth = 1.5; c.beginPath(); c.arc(X(C.float.x), Y(C.float.z), C.float.r * sc, 0, 6.283); c.stroke(); c.setLineDash([]); }
+  c.fillStyle = 'rgba(70,15,130,.5)'; c.beginPath(); c.rect(mx, my, ms, ms); c.arc(X(st.c.x), Y(st.c.z), st.c.r * sc, 0, Math.PI * 2); c.fill('evenodd');
+  c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([5, 4]); c.beginPath(); c.arc(X(st.n.x), Y(st.n.z), Math.max(1, st.n.r * sc), 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+  // weiße Linie zur nächsten sicheren Zone, wenn man draußen ist
+  { const d = Math.hypot(me2.x - st.n.x, me2.z - st.n.z); if (d > st.n.r) { const k = (d - st.n.r) / d; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.5; c.setLineDash([2, 4]); c.beginPath(); c.moveTo(X(me2.x), Y(me2.z)); c.lineTo(X(me2.x + (st.n.x - me2.x) * k), Y(me2.z + (st.n.z - me2.z) * k)); c.stroke(); c.setLineDash([]); } }
+  if (t < C.ship.T) { const S2 = C.ship; c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(S2.x0), Y(S2.z0)); c.lineTo(X(S2.x0 + S2.dx * S2.T * BR_SHIP_V), Y(S2.z0 + S2.dz * S2.T * BR_SHIP_V)); c.stroke(); }
+  c.save(); c.translate(mx + ms / 2, my + ms / 2); c.rotate(-me2.yw + Math.PI); c.fillStyle = '#ffcf3f'; c.strokeStyle = '#000'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -9); c.lineTo(6.5, 6.5); c.lineTo(0, 3); c.lineTo(-6.5, 6.5); c.closePath(); c.fill(); c.stroke(); c.restore();
+  txt('N', mx + ms / 2, my + 10, fs * .62, '#fff', 'center', 900);
+  c.restore(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2; c.beginPath(); c.roundRect(mx, my, ms, ms, 10); c.stroke();
+  if (!touch) txt('M: große Karte', mx + ms - 6, my + ms - 9, fs * .55, 'rgba(255,255,255,.85)', 'right', 700);
+  brc.ui.push({x:mx, y:my, w:ms, h:ms, act:() => { brc.big = !brc.big; }});
+  // Übrige, Kills, Sturm: am PC unter der Karte, am Handy links daneben
+  const ibw = Math.max(touch ? 0 : ms, fs * 11.5), ibx = touch ? mx - ibw - 8 : W - 10 - ibw, iby = touch ? my : my + ms + 4, itx = touch ? ibx + ibw - 8 : W - 18; box(ibx, iby, ibw, fs * 3.3);
+  txt(`👥 ${alive}   💀 ${mine ? myKills : '–'}`, itx, iby + fs * .9, fs * .95, '#fff', 'right', 900);
+  txt(st.ph >= 6 ? '⛈️ Der Sturm ist geschlossen!' : `⛈️ ${st.mv ? 'Sturm zieht zu' : 'Sturm schrumpft in'} ${brClock(st.left)}`, itx, iby + fs * 2.3, fs * .72, st.mv ? '#d29bff' : '#fff', 'right', 700);
   // Meldungen links oben
-  brc.feed = brc.feed.filter(f => now - f.at < 7000); brc.feed.forEach((f, i) => txt(f.txt, touch ? ms + 24 : 12, 20 + i * fs * 1.25, fs * .72, f.mine ? '#ffcf3f' : '#fff', 'left', 700));
+  brc.feed = brc.feed.filter(f => now - f.at < 7000); brc.feed.forEach((f, i) => txt(f.txt, 12, 20 + i * fs * 1.25, fs * .72, f.mine ? '#ffcf3f' : '#fff', 'left', 700));
   // Leben, Schild, Waffen, Heilung
   if (mine && !brc.dead && brc.s === 3) {
-    const bw = touch ? Math.min(300, W * .42) : Math.min(260, W * .28), bx = touch ? W / 2 - bw / 2 : 16, by = H - fs * 2.2 - 12;
+    const bw = touch ? Math.min(260, W * .36) : Math.min(260, W * .28), bx = touch ? 12 : 16, by = H - fs * 2.2 - 12;
     box(bx - 4, by - 4, bw + 8, fs * 2.2 + 4); c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(bx, by, bw, fs * .8); c.fillRect(bx, by + fs, bw, fs * .9);
     c.fillStyle = '#3fa2ff'; c.fillRect(bx, by, bw * brc.sh / 100, fs * .8); c.fillStyle = brc.hp > 30 ? '#4fd65a' : '#ff4f4f'; c.fillRect(bx, by + fs, bw * brc.hp / 100, fs * .9);
     txt(`🛡️ ${Math.round(brc.sh)}`, bx + 6, by + fs * .4, fs * .62, '#fff', 'left', 800); txt(`❤️ ${Math.round(brc.hp)}`, bx + 6, by + fs * 1.45, fs * .7, '#fff', 'left', 900);
-    const sw = touch ? Math.min(62, W * .11) : Math.min(54, W * .06), gap = 6, n = 6, tw = n * sw + (n - 1) * gap + 10, sx0 = touch ? W / 2 - tw / 2 : W - tw - 16, sy = touch ? by - sw - 10 : H - sw - 14;
+    const sw = touch ? Math.min(52, W * .075) : Math.min(54, W * .06), gap = 6, n = 6, tw = n * sw + (n - 1) * gap + 10, sx0 = touch ? 12 : W - tw - 16, sy = touch ? by - sw - 10 : H - sw - 14;
     for (let i = 0; i < 6; i++) { const x = sx0 + i * (sw + gap) + (i >= 3 ? 10 : 0), it = i < 3 ? brc.inv[i] : null, hk = ['bd', 'sh', 'mk'][i - 3];
       box(x, sy, sw, sw, i === brc.cur ? .8 : .5);
       if (i < 3) { if (it) { c.fillStyle = BR_RAR[it.r][1]; c.fillRect(x, sy + sw - 5, sw, 5); txt({pi:'🔫', smg:'🔫', ar:'🔫', sg:'🔫', sn:'🎯'}[it.t], x + sw / 2, sy + sw * .36, sw * .34); txt(BR_W[it.t].n.slice(0, 7), x + sw / 2, sy + sw * .66, sw * .16, '#fff', 'center', 700); if (i === brc.cur) txt(`${it.ammo}`, x + sw - 4, sy + 9, sw * .2, '#ffcf3f', 'right', 900); }
@@ -15364,7 +15397,24 @@ function brHud(M, t) {
   else if (mine && brc.s === 1) txt(touch ? 'Lenken mit dem Joystick' : 'WASD: lenken · der Gleiter öffnet sich von selbst', W / 2, H * .22, fs * .9);
   if (!mine || brc.dead) { const g = brc.spec && brWho(brc.spec); if (g && !(mine && brc.win)) txt(`👀 Du schaust ${g.name} zu`, W / 2, H - 24, fs * .9, '#fff'); }
   if (brc.msg && now - brc.msgAt < 2200) txt(brc.msg, W / 2, H * .3, fs * 1.1, '#ffcf3f', 'center', 900, fd);
-  if (mine && !touch && !document.pointerLockElement && !brc.dead && t > 0 && brc.s !== 0) { const ht = '🖱️ Ins Bild klicken: Maus steuert das Zielen (Esc = Maus frei)'; c.font = `700 ${fs * .75}px ${fb}`; const hw = c.measureText(ht).width + 24; box(W / 2 - hw / 2, H * .14, hw, 30); txt(ht, W / 2, H * .14 + 15, fs * .75); }
+  if (mine && !touch && !document.pointerLockElement && !brc.dead && t > 0 && brc.s !== 0 && !brc.big && !brc.aim) { const ht = '🖱️ Ins Bild klicken: Maus steuert das Zielen (Esc = Maus frei)'; c.font = `700 ${fs * .75}px ${fb}`; const hw = c.measureText(ht).width + 24; box(W / 2 - hw / 2, H * .14, hw, 30); txt(ht, W / 2, H * .14 + 15, fs * .75); }
+  if (brc.big) brBigMap(c, M, t, st, me2, fs, fb, fd, txt, touch);
+}
+// große Karte (Taste M oder Karte antippen): ganze Insel mit Orten, Sturm, Flugroute, fliegender Insel und dir
+function brBigMap(c, M, t, st, me2, fs, fb, fd, txt, touch) {
+  const W = brc.W, H = brc.H, C = brc.C, bs = Math.min(W, H) * .92 - 20, bx = (W - bs) / 2, by = (H - bs) / 2 + 6, sc = bs / 1200, X = x => bx + (x + 600) * sc, Y = z => by + (z + 600) * sc;
+  c.fillStyle = 'rgba(6,4,20,.7)'; c.fillRect(0, 0, W, H);
+  c.save(); c.beginPath(); c.roundRect(bx, by, bs, bs, 14); c.clip(); c.fillStyle = '#2c6f8c'; c.fillRect(bx, by, bs, bs); c.imageSmoothingEnabled = true; c.drawImage(brMapImg(C), bx, by, bs, bs);
+  c.fillStyle = 'rgba(70,15,130,.5)'; c.beginPath(); c.rect(bx, by, bs, bs); c.arc(X(st.c.x), Y(st.c.z), st.c.r * sc, 0, Math.PI * 2); c.fill('evenodd');
+  c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([6, 5]); c.beginPath(); c.arc(X(st.n.x), Y(st.n.z), Math.max(1, st.n.r * sc), 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+  if (t < C.ship.T) { const S2 = C.ship; c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(S2.x0), Y(S2.z0)); c.lineTo(X(S2.x0 + S2.dx * S2.T * BR_SHIP_V), Y(S2.z0 + S2.dz * S2.T * BR_SHIP_V)); c.stroke(); const p = brShipPos(C, Math.max(0, t)); c.fillStyle = '#39d6f2'; c.beginPath(); c.arc(X(p[0]), Y(p[2]), 6, 0, 6.283); c.fill(); }
+  if (C.float) { c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(X(C.float.x), Y(C.float.z), Math.max(4, C.float.r * sc), 0, 6.283); c.fill(); txt('☁️ Fliegende Insel', X(C.float.x), Y(C.float.z) - 14, fs * .7, '#fff', 'center', 800); }
+  for (const q of C.props || []) txt(q.k === 'light' ? '🗼' : '🌬️', X(q.x), Y(q.z), fs * .9);
+  for (const P of C.pois) txt(P.name, X(P.x), Y(P.z), fs * .85, '#fff', 'center', 900, fd);
+  c.save(); c.translate(X(me2.x), Y(me2.z)); c.rotate(-me2.yw + Math.PI); c.fillStyle = '#ffcf3f'; c.strokeStyle = '#000'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -10); c.lineTo(7, 7); c.lineTo(0, 3); c.lineTo(-7, 7); c.closePath(); c.fill(); c.stroke(); c.restore();
+  c.restore(); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2.5; c.beginPath(); c.roundRect(bx, by, bs, bs, 14); c.stroke();
+  txt(touch ? 'Antippen zum Schließen' : 'M: Karte schließen', W / 2, by - 4 > 14 ? by - 8 : by + bs - 14, fs * .8, '#fff', 'center', 800);
+  brc.ui.unshift({x:0, y:0, w:W, h:H, act:() => { brc.big = false; }});
 }
 function brResize() {
   const st = brc.cv.parentNode, w = st.clientWidth, h = st.clientHeight, dpr = Math.min(1.5, window.devicePixelRatio || 1);
@@ -15404,12 +15454,12 @@ function brEnsure() {
 // Umschauen (Finger rechts oder auf dem Feuerknopf) und Maus mit Pointer Lock
 document.addEventListener('pointermove', e => {
   const l = brc.look; if (!l || l.id !== e.pointerId || S.tab !== 'br') return;
-  const k = brc.aim ? (brc.inv[brc.cur] && brc.inv[brc.cur].t === 'sn' ? .0012 : .004) : .0075; brc.cy -= (e.clientX - l.x) * k; brc.cp = Math.max(-1.3, Math.min(1.3, brc.cp - (e.clientY - l.y) * k)); l.x = e.clientX; l.y = e.clientY;
+  const w = brc.inv[brc.cur], k = brc.aim && w ? .0075 * BR_ZOOM[w.t] / 1.15 : .0075; brc.cy -= (e.clientX - l.x) * k; brc.cp = Math.max(-1.3, Math.min(1.3, brc.cp - (e.clientY - l.y) * k)); l.x = e.clientX; l.y = e.clientY;
 });
 ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (brc.look && brc.look.id === e.pointerId) brc.look = null; if (brc.fireId === e.pointerId) { brc.fire = false; brc.fireId = null; } }));
 document.addEventListener('mousemove', e => {
   if (S.tab !== 'br' || document.pointerLockElement !== brc.hud) return;
-  const k = brc.aim ? (brc.inv[brc.cur] && brc.inv[brc.cur].t === 'sn' ? .0006 : .0016) : .0026; brc.cy -= e.movementX * k; brc.cp = Math.max(-1.3, Math.min(1.3, brc.cp - e.movementY * k));
+  const w = brc.inv[brc.cur], k = brc.aim && w ? .0026 * BR_ZOOM[w.t] / 1.15 : .0026; brc.cy -= e.movementX * k; brc.cp = Math.max(-1.3, Math.min(1.3, brc.cp - e.movementY * k));
 });
 document.addEventListener('mousedown', e => { if (S.tab !== 'br' || document.pointerLockElement !== brc.hud || !brIn()) return; if (e.button === 0) { brc.fire = true; brc.fireQ = true; } if (e.button === 2) brc.aim = true; ensureAudio(); });
 document.addEventListener('mouseup', e => { if (e.button === 0) brc.fire = false; if (e.button === 2) brc.aim = false; });
@@ -15419,6 +15469,7 @@ document.addEventListener('keydown', e => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'].includes(e.code)) { brc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
   if (e.repeat) return;
   if (e.code === 'Space') brc.jb = .15;
+  else if (e.code === 'KeyM') brc.big = !brc.big;
   else if (e.code === 'KeyR') brReload();
   else if (e.code === 'KeyE' || e.code === 'KeyF') brPickup(S.br);
   else if (['Digit1', 'Digit2', 'Digit3'].includes(e.code)) brSlot(+e.code.slice(5) - 1);
