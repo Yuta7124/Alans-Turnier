@@ -8612,7 +8612,7 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="rc" style="--tc:#ff4f6d"><span aria-hidden="true">🏎️</span><b>Autorennen</b><small>In 3D auf einer Rundstrecke mit Startampel, Tribünen und Boxengasse. Runden wählst du vorher. Alle fahren gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="lz" style="--tc:#7bd389"><span aria-hidden="true">🧗</span><b>Ich habe die Lizenz nicht bezahlt</b><small>Klettern in 3D wie „Only Up“: 1000 m nach oben, weg vom Finanzamt. Unten leicht, oben richtig schwer.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sn" style="--tc:#5fbf3f"><span aria-hidden="true">🐍</span><b>WARUM BIST DU SO GROß?!</b><small>Snake, aber mit immer 5 Äpfeln auf dem Feld. Jeder spielt auf seinem eigenen Feld, die längste Schlange gewinnt. Wer raus ist, schaut den anderen zu.</small></button>
-        <button class="pick-big" type="button" data-act="room-kind" data-v="br" style="--tc:#39d6f2"><span aria-hidden="true">🪂</span><b>Battle Royale</b><small>In 3D wie Fortnite: Aus dem Raumschiff abspringen, Waffen finden, der Sturm wird enger. Bis zu 20 Teilnehmer, mit oder ohne Bots.</small></button>
+        ${S.admin ? `<button class="pick-big" type="button" data-act="room-kind" data-v="br" style="--tc:#39d6f2"><span aria-hidden="true">🪂</span><b>Battle Royale</b><small>In 3D wie Fortnite: Aus dem Raumschiff abspringen, Waffen finden, der Sturm wird enger. Bis zu 20 Teilnehmer, mit oder ohne Bots.</small></button>` : ''}
         <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schieß&shy;stand</b><small>Zielscheiben auf Zeit mit dem Sniper. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sv" data-m="multi" style="--tc:#3f8cff"><span aria-hidden="true">🚢</span><b>Schiffe versenken Krieg</b><small>Jeder gegen jeden, 3 bis 7 Spieler. Du suchst dir aus, auf wen du schießt, und siehst nur deine eigenen Schüsse.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="malen" style="--tc:#ff7fc3"><span aria-hidden="true">🎨</span><b>Malen</b><small>Einer malt, alle anderen raten. Wie skribbl.io.</small></button>
@@ -8678,7 +8678,8 @@ const roomActions = {
     if (run) confirmBox('Raum verlassen?', 'Das Spiel läuft gerade. Du kannst danach jederzeit wieder beitreten.', [{label:'Bleiben', cls:'btn-ghost'}, {label:'Verlassen', cls:'btn-gold', fn:() => roomLeave(r)}]);
     else roomLeave(r);
   },
-  'room-kind': b => roomKind(b.dataset.v, b.dataset.m),
+  // Battle Royale ist noch in Arbeit: vorerst nur für den Admin auswählbar
+  'room-kind': b => { if (b.dataset.v === 'br' && !S.admin) return; roomKind(b.dataset.v, b.dataset.m); },
   'room-kick': b => roomKick(b.dataset.pid),
   'room-take': () => roomTake(),
   'room-host': b => {
