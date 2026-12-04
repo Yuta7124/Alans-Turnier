@@ -10776,9 +10776,9 @@ function dtOnSnap() { if (ctl()) dtHostTick(); }
    Jeder schreibt nur k (gespielte Schritte), mv (Richtungswechsel „Schritt+Richtung“, mit Komma getrennt), dead/dk und len.
    Zuschauer spielen das auf ihrem Gerät nach und sehen so jede Schlange flüssig, etwa eine halbe Sekunde verzögert.
    Es liegen immer 5 Äpfel auf dem Feld; wird einer gefressen, kommt sofort ein neuer auf ein freies Feld. Wand oder eigener Körper = raus. */
-const SN_NAME = 'WARUM BIST DU SO GROß?', SN_W = 24, SN_H = 24, SN_APPLES = 5, SN_SYNC = 700, SN_TOUR = [10, 7, 5, 3, 2, 1];
+const SN_NAME = 'WARUM BIST DU SO GROß?', SN_W = 21, SN_H = 21, SN_APPLES = 5, SN_SYNC = 700, SN_TOUR = [10, 7, 5, 3, 2, 1];
 const SN_TIMES = [[0, 'Bis alle raus sind'], [120, '2 Min'], [180, '3 Min'], [300, '5 Min']];
-const SN_SPD = {1:['🐢 Langsam', 150], 2:['🐍 Normal', 110], 3:['⚡ Schnell', 75]};
+const SN_SPD = {1:['🐢 Langsam', 165], 2:['🐍 Normal', 125], 3:['⚡ Schnell', 85]};
 const SN_COLS = ['#4f8cff', '#ff9f43', '#c493ff', '#ff4f6d', '#39d6f2', '#ffcf3f', '#e040fb', '#ff7ad9', '#8d6e63', '#26a69a'];
 const SN_DIR = {u:[0, -1], d:[0, 1], l:[-1, 0], r:[1, 0]}, SN_OPP = {u:'d', d:'u', l:'r', r:'l'};
 function snNormCfg(c) { c = c && typeof c === 'object' ? c : {}; return {time:SN_TIMES.some(t => t[0] === Number(c.time)) ? Number(c.time) : 0, spd:SN_SPD[c.spd] ? Number(c.spd) : 2}; }

@@ -433,9 +433,9 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 
 
 ## WARUM BIST DU SO GROß? (Snake, Raum-Spiel)
-- **Spiel:** klassisches Snake auf 24 × 24 Feldern, aber es liegen **immer 5 Äpfel** auf dem Feld. Wird einer gefressen, kommt sofort ein neuer auf ein zufälliges freies Feld. Wand oder eigener Körper = raus. Jeder Apfel macht die Schlange 1 länger (Start: Länge 3).
+- **Spiel:** klassisches Snake auf 21 × 21 Feldern, aber es liegen **immer 5 Äpfel** auf dem Feld. Wird einer gefressen, kommt sofort ein neuer auf ein zufälliges freies Feld. Wand oder eigener Körper = raus. Jeder Apfel macht die Schlange 1 länger (Start: Länge 3).
 - **Steuerung:** Pfeiltasten oder WASD; am Handy auf dem Feld wischen oder die Pfeilknöpfe. Bis zu 3 Richtungswechsel werden vorgemerkt, Umdrehen ist nicht möglich.
-- **Einstellungen (Host):** Tempo 🐢 150 ms / 🐍 110 ms / ⚡ 75 ms pro Schritt; Dauer „Bis alle raus sind“ (Standard), 2, 3 oder 5 Minuten. Bots spielen nicht mit.
+- **Einstellungen (Host):** Tempo 🐢 165 ms / 🐍 125 ms / ⚡ 85 ms pro Schritt; Dauer „Bis alle raus sind“ (Standard), 2, 3 oder 5 Minuten. Bots spielen nicht mit.
 - **Jeder für sich:** Alle spielen gleichzeitig auf dem eigenen Feld. Der Ablauf ist pro Spieler festgelegt (`snSeed` aus Spiel-Startwert + Spieler-ID, `snStep`); gespeichert wird in `uno.p.<Spieler>` nur `k` (Schritte), `mv` (Richtungswechsel „Schritt+Richtung“), `dead`/`dk` und `len`, etwa alle 0,7 s. Alle anderen spielen das auf ihrem Gerät nach (`snView`) und sehen jede Schlange flüssig, etwa eine halbe Sekunde verzögert.
 - **Flüssig:** Gezeichnet wird mit jedem Bildschirmbild (60 Bilder/s); zwischen zwei Schritten gleitet der Kopf schon ins nächste Feld und der Schwanz rückt nach (bei den eigenen und den zugeschauten Schlangen). Eingehende Spielstände der anderen bauen die Seite nicht neu auf (`fastGameKey`), nur Raus, Ende oder Pause.
 - **Zuschauen:** Unten stehen kleine Felder aller anderen. Wer raus ist (oder nur zuschaut), sieht groß die längste noch lebende Schlange und kann durch Tippen auf ein kleines Feld wählen, wem er zuschaut.
