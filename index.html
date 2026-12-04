@@ -10780,6 +10780,7 @@ const SN_NAME = 'WARUM BIST DU SO GROß?', SN_W = 18, SN_H = 18, SN_APPLES = 5, 
 const SN_TIMES = [[0, 'Bis alle raus sind'], [120, '2 Min'], [180, '3 Min'], [300, '5 Min']];
 const SN_SPD = {2:['🐍 Normal', 125]}; // nur noch ein Tempo
 const SN_COLS = ['#4f8cff', '#ff9f43', '#c493ff', '#ff4f6d', '#39d6f2', '#ffcf3f', '#e040fb', '#ff7ad9', '#8d6e63', '#26a69a'];
+const SN_SHAKE = 800; // ms Kopfschütteln nach dem Aufprall
 const SN_DIR = {u:[0, -1], d:[0, 1], l:[-1, 0], r:[1, 0]}, SN_OPP = {u:'d', d:'u', l:'r', r:'l'};
 function snNormCfg(c) { c = c && typeof c === 'object' ? c : {}; return {time:SN_TIMES.some(t => t[0] === Number(c.time)) ? Number(c.time) : 0, spd:SN_SPD[c.spd] ? Number(c.spd) : 2}; }
 function snNorm(x) {
@@ -10841,7 +10842,9 @@ function snHostTick() {
   // Wer 30 Sekunden nichts mehr geschickt hat (Gerät zu), zählt wie raus
   const alive = M.players.filter(id => { const q = M.p[id]; return L.members[id] && !(q && q.dead) && (now < M.startAt + 30000 || (q && now - q.ts < 30000)); });
   const timeUp = M.cfg.time && now > M.startAt + M.cfg.time * 1000 + 1500;
-  if (now > M.startAt + 2000 && (timeUp || !alive.length)) { M.status = 'finished'; roomWrite({'uno.status':'finished', 'uno.endAt':now}); render(); }
+  // nach dem letzten Aufprall noch kurz warten, damit man das Kopfschütteln sieht
+  const lastDeath = Math.max(0, ...M.players.map(id => M.p[id] && M.p[id].dead ? M.p[id].ts : 0));
+  if (now > M.startAt + 2000 && (timeUp || (!alive.length && now - lastDeath > 1800))) { M.status = 'finished'; roomWrite({'uno.status':'finished', 'uno.endAt':now}); render(); }
 }
 function snTransfer() {
   const M = S.sn; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
@@ -10954,10 +10957,19 @@ function snDraw(cv, st, col, M, mine, mini, f = 0, nd = st.d) {
   // Schlange als dicker, runder Strang vom Schwanz zum Kopf
   const P = st.b.map(i => [(i % SN_W + .5) * s, (Math.floor(i / SN_W) + .5) * s]);
   // flüssig: Kopf schon ein Stück ins nächste Feld, Schwanz rückt nach (außer der nächste Schritt frisst einen Apfel)
+  // Würde der nächste Schritt gegen die Wand oder in den eigenen Körper gehen, bleibt der Kopf stehen (nicht durch die Wand rutschen)
   if (f > 0 && !st.dead) {
-    const [ndx, ndy] = SN_DIR[nd], h = st.b[0], nx = h % SN_W + ndx, ny = Math.floor(h / SN_W) + ndy, grow = nx >= 0 && ny >= 0 && nx < SN_W && ny < SN_H && st.ap.includes(ny * SN_W + nx);
-    P.unshift([P[0][0] + ndx * s * f, P[0][1] + ndy * s * f]);
-    if (!grow) { const a = P[P.length - 1], b = P[P.length - 2]; P[P.length - 1] = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+    const [ndx, ndy] = SN_DIR[nd], h = st.b[0], nx = h % SN_W + ndx, ny = Math.floor(h / SN_W) + ndy, inF = nx >= 0 && ny >= 0 && nx < SN_W && ny < SN_H;
+    const grow = inF && st.ap.includes(ny * SN_W + nx), hit = !inF || (grow ? st.b : st.b.slice(0, -1)).includes(ny * SN_W + nx);
+    if (!hit) P.unshift([P[0][0] + ndx * s * f, P[0][1] + ndy * s * f]);
+    if (!grow && !hit) { const a = P[P.length - 1], b = P[P.length - 2]; P[P.length - 1] = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+  }
+  // Aufprall: Kopf schüttelt sich kurz (quer zur Fahrtrichtung, wird schwächer), danach erst „Raus!“
+  let e = 1; const pn = performance.now();
+  if (st.dead) {
+    if (!st.deadAt) st.deadAt = pn;
+    e = Math.min(1, (pn - st.deadAt) / SN_SHAKE);
+    if (e < 1) { const [ddx, ddy] = SN_DIR[st.d], a = Math.sin(e * Math.PI * 8) * s * .24 * (1 - e); [1, .45, .15].forEach((k, i) => { if (P[i]) P[i] = [P[i][0] - ddy * a * k, P[i][1] + ddx * a * k]; }); }
   }
   c.lineCap = 'round'; c.lineJoin = 'round';
   const path = () => { c.beginPath(); for (let i = P.length - 1; i >= 0; i--) i === P.length - 1 ? c.moveTo(P[i][0], P[i][1]) : c.lineTo(P[i][0], P[i][1]); };
@@ -10967,7 +10979,13 @@ function snDraw(cv, st, col, M, mine, mini, f = 0, nd = st.d) {
   // Kopf mit Augen
   const [hx, hy] = P[0], [dx, dy] = SN_DIR[f > .3 ? nd : st.d];
   c.fillStyle = col; c.beginPath(); c.arc(hx, hy, s * .48, 0, 6.283); c.fill();
-  if (!mini) {
+  if (st.dead && e < 1) { c.fillStyle = `rgba(255,60,60,${.55 * (1 - e)})`; c.beginPath(); c.arc(hx, hy, s * .48, 0, 6.283); c.fill(); }
+  if (!mini && st.dead) {
+    // X-Augen und kreisende Sternchen
+    c.strokeStyle = '#111'; c.lineWidth = Math.max(1.5, s * .07); c.lineCap = 'round';
+    for (const k of [-1, 1]) { const ex = hx + dx * s * .1 - dy * k * s * .2, ey = hy + dy * s * .1 + dx * k * s * .2, r = s * .1; c.beginPath(); c.moveTo(ex - r, ey - r); c.lineTo(ex + r, ey + r); c.moveTo(ex + r, ey - r); c.lineTo(ex - r, ey + r); c.stroke(); }
+    if (e < 1) { c.fillStyle = '#ffe14d'; for (let i = 0; i < 3; i++) { const a = pn / 140 + i * 2.094; c.beginPath(); c.arc(hx + Math.cos(a) * s * .62, hy - s * .5 + Math.sin(a) * s * .2, s * .09, 0, 6.283); c.fill(); } }
+  } else if (!mini) {
     for (const k of [-1, 1]) {
       const ex = hx + dx * s * .14 - dy * k * s * .22, ey = hy + dy * s * .14 + dx * k * s * .22;
       c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, ey, s * .17, 0, 6.283); c.fill();
@@ -10977,7 +10995,7 @@ function snDraw(cv, st, col, M, mine, mini, f = 0, nd = st.d) {
   }
   // Countdown, Raus
   if (M.status === 'running' && Date.now() < M.startAt && !mini) { const n = Math.ceil((M.startAt - Date.now()) / 1000); c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, W, W); c.fillStyle = '#ffcf3f'; c.font = `900 ${W * .22}px system-ui,sans-serif`; c.textAlign = 'center'; c.fillText(n > 3 ? 3 : n, W / 2, W / 2 + W * .08); }
-  else if (st.dead) { c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, W, W); if (!mini) { c.fillStyle = '#ff4f6d'; c.font = `900 ${W * .1}px system-ui,sans-serif`; c.textAlign = 'center'; c.fillText(tx('Raus!'), W / 2, W / 2); c.fillStyle = '#fff'; c.font = `700 ${W * .045}px system-ui,sans-serif`; c.fillText(`${tx('Länge')} ${st.b.length}`, W / 2, W / 2 + W * .08); } }
+  else if (st.dead && e >= 1) { const al = Math.min(1, (pn - st.deadAt - SN_SHAKE) / 300); c.globalAlpha = Math.max(0, al); c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, W, W); if (!mini) { c.fillStyle = '#ff4f6d'; c.font = `900 ${W * .1}px system-ui,sans-serif`; c.textAlign = 'center'; c.fillText(tx('Raus!'), W / 2, W / 2); c.fillStyle = '#fff'; c.font = `700 ${W * .045}px system-ui,sans-serif`; c.fillText(`${tx('Länge')} ${st.b.length}`, W / 2, W / 2 + W * .08); } c.globalAlpha = 1; }
 }
 function snSnd(n) {
   if (!actx || muted) return;
