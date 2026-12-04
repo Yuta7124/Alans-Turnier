@@ -3603,6 +3603,12 @@ body.icrop-open{overflow:hidden}
 .dt-fan{display:flex;gap:16px;justify-content:center;margin:14px 0 6px}
 .dt-fan span{display:grid;grid-template-columns:repeat(4,18px);grid-template-rows:repeat(2,18px);gap:2px}
 .dt-fan i{background:var(--c);border-radius:3px;box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
+/* Battle Royale */
+.br-btns{position:absolute;inset:0;pointer-events:none;z-index:3}
+.br-b{position:absolute;pointer-events:auto;width:58px;height:58px;border-radius:50%;border:0;background:rgba(10,6,30,.5);color:#fff;font-size:24px;display:grid;place-items:center;box-shadow:0 0 0 2px rgba(255,255,255,.45);touch-action:none;user-select:none;-webkit-user-select:none}
+.br-b.on{background:rgba(255,207,63,.75)}
+.br-fire{right:88px;bottom:32%;width:78px;height:78px;font-size:32px;background:rgba(230,60,60,.75)}
+.br-aim{right:176px;bottom:calc(32% + 46px)}.br-jump{right:98px;bottom:calc(32% - 70px)}.br-rel{right:98px;bottom:calc(32% + 90px)}.br-pick{right:180px;bottom:calc(32% - 48px)}
 /* WARUM BIST DU SO GROß?! (Snake) */
 .sn-wrap{display:flex;justify-content:center;margin-top:6px}
 .sn-cv{display:block;width:min(92vw,64vh,640px);aspect-ratio:1;border-radius:12px;box-shadow:0 0 0 4px #578a34,0 0 40px -10px rgba(80,200,80,.6);touch-action:none}
@@ -4655,7 +4661,7 @@ function normTicker(x) {
   };
 }
 const COLORS = ['#f5b83d', '#3fd49c', '#ff8080', '#6ea8ff', '#c493ff', '#ff9f5a', '#5fdde3', '#f58fb8'];
-const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢', ss:'🎯', fl:'✈️', rc:'🏎️', lz:'🧗', sn:'🐍'};
+const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢', ss:'🎯', fl:'✈️', rc:'🏎️', lz:'🧗', sn:'🐍', br:'🪂'};
 const FMTS = [[1, 'Alle gegen alle', '⚔️'], [2, 'Duos', '👥'], [3, 'Trios', '👥'], [4, 'Squads', '👥']];
 const TEAM_COLS = ['#ffcf3f', '#39d6f2', '#ff4f6d', '#4ff08f', '#c493ff', '#ff9f5a', '#6ea8ff', '#f58fb8'];
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -4679,7 +4685,7 @@ function groupPick(g) {
   return GROUPS[g].some(x => x[0] === last) ? last : GROUPS[g][0][0];
 }
 /* Ansichten: "Spiele" ist der Ober-Tab für Quiz und Malen */
-const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'support', 'einstellungen'];
+const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br', 'support', 'einstellungen'];
 const HUB = ['quiz', 'malen'];
 const viewOk = t => VIEWS.includes(t);
 /* Im Turnier entscheidet nur der Spielleiter, ob alle den Highscore oder das Zufallsrad sehen (settings.tview) */
@@ -4694,7 +4700,7 @@ function viewFor(t) {
   if (t === 'vg') return 'spieler';
   if (t === 'liste') t = 'rad'; // Spieleliste gibt es im Turnier nicht mehr
   if (!S.admin && (t === 'turnier' || t === 'rangliste' || t === 'rad')) return S.settings.tview;
-  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss' || t === 'fl' || t === 'rc' || t === 'lz' || t === 'sn') return S.room ? roomView() : 'spiele';
+  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss' || t === 'fl' || t === 'rc' || t === 'lz' || t === 'sn' || t === 'br') return S.room ? roomView() : 'spiele';
   return GROUPS[t] ? groupPick(t) : viewOk(t) ? t : 'start';
 }
 
@@ -5592,6 +5598,7 @@ function lvWinners(kind, M, rows) {
       case 'rc': return [rcRank(M)[0].id];
       case 'lz': return [lzRank(M)[0].id];
       case 'sn': return [snRank(M)[0].id];
+      case 'br': return [brRank(M)[0].id];
       case 'ss': return [ssRank(M)[0].id];
       case 'dt': return [dtRank(M)[0].id];
       case 'bw': return [bwRank(M)[0].id];
@@ -5651,7 +5658,7 @@ function render() {
   else if (S.mode === 'lock') html = lockHTML();
   else if (blocked()) html = `<div style="min-height:70vh"></div>`;
   else if (S.tab === 'spiele-pick') html = `<div class="loading">${COIN(48, 'spin')}</div>`;
-  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, fl:viewFl, rc:viewRc, lz:viewLz, sn:viewSn, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
+  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, fl:viewFl, rc:viewRc, lz:viewLz, sn:viewSn, br:viewBr, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
   if (groupOf(S.tab) === 'turnier' && tourLocked()) html = tourCheckin() && !D.tourPeek ? tourCheckinHTML() : tourPreviewHTML();
   else if (groupOf(S.tab) === 'turnier' && tourKey() && !tourCheckin() && (D.tourIntro || lsGet('turnier-intro', '') !== tourKey())) html = tourIntroHTML();
   else if (groupOf(S.tab) === 'turnier' && S.admin && D.tourEdit && !['live', 'today'].includes(tourState().k)) html = `<div class="tour-editbar"><span>✏️ Bearbeitungsmodus: Nur du siehst das so. Für die Spieler ist das Turnier noch gesperrt.</span><button class="btn btn-sm" type="button" data-act="tour-preview">Zur Vorschau</button></div>` + html;
@@ -5679,6 +5686,7 @@ function render() {
   try { rcMount(); } catch (e) { console.error(e); }
   try { lzMount(); } catch (e) { console.error(e); }
   try { snMount(); } catch (e) { console.error(e); }
+  try { brMount(); } catch (e) { console.error(e); }
   ttMount();
   ahMount();
   bwMount();
@@ -5705,7 +5713,7 @@ function render() {
 function tabsHidden() { return S.mode === 'loading' || S.mode === 'setup' || S.mode === 'lock' || S.mode === 'firstrun' || (S.mode === 'db' && !S.loaded) || blocked(); }
 function inGame() {
   if (tabsHidden() || S.mode !== 'db') return false;
-  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running') || (S.tab === 'fl' && !!S.fl && S.fl.status === 'running') || (S.tab === 'rc' && !!S.rc && S.rc.status === 'running') || (S.tab === 'lz' && !!S.lz && S.lz.status === 'running') || (S.tab === 'sn' && !!S.sn && S.sn.status === 'running');
+  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running') || (S.tab === 'fl' && !!S.fl && S.fl.status === 'running') || (S.tab === 'rc' && !!S.rc && S.rc.status === 'running') || (S.tab === 'lz' && !!S.lz && S.lz.status === 'running') || (S.tab === 'sn' && !!S.sn && S.sn.status === 'running') || (S.tab === 'br' && !!S.br && S.br.status === 'running');
 }
 const isTouch = () => { try { return matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } };
 const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -5733,7 +5741,7 @@ function renderSubnav() {
     if (S.admin && tourKey()) h += `<div class="hub-admin"><button class="btn btn-sm hub-stop" type="button" data-act="tour-stop">⏹ Turnier stoppen</button></div>`;
   } else if (!hide && inRoom) {
     h = roomBarHTML();
-    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl' && S.tab !== 'rc' && S.tab !== 'lz' && S.tab !== 'sn') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
+    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl' && S.tab !== 'rc' && S.tab !== 'lz' && S.tab !== 'sn' && S.tab !== 'br') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
   }
   el.setAttribute('aria-label', tx(inRoom ? 'Raum' : 'Turnier'));
   el.classList.toggle('wide', (!!grp || inRoom) && $('#main').classList.contains('wide'));
@@ -6606,7 +6614,7 @@ function wheelFollow() {
   else if (sp.id === wheelSeenSpin) return;
   wheelSeenSpin = sp.id;
   if (!wheelSpinning(w) || S.tab === 'rad') return;
-  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.fl && S.fl.status === 'running') || (S.rc && S.rc.status === 'running') || (S.lz && S.lz.status === 'running') || (S.sn && S.sn.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
+  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.fl && S.fl.status === 'running') || (S.rc && S.rc.status === 'running') || (S.lz && S.lz.status === 'running') || (S.sn && S.sn.status === 'running') || (S.br && S.br.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
   if (busy) { toast('🎡 Das Zufallsrad dreht sich! Schau im Turnier vorbei.'); return; }
   if (S.modal) closeModal();
   setTab('rad');
@@ -8075,7 +8083,7 @@ function normLobby(id, x) {
   const host = x.host && typeof x.host === 'object' && x.host.dev ? {pid:str(x.host.pid, 40), dev:str(x.host.dev, 60)} : null;
   const inv = Object.fromEntries(Object.keys(x.inv && typeof x.inv === 'object' && !Array.isArray(x.inv) ? x.inv : {}).filter(k => k && k.length <= 40).slice(0, 40).map(k => [k, true]));
   const tour = id === 'rt' || x.name === TOUR_ROOM || x.tour === true;
-  return {id, name:tour ? '🏆 Turnier-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn'].includes(x.kind) ? x.kind : '',
+  return {id, name:tour ? '🏆 Turnier-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(x.kind) ? x.kind : '',
     quiz:x.quiz && typeof x.quiz === 'object' ? x.quiz : null, draw:x.draw && typeof x.draw === 'object' ? x.draw : null, golf:x.golf && typeof x.golf === 'object' ? x.golf : null, uno:x.uno && typeof x.uno === 'object' ? x.uno : null,
     hs:Object.fromEntries(Object.entries(x.hs && typeof x.hs === 'object' && !Array.isArray(x.hs) ? x.hs : {}).filter(([pid, v]) => pid.length <= 40 && Number.isFinite(Number(v))).map(([pid, v]) => [pid, Math.round(Number(v))])),
     bots:Object.fromEntries(Object.entries(x.bots && typeof x.bots === 'object' && !Array.isArray(x.bots) ? x.bots : {}).filter(([id, b]) => id.startsWith('bot_') && id.length <= 40 && b && typeof b === 'object').slice(0, ROOM_MAX)
@@ -8121,11 +8129,12 @@ const TOUR_RULES = {
   fl:['Je 5 Ringe = 1 Turnierpunkt.', 'Dazu für den Platz: 1. Platz 5 Punkte extra, 2. Platz 3, 3. Platz 1.', 'Beispiel: 60 Ringe als Erster = 12 + 5 = 17 Turnierpunkte.', 'Tipp: Die Tunnel an den Abzweigungen bringen 3 Ringe statt 1.', 'Bots fliegen mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   lz:['Es zählt dein Platz: Wer am höchsten gekommen ist, wird 1. (10 Punkte), dann 7, 5, 3, 2 und 1 Punkt.', 'Bots klettern mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   sn:['Es zählt dein Platz: Die längste Schlange wird 1. (10 Punkte), dann 7, 5, 3, 2 und 1 Punkt.', 'Wer keinen einzigen Apfel gefressen hat, bekommt keine Punkte.'],
+  br:['Es zählt dein Platz: 1. Platz 10 Punkte, dann 7, 5, 3, 2 und 1 Punkt.', 'Dazu 1 Punkt für jede Eliminierung.', 'Bots zählen beim Platz mit, bekommen aber keine Punkte.'],
   rc:['Es zählt dein Platz: 1. Platz = 10 Punkte, 2. = 7, 3. = 5, 4. = 3, 5. = 2, 6. = 1.', 'Bots fahren mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   ss:['Je 5 Punkte am Schießstand = 1 Turnierpunkt.', 'Wer am Ende die meisten Punkte hat, bekommt 3 Turnierpunkte extra.', 'Beispiel: 60 Punkte geschossen = 12 Turnierpunkte, als Sieger 15.']
 };
 const tourRuleList = k => `<ul class="tour-rule-list">${(TOUR_RULES[k] || []).map(t => `<li>${t}</li>`).join('')}</ul>`;
-function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss, fl:S.fl, rc:S.rc, lz:S.lz, sn:S.sn})[kind] || null; }
+function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss, fl:S.fl, rc:S.rc, lz:S.lz, sn:S.sn, br:S.br})[kind] || null; }
 /* Turnierpunkte eines Spiels: [{id, pts}] (bei Quiz auch während des Spiels), sonst null */
 function tourRows(kind, M) {
   if (!M) return null;
@@ -8149,6 +8158,7 @@ function tourRows(kind, M) {
     case 'rc': return rcRank(M).filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:RC_TOUR[r.rank - 1] || 0}));
     case 'lz': return lzRank(M).filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:lzTourPts(r)}));
     case 'sn': return snRank(M).map(r => ({id:r.id, pts:snTourPts(r)}));
+    case 'br': return brRank(M).filter(r => !r.bot).map(r => ({id:r.id, pts:brTourPts(r)}));
     case 'ss': { const rows = ssRank(M); return rows.map(r => ({id:r.id, pts:ssTourPts(M, r, rows)})); }
     case 'sv': return M.win ? M.players.map(id => ({id, pts:svSunkBy(M, id) * 2 + (id === M.win ? 5 : 0)})) : null;
   }
@@ -8206,6 +8216,7 @@ function lobbyAutoAward() {
   if (S.rc && S.rc.status === 'finished' && !S.rc.transferred && !lhsDone.has('r' + S.rc.id)) { lhsDone.add('r' + S.rc.id); rcTransfer(); }
   if (S.lz && S.lz.status === 'finished' && !S.lz.transferred && !lhsDone.has('z' + S.lz.id)) { lhsDone.add('z' + S.lz.id); lzTransfer(); }
   if (S.sn && S.sn.status === 'finished' && !S.sn.transferred && !lhsDone.has('y' + S.sn.id)) { lhsDone.add('y' + S.sn.id); snTransfer(); }
+  if (S.br && S.br.status === 'finished' && !S.br.transferred && !lhsDone.has('o' + S.br.id)) { lhsDone.add('o' + S.br.id); brTransfer(); }
   const APM = S.ap;
   if (APM && APM.status === 'finished' && !APM.transferred && !lhsDone.has('a' + APM.id)) { lhsDone.add('a' + APM.id); apTransfer(); }
 }
@@ -8259,19 +8270,19 @@ function roomInviteModalHTML() {
 function hostStale(L) { return !L || !L.host || Date.now() - (L.hostSeen || 0) > HOST_STALE_MS; }
 function roomState(L) {
   if (!L) return 'free';
-  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : L.kind === 'fl' ? (L.uno && L.uno.g === 'fl' ? L.uno : null) : L.kind === 'rc' ? (L.uno && L.uno.g === 'rc' ? L.uno : null) : L.kind === 'lz' ? (L.uno && L.uno.g === 'lz' ? L.uno : null) : L.kind === 'sn' ? (L.uno && L.uno.g === 'sn' ? L.uno : null) : null;
+  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : L.kind === 'fl' ? (L.uno && L.uno.g === 'fl' ? L.uno : null) : L.kind === 'rc' ? (L.uno && L.uno.g === 'rc' ? L.uno : null) : L.kind === 'lz' ? (L.uno && L.uno.g === 'lz' ? L.uno : null) : L.kind === 'sn' ? (L.uno && L.uno.g === 'sn' ? L.uno : null) : L.kind === 'br' ? (L.uno && L.uno.g === 'br' ? L.uno : null) : null;
   if (g && (g.status === 'running' || g.status === 'place')) return 'running';
   if (g && g.status === 'finished') return 'finished';
   return roomMembers(L).length ? 'waiting' : 'free';
 }
-function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : L.kind === 'fl' ? 'fl' : L.kind === 'rc' ? 'rc' : L.kind === 'lz' ? 'lz' : L.kind === 'sn' ? 'sn' : 'raum'; }
-const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn'];
+function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : L.kind === 'fl' ? 'fl' : L.kind === 'rc' ? 'rc' : L.kind === 'lz' ? 'lz' : L.kind === 'sn' ? 'sn' : L.kind === 'br' ? 'br' : 'raum'; }
+const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'];
 const FV = () => window.firebase && firebase.firestore && firebase.firestore.FieldValue;
 function roomRef(r = S.room) { return db.collection('lobbies').doc(r); }
 function roomSet(r, spectate = false) {
   if (S.room === r && S.spectate === spectate) return;
   S.room = r; S.spectate = !!(r && spectate);
-  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; S.fl = null; S.rc = null; S.lz = null; S.sn = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
+  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; S.fl = null; S.rc = null; S.lz = null; S.sn = null; S.br = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
   roomApply();
 }
 /* ---------- Pause für alle Raum-Spiele ----------
@@ -8279,7 +8290,7 @@ function roomSet(r, spectate = false) {
    Während der Pause laufen keine Zeiten, Host-Abläufe und Bots. Beim Weiterspielen schiebt der, der „Weiter“ drückt,
    die gespeicherten Zeitpunkte um die Pausenlänge nach hinten; jedes Gerät verschiebt seine eigenen Zähler genauso.
    Spielt man allein (nur Bots oder niemand sonst), pausiert das Spiel automatisch, wenn man die Seite verlässt. */
-const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno', fl:'uno', rc:'uno', lz:'uno', sn:'uno'};
+const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno', fl:'uno', rc:'uno', lz:'uno', sn:'uno', br:'uno'};
 function pzField(L = lobby()) { return (L && PZ_FIELD[L.kind]) || ''; }
 function pzGame(L = lobby()) { const f = pzField(L), g = f && L[f]; return g && g.status === 'running' && (L.kind !== 'karten' || !g.g) ? g : null; }
 function roomPaused(L = lobby()) { const g = pzGame(L); return g && g.pz && g.pz.at ? g.pz : null; }
@@ -8304,7 +8315,7 @@ function pzSet(on, auto = false) {
   else if (L.kind === 'slf' && g.ph === 'write') sh('at', g.at);
   else if (L.kind === 'sv') { sh('at', g.at); sh('placeAt', g.placeAt); sh('ph.at', g.ph && g.ph.at); }
   else if (L.kind === 'ap' && g.pr) for (const [pid, r] of Object.entries(g.pr)) if (r && r.st === 'play') sh('pr.' + pid + '.at', r.at);
-  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah' || L.kind === 'ss' || L.kind === 'fl' || L.kind === 'rc' || L.kind === 'lz' || L.kind === 'sn') sh('startAt', g.startAt);
+  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah' || L.kind === 'ss' || L.kind === 'fl' || L.kind === 'rc' || L.kind === 'lz' || L.kind === 'sn' || L.kind === 'br') sh('startAt', g.startAt);
   else if (L.kind === 'golf') sh('holeAt', g.holeAt);
   const ng = clone(g); delete ng.pz;
   for (const [k, v] of Object.entries(patch)) { const path = k.split('.').slice(1); if (!path.length || path[0] === 'pz') continue; let o = ng; for (const q of path.slice(0, -1)) o = o[q] = o[q] && typeof o[q] === 'object' ? o[q] : {}; o[path[path.length - 1]] = v; }
@@ -8418,6 +8429,8 @@ var fastKeyLast = '';
 function fastGameKey() {
   const L = S.room ? S.lobbies[S.room] : null, M = S.tab === 'tt' ? S.tt : S.tab === 'ah' ? S.ah : null;
   // Snake: neue Schritte der anderen zeichnet die Spielschleife selbst, die Seite wird nur bei Raus/Ende/Pause neu aufgebaut
+  // Battle Royale: alles Bewegliche zeichnet die Spielschleife, die Seite nur bei Start/Ende/Pause neu aufbauen
+  if (L && S.tab === 'br' && S.br && S.br.status === 'running') { const N = S.br; return JSON.stringify(['br', Object.keys(L.members).sort(), L.host && L.host.pid, L.kind, N.id, N.status, !!roomPaused(L), Date.now() < N.startAt]); }
   if (L && S.tab === 'sn' && S.sn && S.sn.status === 'running') { const N = S.sn; return JSON.stringify(['sn', Object.keys(L.members).sort(), L.host && L.host.pid, L.kind, N.id, N.status, N.players.map(id => !!(N.p[id] && N.p[id].dead)), !!roomPaused(L)]); }
   if (!L || !M || M.status !== 'running') return '';
   return JSON.stringify([S.tab, Object.keys(L.members).sort(), L.host && L.host.pid, L.kind, M.id, M.sc, M.status, (M.pt || M.gl || {}).n, !!roomPaused(L)]);
@@ -8452,6 +8465,8 @@ function roomApply() {
   S.lz = L && L.kind === 'lz' && L.uno ? lzNorm(L.uno) : null;
   S.sn = L && L.kind === 'sn' && L.uno ? snNorm(L.uno) : null;
   snOnSnap();
+  S.br = L && L.kind === 'br' && L.uno ? brNorm(L.uno) : null;
+  brOnSnap();
   handleAnswers();
   if (S.room && roomTabs.includes(S.tab)) { const v = roomView(); if (S.tab !== v) { S.tab = v; try { history.replaceState(null, '', '#' + v); } catch (e) {} } }
   if (!S.room && roomTabs.includes(S.tab)) S.tab = 'spiele';
@@ -8554,7 +8569,7 @@ const ROOM_STATE = {free:['Frei', '#4ff08f'], waiting:['Wartet', '#ffcf3f'], run
 function roomCardHTML(r) {
   const L = lobby(r), mem = roomMembers(L), n = mem.length, me = myPid(), mine = !!(me && L.members[me]);
   const st = roomState(L), sl = ROOM_STATE[st];
-  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Flugrennen'] : L.kind === 'rc' ? ['🏎️', 'Autorennen'] : L.kind === 'lz' ? ['🧗', 'Lizenz-Klettern'] : L.kind === 'sn' ? ['🐍', SN_NAME] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
+  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Flugrennen'] : L.kind === 'rc' ? ['🏎️', 'Autorennen'] : L.kind === 'lz' ? ['🧗', 'Lizenz-Klettern'] : L.kind === 'sn' ? ['🐍', SN_NAME] : L.kind === 'br' ? ['🪂', BR_NAME] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
   const hostP = L.host && playerById(L.host.pid);
   const slots = Array.from({length:roomMax(L)}, (_, i) => mem[i] ? `<span class="rc-slot" title="${esc(ghost(mem[i]).name)}">${avatar(ghost(mem[i]), 34)}</span>` : '<span class="rc-slot empty"></span>').join('');
   const priv = roomPriv(L), invd = !mine && priv && !!(me && L.inv[me]);
@@ -8597,6 +8612,7 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="rc" style="--tc:#ff4f6d"><span aria-hidden="true">🏎️</span><b>Autorennen</b><small>In 3D auf einer Rundstrecke mit Startampel, Tribünen und Boxengasse. Runden wählst du vorher. Alle fahren gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="lz" style="--tc:#7bd389"><span aria-hidden="true">🧗</span><b>Ich habe die Lizenz nicht bezahlt</b><small>Klettern in 3D wie „Only Up“: 1000 m nach oben, weg vom Finanzamt. Unten leicht, oben richtig schwer.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sn" style="--tc:#5fbf3f"><span aria-hidden="true">🐍</span><b>WARUM BIST DU SO GROß?!</b><small>Snake, aber mit immer 5 Äpfeln auf dem Feld. Jeder spielt auf seinem eigenen Feld, die längste Schlange gewinnt. Wer raus ist, schaut den anderen zu.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="br" style="--tc:#39d6f2"><span aria-hidden="true">🪂</span><b>Battle Royale</b><small>In 3D wie Fortnite: Aus dem Raumschiff abspringen, Waffen finden, der Sturm wird enger. Bis zu 20 Teilnehmer, mit oder ohne Bots.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schieß&shy;stand</b><small>Zielscheiben auf Zeit mit dem Sniper. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sv" data-m="multi" style="--tc:#3f8cff"><span aria-hidden="true">🚢</span><b>Schiffe versenken Krieg</b><small>Jeder gegen jeden, 3 bis 7 Spieler. Du suchst dir aus, auf wen du schießt, und siehst nur deine eigenen Schüsse.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="malen" style="--tc:#ff7fc3"><span aria-hidden="true">🎨</span><b>Malen</b><small>Einer malt, alle anderen raten. Wie skribbl.io.</small></button>
@@ -8630,7 +8646,7 @@ function roomBarHTML() {
   const L = lobby(); if (!L) return '';
   const mem = roomMembers(L), me = myPid(), member = !!(me && L.members[me]), host = ctl();
   const st = roomState(L);
-  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Flugrennen' : L.kind === 'rc' ? '🏎️ Autorennen' : L.kind === 'lz' ? '🧗 Lizenz-Klettern' : L.kind === 'sn' ? '🐍 ' + SN_NAME : 'Spiel wird gewählt';
+  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Flugrennen' : L.kind === 'rc' ? '🏎️ Autorennen' : L.kind === 'lz' ? '🧗 Lizenz-Klettern' : L.kind === 'sn' ? '🐍 ' + SN_NAME : L.kind === 'br' ? '🪂 ' + BR_NAME : 'Spiel wird gewählt';
   const chips = mem.map(pid => { const p = ghost(pid), isHost = L.host && L.host.pid === pid, bot = isBot(pid);
     return `<span class="rb-mem ${pid === me ? 'me' : ''} ${bot ? 'bot' : ''}">${avatar(p, 26)}<span>${esc(p.name)}</span>${bot ? `<small class="rb-lvl">${botLvlName(p.lvl)}</small>` : ''}${isHost ? '<i title="Host" aria-label="Host">👑</i>' : ''}${(host || S.admin) && !bot && !isHost && pid !== me ? `<button class="rb-crown" type="button" data-act="room-host" data-pid="${esc(pid)}" aria-label="${esc(p.name)} zum Host machen" title="Zum Host machen">👑<b>+</b></button>` : ''}${(host || S.admin) && pid !== me ? `<button class="x" type="button" data-act="room-kick" data-pid="${esc(pid)}" aria-label="${esc(p.name)} aus dem Raum werfen" title="Rauswerfen">×</button>` : ''}</span>`; }).join('');
   return `<div class="roombar">
@@ -14212,6 +14228,948 @@ function lzMount() {
 }
 setInterval(() => { const M = S.lz, el = document.getElementById('lz-side'); if (M && M.status === 'running' && S.tab === 'lz' && el) el.innerHTML = lzSideHTML(M); }, 1000);
 
+/* ---------- Battle Royale: bis 20 Teilnehmer auf einer Insel, Absprung aus einem Raumschiff, Sturm wird enger ----------
+   Gespeichert im Raum-Feld uno (g:'br'): {g, id, status, cfg:{mode}, players, bots, startAt, seed, endAt, p, b, bd, lt, dl, transferred, early, tour}.
+   players = echte Spieler, bots = Bot-IDs (brb_0 …), im Modus „Normal“ so viele, dass es 20 sind; im Modus „Nur Spieler“ keine.
+   p.<Spieler> = {x, y, z, yw, pt, s, w, r, hp, sh, dmg:{Opfer:Schaden gesamt}, fs, dead, dt, by, sx, ts}
+     s: 0 im Schiff, 1 freier Fall, 2 Gleiter, 3 am Boden. fs zählt die Schüsse (für Mündungsfeuer bei den anderen).
+     dmg: Jeder zählt, wie viel Schaden er wem insgesamt gemacht hat; das Opfer zieht sich den Zuwachs selbst ab (Bots: der Host).
+     dt = Zeitpunkt des Ausscheidens (ms seit Start), by = wer (Spieler-/Bot-ID oder 'storm').
+   b.<Bot> = {p:[x, y, z, yw, s, Waffe, Seltenheit, hp, sh, fs], d, by}: rechnet nur der Host (alle 0,45 s geschrieben).
+   bd.<Opfer>.<Bot> = Schaden, den Bots echten Spielern gemacht haben. lt.<Beute> = wer sie aufgehoben hat. dl.<id> = fallengelassene Beute.
+   Karte, Beute, Flugroute und Sturmkreise ergeben sich aus seed, sind also bei allen gleich. */
+const BR_NAME = 'Battle Royale';
+const BR_N = 20, BR_SYNC = 350, BR_BSYNC = 450, BR_MAP = 430, BR_PRE = 7000, BR_SHIP_Y = 150, BR_SHIP_V = 30, BR_TOUR = [10, 7, 5, 3, 2, 1];
+const BR_G = 22, BR_RUN = 6.4, BR_JV = 7.8, BR_R = .38, BR_HGT = 1.8, BR_WATER = -1.2, BR_CELL = 10;
+const BR_HF = {n:601, s:2, o:-600};
+const BR_RAR = [['Gewöhnlich', '#c8c8c8', 1], ['Ungewöhnlich', '#4fd65a', 1.06], ['Selten', '#3fa2ff', 1.12], ['Episch', '#c065ff', 1.19], ['Legendär', '#ffb02e', 1.27]];
+const BR_WK = ['pi', 'smg', 'ar', 'sg', 'sn'];
+const BR_W = {
+  pi:{n:'Pistole', d:24, rt:.2, mag:12, rl:1.2, sp:.016, rg:90, auto:false, rec:.012},
+  smg:{n:'MP', d:16, rt:.08, mag:30, rl:1.9, sp:.042, rg:60, auto:true, rec:.006},
+  ar:{n:'Sturmgewehr', d:28, rt:.16, mag:30, rl:2.1, sp:.026, rg:150, auto:true, rec:.01},
+  sg:{n:'Schrotflinte', d:10, pel:9, rt:.95, mag:5, rl:3, sp:.085, rg:40, auto:false, rec:.05},
+  sn:{n:'Sniper', d:96, rt:1.5, mag:1, rl:2.4, sp:.003, rg:450, auto:false, rec:.07, zoom:true}
+};
+const BR_HEAL = {bd:{n:'Verband', ic:'🩹', t:2.2, hp:20, max:75, cap:10}, sh:{n:'Schildtrank', ic:'🛡️', t:2.5, sh:50, cap:3}, mk:{n:'Medikit', ic:'💊', t:5, hp:100, max:100, cap:3}};
+const BR_STORM = {r:[560, 300, 170, 95, 50, 22, 0], wait:[70, 45, 35, 30, 25, 20], move:[45, 35, 30, 25, 20, 20], dmg:[1, 2, 4, 6, 8, 12]};
+const BR_POI = [['Pixelhausen', 'town'], ['Turnierstadt', 'town'], ['Glitch-Hafen', 'port'], ['Bot-Fabrik', 'fab'], ['Mühlental', 'farm'], ['Sonnenhain', 'town'], ['Steinbruch', 'rock'], ['Darkime-Dorf', 'town']];
+const BR_BOTN = ['Blitz', 'Kiwi', 'Funke', 'Rakete', 'Nebel', 'Komet', 'Krümel', 'Turbo', 'Nova', 'Zack', 'Flummi', 'Keks', 'Sturm', 'Laser', 'Bolzen', 'Echo', 'Panda', 'Nugget', 'Wirbel', 'Ninja'];
+const BR_COLS = ['#4f8cff', '#ff6b4a', '#4fd65a', '#c065ff', '#ffcf3f', '#39d6f2', '#ff7ad9', '#ff9f43', '#8d6e63', '#26a69a', '#e53935', '#7e57c2', '#9ccc65', '#ffa726', '#5c6bc0', '#ec407a', '#26c6da', '#d4e157', '#8e24aa', '#78909c'];
+
+/* ----- Karte ----- */
+function brRaw(x, z, o) {
+  const cx = x + o[0], cz = z + o[1], d = Math.hypot(x, z) / BR_MAP + (lzN(cx / 95, cz / 95) - .5) * .28;
+  let s = 0, a = .5, f = 1 / 210; for (let k = 0; k < 4; k++) { s += a * lzN(cx * f + k * 31.7, cz * f - k * 17.3); a *= .5; f *= 2.07; }
+  const m = Math.min(1, Math.max(0, (1.06 - d) / .3)), k = m * m * (3 - 2 * m);
+  return k * (2.6 + Math.pow(Math.max(0, s - .2) / .6, 1.7) * 30) - (1 - k) * 10;
+}
+function brH(C, x, z) {
+  const {n, s, o} = BR_HF, u = (x - o) / s, v = (z - o) / s; if (u < 0 || v < 0 || u >= n - 1 || v >= n - 1) return -10;
+  const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, h = C.hf, a = j * n + i;
+  return (h[a] * (1 - fu) + h[a + 1] * fu) * (1 - fv) + (h[a + n] * (1 - fu) + h[a + n + 1] * fu) * fv;
+}
+// Boden unter einem Punkt: Gelände, Wasser oder ein Dach/Boden darunter
+function brFloor(C, x, y, z) {
+  let g = Math.max(brH(C, x, z), BR_WATER - 1.1);
+  for (const b of C.near(x, z)) { const t = b.y + b.hy; if (t > g && t <= y + .35 && Math.abs(x - b.x) <= b.hx + .1 && Math.abs(z - b.z) <= b.hz + .1) g = t; }
+  return g;
+}
+function brRollLoot(R) {
+  if (R() < .56) { const w = R() * 100, t = w < 22 ? 'pi' : w < 44 ? 'smg' : w < 70 ? 'ar' : w < 90 ? 'sg' : 'sn', q = R() * 100, r = q < 40 ? 0 : q < 70 ? 1 : q < 88 ? 2 : q < 97 ? 3 : 4; return {k:'w', t, r}; }
+  const q = R() * 100; return {k:'h', t:q < 50 ? 'bd' : q < 80 ? 'sh' : 'mk', r:0};
+}
+function brMap(seed) {
+  const R = rngFrom((seed ^ 0x5bd1e995) >>> 0), o = [R() * 5000, R() * 5000], {n, s, o:o0} = BR_HF, hf = new Float32Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) hf[j * n + i] = brRaw(o0 + i * s, o0 + j * s, o);
+  const C = {seed, hf, B:[], parts:[], loot:[], pois:[], cells:new Map()}, H = (x, z) => brH(C, x, z);
+  C.near = (x, z) => C.cells.get(Math.floor(x / BR_CELL) + ',' + Math.floor(z / BR_CELL)) || [];
+  // Gelände einebnen (für Orte und Hütten)
+  const flat = (x, z, r, h) => { const e = r + 18, i0 = Math.max(0, Math.floor((x - e - o0) / s)), i1 = Math.min(n - 1, Math.ceil((x + e - o0) / s)), j0 = Math.max(0, Math.floor((z - e - o0) / s)), j1 = Math.min(n - 1, Math.ceil((z + e - o0) / s));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(o0 + i * s - x, o0 + j * s - z); if (d >= e) continue; const t = Math.max(0, (d - r) / 18), w = 1 - t * t * (3 - 2 * t); hf[j * n + i] += (h - hf[j * n + i]) * w; } };
+  const land = (x, z, r) => { for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; if (H(x + Math.sin(a) * r, z + Math.cos(a) * r) < 1.3) return false; } return H(x, z) > 1.5; };
+  for (const [name, kind] of BR_POI) for (let tr = 0; tr < 400; tr++) {
+    const a = R() * 6.283, rr = (.12 + R() * .6) * BR_MAP, x = Math.sin(a) * rr, z = Math.cos(a) * rr, r = kind === 'town' ? 46 : 40;
+    if (!land(x, z, r) || C.pois.some(p => Math.hypot(p.x - x, p.z - z) < p.r + r + 40)) continue;
+    let hs = 0; for (let k = 0; k < 9; k++) { const b = k / 9 * 6.283; hs += H(x + Math.sin(b) * r * .6, z + Math.cos(b) * r * .6); }
+    const h = Math.max(2.4, hs / 9); flat(x, z, r, h); C.pois.push({name, kind, x, z, r, h}); break;
+  }
+  const cabins = [];
+  for (let k = 0, tr = 0; k < 14 && tr < 600; tr++) { const a = R() * 6.283, rr = R() * BR_MAP * .85, x = Math.sin(a) * rr, z = Math.cos(a) * rr;
+    if (!land(x, z, 10) || C.pois.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 30) || cabins.some(c => Math.hypot(c.x - x, c.z - z) < 40)) continue;
+    const h = Math.max(2.2, H(x, z)); flat(x, z, 9, h); cabins.push({x, z, h}); k++; }
+  // Kollision: Kisten achsenparallel; ins Raster mit 1 m Rand
+  const box = (x, y, z, sx, sy, sz, c, tex, col = true) => { C.parts.push([x, y, z, sx, sy, sz, c, 0, tex]);
+    if (!col) return; const b = {x, y, z, hx:sx / 2, hy:sy / 2, hz:sz / 2, cy:1, sy:0}; C.B.push(b);
+    for (let i = Math.floor((x - b.hx - 1) / BR_CELL); i <= Math.floor((x + b.hx + 1) / BR_CELL); i++) for (let j = Math.floor((z - b.hz - 1) / BR_CELL); j <= Math.floor((z + b.hz + 1) / BR_CELL); j++) { const key = i + ',' + j; if (!C.cells.has(key)) C.cells.set(key, []); C.cells.get(key).push(b); } };
+  const deco = (x, y, z, sx, sy, sz, c, tex, ry = 0, tl = 0) => C.parts.push([x, y, z, sx, sy, sz, c, ry, tex, tl]);
+  let ln = 0; const loot = (x, y, z, ex) => C.loot.push({i:'l' + (ln++), x, y, z, ...brRollLoot(R), ...(ex || {})});
+  // Haus: 4 Wände, eine mit Tür, Boden, Dach, Fenster; innen Beute
+  const house = (x, z, y0, w, d, ht, side, wc, wt, rc, rt, gw = 1.7, nl = 1 + (R() < .5 ? 1 : 0)) => {
+    const t = .3, hy = y0 + ht / 2, glass = [.16, .26, .38], frame = [.92, .9, .86];
+    box(x, y0 + .06, z, w, .12, d, [.55, .38, .22], 6);
+    const wall = (k, door) => { const alongX = k < 2, L = alongX ? w : d, cx = alongX ? x : x + (k === 2 ? w / 2 - t / 2 : -w / 2 + t / 2), cz = alongX ? z + (k === 0 ? d / 2 - t / 2 : -d / 2 + t / 2) : z;
+      const seg = (off, len, y, hh) => alongX ? box(cx + off, y, cz, len, hh, t, wc, wt) : box(cx, y, cz + off, t, hh, len, wc, wt);
+      if (!door) seg(0, L, hy, ht); else { const s2 = (L - gw) / 2; seg(-(gw / 2 + s2 / 2), s2, hy, ht); seg(gw / 2 + s2 / 2, s2, hy, ht); const lh = ht - 2.5; if (lh > .05) seg(0, gw, y0 + 2.5 + lh / 2, lh); }
+      if (!door && L > 5) for (const f of [-.25, .25]) { const off = f * L, wy = y0 + Math.min(1.7, ht * .55); if (alongX) { deco(cx + off, wy, cz, 1.3, 1.1, t + .06, glass, 7); deco(cx + off, wy - .62, cz, 1.5, .12, t + .14, frame, 2); } else { deco(cx, wy, cz + off, t + .06, 1.1, 1.3, glass, 7); deco(cx, wy - .62, cz + off, t + .14, .12, 1.5, frame, 2); } } };
+    for (let k = 0; k < 4; k++) wall(k, k === side);
+    box(x, y0 + ht + .15, z, w + .6, .3, d + .6, rc, rt); deco(x, y0 + ht + .42, z, w + .2, .24, d + .2, rc.map(v => v * .8), rt);
+    if (R() < .5) deco(x + w * .25, y0 + ht + 1, z - d * .2, .7, 1.4, .7, [.45, .3, .25], 8);
+    // Tür (für Bots: erst davor, dann durch die Tür zur Beute)
+    const dn = [[0, 1], [0, -1], [1, 0], [-1, 0]][side], dx0 = x + dn[0] * w / 2, dz0 = z + dn[1] * d / 2, ex = {hb:{x0:x - w / 2, x1:x + w / 2, z0:z - d / 2, z1:z + d / 2}, dout:{x:dx0 + dn[0] * 1.8, z:dz0 + dn[1] * 1.8}, din:{x:dx0 - dn[0] * 1.6, z:dz0 - dn[1] * 1.6}};
+    for (let k = 0; k < nl; k++) loot(x + (R() - .5) * (w - 2.4), y0 + .12, z + (R() - .5) * (d - 2.4), ex);
+  };
+  const pastel = [[.95, .93, .87], [.93, .86, .72], [.86, .9, .94], [.94, .82, .8], [.84, .92, .82], [.9, .88, .95]];
+  for (const P of C.pois) {
+    const placed = [], free = (x, z, hw, hd) => Math.hypot(x - P.x, z - P.z) < P.r - 4 && placed.every(q => Math.abs(q[0] - x) > q[2] + hw + 4 || Math.abs(q[1] - z) > q[3] + hd + 4);
+    const want = P.kind === 'town' ? 9 : P.kind === 'fab' ? 4 : P.kind === 'farm' ? 4 : 3;
+    for (let k = 0, tr = 0; k < want && tr < 300; tr++) {
+      let w, d, ht, wc, wt, rc, rt, gw = 1.7, nl;
+      if (P.kind === 'fab' && k < 3) { w = 16 + R() * 6; d = 12 + R() * 4; ht = 6; wc = [.55, .6, .66]; wt = 7; rc = [.35, .38, .42]; rt = 7; gw = 4; nl = 3; }
+      else if (P.kind === 'farm' && k < 2) { w = 11 + R() * 3; d = 14 + R() * 3; ht = 5; wc = [.6, .18, .13]; wt = 6; rc = [.3, .22, .18]; rt = 6; gw = 3; nl = 2; }
+      else if (P.kind === 'rock' || P.kind === 'port') { w = 5.5 + R() * 2; d = 5.5 + R() * 2; ht = 2.9; wc = [.6, .44, .28]; wt = 6; rc = [.32, .25, .2]; rt = 6; nl = 1; }
+      else { w = 7.5 + R() * 4; d = 7.5 + R() * 4; ht = 3.3; wc = pastel[Math.floor(R() * pastel.length)]; wt = 8; rc = R() < .5 ? [.55, .2, .15] : [.28, .3, .36]; rt = R() < .5 ? 6 : 7; }
+      const a = R() * 6.283, rr = R() * (P.r - 10), x = P.x + Math.sin(a) * rr, z = P.z + Math.cos(a) * rr;
+      if (!free(x, z, w / 2, d / 2)) continue;
+      placed.push([x, z, w / 2, d / 2]); const dx = P.x - x, dz = P.z - z, side = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 2 : 3) : (dz > 0 ? 0 : 1);
+      house(x, z, P.h, w, d, ht, side, wc, wt, rc, rt, gw, nl); k++;
+    }
+    if (P.kind === 'port' || P.kind === 'fab') for (let k = 0, tr = 0; k < (P.kind === 'port' ? 12 : 6) && tr < 200; tr++) {
+      const a = R() * 6.283, rr = R() * (P.r - 6), x = P.x + Math.sin(a) * rr, z = P.z + Math.cos(a) * rr, rot = R() < .5, sx = rot ? 2.5 : 6, sz = rot ? 6 : 2.5;
+      if (!free(x, z, sx / 2, sz / 2)) continue; placed.push([x, z, sx / 2, sz / 2]);
+      const cc = [[.75, .2, .15], [.15, .35, .7], [.2, .55, .3], [.9, .55, .15], [.6, .6, .62]][Math.floor(R() * 5)], st = R() < .3 ? 2 : 1;
+      for (let q = 0; q < st; q++) box(x, P.h + 1.3 + q * 2.6, z, sx, 2.6, sz, cc.map(v => v * (1 - q * .08)), 7);
+      if (R() < .6) loot(x + (rot ? 2 : 0), P.h + .05, z + (rot ? 0 : 2)); k++;
+    }
+    if (P.kind === 'rock') for (let k = 0; k < 14; k++) { const a = R() * 6.283, rr = 6 + R() * (P.r - 6), x = P.x + Math.sin(a) * rr, z = P.z + Math.cos(a) * rr, sz = 2.5 + R() * 4;
+      if (!free(x, z, sz / 2, sz / 2)) continue; placed.push([x, z, sz / 2, sz / 2]); box(x, P.h + sz * .4, z, sz, sz * .8, sz * .9, [.6, .58, .55], 8); }
+    if (P.kind === 'farm') for (let k = 0; k < 10; k++) { const x = P.x + (R() - .5) * P.r * 1.4, z = P.z + (R() - .5) * P.r * 1.4; if (!free(x, z, 1, 1)) continue; placed.push([x, z, .7, .7]); box(x, P.h + .55, z, 1.3, 1.1, 1.3, [.85, .75, .35], 2); }
+    if (P.kind === 'town') { box(P.x, P.h + .4, P.z, 4, .8, 4, [.7, .7, .72], 8); deco(P.x, P.h + 1.3, P.z, .8, 1.8, .8, [.7, .7, .72], 8); deco(P.x, P.h + .82, P.z, 3.3, .06, 3.3, [.3, .55, .8], 3); }
+    for (let k = 0; k < 4; k++) { const a = R() * 6.283, rr = R() * P.r, x = P.x + Math.sin(a) * rr, z = P.z + Math.cos(a) * rr; if (free(x, z, .5, .5)) loot(x, P.h + .05, z); }
+  }
+  for (const c of cabins) house(c.x, c.z, c.h, 5.5, 5.5, 2.9, Math.floor(R() * 4), [.6, .44, .28], 6, [.32, .25, .2], 6, 1.7, 1);
+  // Bäume, Felsen, Büsche
+  const clear = (x, z, m) => C.pois.every(p => Math.hypot(p.x - x, p.z - z) > p.r + m) && cabins.every(c => Math.hypot(c.x - x, c.z - z) > 10 + m);
+  for (let k = 0, tr = 0; k < 430 && tr < 5000; tr++) { const a = R() * 6.283, rr = Math.sqrt(R()) * BR_MAP * 1.02, x = Math.sin(a) * rr, z = Math.cos(a) * rr, h = H(x, z);
+    if (h < 1.6 || !clear(x, z, 4)) continue; k++;
+    const sc = .8 + R() * .6, th = (R() < .6 ? 2 : 1.2) * sc; box(x, h + 1.5 * sc, z, .5 * sc, 3 * sc, .5 * sc, [.42, .28, .17], 6);
+    if (th > 1.5) { const g = [.1 + R() * .05, .32 + R() * .1, .17]; [[3.2, 1.8, 2.6], [2.5, 1.6, 4], [1.7, 1.4, 5.2], [.9, 1.2, 6.2]].forEach(([w, hh, y], q) => deco(x, h + y * sc, z, w * sc, hh * sc, w * sc, g.map(v => v * (1 + q * .07)), 2, R() * 1.5)); }
+    else { const g = [.25 + R() * .1, .45 + R() * .12, .18]; deco(x, h + 3.8 * sc, z, 3.6 * sc, 2.4 * sc, 3.6 * sc, g, 2, R() * 1.5); deco(x + .5, h + 4.9 * sc, z - .3, 2.4 * sc, 1.6 * sc, 2.4 * sc, g.map(v => v * 1.1), 2, R() * 1.5); } }
+  for (let k = 0, tr = 0; k < 90 && tr < 2000; tr++) { const a = R() * 6.283, rr = Math.sqrt(R()) * BR_MAP, x = Math.sin(a) * rr, z = Math.cos(a) * rr, h = H(x, z), sz = 1.6 + R() * 3.5;
+    if (h < 1 || !clear(x, z, sz)) continue; k++; box(x, h + sz * .3, z, sz * .8, sz * .75, sz * .8, [.56, .54, .5], 8, true); deco(x, h + sz * .3, z, sz, sz * .8, sz * 1.1, [.58, .56, .52], 1, R() * 6.283, (R() - .5) * .3); }
+  for (let k = 0, tr = 0; k < 160 && tr < 2000; tr++) { const a = R() * 6.283, rr = Math.sqrt(R()) * BR_MAP, x = Math.sin(a) * rr, z = Math.cos(a) * rr, h = H(x, z);
+    if (h < 1.6 || !clear(x, z, 2)) continue; k++; const g = [.22, .42 + R() * .12, .18]; deco(x, h + .45, z, 1.6, .9, 1.6, g, 2, R() * 6.283); }
+  for (let k = 0, tr = 0; k < 45 && tr < 2000; tr++) { const a = R() * 6.283, rr = Math.sqrt(R()) * BR_MAP * .95, x = Math.sin(a) * rr, z = Math.cos(a) * rr, h = H(x, z);
+    if (h < 1.6 || !clear(x, z, 3)) continue; k++; loot(x, h + .05, z); }
+  // Flugroute des Schiffs: gerade quer über die Insel
+  { const a = R() * 6.283, dx = Math.sin(a), dz = Math.cos(a), off = (R() - .5) * 200, L = 640;
+    C.ship = {dx, dz, x0:-dx * L + dz * off, z0:-dz * L - dx * off, T:2 * L / BR_SHIP_V, yw:Math.atan2(dx, dz)}; }
+  // Sturmkreise: jeder liegt im vorigen, Mitte auf Land
+  C.storm = [{x:0, z:0, r:BR_STORM.r[0]}];
+  for (let i = 1; i < BR_STORM.r.length; i++) { const P = C.storm[i - 1], r = BR_STORM.r[i]; let c = null;
+    for (let tr = 0; tr < 40 && !c; tr++) { const a = R() * 6.283, m = Math.sqrt(R()) * Math.max(0, Math.min(P.r - r, i === 1 ? 160 : P.r - r)) * .85, x = P.x + Math.sin(a) * m, z = P.z + Math.cos(a) * m; if (H(x, z) > 1.5 || tr === 39) c = {x, z, r}; }
+    C.storm.push(c); }
+  return C;
+}
+const brMapCache = new Map();
+function brMapOf(M) { let C = brMapCache.get(M.seed); if (!C) { C = brMap(M.seed); brMapCache.clear(); brMapCache.set(M.seed, C); } return C; }
+function brShipPos(C, t) { const S2 = C.ship, k = Math.max(0, Math.min(t, S2.T + 6)) * BR_SHIP_V; return [S2.x0 + S2.dx * k, BR_SHIP_Y, S2.z0 + S2.dz * k]; }
+// Sturm zum Zeitpunkt t (s seit Start): aktueller Kreis, nächster Kreis, Phase, Sekunden bis zum nächsten Wechsel
+function brStormAt(C, t) {
+  const S2 = C.storm; let cur = 0;
+  for (let i = 0; i < 6; i++) {
+    if (t < cur + BR_STORM.wait[i]) return {c:S2[i], n:S2[i + 1], ph:i, left:cur + BR_STORM.wait[i] - t, mv:false, dmg:BR_STORM.dmg[Math.max(0, i - 1)]};
+    cur += BR_STORM.wait[i];
+    if (t < cur + BR_STORM.move[i]) { const k = (t - cur) / BR_STORM.move[i], a = S2[i], b = S2[i + 1]; return {c:{x:a.x + (b.x - a.x) * k, z:a.z + (b.z - a.z) * k, r:a.r + (b.r - a.r) * k}, n:b, ph:i, left:cur + BR_STORM.move[i] - t, mv:true, dmg:BR_STORM.dmg[i]}; }
+    cur += BR_STORM.move[i];
+  }
+  return {c:S2[6], n:S2[6], ph:6, left:0, mv:false, dmg:BR_STORM.dmg[5], end:t - cur};
+}
+const BR_STORM_END = BR_STORM.wait.reduce((a, b) => a + b, 0) + BR_STORM.move.reduce((a, b) => a + b, 0);
+// Strahl gegen Kisten und Gelände: Abstand bis zum ersten Treffer (oder Infinity)
+function brRay(C, o, d, maxT) {
+  let best = Infinity; const seen = new Set();
+  for (let s = 0; s <= maxT + BR_CELL / 2; s += BR_CELL / 2) {
+    const px = o[0] + d[0] * Math.min(s, maxT), pz = o[2] + d[2] * Math.min(s, maxT);
+    for (const b of C.near(px, pz)) { if (seen.has(b)) continue; seen.add(b);
+      let t0 = 0, t1 = maxT;
+      for (let a = 0; a < 3; a++) { const c = a === 0 ? b.x : a === 1 ? b.y : b.z, hh = a === 0 ? b.hx : a === 1 ? b.hy : b.hz;
+        if (Math.abs(d[a]) < 1e-9) { if (o[a] < c - hh || o[a] > c + hh) { t0 = 1; t1 = 0; break; } continue; }
+        let ta = (c - hh - o[a]) / d[a], tb = (c + hh - o[a]) / d[a]; if (ta > tb) [ta, tb] = [tb, ta]; t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); if (t0 > t1) break; }
+      if (t0 <= t1 && t0 < best) best = t0; }
+    if (s > best) break;
+  }
+  for (let s = 1; s < Math.min(best, maxT); s += 2) { const y = o[1] + d[1] * s; if (y < brH(C, o[0] + d[0] * s, o[2] + d[2] * s)) { best = Math.max(0, s - 1); break; } }
+  return best;
+}
+// Laufen am Boden (Spieler und Bots): Kisten wie beim Kletterspiel, dazu Gelände und Wasser
+function brPhys(C, e, h, tx, tz, jump) {
+  const wasGr = e.gr, py = e.y, acc = e.gr ? 40 : 10, dx = tx - e.vx, dz = tz - e.vz, dl = Math.hypot(dx, dz), st = Math.min(dl, acc * h);
+  if (dl > 1e-6) { e.vx += dx / dl * st; e.vz += dz / dl * st; }
+  let jumped = false; if (jump && e.gr) { e.vy = BR_JV; e.gr = false; jumped = true; }
+  e.vy = Math.max(-50, e.vy - BR_G * h);
+  e.x += e.vx * h; e.z += e.vz * h; e.y += e.vy * h; e.gr = false;
+  for (const b of C.near(e.x, e.z)) {
+    const lx = e.x - b.x, lz = e.z - b.z, ox = b.hx + BR_R - Math.abs(lx), oz = b.hz + BR_R - Math.abs(lz); if (ox <= 0 || oz <= 0) continue;
+    const top = b.y + b.hy, bot = b.y - b.hy, foot = Math.abs(lx) <= b.hx + BR_R * .5 && Math.abs(lz) <= b.hz + BR_R * .5;
+    if (e.vy <= 0 && py >= top - .06 && e.y <= top + 1e-3 && foot) { e.y = top; e.vy = 0; e.gr = true; continue; }
+    if (e.y >= top || e.y + BR_HGT <= bot) continue;
+    if ((wasGr || e.vy <= 0) && top - e.y <= .5) { e.y = top; e.vy = 0; e.gr = true; continue; }
+    if (e.vy > 0 && py + BR_HGT <= bot + .08) { e.y = bot - BR_HGT; e.vy = 0; continue; }
+    if (ox < oz) { const p = Math.sign(lx) * ox; e.x += p; if (e.vx * p < 0) e.vx = 0; } else { const p = Math.sign(lz) * oz; e.z += p; if (e.vz * p < 0) e.vz = 0; }
+  }
+  const tg = brH(C, e.x, e.z), g = Math.max(tg, BR_WATER - 1.1);
+  if (e.y <= g) { e.y = g; e.vy = 0; e.gr = true; }
+  e.sw = tg < BR_WATER - .9;
+  const r = Math.hypot(e.x, e.z); if (r > 640) { e.x *= 640 / r; e.z *= 640 / r; }
+  return jumped;
+}
+
+/* ----- Spielstand ----- */
+function brNormCfg(c) { return {mode:c && c.mode === 'humans' ? 'humans' : 'bots'}; }
+function brNorm(x) {
+  if (!x || typeof x !== 'object' || x.g !== 'br' || !['running', 'finished'].includes(x.status)) return null;
+  const n = v => Number(v) || 0, obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
+  const bots = (Array.isArray(x.bots) ? x.bots : []).filter(p => typeof p === 'string' && p.startsWith('brb_')).slice(0, BR_N);
+  const p = {};
+  for (const id of players) { const q = obj(x.p)[id]; if (!q || !q.ts) continue; const dm = {}; for (const [k, v] of Object.entries(obj(q.dmg))) dm[k] = Math.max(0, n(v));
+    p[id] = {x:n(q.x), y:n(q.y), z:n(q.z), yw:n(q.yw), pt:n(q.pt), s:Math.max(0, Math.min(3, Math.round(n(q.s)))), w:BR_W[q.w] ? q.w : '', r:Math.max(0, Math.min(4, Math.round(n(q.r)))), hp:n(q.hp), sh:n(q.sh), dmg:dm, fs:n(q.fs), dead:q.dead === true, dt:n(q.dt), by:str(q.by, 60), sx:q.sx === 'w' ? 'w' : 'm', ts:n(q.ts)}; }
+  const b = {};
+  for (const id of bots) { const q = obj(x.b)[id]; if (q && Array.isArray(q.p)) b[id] = {p:q.p.map(n), d:n(q.d), by:str(q.by, 60)}; }
+  const bd = {}; for (const [v, m] of Object.entries(obj(x.bd))) { bd[v] = {}; for (const [k, d] of Object.entries(obj(m))) bd[v][k] = n(d); }
+  const lt = {}; for (const [k, v] of Object.entries(obj(x.lt))) lt[k] = str(v, 60);
+  const dl = {}; for (const [k, q] of Object.entries(obj(x.dl))) if (q && (q.k === 'w' ? BR_W[q.t] : BR_HEAL[q.t])) dl[k] = {i:k, x:n(q.x), y:n(q.y), z:n(q.z), k:q.k, t:q.t, r:Math.max(0, Math.min(4, Math.round(n(q.r))))};
+  return {g:'br', id:str(x.id, 40), status:x.status, cfg:brNormCfg(x.cfg), players, bots, startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, b, bd, lt, dl, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
+}
+const brIn = () => { const M = S.br, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
+const brT = M => { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - M.startAt) / 1000; };
+const brAll = M => M.players.concat(M.bots);
+const brIsBot = id => typeof id === 'string' && id.startsWith('brb_');
+function brWho(id) {
+  if (brIsBot(id)) { const i = Number(id.slice(4)) || 0, color = BR_COLS[(i + 7) % BR_COLS.length]; return {id, name:'🤖 ' + BR_BOTN[i % BR_BOTN.length], color, avatar:botAvatar(color), bot:true}; }
+  if (id === 'storm') return {id, name:'⛈️ Sturm', color:'#8e44ad', avatar:''};
+  return ghost(id);
+}
+const brCol = (M, id) => BR_COLS[Math.max(0, brAll(M).indexOf(id)) % BR_COLS.length];
+// Zustand eines Teilnehmers (Spieler aus p, Bots aus b bzw. beim Host direkt aus der Simulation)
+function brState(M, id) {
+  if (brIsBot(id)) { const B = brh.gid === M.id && brh.bots[id]; if (B) return {x:B.x, y:B.y, z:B.z, yw:B.yw, s:B.s, w:B.inv[0] ? B.inv[0].t : '', r:B.inv[0] ? B.inv[0].r : 0, hp:B.hp, sh:B.sh, fs:B.fs, dead:B.dead, dt:B.dt, by:B.by, pt:0};
+    const q = M.b[id]; if (!q) return {x:0, y:0, z:0, yw:0, s:0, w:'', r:0, hp:100, sh:0, fs:0, dead:false, dt:0, by:'', pt:0};
+    const P = q.p; return {x:P[0], y:P[1], z:P[2], yw:P[3], s:P[4], w:BR_WK[P[5]] || '', r:P[6], hp:P[7], sh:P[8], fs:P[9], dead:q.d > 0, dt:q.d, by:q.by, pt:0}; }
+  if (id === myPid() && brc.gid === M.id && brIn()) return {x:brc.x, y:brc.y, z:brc.z, yw:brc.yw, s:brc.s, w:brc.inv[brc.cur] ? brc.inv[brc.cur].t : '', r:brc.inv[brc.cur] ? brc.inv[brc.cur].r : 0, hp:brc.hp, sh:brc.sh, fs:brc.fs, dead:brc.dead, dt:brc.dt, by:brc.by, pt:brc.cp};
+  const q = M.p[id]; if (!q) return {x:0, y:0, z:0, yw:0, s:0, w:'', r:0, hp:100, sh:0, fs:0, dead:false, dt:0, by:'', pt:0, none:true};
+  // wer lange nichts geschickt hat (Gerät zu), zählt als raus
+  const gone = !q.dead && Date.now() - q.ts > 25000 && Date.now() > M.startAt + 25000;
+  return {...q, dead:q.dead || gone, dt:q.dead ? q.dt : gone ? Math.max(0, q.ts - M.startAt) : 0, by:q.dead ? q.by : gone ? 'storm' : ''};
+}
+function brRank(M) {
+  const ids = brAll(M), st = {}; for (const id of ids) st[id] = brState(M, id);
+  const kills = {}; for (const id of ids) { const b = st[id].by; if (st[id].dead && b && b !== id) kills[b] = (kills[b] || 0) + 1; }
+  return ids.map(id => ({id, alive:!st[id].dead, dt:st[id].dt, kills:kills[id] || 0, bot:brIsBot(id)}))
+    .sort((a, b) => (b.alive - a.alive) || b.dt - a.dt).map((r, i) => ({...r, rank:i + 1}));
+}
+const brTourPts = r => (BR_TOUR[r.rank - 1] || 0) + r.kills;
+
+/* ----- Host ----- */
+function brStart() {
+  if (!ctl()) return;
+  if (S.br && S.br.status === 'finished' && !S.br.transferred) brTransfer();
+  const L = lobby(), players = roomMembers(L).filter(id => !isBot(id)).slice(0, ROOM_MAX);
+  if (!players.length) { toast('Es braucht mindestens einen echten Spieler.'); return; }
+  const cfg = brNormCfg(D.brcfg || (S.br && S.br.cfg) || {}), bots = cfg.mode === 'bots' ? Array.from({length:Math.max(0, BR_N - players.length)}, (_, i) => 'brb_' + i) : [];
+  const M = {g:'br', id:uid(), status:'running', cfg, players, bots, startAt:Date.now() + BR_PRE, seed:Math.floor(Math.random() * 1e9), endAt:0, p:{}, b:{}, bd:{}, lt:{}, dl:{}, transferred:false, early:false, tour:!!(L && L.tour)};
+  S.lobbies[S.room] = {...L, uno:M}; S.br = brNorm(M);
+  roomWrite({uno:M}); render();
+}
+function brHostTick() {
+  const M = S.br, L = lobby(); if (!M || M.status !== 'running' || !ctl() || !L || roomPaused()) return;
+  const t = brT(M), ids = brAll(M), alive = ids.filter(id => !brState(M, id).dead && (brIsBot(id) || L.members[id])), now = Date.now();
+  const over = ids.length >= 2 ? alive.length <= 1 : !alive.length;
+  if (t > 2 && (over || t > BR_STORM_END + 90)) { if (!brh.endAt) brh.endAt = now + (alive.length === 1 ? 5000 : 2500); }
+  else brh.endAt = 0;
+  if (brh.endAt && now >= brh.endAt) { brh.endAt = 0; brBotsSync(M, true); M.status = 'finished'; roomWrite({'uno.status':'finished', 'uno.endAt':now}); render(); }
+}
+function brTransfer() {
+  const M = S.br; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
+  const rows = brRank(M);
+  const entries = rows.length >= 2 ? rows.filter(r => r.rank <= 3 && !r.bot && playerById(r.id)).map(r => ({playerId:r.id, delta:K_PLACE_PTS[r.rank - 1]})) : [];
+  lobbyAward({'uno.transferred':true}, entries);
+}
+function brOnSnap() { if (ctl()) brHostTick(); }
+
+/* ----- Bots (nur auf dem Gerät des Hosts) ----- */
+const brh = {gid:'', bots:{}, bd:{}, applied:{}, acc:0, syncAt:0, endAt:0, dn:0};
+function brBotsInit(M) {
+  const C = brMapOf(M), took = Object.keys(M.b || {}).length > 0;
+  Object.assign(brh, {gid:M.id, bots:{}, bd:JSON.parse(JSON.stringify(M.bd || {})), applied:{}, acc:0, syncAt:0, endAt:0, dn:0});
+  M.bots.forEach((id, i) => {
+    const R = rngFrom(((M.seed + 7919 * (i + 1)) ^ 0x2545f491) >>> 0), B = {id, R, x:0, y:BR_SHIP_Y, z:0, yw:C.ship.yw, s:0, vx:0, vy:0, vz:0, gr:false, inv:[], heals:{bd:0, sh:0, mk:0}, hp:100, sh:0, fs:0, dead:false, dt:0, by:'',
+      jumpAt:3 + R() * (C.ship.T - 9), fails:0, door:'', detour:null, cd:0, react:0, tgt:'', los:false, think:0, goal:null, stuck:0, last:[0, 0], lastT:0, strafe:R() < .5 ? 1 : -1, strT:0, ammo:0, heal:0, calm:0, stAcc:0};
+    // Landeplatz: meist ein Ort, sonst irgendwo unter der Flugroute
+    if (R() < .7 && C.pois.length) { const P = C.pois[Math.floor(R() * C.pois.length)]; B.land = {x:P.x + (R() - .5) * P.r, z:P.z + (R() - .5) * P.r}; }
+    else { const k = R() * C.ship.T * BR_SHIP_V, off = (R() - .5) * 240; B.land = {x:C.ship.x0 + C.ship.dx * k + C.ship.dz * off, z:C.ship.z0 + C.ship.dz * k - C.ship.dx * off}; if (brH(C, B.land.x, B.land.z) < 1) B.land = {x:B.land.x * .5, z:B.land.z * .5}; }
+    const q = M.b && M.b[id];
+    if (q) { const P = q.p; Object.assign(B, {x:P[0], y:P[1], z:P[2], yw:P[3], s:P[4], hp:P[7], sh:P[8], fs:P[9], dead:q.d > 0, dt:q.d, by:q.by, gr:P[4] === 3}); if (P[5] >= 0 && BR_WK[P[5]]) { B.inv = [{t:BR_WK[P[5]], r:P[6]}]; B.ammo = BR_W[BR_WK[P[5]]].mag; } }
+    brh.bots[id] = B;
+  });
+  // beim Übernehmen: bisherigen Schaden der Spieler an Bots als schon verrechnet ansehen
+  if (took) for (const h of M.players) { const dm = (M.p[h] && M.p[h].dmg) || {}; for (const [v, d] of Object.entries(dm)) if (brIsBot(v)) brh.applied[h + '>' + v] = d; }
+}
+function brBotHurt(M, B, d, by, t) {
+  if (B.dead || d <= 0) return; const a = Math.min(B.sh, d); B.sh -= a; B.hp -= d - a; B.calm = 0;
+  if (B.hp <= 0) { B.hp = 0; B.dead = true; B.dt = Math.max(1, Math.round(t * 1000)); B.by = by;
+    const it = []; if (B.inv[0]) it.push({k:'w', t:B.inv[0].t, r:B.inv[0].r}); for (const k of ['sh', 'mk']) if (B.heals[k]) it.push({k:'h', t:k, r:0});
+    brDropItems(M, it, B.x, B.y, B.z, B.id); }
+}
+function brDropItems(M, items, x, y, z, who) {
+  if (!items.length) return; const patch = {}, C = brMapOf(M);
+  items.forEach((q, k) => { const id = 'd' + (who === myPid() ? (brc.dn = (brc.dn || 0) + 1) : ++brh.dn) + '_' + who, a = k * 2.1 + .5, px = x + Math.sin(a) * 1.2, pz = z + Math.cos(a) * 1.2, it = {x:Math.round(px * 10) / 10, y:Math.round(brFloor(C, px, y + .5, pz) * 100) / 100, z:Math.round(pz * 10) / 10, k:q.k, t:q.t, r:q.r};
+    M.dl[id] = {i:id, ...it}; patch['uno.dl.' + id] = it; });
+  roomWrite(patch);
+}
+function brLoot(M, C) { const out = []; for (const l of C.loot) if (!M.lt[l.i]) out.push(l); for (const l of Object.values(M.dl)) if (!M.lt[l.i]) out.push(l); return out; }
+function brTake(M, l, who) { M.lt[l.i] = who; roomWrite({['uno.lt.' + l.i]:who}); }
+const brWScore = w => w ? ({pi:1, smg:3, ar:4, sg:3.5, sn:2.5}[w.t] + w.r * .6) : 0;
+// Ziele für Bots: alle anderen Teilnehmer, die am Boden oder schon tief unten sind
+function brTargets(M, C) {
+  const out = [];
+  for (const id of brAll(M)) { const s = brState(M, id); if (s.dead || s.none || s.s === 0) continue; if (s.s !== 3 && s.y - brH(C, s.x, s.z) > 25) continue; out.push({id, x:s.x, y:s.y, z:s.z, mv:true}); }
+  return out;
+}
+function brBotsStep(M, t, h) {
+  const C = brMapOf(M), st = brStormAt(C, t), T = brTargets(M, C), loot = brLoot(M, C);
+  // Schaden der Spieler an Bots verrechnen
+  for (const hid of M.players) { const dm = (M.p[hid] && M.p[hid].dmg) || {}; for (const [v, d] of Object.entries(dm)) { if (!brIsBot(v)) continue; const k = hid + '>' + v, prev = brh.applied[k] || 0; if (d > prev) { brh.applied[k] = d; const B = brh.bots[v]; if (B) brBotHurt(M, B, d - prev, hid, t); } } }
+  for (const B of Object.values(brh.bots)) {
+    if (B.dead) continue; const R = B.R;
+    if (B.s === 0) { const p = brShipPos(C, t); B.x = p[0]; B.y = p[1] - 3; B.z = p[2]; if (t >= B.jumpAt) { B.s = 1; B.vx = C.ship.dx * 8; B.vz = C.ship.dz * 8; B.vy = 0; } continue; }
+    if (B.s === 1 || B.s === 2) {
+      const dx = B.land.x - B.x, dz = B.land.z - B.z, l = Math.hypot(dx, dz) || 1, sp = B.s === 1 ? 22 : 12, v = Math.min(sp, l / .8);
+      B.vx = dx / l * v; B.vz = dz / l * v; B.vy = B.s === 1 ? Math.max(-38, B.vy - 25 * h) : -6.5; B.x += B.vx * h; B.z += B.vz * h; B.y += B.vy * h; B.yw = Math.atan2(dx, dz);
+      const g = brFloor(C, B.x, B.y, B.z); if (B.s === 1 && B.y - g < 55) B.s = 2; if (B.y <= g) { B.y = g; B.s = 3; B.gr = true; B.vy = 0; B.vx = B.vz = 0; } continue;
+    }
+    const w = B.inv[0], W = w && BR_W[w.t];
+    // Ziel suchen
+    B.think -= h;
+    if (B.think <= 0) {
+      B.think = .35 + R() * .25; const rg = W ? Math.min(W.rg, 115) : 22; let best = null, bd = rg;
+      for (const q of T) { if (q.id === B.id) continue; const d = Math.hypot(q.x - B.x, q.z - B.z); if (d < bd) { bd = d; best = q; } }
+      let los = false; if (best) { const o = [B.x, B.y + 1.5, B.z], dd = [best.x - B.x, best.y + 1.2 - B.y - 1.5, best.z - B.z], L = Math.hypot(...dd); los = brRay(C, o, dd.map(v => v / L), L) >= L - .5; }
+      if (best && los) { if (B.tgt !== best.id) B.react = .5 + R() * .6; B.tgt = best.id; } else if (!best || !los) { B.tgt = best && B.tgt === best.id && bd < 40 ? B.tgt : ''; }
+      B.los = los;
+      // Ziel zum Hinlaufen: Sturm > Waffe > Heilung > umherlaufen
+      const sc = st.c, nx = st.n, inC = Math.hypot(B.x - sc.x, B.z - sc.z) < sc.r - 6, inN = Math.hypot(B.x - nx.x, B.z - nx.z) < nx.r - 4;
+      if (!inC || (!inN && st.left < 28)) { const c = inC ? nx : sc, a = Math.atan2(c.x - B.x, c.z - B.z), r = Math.max(0, c.r * (.2 + R() * .3)); B.goal = {x:c.x - Math.sin(a) * r, z:c.z - Math.cos(a) * r, k:'storm'}; }
+      else if (!B.goal || B.goal.k === 'wander' || (B.goal.k === 'loot' && M.lt[B.goal.l.i])) {
+        let gl = null, gd = w ? 70 : 130; for (const l of loot) { const d = Math.hypot(l.x - B.x, l.z - B.z); if (d > gd) continue; if (l.k === 'w' ? brWScore(l) > brWScore(w) + .5 : B.heals[l.t] < 2) { gd = d; gl = l; } }
+        if (gl) B.goal = {x:gl.x, z:gl.z, k:'loot', l:gl};
+        else if (!B.goal || Math.hypot(B.goal.x - B.x, B.goal.z - B.z) < 3) { const c = st.n.r > 5 ? st.n : st.c, a = R() * 6.283, r = Math.sqrt(R()) * Math.max(5, c.r * .8); B.goal = {x:c.x + Math.sin(a) * r, z:c.z + Math.cos(a) * r, k:'wander'}; }
+      }
+    }
+    let tx = 0, tz = 0, face = null; const tg = B.tgt && T.find(q => q.id === B.tgt), outS = Math.hypot(B.x - st.c.x, B.z - st.c.z) > st.c.r;
+    if (tg && W && !outS) {
+      const dx = tg.x - B.x, dz = tg.z - B.z, d = Math.hypot(dx, dz) || 1; face = Math.atan2(dx, dz);
+      B.strT -= h; if (B.strT <= 0) { B.strT = .8 + R() * 1.4; B.strafe = -B.strafe; }
+      const want = w.t === 'sg' ? 6 : w.t === 'sn' ? 60 : w.t === 'smg' ? 14 : 25, fw = d > want * 1.3 ? 1 : d < want * .6 ? -.7 : 0;
+      tx = (dx / d * fw + dz / d * B.strafe * .8) * BR_RUN * .85; tz = (dz / d * fw - dx / d * B.strafe * .8) * BR_RUN * .85;
+      B.react -= h; B.cd -= h;
+      if (B.react <= 0 && B.cd <= 0 && B.los) {
+        if (B.ammo <= 0) { B.ammo = W.mag; B.cd = W.rl; }
+        else { B.ammo--; B.fs++; B.cd = W.rt * (W.auto ? 1.9 : 1.35) + R() * .12;
+          const base = {pi:.3, smg:.24, ar:.3, sg:.42, sn:.45}[w.t], p = base * Math.max(.08, 1 - d / W.rg) * (tg.mv ? .8 : 1); let dmg = 0;
+          for (let k = 0; k < (W.pel || 1); k++) if (R() < p) dmg += W.d * BR_RAR[w.r][2] * (w.t === 'sg' ? Math.max(.25, 1 - Math.max(0, d - 10) / 30) : 1) * (R() < .12 ? 1.5 : 1);
+          dmg = Math.round(dmg);
+          if (dmg > 0) { if (brIsBot(tg.id)) { const V = brh.bots[tg.id]; if (V) brBotHurt(M, V, dmg, B.id, t); } else { const m = brh.bd[tg.id] || (brh.bd[tg.id] = {}); m[B.id] = (m[B.id] || 0) + dmg; brh.dirty = true; } } }
+      }
+    } else if (B.goal) {
+      // Zwischenziel: Umweg nach dem Festhängen, oder bei Beute im Haus erst zur Tür
+      let gx = B.goal.x, gz = B.goal.z; const gl = B.goal.l;
+      if (B.detour && t < B.detour.until) { gx = B.detour.x; gz = B.detour.z; }
+      else if (gl && gl.hb && !(B.x > gl.hb.x0 && B.x < gl.hb.x1 && B.z > gl.hb.z0 && B.z < gl.hb.z1)) { if (B.door !== gl.i && Math.hypot(B.x - gl.dout.x, B.z - gl.dout.z) > 1.3) { gx = gl.dout.x; gz = gl.dout.z; } else { B.door = gl.i; gx = gl.din.x; gz = gl.din.z; } }
+      const ddx = gx - B.x, ddz = gz - B.z, dd = Math.hypot(ddx, ddz), d = Math.hypot(B.goal.x - B.x, B.goal.z - B.z);
+      if (dd > .6) { tx = ddx / dd * BR_RUN * .9; tz = ddz / dd * BR_RUN * .9; }
+      if (B.goal.k === 'loot' && d < 1.8) { const l = B.goal.l; if (!M.lt[l.i]) { if (l.k === 'w') { if (B.inv[0]) brDropItems(M, [{k:'w', t:B.inv[0].t, r:B.inv[0].r}], B.x, B.y, B.z, B.id); B.inv = [{t:l.t, r:l.r}]; B.ammo = BR_W[l.t].mag; } else B.heals[l.t] = (B.heals[l.t] || 0) + 1; brTake(M, l, B.id); } B.goal = null; }
+    }
+    // heilen, wenn Ruhe ist
+    B.calm += h;
+    if (!tg && B.calm > 4 && (B.hp < 70 || B.sh < 50)) { const k = B.sh < 50 && B.heals.sh ? 'sh' : B.hp < 70 && B.heals.mk ? 'mk' : B.hp < 70 && B.heals.bd ? 'bd' : '';
+      if (k) { B.heal += h; tx *= .3; tz *= .3; if (B.heal > BR_HEAL[k].t) { B.heal = 0; B.heals[k]--; if (k === 'sh') B.sh = Math.min(100, B.sh + 50); else B.hp = Math.min(BR_HEAL[k].max, B.hp + BR_HEAL[k].hp); } } }
+    // laufen (zwei kleine Schritte), festhängen erkennen
+    const stuck = B.stuck > 1.2;
+    for (let k = 0; k < 2; k++) brPhys(C, B, h / 2, tx, tz, stuck && k === 0);
+    if (face !== null) B.yw = face; else if (Math.hypot(B.vx, B.vz) > .5) B.yw = Math.atan2(B.vx, B.vz);
+    B.lastT += h; if (B.lastT > 1) { const mv = Math.hypot(B.x - B.last[0], B.z - B.last[1]); B.stuck = mv < .8 && Math.hypot(tx, tz) > 1 ? B.stuck + B.lastT : 0; B.last = [B.x, B.z]; B.lastT = 0; if (B.stuck > 2.5) { const a = R() * 6.283; B.detour = {x:B.x + Math.sin(a) * 9, z:B.z + Math.cos(a) * 9, until:t + 2.2}; B.door = ''; B.stuck = 0; if (++B.fails > 3) { B.goal = null; B.fails = 0; } } }
+    // Sturm
+    if (Math.hypot(B.x - st.c.x, B.z - st.c.z) > st.c.r) { B.stAcc += h; if (B.stAcc >= 1) { B.stAcc -= 1; B.hp -= st.dmg; if (B.hp <= 0) brBotHurt(M, B, 1, 'storm', t); } } else B.stAcc = 0;
+  }
+}
+function brBotsSync(M, force) {
+  const now = Date.now(); if (!force && now - brh.syncAt < BR_BSYNC) return; brh.syncAt = now;
+  const r1 = v => Math.round(v * 10) / 10, b = {};
+  for (const B of Object.values(brh.bots)) b[B.id] = {p:[r1(B.x), r1(B.y), r1(B.z), Math.round(B.yw * 100) / 100, B.s, B.inv[0] ? BR_WK.indexOf(B.inv[0].t) : -1, B.inv[0] ? B.inv[0].r : 0, Math.round(B.hp), Math.round(B.sh), B.fs], d:B.dead ? B.dt : 0, by:B.by};
+  M.b = b; const patch = {'uno.b':b}; if (brh.dirty || force) { patch['uno.bd'] = brh.bd; M.bd = JSON.parse(JSON.stringify(brh.bd)); brh.dirty = false; }
+  roomWrite(patch);
+}
+function brHostSim(M, t, dt) {
+  if (brh.gid !== M.id) brBotsInit(M);
+  if (!M.bots.length) return;
+  brh.acc = Math.min(.5, brh.acc + dt); while (brh.acc >= .1) { brh.acc -= .1; brBotsStep(M, t, .1); }
+  brBotsSync(M);
+}
+
+/* ----- Eigene Figur ----- */
+const brc = {gid:'', C:null, G:null, cv:null, hud:null, raf:0, keys:{}, joy:null, look:null, jx:0, jy:0, W:0, H:0, dpr:1, lastF:0, meshes:null, gh:{}, texs:{}};
+function brReset(M) {
+  const C = brMapOf(M), q = M.p[myPid()];
+  if (brc.meshes && brc.C !== C) { for (const x of brc.meshes.all) flFree(brc.G, x); brc.meshes = null; }
+  Object.assign(brc, {gid:M.id, C, x:0, y:BR_SHIP_Y, z:0, vx:0, vy:0, vz:0, yw:C.ship.yw, gr:false, s:0, cy:C.ship.yw, cp:-.25, an:0, jb:0, fire:false, fireQ:false, aim:false,
+    inv:[null, null, null], cur:0, heals:{bd:0, sh:0, mk:0}, hp:100, sh:0, use:null, rlUntil:0, nextShot:0, dmg:{}, fs:0, dead:false, dt:0, by:'', seen:null, syncAt:0, syncDue:false, dirtyAt:0,
+    feed:[], feedSeen:{}, nums:[], tr:[], msg:'', msgAt:0, hitAt:0, hurtAt:0, killAt:0, stAcc:0, spec:'', gh:{}, dn:0, cam:null, recoil:0, near:null, place:0, win:false});
+  if (q) { Object.assign(brc, {x:q.x, y:q.y, z:q.z, yw:q.yw, cy:q.yw, s:q.s, hp:q.hp, sh:q.sh, dmg:{...q.dmg}, fs:q.fs, dead:q.dead, dt:q.dt, by:q.by}); if (q.w) brc.inv[0] = {t:q.w, r:q.r, ammo:BR_W[q.w].mag}; }
+  else setTimeout(() => brSync(true), 0);
+  for (const id of brAll(M)) { const s = brState(M, id); if (s.dead) brc.feedSeen[id] = 1; }
+}
+function brSync(force) {
+  const M = S.br, me = myPid(); if (!M || !brIn() || brc.gid !== M.id) return;
+  const now = Date.now(); if (now - brc.syncAt < (force ? 110 : BR_SYNC)) { if (force) brc.syncDue = true; return; }
+  brc.syncAt = now; brc.syncDue = false;
+  const r1 = v => Math.round(v * 10) / 10, w = brc.inv[brc.cur];
+  const v = {x:r1(brc.x), y:r1(brc.y), z:r1(brc.z), yw:Math.round(brc.yw * 100) / 100, pt:Math.round(brc.cp * 100) / 100, s:brc.s, w:w ? w.t : '', r:w ? w.r : 0, hp:Math.round(brc.hp), sh:Math.round(brc.sh), dmg:{...brc.dmg}, fs:brc.fs, dead:brc.dead, dt:brc.dt, by:brc.by, sx:lzSex(), ts:now};
+  M.p[me] = v; roomWrite({['uno.p.' + me]:v});
+}
+function brMsg(t) { brc.msg = t; brc.msgAt = performance.now(); }
+function brInput() {
+  const k = brc.keys; let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), s = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0);
+  if (brc.joy) { f = brc.jy; s = brc.jx; }
+  const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
+  return [Math.sin(brc.cy) * f - Math.cos(brc.cy) * s, Math.cos(brc.cy) * f + Math.sin(brc.cy) * s, l];
+}
+function brJump() { if (brc.s !== 0) return; brc.s = 1; brc.vx = brc.C.ship.dx * 8; brc.vz = brc.C.ship.dz * 8; brc.vy = 0; brc.cp = -.5; brSnd('jump'); brMsg('🪂 Abgesprungen!'); brSync(true); }
+function brStepLocal(M, h, t) {
+  const s = brc, C = s.C, [ix, iz, il] = brInput();
+  if (s.s === 0) { const p = brShipPos(C, t); s.x = p[0]; s.y = p[1] - 3; s.z = p[2]; if (s.jb > 0 || t > C.ship.T - 1) { s.jb = 0; brJump(); } return; }
+  if (s.s === 1 || s.s === 2) {
+    const gl = s.s === 2, sp = gl ? 13 : 24, k = Math.min(1, h * (gl ? 1.6 : 2.4));
+    s.vx += (ix * sp - s.vx) * k; s.vz += (iz * sp - s.vz) * k; s.vy = gl ? -6.5 : Math.max(-40 - (il > .5 ? 12 : 0), s.vy - 25 * h);
+    s.x += s.vx * h; s.y += s.vy * h; s.z += s.vz * h; s.yw = s.cy; s.jb = 0;
+    const g = brFloor(C, s.x, s.y, s.z);
+    if (!gl && s.y - g < 55) { s.s = 2; brSnd('glide'); }
+    if (s.y <= g) { s.y = g; s.s = 3; s.vy = 0; s.gr = true; s.vx *= .3; s.vz *= .3; brSnd('land'); brSync(true); }
+    return;
+  }
+  const W = s.inv[s.cur], sp = BR_RUN * (s.aim ? .6 : 1) * (s.use ? .45 : 1) * (s.sw ? .55 : 1);
+  if (brPhys(C, s, h, ix * sp, iz * sp, s.jb > 0 && !s.sw)) { s.jb = 0; brSnd('jump2'); }
+  s.jb -= h; s.yw = s.cy;
+  s.an += Math.hypot(s.vx, s.vz) * h * 1.6;
+}
+// Sicht: Kamera-Blickrichtung
+const brFwd = (cy, cp) => [Math.sin(cy) * Math.cos(cp), Math.sin(cp), Math.cos(cy) * Math.cos(cp)];
+function brHead() { return [brc.x, brc.y + 1.62, brc.z]; }
+// Schuss: Strahl von der Kamera durch die Bildmitte; Treffer an Figuren (wie man sie sieht), Kisten und Gelände
+function brFire(M, t) {
+  const s = brc, w = s.inv[s.cur], now = performance.now(); if (!w || s.s !== 3 || s.dead || s.use || now < s.rlUntil || now < s.nextShot) return false;
+  const W = BR_W[w.t]; if (w.ammo <= 0) { brReload(); return false; }
+  s.nextShot = now + W.rt * 1000; w.ammo--; s.fs++; brSnd('shot_' + w.t);
+  const C = s.C, cam = s.camPos || brHead(), base = brFwd(s.cy, s.cp), moving = Math.hypot(s.vx, s.vz) > 1, sn = w.t === 'sn';
+  const spread = (sn ? (s.aim ? W.sp : .07) : W.sp * (s.aim ? .45 : 1)) * (moving ? 1.4 : 1) * (s.gr ? 1 : 1.8);
+  const right = [-Math.cos(s.cy), 0, Math.sin(s.cy)], up = [-Math.sin(s.cp) * Math.sin(s.cy), Math.cos(s.cp), -Math.sin(s.cp) * Math.cos(s.cy)], head = brHead();
+  const t0 = Math.hypot(cam[0] - head[0], cam[1] - head[1], cam[2] - head[2]) + .4, gun = [s.x - right[0] * -.32, s.y + 1.35, s.z - right[2] * -.32];
+  let tot = {};
+  for (let k = 0; k < (W.pel || 1); k++) {
+    const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * spread, d = base.map((v, i) => v + right[i] * Math.cos(a) * r + up[i] * Math.sin(a) * r), dl = Math.hypot(...d); for (let i = 0; i < 3; i++) d[i] /= dl;
+    // Hilfe beim Zielen auf dem Handy: leicht zum nächsten Gegner nahe der Bildmitte
+    if (isTouch() && k === 0) for (const g of s.ghosts || []) { if (g.dead || g.s !== 3) continue; const v = [g.x - cam[0], g.y + 1.1 - cam[1], g.z - cam[2]], L = Math.hypot(...v), c = (v[0] * d[0] + v[1] * d[1] + v[2] * d[2]) / L; if (L < W.rg && c > .992) { for (let i = 0; i < 3; i++) d[i] = d[i] * .4 + v[i] / L * .6; const l2 = Math.hypot(...d); for (let i = 0; i < 3; i++) d[i] /= l2; break; } }
+    const wallT = brRay(C, cam, d, W.rg + t0);
+    let hit = null, ht = Math.min(wallT, W.rg + t0);
+    for (const g of s.ghosts || []) { if (g.dead || g.s === 0) continue;
+      const hx = d[0], hz = d[2], hh = hx * hx + hz * hz; if (hh < 1e-6) continue;
+      const tt = ((g.x - cam[0]) * hx + (g.z - cam[2]) * hz) / hh; if (tt < t0 || tt > ht) continue;
+      const px = cam[0] + hx * tt - g.x, pz = cam[2] + hz * tt - g.z, dist = Math.hypot(px, pz), yy = cam[1] + d[1] * tt - g.y;
+      if (dist < .46 && yy > .05 && yy < 1.9) { hit = {g, t:tt, head:yy > 1.42}; ht = tt; } }
+    const end = cam.map((v, i) => v + d[i] * Math.min(ht, W.rg + t0));
+    if (k < 3) s.tr.push({a:gun, b:end, at:now});
+    // Sichtlinie von der Waffe frei?
+    if (hit) {
+      const v = end.map((q, i) => q - gun[i]), L = Math.hypot(...v); if (brRay(C, gun, v.map(q => q / L), L) < L - .4) hit = null; }
+    if (!hit) continue;
+    const dist = hit.t - t0 + 2;
+    let dmg = W.d * BR_RAR[w.r][2] * (hit.head ? (sn ? 2 : 1.5) : 1);
+    if (w.t === 'sg') dmg *= Math.max(.25, 1 - Math.max(0, dist - 10) / 30); else if (dist > W.rg * .6) dmg *= .75;
+    const o = tot[hit.g.id] || (tot[hit.g.id] = {d:0, head:false, p:end}); o.d += dmg; o.head = o.head || hit.head;
+  }
+  for (const [id, o] of Object.entries(tot)) { const d = Math.round(o.d); if (d <= 0) continue; s.dmg[id] = (s.dmg[id] || 0) + d; s.nums.push({p:o.p, v:d, head:o.head, at:now}); s.hitAt = now; brSnd(o.head ? 'head' : 'hit'); }
+  if (Object.keys(tot).length) brSync(true);
+  s.recoil += W.rec; if (w.ammo <= 0) setTimeout(brReload, 200);
+  return true;
+}
+function brReload() { const w = brc.inv[brc.cur]; if (!w || w.ammo >= BR_W[w.t].mag || performance.now() < brc.rlUntil || brc.dead) return; brc.rlUntil = performance.now() + BR_W[w.t].rl * 1000; brc.rlW = w; brSnd('reload'); }
+function brSlot(i) { if (i === brc.cur || brc.dead) return; brc.cur = i; brc.rlUntil = 0; brc.use = null; brc.aim = false; brSnd('swap'); brSync(); }
+function brUse(k) {
+  const s = brc, H2 = BR_HEAL[k]; if (s.dead || s.s !== 3 || s.use || !s.heals[k]) return;
+  if (k === 'sh' ? s.sh >= 100 : s.hp >= H2.max) { brMsg(k === 'sh' ? 'Schild ist schon voll' : k === 'bd' ? 'Verband hilft nur bis 75 Leben' : 'Leben ist schon voll'); return; }
+  s.use = {k, until:performance.now() + H2.t * 1000, t:H2.t}; s.aim = false; brSnd('use');
+}
+// Beute in der Nähe: Waffen mit E/✋, Heilung wird beim Drüberlaufen eingesammelt
+function brNearLoot(M) {
+  const s = brc; let best = null, bd = 2.4;
+  for (const l of brLoot(M, s.C)) { const d = Math.hypot(l.x - s.x, l.z - s.z); if (d < 1.3 && l.k === 'h' && Math.abs(l.y - s.y) < 1.5 && s.heals[l.t] < BR_HEAL[l.t].cap) { s.heals[l.t]++; brTake(M, l, myPid()); brSnd('pick'); brMsg(`${BR_HEAL[l.t].ic} ${BR_HEAL[l.t].n} eingesammelt`); continue; }
+    if (l.k === 'w' && d < bd && Math.abs(l.y - s.y) < 1.8) { bd = d; best = l; } }
+  s.near = best;
+}
+function brPickup(M) {
+  const s = brc, l = s.near; if (!l || s.dead || s.s !== 3 || M.lt[l.i]) return;
+  let i = s.inv.findIndex(x => !x); if (i < 0) { i = s.cur; const o = s.inv[i]; brDropItems(M, [{k:'w', t:o.t, r:o.r}], s.x, s.y, s.z, myPid()); }
+  s.inv[i] = {t:l.t, r:l.r, ammo:BR_W[l.t].mag}; brTake(M, l, myPid()); s.cur = i; s.rlUntil = 0; brSnd('pick'); brMsg(`${BR_W[l.t].n} (${BR_RAR[l.r][0]}) aufgehoben`); brSync(true);
+}
+function brHurt(M, t, d, by) {
+  const s = brc; if (s.dead || d <= 0) return;
+  if (by === 'storm') s.hp -= d; else { const a = Math.min(s.sh, d); s.sh -= a; s.hp -= d - a; }
+  s.hurtAt = performance.now(); s.use = null; brSnd(by === 'storm' ? 'storm' : 'hurt');
+  if (s.hp <= 0) brDie(M, t, by);
+}
+function brDie(M, t, by) {
+  const s = brc; s.hp = 0; s.dead = true; s.dt = Math.max(1, Math.round(t * 1000)); s.by = by || 'storm'; s.fire = false; s.aim = false;
+  s.place = brAll(M).filter(id => id !== myPid() && !brState(M, id).dead).length + 1;
+  const it = s.inv.filter(Boolean).map(w => ({k:'w', t:w.t, r:w.r})); for (const k of ['sh', 'mk', 'bd']) if (s.heals[k]) it.push({k:'h', t:k, r:0});
+  brDropItems(M, it, s.x, s.y, s.z, myPid()); s.inv = [null, null, null]; s.spec = s.by !== 'storm' ? s.by : '';
+  brSnd('dead'); brSync(true);
+}
+// Schaden von den anderen: jeder Schütze zählt seinen Gesamtschaden an mir hoch, ich ziehe mir den Zuwachs ab
+function brRecv(M, t) {
+  const me = myPid(), cur = {};
+  for (const id of M.players) if (id !== me) { const q = M.p[id]; cur[id] = (q && q.dmg && q.dmg[me]) || 0; }
+  for (const [b, d] of Object.entries(M.bd[me] || {})) cur[b] = d;
+  if (!brc.seen) { brc.seen = cur; return; }
+  for (const [id, d] of Object.entries(cur)) { const prev = brc.seen[id] || 0; if (d > prev) { brc.seen[id] = d; brHurt(M, t, d - prev, id); } }
+}
+// Meldungen: wer wen erledigt hat
+function brFeed(M) {
+  const me = myPid();
+  for (const id of brAll(M)) { if (brc.feedSeen[id]) continue; const s = brState(M, id); if (!s.dead) continue; brc.feedSeen[id] = 1;
+    const k = brWho(s.by), v = brWho(id); brc.feed.push({txt:s.by === 'storm' || !s.by ? `⛈️ ${v.name} ist im Sturm ausgeschieden` : `${k.name} 💥 ${v.name}`, at:performance.now(), mine:s.by === me || id === me});
+    if (s.by === me && id !== me) { brc.killAt = performance.now(); brMsg(`💀 ${v.name} eliminiert!`); brSnd('kill'); }
+    if (brc.spec === id) brc.spec = s.by && s.by !== 'storm' && !brState(M, s.by).dead ? s.by : ''; }
+  if (brc.feed.length > 6) brc.feed.splice(0, brc.feed.length - 6);
+}
+function brLocal(M, t, dt) {
+  const s = brc;
+  if (t < 0 || roomPaused()) return;
+  brRecv(M, t); brFeed(M);
+  if (s.dead) { if (s.syncDue) brSync(true); return; }
+  for (let left = dt; left > 1e-4;) { const h = Math.min(1 / 120, left); left -= h; brStepLocal(M, h, t); }
+  const now = performance.now(), w = s.inv[s.cur];
+  if (s.rlUntil && now >= s.rlUntil) { if (s.rlW) s.rlW.ammo = BR_W[s.rlW.t].mag; s.rlUntil = 0; s.rlW = null; }
+  if (s.fireQ || (s.fire && w && BR_W[w.t].auto)) { if (brFire(M, t)) s.fireQ = false; else if (!s.fire) s.fireQ = false; }
+  if (s.use && now >= s.use.until) { const k = s.use.k, H2 = BR_HEAL[k]; s.heals[k]--; if (k === 'sh') s.sh = Math.min(100, s.sh + H2.sh); else s.hp = Math.min(H2.max, Math.max(s.hp, s.hp + H2.hp)); s.use = null; brSnd('healed'); brSync(true); }
+  if (s.s === 3) brNearLoot(M); else s.near = null;
+  s.recoil *= Math.exp(-dt * 10);
+  // Sturm
+  const st = brStormAt(s.C, t), out = Math.hypot(s.x - st.c.x, s.z - st.c.z) > st.c.r; s.out = out;
+  if (out && s.s !== 0) { s.stAcc += dt; if (s.stAcc >= 1) { s.stAcc -= 1; brHurt(M, t, st.dmg, 'storm'); } } else s.stAcc = 0;
+  const alive = brAll(M).filter(id => !brState(M, id).dead).length;
+  if (!s.dead && alive === 1 && brAll(M).length > 1 && !s.win) { s.win = true; brSnd('win'); }
+  if (s.syncDue || Date.now() - s.syncAt > BR_SYNC) brSync(s.syncDue);
+}
+
+/* ----- 3D-Modelle ----- */
+function brPack(G, list) {
+  const out = []; let A = {pos:[], nor:[], col:[], idx:[]};
+  for (const p of list) { if (A.pos.length / 3 > 60000) { out.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); A = {pos:[], nor:[], col:[], idx:[]}; }
+    const v0 = A.pos.length / 3; flAddBox(A, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7] || 0, p[9] || 0);
+    if (p[4] > .05) for (let v = v0; v < v0 + 24; v++) if (Math.abs(A.nor[v * 3 + 1]) < .5 && A.pos[v * 3 + 1] < p[1]) for (let q = 0; q < 3; q++) A.col[v * 3 + q] *= .72; }
+  if (A.idx.length) out.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); return out;
+}
+function brTerrain(G, C) {
+  const N = 241, st = 5, o = -600, pos = [], nor = [], col = [], idx = [];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = o + i * st, z = o + j * st, h = brH(C, x, z), nx = brH(C, x - 2, z) - brH(C, x + 2, z), nz = brH(C, x, z - 2) - brH(C, x, z + 2), l = Math.hypot(nx, 4, nz), ny = 4 / l;
+    pos.push(x, h, z); nor.push(nx / l, ny, nz / l);
+    const v = lzN(x * .03, z * .03), sand = [.86, .8, .6], grass = [.3 + v * .08, .52 + v * .1, .22], rock = [.5, .48, .44];
+    let c = h < BR_WATER + .3 ? sand.map(q => q * .8) : h < 1.7 ? sand : grass;
+    if (h >= 1.7 && h < 2.4) c = sand.map((q, k) => q + (grass[k] - q) * (h - 1.7) / .7);
+    const rk = Math.max(0, Math.min(1, (.86 - ny) * 5)); c = c.map((q, k) => q + (rock[k] - q) * rk);
+    if (C.pois.some(P => Math.hypot(P.x - x, P.z - z) < P.r - 2)) c = c.map((q, k) => q * .75 + [.55, .5, .42][k] * .25);
+    col.push(...c);
+  }
+  for (let j = 0; j < N - 1; j++) for (let i = 0; i < N - 1; i++) { const a = j * N + i, b = a + N; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  return flMesh(G, pos, nor, col, idx);
+}
+// Raumschiff (eigenes Design): langer, flacher Rumpf, Pfeilflügel, zwei Triebwerke, blaue Glut. +z = vorn.
+function brShipParts() {
+  const P = [], E = [], hull = [.82, .84, .88], dark = [.22, .24, .28], acc = [.1, .72, .78], glass = [.1, .16, .26];
+  const seg = [[-24, 6.4, 3.6], [-18, 7.6, 4.2], [-10, 8.4, 4.6], [-2, 8.4, 4.6], [6, 7.6, 4.2], [12, 6.2, 3.6], [17, 4.6, 2.9], [21, 3, 2.2], [24.5, 1.6, 1.4]];
+  for (let i = 0; i < seg.length - 1; i++) { const [z0, w0, h0] = seg[i], [z1, w1, h1] = seg[i + 1], w = (w0 + w1) / 2, h = (h0 + h1) / 2, zc = (z0 + z1) / 2, L = z1 - z0 + .05;
+    P.push([0, 0, zc, w, h * .62, L, hull]); P.push([0, -h * .42, zc, w * .86, h * .3, L, dark]); P.push([0, h * .36, zc, w * .7, h * .14, L, hull.map(v => v * .95)]);
+    P.push([w / 2 + .02, -.2, zc, .06, .35, L, acc]); P.push([-w / 2 - .02, -.2, zc, .06, .35, L, acc]); }
+  P.push([0, 1.55, 17.5, 3.2, .7, 5, glass]); P.push([0, 1.25, 20.2, 2, .5, 2.6, glass]);
+  for (const sd of [1, -1]) {
+    // Flügel: nach hinten gepfeilt, leicht nach unten
+    for (let k = 0; k < 4; k++) { const x = sd * (5.5 + k * 3.4), z = -2 - k * 2.4, w = 5.6 - k * .7; P.push([x, -.6 - k * .25, z, 3.6, .45, w, hull, 0, 0, sd * .07]); P.push([x, -.85 - k * .25, z - w / 2 + .3, 3.6, .12, .5, acc, 0, 0, sd * .07]); }
+    P.push([sd * 18.6, -1.4, -9.8, .9, 2.2, 2.2, dark]);
+    // Triebwerke
+    P.push([sd * 6.8, -.4, -15, 3, 2.6, 11, [.6, .62, .66]]); P.push([sd * 6.8, -.4, -15, 3.2, .4, 11.2, dark]); P.push([sd * 6.8, -.4, -9.2, 2.4, 2, .8, dark]);
+    E.push([sd * 6.8, -.4, -20.65, 2.3, 1.9, .3, [.35, .8, 1]]); E.push([sd * 6.8, -.4, -21, 1.4, 1.1, .5, [.75, .95, 1]]);
+    // Leitwerk
+    P.push([sd * 2.6, 3.2, -19, .35, 3.6, 4.5, hull, 0, 0, -sd * .35]); P.push([sd * 2.9, 4.6, -20.4, .4, .5, 2, acc, 0, 0, -sd * .35]);
+    E.push([sd * 4.25, -.1, 14, .12, .3, 1.6, [1, .35, .3]]);
+  }
+  E.push([0, -.2, -24.3, 3, 1.2, .3, [.4, .85, 1]]);
+  return {P, E};
+}
+function brGunParts(t) {
+  const d = [.16, .17, .19], m = [.32, .33, .36], A = [], B = [];
+  const g = (...a) => A.push(a), acc = (...a) => B.push(a);
+  if (t === 'pi') { g(0, .04, .06, .05, .09, .24, m); g(0, -.06, -.02, .045, .14, .07, d); acc(0, .1, .06, .052, .02, .2, [1, 1, 1]); }
+  else if (t === 'smg') { g(0, .03, .12, .06, .1, .42, m); g(0, -.08, .02, .045, .14, .06, d); g(0, -.09, .14, .04, .16, .05, d); g(0, .04, .4, .025, .025, .14, d); acc(0, .09, .12, .065, .02, .3, [1, 1, 1]); }
+  else if (t === 'ar') { g(0, .03, .18, .07, .12, .55, m); g(0, -.08, .04, .05, .15, .07, d); g(0, -.1, .22, .05, .18, .07, d); g(0, .04, .58, .03, .03, .28, d); g(0, .03, -.2, .06, .1, .24, d); acc(0, .1, .15, .075, .025, .36, [1, 1, 1]); }
+  else if (t === 'sg') { g(0, .03, .2, .075, .1, .5, [.36, .25, .16]); g(0, .07, .5, .05, .05, .55, d); g(0, .0, .5, .06, .05, .28, m); g(0, -.08, .02, .05, .15, .08, d); g(0, .03, -.22, .06, .11, .28, [.36, .25, .16]); acc(0, .1, .2, .08, .02, .3, [1, 1, 1]); }
+  else { g(0, .03, .2, .07, .11, .6, m); g(0, .04, .7, .03, .03, .6, d); g(0, .14, .2, .05, .06, .36, d); g(0, .14, .4, .065, .07, .05, d); g(0, -.08, .04, .05, .15, .07, d); g(0, .02, -.22, .06, .12, .3, d); acc(0, .1, .02, .075, .02, .3, [1, 1, 1]); }
+  return {A, B};
+}
+function brMeshes(G, C) {
+  const groups = new Map(); for (const p of C.parts) { const k = p[8] || 0; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+  const ship = brShipParts(), m = {terrain:brTerrain(G, C), groups:[...groups].map(([k, list]) => [k, brPack(G, list)]),
+    water:flMesh(G, [-4000, BR_WATER, -4000, 4000, BR_WATER, -4000, 4000, BR_WATER, 4000, -4000, BR_WATER, 4000], [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], [.14, .42, .56, .14, .42, .56, .14, .42, .56, .14, .42, .56], [0, 2, 1, 0, 3, 2]),
+    shipE:flBoxes(G, ship.E), cube:flBoxes(G, [[0, 0, 0, 1, 1, 1, [1, 1, 1]]]), disk:flDisk(G), ppl:{}, guns:{}, heal:{},
+    glider:flBoxes(G, [[0, 0, 0, 3.4, .08, 1.3, [1, 1, 1]], [0, -.05, .5, 3.6, .1, .12, [.2, .2, .2]], [1.2, -.8, 0, .05, 1.6, .05, [.25, .25, .25]], [-1.2, -.8, 0, .05, 1.6, .05, [.25, .25, .25]]])};
+  // Flügel des Schiffs mit Neigung: einzeln, damit die Drehung stimmt
+  { const A = {pos:[], nor:[], col:[], idx:[]}; for (const p of ship.P) flAddBox(A, p[0], p[1], p[2], p[3], p[4], p[5], p[6], 0, p[9] || 0); m.ship = flMesh(G, A.pos, A.nor, A.col, A.idx); }
+  // Sturmwand: Zylinder (Radius 1, Höhe 1)
+  { const pos = [], nor = [], col = [], idx = [], n = 72; for (let i = 0; i <= n; i++) { const a = i / n * 6.283, x = Math.sin(a), z = Math.cos(a); pos.push(x, 0, z, x, 1, z); nor.push(x, 0, z, x, 0, z); col.push(1, 1, 1, 1, 1, 1); if (i < n) { const b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } }
+    m.storm = flMesh(G, pos, nor, col, idx); }
+  for (const t of BR_WK) { const g = brGunParts(t); m.guns[t] = {a:flBoxes(G, g.A), b:flBoxes(G, g.B)}; }
+  m.heal.bd = flBoxes(G, [[0, 0, 0, .34, .16, .34, [.95, .93, .88]], [0, 0, 0, .36, .08, .36, [.85, .82, .75]]]);
+  m.heal.mk = flBoxes(G, [[0, 0, 0, .5, .32, .22, [.95, .95, .95]], [0, 0, .115, .26, .08, .01, [.9, .15, .15]], [0, 0, .115, .08, .26, .01, [.9, .15, .15]], [0, .2, 0, .2, .06, .06, [.3, .3, .3]]]);
+  m.heal.sh = flBoxes(G, [[0, 0, 0, .26, .32, .26, [.25, .55, 1]], [0, .22, 0, .1, .14, .1, [.85, .9, 1]], [0, .32, 0, .13, .06, .13, [.3, .3, .35]]]);
+  m.all = [m.terrain, ...m.groups.flatMap(g => g[1]), m.water, m.ship, m.shipE, m.cube, m.disk, m.glider, m.storm, ...Object.values(m.guns).flatMap(g => [g.a, g.b]), ...Object.values(m.heal)];
+  return m;
+}
+// Matrix für eine Strecke von a nach b mit Dicke w (Einheitswürfel)
+function brSegM(a, b, w) {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d) || 1, f = d.map(v => v / L), up = Math.abs(f[1]) > .95 ? [1, 0, 0] : [0, 1, 0];
+  let r = [up[1] * f[2] - up[2] * f[1], up[2] * f[0] - up[0] * f[2], up[0] * f[1] - up[1] * f[0]]; const rl = Math.hypot(...r); r = r.map(v => v / rl);
+  const u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]];
+  return [r[0] * w, r[1] * w, r[2] * w, 0, u[0] * w, u[1] * w, u[2] * w, 0, d[0], d[1], d[2], 0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, 1];
+}
+const brScaleM = (x, y, z, sx, sy, sz) => [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, x, y, z, 1];
+// Andere Teilnehmer: weich zwischen den Ständen gleiten
+function brGhosts(M, dt) {
+  const me = myPid(), out = [], now = performance.now(), cam = brc.camPos || [brc.x, brc.y, brc.z];
+  for (const id of brAll(M)) {
+    if (id === me && brIn()) continue; const r = brState(M, id); if (r.none) continue;
+    let g = brc.gh[id]; if (!g) g = brc.gh[id] = {x:r.x, y:r.y, z:r.z, yw:r.yw, an:0, fs:r.fs, flash:0};
+    const host = brIsBot(id) && brh.gid === M.id, k = host ? 1 : 1 - Math.exp(-dt * 9), ox = g.x, oz = g.z;
+    if (Math.hypot(r.x - g.x, r.z - g.z) > 40) { g.x = r.x; g.y = r.y; g.z = r.z; }
+    g.x += (r.x - g.x) * k; g.y += (r.y - g.y) * k; g.z += (r.z - g.z) * k;
+    let dy = r.yw - g.yw; while (dy > Math.PI) dy -= 6.283; while (dy < -Math.PI) dy += 6.283; g.yw += dy * Math.min(1, k * 1.5);
+    g.an += Math.hypot(g.x - ox, g.z - oz) * 1.6;
+    if (r.fs > g.fs) { g.fs = r.fs; g.flash = now; if (r.w) { const d = Math.hypot(g.x - cam[0], g.z - cam[2]); if (d < 160) brSnd('shot_' + r.w, Math.max(.08, 1 - d / 160)); } }
+    out.push({id, x:g.x, y:g.y, z:g.z, yw:g.yw, pt:r.pt, an:g.an, s:r.s, w:r.w, r:r.r, dead:r.dead, flash:g.flash, hp:r.hp, sh:r.sh});
+  }
+  return out;
+}
+function brDrawPerson(M, G, ms, g, A, armed, me) {
+  const fem = me ? lzSex() === 'w' : brIsBot(g.id) ? Number(g.id.slice(4)) % 2 === 1 : (M.p[g.id] && M.p[g.id].sx === 'w'), col = brCol(M, g.id), key = col + fem;
+  const P = ms.ppl[key] || (ms.ppl[key] = lzBody(G, col, false, fem));
+  const air = g.s === 1 || g.s === 2, pic = brIsBot(g.id) ? null : {tex:lzPicTex(G, g.id), fem};
+  lzDrawPerson(G, P, g.x, g.y, g.z, g.yw, g.an, air, A, null, pic, armed && g.s === 3);
+  const Mb = FLM.model(g.x, g.y, g.z, g.yw);
+  if (g.s === 2) flDraw(G, ms.glider, FLM.mul(Mb, FLM.model(0, 3.1, 0, 0)), flHex(col), .15, A);
+  if (armed && g.w && g.s === 3 && ms.guns[g.w]) { const Mg = FLM.mul(Mb, FLM.model(.12, 1.36, .5, 0, Math.max(-.6, Math.min(.6, g.pt || 0)))); flDraw(G, ms.guns[g.w].a, Mg, [1, 1, 1], 0, A); flDraw(G, ms.guns[g.w].b, Mg, flHex(BR_RAR[g.r][1]), .5, A);
+    if (performance.now() - g.flash < 60) flDraw(G, ms.cube, FLM.mul(Mg, brScaleM(0, .04, g.w === 'pi' ? .3 : .85, .16, .16, .22)), [1, .85, .4], 1, A); }
+}
+function brRender(M, t, dt) {
+  const G = brc.G, gl = G.gl, C = brc.C;
+  if (!brc.meshes) brc.meshes = brMeshes(G, C);
+  const ms = brc.meshes, mine = brIn(), now = performance.now(), saveT = lzc.texs; lzc.texs = brc.texs; lzc.pics = [];
+  const gh = brGhosts(M, dt); brc.ghosts = gh;
+  // Kamera
+  let head, fwd, back, side, fov = 1.15, focus = null;
+  const spec = !mine || brc.dead;
+  if (spec) { let id = brc.spec; if (!id || brState(M, id).dead) { const r = brRank(M).find(x => x.alive && x.id !== myPid()); id = brc.spec = r ? r.id : ''; } focus = gh.find(g => g.id === id); }
+  if (spec && !focus) { const p = brShipPos(C, Math.max(0, t)); head = [p[0], p[1] + 6, p[2]]; fwd = brFwd(brc.cy, -.3); back = 70; side = 0; }
+  else if (spec) { if (focus.s === 0) { const p = brShipPos(C, Math.max(0, t)); head = [p[0], p[1] + 6, p[2]]; back = 70; } else { head = [focus.x, focus.y + 1.62, focus.z]; back = focus.s === 3 ? 4.2 : 8; } brc.cy += (focus.s === 3 ? 0 : 0); fwd = brFwd(brc.cy, brc.cp); side = 0; }
+  else if (brc.s === 0) { const p = brShipPos(C, Math.max(0, t)); head = [p[0], p[1] + 6, p[2]]; fwd = brFwd(brc.cy, brc.cp); back = 70; side = 0; }
+  else if (brc.s === 1 || brc.s === 2) { head = [brc.x, brc.y + 1.2, brc.z]; fwd = brFwd(brc.cy, brc.cp); back = 8; side = 0; }
+  else { head = brHead(); fwd = brFwd(brc.cy, brc.cp + brc.recoil); const w = brc.inv[brc.cur]; if (brc.aim && w && w.t === 'sn') { back = -.3; side = 0; fov = .22; } else if (brc.aim) { back = 1.9; side = .55; fov = .82; } else { back = 3.4; side = .72; } }
+  const right = [-Math.cos(brc.cy), 0, Math.sin(brc.cy)];
+  let cam = head.map((v, i) => v - fwd[i] * back + right[i] * side + (i === 1 && back > 0 ? .2 : 0));
+  if (back > 0 && back < 20) { const v = cam.map((q, i) => q - head[i]), L = Math.hypot(...v), hitT = brRay(C, head, v.map(q => q / L), L); if (hitT < L) cam = head.map((q, i) => q + v[i] / L * Math.max(.3, hitT - .25)); }
+  cam[1] = Math.max(cam[1], brH(C, cam[0], cam[2]) + .3, BR_WATER + .2);
+  brc.camPos = cam; brc.fov = fov;
+  const tgt = cam.map((v, i) => v + fwd[i] * 50), s0 = [.68, .82, .96], s1 = [.3, .55, .9], FR = [260, 1500];
+  gl.viewport(0, 0, brc.cv.width, brc.cv.height); gl.clearColor(...s0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform1f(G.k.uH, -.1); gl.uniform3fv(G.k.uS0, s0); gl.uniform3fv(G.k.uS1, s1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP);
+  gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
+  const VP = FLM.mul(FLM.persp(fov, brc.W / brc.H, .15, 6000), FLM.look(cam, tgt, [0, 1, 0])); brc.VP = VP;
+  gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, s0); gl.uniform3fv(G.u.uCam, cam); gl.uniform2fv(G.u.uFR, FR);
+  gl.uniform1f(G.u.uTime, (now / 1000) % 1000);
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], TX = v => gl.uniform1f(G.u.uTex, v);
+  TX(2); flDraw(G, ms.terrain, I);
+  for (const [k, list] of ms.groups) { TX(k); for (const x of list) flDraw(G, x, I); }
+  TX(3); flDraw(G, ms.water, I);
+  // Schiff
+  if (t < C.ship.T + 6) { const p = brShipPos(C, Math.max(0, t)), Ms = FLM.model(p[0], p[1], p[2], C.ship.yw, 0, Math.sin(now / 900) * .02); TX(7); flDraw(G, ms.ship, Ms); TX(0); flDraw(G, ms.shipE, Ms, [1, 1, 1], 1); }
+  // Beute
+  TX(0); const loot = brLoot(M, C), lb = [];
+  for (const l of loot) { const d = Math.hypot(l.x - cam[0], l.z - cam[2]); if (d > 75) continue; const bob = Math.sin(now / 500 + l.x) * .08, rot = now / 900 + l.z, y = l.y + .55 + bob;
+    if (l.k === 'w') { const g = ms.guns[l.t], Mw = FLM.model(l.x, y, l.z, rot, 0, 0, 1.4); TX(7); flDraw(G, g.a, Mw); TX(0); flDraw(G, g.b, Mw, flHex(BR_RAR[l.r][1]), .6); lb.push(l); }
+    else { TX(2); flDraw(G, ms.heal[l.t], FLM.model(l.x, y, l.z, rot, 0, 0, 1.3)); } }
+  // Figuren
+  for (const g of gh) { if (g.dead) continue; const d = Math.hypot(g.x - cam[0], g.z - cam[2]); if (d > 320 || g.s === 0) continue; brDrawPerson(M, G, ms, g, 1, !!g.w, false); }
+  if (mine && !brc.dead && brc.s !== 0 && !(brc.aim && brc.inv[brc.cur] && brc.inv[brc.cur].t === 'sn')) brDrawPerson(M, G, ms, {id:myPid(), x:brc.x, y:brc.y, z:brc.z, yw:brc.yw, pt:brc.cp, an:brc.an, s:brc.s, w:brc.inv[brc.cur] ? brc.inv[brc.cur].t : '', r:brc.inv[brc.cur] ? brc.inv[brc.cur].r : 0, flash:brc.nextShot - 1000 * (BR_W[(brc.inv[brc.cur] || {}).t] || {rt:0}).rt}, 1, !!brc.inv[brc.cur], true);
+  lzDrawPics(G, VP); lzc.texs = saveT;
+  // durchsichtig: Lichtsäulen der Beute, Schüsse, Sturm
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); TX(0);
+  for (const l of lb) flDraw(G, ms.cube, brScaleM(l.x, l.y + 2.6, l.z, .1, 5, .1), flHex(BR_RAR[l.r][1]), 1, .28 + l.r * .06);
+  brc.tr = brc.tr.filter(q => now - q.at < 90); for (const q of brc.tr) flDraw(G, ms.cube, brSegM(q.a, q.b, .035), [1, .92, .6], 1, .75);
+  for (const g of gh) if (!g.dead && g.s === 3 && g.w && now - g.flash < 80) { const f = brFwd(g.yw, g.pt || 0), a = [g.x + Math.cos(g.yw) * .12 + f[0] * .9, g.y + 1.38 + f[1] * .9, g.z - Math.sin(g.yw) * .12 + f[2] * .9]; flDraw(G, ms.cube, brSegM(a, a.map((v, i) => v + f[i] * 35), .03), [1, .9, .6], 1, .6); }
+  const st = brStormAt(C, Math.max(0, t)), sc = st.c; if (sc.r < 2000) { flDraw(G, ms.storm, brScaleM(sc.x, -30, sc.z, Math.max(.5, sc.r), 420, Math.max(.5, sc.r)), [.62, .3, .95], .6, .3); }
+  gl.depthMask(true); gl.disable(gl.BLEND);
+}
+
+/* ----- Anzeige über dem Bild ----- */
+function brMini(C) {
+  if (C.mini) return C.mini; const cv = document.createElement('canvas'), N = 160; cv.width = cv.height = N; const c = cv.getContext('2d'), img = c.createImageData(N, N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = -600 + (i + .5) * 1200 / N, z = -600 + (j + .5) * 1200 / N, h = brH(C, x, z), k = (j * N + i) * 4;
+    const col = h < BR_WATER ? [40, 110, 150] : h < 1.7 ? [220, 205, 150] : h > 20 ? [120, 130, 100] : [80 + h * 2, 140 - h, 60]; img.data.set([...col, 255], k); }
+  c.putImageData(img, 0, 0); for (const b of C.B) if (b.hx > 2 && b.hz > 2) { c.fillStyle = 'rgba(70,60,60,.85)'; c.fillRect((b.x - b.hx + 600) / 1200 * N, (b.z - b.hz + 600) / 1200 * N, Math.max(1, b.hx * 2 / 1200 * N), Math.max(1, b.hz * 2 / 1200 * N)); }
+  return C.mini = cv;
+}
+function brProj(x, y, z) { const m = brc.VP, cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], w = m[3] * x + m[7] * y + m[11] * z + m[15]; if (w <= .1) return null; return [(cx / w * .5 + .5) * brc.W, (1 - (cy / w * .5 + .5)) * brc.H]; }
+const brClock = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function brHud(M, t) {
+  const c = brc.hud.getContext('2d'), W = brc.W, H = brc.H, m = Math.min(W, H), fs = Math.max(12, Math.min(20, m * .04)), fd = cssFont('display'), fb = cssFont('body'), now = performance.now(), mine = brIn(), touch = isTouch();
+  c.setTransform(brc.dpr, 0, 0, brc.dpr, 0, 0); c.clearRect(0, 0, W, H); c.textBaseline = 'middle'; brc.ui = [];
+  const box = (x, y, w, h, a = .55) => { c.fillStyle = `rgba(10,6,30,${a})`; c.fillRect(x, y, w, h); };
+  const txt = (s, x, y, size, col = '#fff', al = 'center', wt = 800, font = fb) => { c.font = `${wt} ${size}px ${font}`; c.textAlign = al; c.lineWidth = Math.max(3, size * .22); c.strokeStyle = 'rgba(0,0,0,.6)'; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); };
+  const C = brc.C, st = brStormAt(C, Math.max(0, t)), alive = brAll(M).filter(id => !brState(M, id).dead).length, rows = brRank(M), myKills = (rows.find(r => r.id === myPid()) || {kills:0}).kills;
+  // Sturm-Färbung, Treffer
+  if (mine && brc.out && !brc.dead) { c.fillStyle = 'rgba(120,40,200,.22)'; c.fillRect(0, 0, W, H); }
+  if (now - brc.hurtAt < 300) { const g = c.createRadialGradient(W / 2, H / 2, m * .3, W / 2, H / 2, m * .8); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(255,0,0,${.45 * (1 - (now - brc.hurtAt) / 300)})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  // Zielfernrohr
+  const w = brc.inv && brc.inv[brc.cur];
+  if (mine && !brc.dead && brc.aim && w && w.t === 'sn') { const r = m * .42; c.fillStyle = '#000'; c.beginPath(); c.rect(0, 0, W, H); c.arc(W / 2, H / 2, r, 0, Math.PI * 2); c.fill('evenodd'); c.strokeStyle = '#000'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(W / 2 - r, H / 2); c.lineTo(W / 2 + r, H / 2); c.moveTo(W / 2, H / 2 - r); c.lineTo(W / 2, H / 2 + r); c.stroke(); c.fillStyle = '#e33'; c.beginPath(); c.arc(W / 2, H / 2, 2.5, 0, 6.283); c.fill(); }
+  // Namen über den Köpfen (nah)
+  if (brc.VP) for (const g of brc.ghosts || []) { if (g.dead || g.s === 0) continue; const d = Math.hypot(g.x - brc.camPos[0], g.z - brc.camPos[2]); if (d > 40) continue; const p = brProj(g.x, g.y + 2.15, g.z); if (!p) continue; txt(brWho(g.id).name, p[0], p[1], fs * .62, '#fff', 'center', 700); }
+  // Schadenszahlen
+  brc.nums = brc.nums.filter(n => now - n.at < 900);
+  for (const n of brc.nums) { const p = brProj(n.p[0], n.p[1] + .4 + (now - n.at) / 900, n.p[2]); if (p) txt(String(n.v), p[0], p[1], fs * (n.head ? 1.3 : 1.05), n.head ? '#ffb02e' : '#fff', 'center', 900, fd); }
+  // Fadenkreuz
+  if (mine && !brc.dead && brc.s === 3 && !(brc.aim && w && w.t === 'sn')) {
+    const sp = w ? (BR_W[w.t].sp * (brc.aim ? .45 : 1) * (Math.hypot(brc.vx, brc.vz) > 1 ? 1.4 : 1)) : .02, g = Math.max(5, sp * H / brc.fov * 1.2 + 4);
+    c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 2; c.beginPath(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(W / 2 + dx * g, H / 2 + dy * g); c.lineTo(W / 2 + dx * (g + 7), H / 2 + dy * (g + 7)); } c.stroke();
+    c.fillStyle = '#fff'; c.fillRect(W / 2 - 1, H / 2 - 1, 2, 2);
+    if (now - brc.hitAt < 160) { c.strokeStyle = now - brc.killAt < 400 ? '#ff4040' : '#fff'; c.lineWidth = 2.5; c.beginPath(); for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { c.moveTo(W / 2 + dx * 6, H / 2 + dy * 6); c.lineTo(W / 2 + dx * 12, H / 2 + dy * 12); } c.stroke(); }
+    if (brc.rlUntil > now && brc.rlW) { const k = 1 - (brc.rlUntil - now) / (BR_W[brc.rlW.t].rl * 1000); c.strokeStyle = '#ffcf3f'; c.lineWidth = 3; c.beginPath(); c.arc(W / 2, H / 2, 22, -1.57, -1.57 + k * 6.283); c.stroke(); txt('Nachladen …', W / 2, H / 2 + 38, fs * .7, '#ffcf3f'); }
+  }
+  if (brc.use) { const k = 1 - (brc.use.until - now) / (brc.use.t * 1000), bw = Math.min(260, W * .5); box(W / 2 - bw / 2, H * .62, bw, 12, .6); c.fillStyle = '#4fd65a'; c.fillRect(W / 2 - bw / 2, H * .62, bw * k, 12); txt(`${BR_HEAL[brc.use.k].ic} ${BR_HEAL[brc.use.k].n} …`, W / 2, H * .62 - 12, fs * .8); }
+  // Karte oben rechts
+  const ms = Math.min(170, m * .3), mx = touch ? 10 : W - ms - 10, my = 10, sc = ms / 1200, X = x => mx + (x + 600) * sc, Y = z => my + (z + 600) * sc;
+  c.save(); c.beginPath(); c.rect(mx, my, ms, ms); c.clip(); c.drawImage(brMini(C), mx, my, ms, ms);
+  c.fillStyle = 'rgba(120,40,200,.4)'; c.beginPath(); c.rect(mx, my, ms, ms); c.arc(X(st.c.x), Y(st.c.z), st.c.r * sc, 0, Math.PI * 2); c.fill('evenodd');
+  c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.beginPath(); c.arc(X(st.n.x), Y(st.n.z), Math.max(1, st.n.r * sc), 0, 6.283); c.stroke(); c.setLineDash([]);
+  if (t < C.ship.T) { const S2 = C.ship; c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(S2.x0), Y(S2.z0)); c.lineTo(X(S2.x0 + S2.dx * S2.T * BR_SHIP_V), Y(S2.z0 + S2.dz * S2.T * BR_SHIP_V)); c.stroke(); const p = brShipPos(C, Math.max(0, t)); c.fillStyle = '#39d6f2'; c.beginPath(); c.arc(X(p[0]), Y(p[2]), 4, 0, 6.283); c.fill(); }
+  c.font = `700 ${Math.max(7, ms * .045)}px ${fb}`; c.textAlign = 'center'; for (const P of C.pois) { c.fillStyle = 'rgba(0,0,0,.55)'; c.fillText(P.name, X(P.x) + 1, Y(P.z) + 1); c.fillStyle = '#fff'; c.fillText(P.name, X(P.x), Y(P.z)); }
+  const me2 = mine && !brc.dead ? {x:brc.x, z:brc.z, yw:brc.cy} : (() => { const g = (brc.ghosts || []).find(q => q.id === brc.spec); return g ? {x:g.x, z:g.z, yw:g.yw} : null; })();
+  if (me2) { c.save(); c.translate(X(me2.x), Y(me2.z)); c.rotate(-me2.yw + Math.PI); c.fillStyle = '#ffcf3f'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -7); c.lineTo(5, 5); c.lineTo(-5, 5); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+  c.restore(); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.strokeRect(mx, my, ms, ms);
+  // unter der Karte: Übrige, Kills, Sturm
+  const ibw = Math.max(ms, fs * 11.5), ibx = touch ? 10 : W - 10 - ibw, ia = touch ? 'left' : 'right', itx = touch ? 18 : W - 18; box(ibx, my + ms + 4, ibw, fs * 3.3);
+  txt(`👥 ${alive}   💀 ${mine ? myKills : '–'}`, itx, my + ms + 4 + fs * .9, fs * .95, '#fff', ia, 900);
+  txt(st.ph >= 6 ? '⛈️ Der Sturm ist geschlossen!' : `⛈️ ${st.mv ? 'Sturm zieht zu' : 'Sturm schrumpft in'} ${brClock(st.left)}`, itx, my + ms + 4 + fs * 2.3, fs * .72, st.mv ? '#d29bff' : '#fff', ia, 700);
+  // Meldungen links oben
+  brc.feed = brc.feed.filter(f => now - f.at < 7000); brc.feed.forEach((f, i) => txt(f.txt, touch ? ms + 24 : 12, 20 + i * fs * 1.25, fs * .72, f.mine ? '#ffcf3f' : '#fff', 'left', 700));
+  // Leben, Schild, Waffen, Heilung
+  if (mine && !brc.dead && brc.s === 3) {
+    const bw = Math.min(300, W * .42), bx = W / 2 - bw / 2, by = H - fs * 2.2 - 8;
+    box(bx - 4, by - 4, bw + 8, fs * 2.2 + 4); c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(bx, by, bw, fs * .8); c.fillRect(bx, by + fs, bw, fs * .9);
+    c.fillStyle = '#3fa2ff'; c.fillRect(bx, by, bw * brc.sh / 100, fs * .8); c.fillStyle = brc.hp > 30 ? '#4fd65a' : '#ff4f4f'; c.fillRect(bx, by + fs, bw * brc.hp / 100, fs * .9);
+    txt(`🛡️ ${Math.round(brc.sh)}`, bx + 6, by + fs * .4, fs * .62, '#fff', 'left', 800); txt(`❤️ ${Math.round(brc.hp)}`, bx + 6, by + fs * 1.45, fs * .7, '#fff', 'left', 900);
+    const sw = Math.min(62, W * .11), gap = 6, n = 6, tw = n * sw + (n - 1) * gap + 10, sx0 = W / 2 - tw / 2, sy = by - sw - 10;
+    for (let i = 0; i < 6; i++) { const x = sx0 + i * (sw + gap) + (i >= 3 ? 10 : 0), it = i < 3 ? brc.inv[i] : null, hk = ['bd', 'sh', 'mk'][i - 3];
+      box(x, sy, sw, sw, i === brc.cur ? .8 : .5);
+      if (i < 3) { if (it) { c.fillStyle = BR_RAR[it.r][1]; c.fillRect(x, sy + sw - 5, sw, 5); txt({pi:'🔫', smg:'🔫', ar:'🔫', sg:'🔫', sn:'🎯'}[it.t], x + sw / 2, sy + sw * .36, sw * .34); txt(BR_W[it.t].n.slice(0, 7), x + sw / 2, sy + sw * .66, sw * .16, '#fff', 'center', 700); if (i === brc.cur) txt(`${it.ammo}`, x + sw - 4, sy + 9, sw * .2, '#ffcf3f', 'right', 900); }
+        if (i === brc.cur) { c.strokeStyle = '#ffcf3f'; c.lineWidth = 2.5; c.strokeRect(x + 1, sy + 1, sw - 2, sw - 2); }
+        if (!touch) txt(String(i + 1), x + 6, sy + 8, sw * .17, 'rgba(255,255,255,.7)', 'left', 700);
+        brc.ui.push({x, y:sy, w:sw, h:sw, act:() => brSlot(i)}); }
+      else { txt(BR_HEAL[hk].ic, x + sw / 2, sy + sw * .4, sw * .36); txt(`${brc.heals[hk]}`, x + sw / 2, sy + sw * .76, sw * .22, brc.heals[hk] ? '#fff' : 'rgba(255,255,255,.4)', 'center', 900); if (!touch) txt(String(i + 1), x + 6, sy + 8, sw * .17, 'rgba(255,255,255,.7)', 'left', 700); brc.ui.push({x, y:sy, w:sw, h:sw, act:() => brUse(hk)}); } }
+    if (brc.near) { const l = brc.near; txt(`${touch ? '✋' : 'E'} – ${BR_W[l.t].n} (${BR_RAR[l.r][0]}) aufheben`, W / 2, sy - fs, fs * .85, BR_RAR[l.r][1]); }
+  }
+  if (brc.joy) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(brc.joy.ox, brc.joy.oy, 55, 0, 6.283); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(brc.joy.ox + brc.jx * 55, brc.joy.oy - brc.jy * 55, 18, 0, 6.283); c.fill(); }
+  // große Hinweise
+  const big = (a, b, col = '#fff') => { box(0, H * .34, W, H * .22); txt(a, W / 2, H * .42, m * .09, col, 'center', 900, fd); if (b) txt(b, W / 2, H * .51, fs, '#fff', 'center', 700); };
+  if (roomPaused()) big('⏸', 'Pause');
+  else if (t < 0) big(String(Math.ceil(-t)), mine ? 'Gleich fliegt das Schiff los. Spring ab, wo du landen willst!' : '👀 Du schaust zu');
+  else if (mine && brc.win) big('🏆 SIEG! #1', `${myKills} ${myKills === 1 ? 'Eliminierung' : 'Eliminierungen'}`, '#ffcf3f');
+  else if (mine && brc.dead) { const k = brWho(brc.by); big(`Platz #${brc.place}`, `${brc.by === 'storm' ? 'Im Sturm ausgeschieden' : `Erledigt von ${k.name}`} · 💀 ${myKills}`, '#ff8a8a'); }
+  else if (mine && brc.s === 0) txt(touch ? '⤒ Abspringen' : 'LEERTASTE: Abspringen', W / 2, H * .25, fs * 1.4, '#ffcf3f', 'center', 900, fd);
+  else if (mine && brc.s === 1) txt(touch ? 'Lenken mit dem Joystick' : 'WASD: lenken · der Gleiter öffnet sich von selbst', W / 2, H * .22, fs * .9);
+  if (!mine || brc.dead) { const g = brc.spec && brWho(brc.spec); if (g && !(mine && brc.win)) txt(`👀 Du schaust ${g.name} zu`, W / 2, H - 24, fs * .9, '#fff'); }
+  if (brc.msg && now - brc.msgAt < 2200) txt(brc.msg, W / 2, H * .3, fs * 1.1, '#ffcf3f', 'center', 900, fd);
+  if (mine && !touch && !document.pointerLockElement && !brc.dead && t > 0 && brc.s !== 0) { const ht = '🖱️ Ins Bild klicken: Maus steuert das Zielen (Esc = Maus frei)'; c.font = `700 ${fs * .75}px ${fb}`; const hw = c.measureText(ht).width + 24; box(W / 2 - hw / 2, H * .14, hw, 30); txt(ht, W / 2, H * .14 + 15, fs * .75); }
+}
+function brResize() {
+  const st = brc.cv.parentNode, w = st.clientWidth, h = st.clientHeight, dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  if (w === brc.W && h === brc.H && dpr === brc.dpr) return;
+  brc.W = w; brc.H = h; brc.dpr = dpr; for (const c of [brc.cv, brc.hud]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+}
+function brLoop() {
+  brc.raf = 0; const M = S.br;
+  if (!M || M.status !== 'running' || S.tab !== 'br' || !brc.cv || !brc.cv.isConnected) { if (document.pointerLockElement === brc.hud) document.exitPointerLock(); return; }
+  brc.raf = requestAnimationFrame(brLoop);
+  brResize(); if (!brc.W || !brc.G) return;
+  const now = performance.now(), dt = Math.min(.1, (now - (brc.lastF || now)) / 1000), t = brT(M); brc.lastF = now;
+  if (brIn()) brLocal(M, t, dt);
+  if (ctl() && t >= 0 && !roomPaused()) brHostSim(M, t, dt);
+  brRender(M, t, dt); brHud(M, t);
+}
+function brEnsure() {
+  if (brc.cv) return;
+  const cv = document.createElement('canvas'), hud = document.createElement('canvas');
+  cv.className = 'fl-cv'; hud.className = 'fl-hud'; cv.setAttribute('aria-label', BR_NAME); brc.cv = cv; brc.hud = hud;
+  try { brc.G = flGL(cv); } catch (e) { console.error(e); brc.G = null; }
+  hud.addEventListener('contextmenu', e => e.preventDefault());
+  hud.addEventListener('pointerdown', e => {
+    ensureAudio(); const r = hud.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    for (const u of brc.ui || []) if (x >= u.x && x <= u.x + u.w && y >= u.y && y <= u.y + u.h) { e.preventDefault(); u.act(); return; }
+    if (e.pointerType === 'mouse') { e.preventDefault(); if (document.pointerLockElement !== hud) { try { hud.requestPointerLock(); } catch (_) {} return; } return; }
+    e.preventDefault(); if (!brc.fsTried && canFull() && !document.fullscreenElement) { brc.fsTried = true; toggleFull().catch(() => {}); }
+    try { hud.setPointerCapture(e.pointerId); } catch (_) {}
+    if (x < r.width * .42 && brIn() && !brc.dead) { brc.joy = {id:e.pointerId, ox:x, oy:y}; brc.jx = 0; brc.jy = 0; } else brc.look = {id:e.pointerId, x:e.clientX, y:e.clientY};
+  });
+  hud.addEventListener('pointermove', e => {
+    const j = brc.joy; if (j && j.id === e.pointerId) { e.preventDefault(); const r = hud.getBoundingClientRect(); brc.jx = Math.max(-1, Math.min(1, (e.clientX - r.left - j.ox) / 55)); brc.jy = Math.max(-1, Math.min(1, -(e.clientY - r.top - j.oy) / 55)); }
+  });
+  const up = e => { if (brc.joy && brc.joy.id === e.pointerId) { brc.joy = null; brc.jx = 0; brc.jy = 0; } };
+  hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', up);
+}
+// Umschauen (Finger rechts oder auf dem Feuerknopf) und Maus mit Pointer Lock
+document.addEventListener('pointermove', e => {
+  const l = brc.look; if (!l || l.id !== e.pointerId || S.tab !== 'br') return;
+  const k = brc.aim ? (brc.inv[brc.cur] && brc.inv[brc.cur].t === 'sn' ? .0012 : .004) : .0075; brc.cy -= (e.clientX - l.x) * k; brc.cp = Math.max(-1.3, Math.min(1.3, brc.cp - (e.clientY - l.y) * k)); l.x = e.clientX; l.y = e.clientY;
+});
+['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (brc.look && brc.look.id === e.pointerId) brc.look = null; if (brc.fireId === e.pointerId) { brc.fire = false; brc.fireId = null; } }));
+document.addEventListener('mousemove', e => {
+  if (S.tab !== 'br' || document.pointerLockElement !== brc.hud) return;
+  const k = brc.aim ? (brc.inv[brc.cur] && brc.inv[brc.cur].t === 'sn' ? .0006 : .0016) : .0026; brc.cy -= e.movementX * k; brc.cp = Math.max(-1.3, Math.min(1.3, brc.cp - e.movementY * k));
+});
+document.addEventListener('mousedown', e => { if (S.tab !== 'br' || document.pointerLockElement !== brc.hud || !brIn()) return; if (e.button === 0) { brc.fire = true; brc.fireQ = true; } if (e.button === 2) brc.aim = true; ensureAudio(); });
+document.addEventListener('mouseup', e => { if (e.button === 0) brc.fire = false; if (e.button === 2) brc.aim = false; });
+document.addEventListener('wheel', e => { if (S.tab !== 'br' || document.pointerLockElement !== brc.hud || !brIn()) return; brSlot((brc.cur + (e.deltaY > 0 ? 1 : 2)) % 3); }, {passive:true});
+document.addEventListener('keydown', e => {
+  if (S.tab !== 'br' || !brIn() || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'].includes(e.code)) { brc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
+  if (e.repeat) return;
+  if (e.code === 'Space') brc.jb = .15;
+  else if (e.code === 'KeyR') brReload();
+  else if (e.code === 'KeyE' || e.code === 'KeyF') brPickup(S.br);
+  else if (['Digit1', 'Digit2', 'Digit3'].includes(e.code)) brSlot(+e.code.slice(5) - 1);
+  else if (['Digit4', 'Digit5', 'Digit6'].includes(e.code)) brUse(['bd', 'sh', 'mk'][+e.code.slice(5) - 4]);
+});
+document.addEventListener('keyup', e => { brc.keys[e.code] = false; });
+window.addEventListener('blur', () => { brc.keys = {}; brc.fire = false; });
+
+/* ----- Töne ----- */
+function brSnd(n, v = 1) {
+  if (!actx || muted) return;
+  if (n.startsWith('shot_')) { const t = n.slice(5), k = v; if (t === 'sg') { kNoise(.22, 1400, 200, .2 * k, 0, 1); tone(70, .18, 'sine', .14 * k, 0); } else if (t === 'sn') { kNoise(.35, 1000, 140, .22 * k, 0, 1); tone(60, .3, 'sine', .16 * k, 0); } else if (t === 'smg') { kNoise(.06, 3000, 1200, .09 * k, 0, 1); } else if (t === 'ar') { kNoise(.09, 2200, 700, .12 * k, 0, 1); tone(110, .06, 'square', .04 * k, 0); } else { kNoise(.08, 2600, 900, .1 * k, 0, 1); tone(180, .05, 'square', .04 * k, 0); } }
+  else if (n === 'hit') tone(1500, .03, 'square', .035, 0);
+  else if (n === 'head') { tone(1900, .04, 'square', .045, 0); tone(2500, .05, 'square', .03, .03); }
+  else if (n === 'kill') { tone(880, .1, 'triangle', .08, 0); tone(1320, .18, 'triangle', .08, .08); }
+  else if (n === 'hurt') tone(120, .12, 'sawtooth', .07, 0);
+  else if (n === 'storm') { tone(70, .3, 'sawtooth', .05, 0); }
+  else if (n === 'reload') { tone(600, .03, 'square', .03, 0); tone(400, .04, 'square', .03, .25); }
+  else if (n === 'swap') tone(500, .03, 'triangle', .03, 0);
+  else if (n === 'pick') { tone(660, .06, 'triangle', .06, 0); tone(990, .08, 'triangle', .05, .05); }
+  else if (n === 'use') tone(440, .1, 'sine', .04, 0);
+  else if (n === 'healed') { tone(523, .1, 'sine', .06, 0); tone(784, .15, 'sine', .06, .08); }
+  else if (n === 'jump') kGlide(300, 120, .4, 'sawtooth', .05, 0);
+  else if (n === 'glide') kGlide(200, 500, .25, 'triangle', .05, 0);
+  else if (n === 'land') tone(130, .08, 'sine', .08, 0);
+  else if (n === 'jump2') tone(420, .06, 'triangle', .03, 0);
+  else if (n === 'dead') [392, 330, 262, 196].forEach((f, i) => tone(f, .22, 'triangle', .07, i * .17));
+  else if (n === 'win') [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .3, 'triangle', .09, i * .12));
+}
+
+const brActions = {
+  'br-cfg': b => { D.brcfg = brNormCfg({mode:b.dataset.v}); render(); },
+  'br-start': () => brStart(),
+  'br-sex': b => { lsSet('lz-sex', b.dataset.v === 'w' ? 'w' : 'm'); brSync(true); render(); },
+  'br-end': () => confirmBox('Battle Royale beenden?', 'Das Spiel endet jetzt. Es zählt die Reihenfolge, in der alle ausgeschieden sind.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.br; if (M && ctl() && M.status === 'running') { if (brh.gid === M.id) brBotsSync(M, true); roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true}); } }}]),
+  'br-setup': () => { if (!ctl()) return; if (S.br && S.br.status === 'finished' && !S.br.transferred) brTransfer(); S.br = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
+};
+
+/* ----- Ansichten ----- */
+const brRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird gespielt</summary><ul>
+  <li><b>Ziel:</b> Als Letzter übrig bleiben. Bis zu 20 Teilnehmer landen auf einer Insel, suchen Waffen und Heilung und kämpfen, bis nur noch einer steht.</li>
+  <li><b>Absprung:</b> Alle starten in einem Raumschiff, das quer über die Insel fliegt. Spring ab, wo du landen willst (PC: Leertaste, Handy: ⤒). Im Fall lenkst du, kurz über dem Boden öffnet sich der Gleiter von selbst. Am Ende der Route springen alle automatisch.</li>
+  <li><b>Waffen:</b> Liegen überall, vor allem in Häusern: Pistole, MP, Sturmgewehr, Schrotflinte und Sniper, in 5 Seltenheiten (grau, grün, blau, lila, gold – je besser, desto mehr Schaden). 3 Plätze; ist alles voll, tauschst du die Waffe in der Hand. Kopftreffer machen mehr Schaden.</li>
+  <li><b>Heilung:</b> 🩹 Verband (+20 Leben, bis 75), 🛡️ Schildtrank (+50 Schild) und 💊 Medikit (Leben voll). Sammelst du beim Drüberlaufen ein.</li>
+  <li><b>Sturm:</b> Ein lila Sturm zieht sich in Stufen zusammen. Wer draußen ist, verliert jede Sekunde Leben, später immer mehr. Die Karte oben rechts zeigt den nächsten sicheren Kreis (gestrichelt).</li>
+  <li><b>PC:</b> Ins Bild klicken, dann steuert die Maus das Zielen. WASD laufen, Leertaste springen, linke Maustaste schießen, rechte Maustaste zielen, R nachladen, E aufheben, 1–3 Waffen, 4 Verband, 5 Schild, 6 Medikit. Esc gibt die Maus wieder frei.</li>
+  <li><b>Handy:</b> Links ziehen = laufen, rechts ziehen = umschauen, 🔥 schießen (beim Halten kannst du weiter zielen), 🎯 zielen, ⤒ springen, 🔄 nachladen, ✋ aufheben. Waffen und Heilung unten antippen. Quer halten gibt ein größeres Bild.</li>
+  <li><b>Ausgeschieden?</b> Dann schaust du zu, wer dich erwischt hat, und danach den anderen.</li>
+  <li><b>Wertung:</b> Platz nach der Reihenfolge des Ausscheidens. Platz 1 bis 3 bekommen 3, 2 und 1 Punkt. <b>Turnier:</b> 10, 7, 5, 3, 2 und 1 Punkt nach Platz, dazu 1 Punkt pro Eliminierung.</li></ul></details>`;
+const brSexHTML = () => `<div class="field"><span class="lbl">Deine Figur</span><div class="chips"><button class="chip" type="button" data-act="br-sex" data-v="m" aria-pressed="${lzSex() === 'm'}">👨 Männlich</button><button class="chip" type="button" data-act="br-sex" data-v="w" aria-pressed="${lzSex() === 'w'}">👩 Weiblich</button></div><p class="muted">Auf dem T-Shirt ist dein Profilbild.</p></div>`;
+function brSetupHTML() {
+  const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
+  if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🪂 ${BR_NAME}</span><h2>Gleich geht's los</h2>
+    <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Spiel gerade ein.` : 'Gerade ist niemand Host.'}</p>${brSexHTML()}
+    ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>${brRulesHTML(false)}</section>`;
+  const c = brNormCfg(D.brcfg || (S.br && S.br.cfg) || {}), n = roomMembers(L).filter(id => !isBot(id)).length, nb = c.mode === 'bots' ? Math.max(0, BR_N - n) : 0;
+  return `<section class="section tsec"><div class="card k-setup">
+    <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🪂 ${BR_NAME}</h2>
+    <p class="muted">Bis zu 20 Teilnehmer springen aus einem Raumschiff über einer Insel ab, suchen Waffen und kämpfen, bis nur noch einer übrig ist. Der Sturm treibt alle zusammen.</p>
+    <div class="field"><span class="lbl">Wer spielt mit?</span><div class="chips"><button class="chip" type="button" data-act="br-cfg" data-v="bots" aria-pressed="${c.mode === 'bots'}">🤖 Normal: Spieler + Bots (immer 20)</button><button class="chip" type="button" data-act="br-cfg" data-v="humans" aria-pressed="${c.mode === 'humans'}">👥 Nur Spieler</button></div></div>
+    ${brSexHTML()}
+    <button class="btn btn-gold btn-big" type="button" data-act="br-start" ${n ? '' : 'disabled'}>Battle Royale starten · ${n} Spieler${nb ? ` + ${nb} Bots` : ''}</button>
+    <p class="muted">Die Raum-Bots (🤖 Bot dazu) spielen hier nicht mit. Im Modus „Normal“ füllen eigene Bots auf 20 Teilnehmer auf.</p>
+  </div>${brRulesHTML(true)}</section>`;
+}
+function brPlayHTML(M) {
+  const host = ctl(), L = lobby() || {}, inG = brIn(), touch = isTouch();
+  return `<section class="section tsec flsec ${touch ? 'lz-mob br-mob' : ''}">
+    <div class="k-top">
+      <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
+      <div class="k-head"><b>🪂 ${BR_NAME}</b><small>${esc(L.name || '')} · ${M.players.length} Spieler${M.bots.length ? ` + ${M.bots.length} Bots` : ''}</small></div>
+      ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="br-end">Beenden</button>` : ''}
+    </div>
+    <div class="ss-wrap br-wrap">
+      <div class="ss-stage fl-stage" id="br-stage">${inG && touch ? `<div class="br-btns"><button class="br-b br-fire" type="button" data-br="fire" aria-label="Schießen">🔥</button><button class="br-b br-aim" type="button" data-br="aim" aria-label="Zielen">🎯</button><button class="br-b br-jump" type="button" data-br="jump" aria-label="Springen">⤒</button><button class="br-b br-rel" type="button" data-br="reload" aria-label="Nachladen">🔄</button><button class="br-b br-pick" type="button" data-br="pick" aria-label="Aufheben">✋</button></div>` : ''}</div>
+    </div>
+  </section>`;
+}
+function brEndHTML(M) {
+  const rows = brRank(M), host = ctl(), w = rows[0] && brWho(rows[0].id), me = myPid(), my = rows.find(r => r.id === me);
+  return `<section class="section tsec"><div class="card k-end">
+    <span class="eyebrow">🪂 ${BR_NAME}</span>
+    ${w ? `<div class="k-winner">${avatar(w, 72)}<h2>${esc(w.name)} hat gewonnen! 🏆</h2></div>` : '<h2>Spiel beendet</h2>'}
+    ${my ? `<p class="muted">Du bist <b>Platz ${my.rank}</b> von ${rows.length} geworden · 💀 ${my.kills} ${my.kills === 1 ? 'Eliminierung' : 'Eliminierungen'}</p>` : ''}
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}${r.id === me ? ' me' : ''}"><span class="k-med">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(brWho(r.id), 40)}</span><b>${esc(brWho(r.id).name)}</b><span class="k-rest">💀 ${r.kills}${M.tour && !r.bot ? ` · +${brTourPts(r)} Turnierpunkte` : ''}</span></li>`).join('')}</ol>
+    ${brSexHTML()}
+    ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="br-start">Nochmal spielen</button><button class="btn" type="button" data-act="br-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann ein neues Spiel starten.</p>'}
+  </div>${lobbyHsHTML()}</section>`;
+}
+function viewBr() { const M = S.br; if (!M) return brSetupHTML(); return M.status === 'finished' ? brEndHTML(M) : brPlayHTML(M); }
+function brMount() {
+  const M = S.br;
+  if (M && M.status === 'finished' && S.tab === 'br' && brc.endSnd !== M.id) { brc.endSnd = M.id; if (document.pointerLockElement === brc.hud) document.exitPointerLock(); if (M.players.includes(myPid())) { const r = brRank(M); kSnd(r[0] && r[0].id === myPid() ? 'win' : 'lose', .3); } }
+  const stage = document.getElementById('br-stage'); if (!stage || !M || M.status !== 'running') return;
+  brEnsure();
+  if (!brc.G) { if (!stage.querySelector('.fl-nogl')) stage.insertAdjacentHTML('beforeend', '<p class="fl-nogl">Dein Gerät oder Browser kann leider kein 3D (WebGL). Probier einen anderen Browser.</p>'); return; }
+  if (brc.gid !== M.id) brReset(M);
+  if (brc.cv.parentNode !== stage) { stage.prepend(brc.hud); stage.prepend(brc.cv); }
+  if (isTouch() && brc.scr !== M.id) { brc.scr = M.id; setTimeout(() => stage.scrollIntoView({block:'end'}), 50); }
+  stage.querySelectorAll('[data-br]').forEach(b => { if (b.dataset.on) return; b.dataset.on = 1; b.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); const k = b.dataset.br;
+    if (k === 'fire') { brc.fire = true; brc.fireQ = true; brc.fireId = e.pointerId; brc.look = {id:e.pointerId, x:e.clientX, y:e.clientY}; }
+    else if (k === 'aim') { brc.aim = !brc.aim; b.classList.toggle('on', brc.aim); }
+    else if (k === 'jump') brc.jb = .15; else if (k === 'reload') brReload(); else if (k === 'pick') brPickup(S.br); }); });
+  if (!brc.raf) brc.raf = requestAnimationFrame(brLoop);
+}
+
 /* ---------- Tischtennis: 1 gegen 1 im Raum (auch gegen einen Bot) ----------
    Gespeichert im Raum-Feld uno (mit g:'tt'): {g, id, status, to, p:[A, B], sc:[a, b], s0, ball, pt, n, rally, best, startAt, win, transferred}.
    ball = {n, by, x, tx, dur, sm}: by (0/1) hat geschlagen, x = Abschlagstelle, tx = Zielstelle am anderen Tischende
@@ -18669,7 +19627,7 @@ async function vgmLinkSubmit() {
 /* ---------- Spieler-Profile im Steam-Stil ----------
    Der Tab „Spieler“ zeigt alle Spieler. Ein Tipp auf einen Spieler öffnet sein Profil: Kopfbereich mit Level und Status,
    Lieblingsspiel, Screenshots, kürzliche Aktivität, Spielebibliothek; daneben Abzeichen, Zahlen und die anderen Spieler. */
-const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen', lz:'Ich habe die Lizenz nicht bezahlt', sn:'WARUM BIST DU SO GROß?!'};
+const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen', lz:'Ich habe die Lizenz nicht bezahlt', sn:'WARUM BIST DU SO GROß?!', br:'Battle Royale'};
 /* Status wie bei Steam: im Spiel (in einem Raum mit laufendem Spiel), online oder offline */
 function spStatus(pid) {
   const now = Date.now();
@@ -18945,7 +19903,7 @@ const TK_TYPES = [
 ];
 const TK_AREAS = [
   ['menu', 'Main-Menü', '🏠'], ['turnier', 'Turnier', '🏆'], ['raeume', 'Spiele-Räume', '🚪'], ['quiz', 'Quiz', '❔'], ['malen', 'Malen', '🎨'],
-  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Flugrennen', '✈️'], ['rc', 'Autorennen', '🏎️'], ['lz', 'Ich habe die Lizenz nicht bezahlt', '🧗'], ['sn', 'WARUM BIST DU SO GROß?!', '🐍'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
+  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Flugrennen', '✈️'], ['rc', 'Autorennen', '🏎️'], ['lz', 'Ich habe die Lizenz nicht bezahlt', '🧗'], ['sn', 'WARUM BIST DU SO GROß?!', '🐍'], ['br', 'Battle Royale', '🪂'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
   ['shop', 'Shop', '🛒'], ['support', 'Support', '🛟'], ['musik', 'Musik und Sound', '🎵'], ['optionen', 'Optionen', '⚙️'], ['login', 'Login und Einladungen', '🔑'], ['handy', 'Handy-Ansicht', '📱'], ['other', 'Sonstiges', '🧩']
 ];
 const TK_SUB = {
@@ -19018,7 +19976,7 @@ function tkContext() {
   const t = S.tab, L = typeof lobby === 'function' ? lobby() : null, me = myPid();
   const map = {start:'menu', turnier:'turnier', rangliste:'turnier', rad:'turnier', liste:'turnier', spiele:'raeume', raum:'raeume', spieler:'profile', einstellungen:'optionen'};
   let area = map[t] || '', hole = 0, sub = '';
-  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn'].includes(t)) area = t;
+  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(t)) area = t;
   if (t === 'spieler' && D.vgP) area = 'games';
   if (area === 'golf' && S.golf && S.golf.status === 'running') { const p = S.golf.pos && S.golf.pos[me]; hole = (Array.isArray(p) ? p[3] : S.golf.hi) + 1 || 0; }
   if (area === 'turnier') sub = {rangliste:'Rangliste', rad:'Glücksrad', liste:'Spieleliste'}[t] || '';
@@ -20603,6 +21561,7 @@ function tick() {
     try { rcHostTick(); } catch (e) {}
     try { lzHostTick(); } catch (e) {}
     try { snHostTick(); } catch (e) {}
+    try { brHostTick(); } catch (e) {}
     try { cnLogic(); } catch (e) {}
     botTick();
   }
@@ -21210,7 +22169,7 @@ const actions = {
   'quiz-again': () => { const base = clone(S.quiz); withPending(() => quizStart(base)); },
   'quiz-new': () => withPending(() => quizDiscard())
 };
-Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, bjActions, dtActions, ssActions, flActions, rcActions, lzActions, snActions, cerActions, ttActions, ahActions, bwActions);
+Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, bjActions, dtActions, ssActions, flActions, rcActions, lzActions, snActions, brActions, cerActions, ttActions, ahActions, bwActions);
 document.addEventListener('click', e => {
   if (bgm.open && !(e.target.closest && e.target.closest('#bgm-root'))) { bgm.open = false; renderBgm(); }
   if (e.target.classList && e.target.classList.contains('scrim')) { if (!(S.modal && S.modal.type === 'bday-ask')) closeModal(); return; }
@@ -23290,7 +24249,7 @@ function boot() {
   if (!S.deco) S.deco = normDeco(null);
   renderBgm();
   const h = (location.hash || '').slice(1);
-  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn'].includes(h) ? 'spiele-pick' : viewFor(h);
+  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(h) ? 'spiele-pick' : viewFor(h);
   const fc = CFG && CFG.firebase;
   if (!fc || !fc.apiKey || /HIER_EINTRAGEN/.test(fc.apiKey) || /DEIN-PROJEKT/.test(fc.projectId || '') || !window.firebase) {
     S.mode = 'setup'; S.loaded = true;
