@@ -15090,7 +15090,9 @@ function brTerrain(G, C) {
   const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = o + i * st, z = o + j * st, h = brH(C, x, z), nx = brH(C, x - 2, z) - brH(C, x + 2, z), nz = brH(C, x, z - 2) - brH(C, x, z + 2), l = Math.hypot(nx, 4, nz), ny = 4 / l;
-    pos.push(x, h, z); nor.push(nx / l, ny, nz / l);
+    // am Ufer: Gelände nicht fast genau auf Wasserhöhe zeichnen (sonst flackert der Rand)
+    const hv = Math.abs(h - BR_WATER) < .35 ? BR_WATER + (h >= BR_WATER ? .35 : -.35) : h;
+    pos.push(x, hv, z); nor.push(nx / l, ny, nz / l);
     const v = lzN(x * .012 + 3, z * .012), v2 = lzN(x * .05, z * .05 + 9), sand = [.93, .86, .64], grass = [.3 + v * .16 + v2 * .05, .56 + v * .14, .2 + v2 * .06], rock = [.56, .54, .5];
     let c = h < BR_WATER + .4 ? sand.map(q => q * .82) : h < 1.8 ? sand : grass;
     if (h >= 1.8 && h < 2.6) c = sand.map((q, k) => q + (grass[k] - q) * (h - 1.8) / .8);
@@ -15204,8 +15206,8 @@ function brGhosts(M, dt) {
   return out;
 }
 const BR_MUZ = {pi:.26, smg:.52, ar:.84, sg:.9, sn:1.14};
-// Sichtfeld beim Zielen (durchs Zielfernrohr): kleiner = stärker vergrößert
-const BR_ZOOM = {pi:.72, smg:.7, ar:.48, sg:.85, sn:.22};
+// Sichtfeld beim Zielen wie bei Fortnite: über die Schulter leicht heranzoomen, nur die Sniper hat ein Zielfernrohr
+const BR_ZOOM = {pi:.86, smg:.86, ar:.72, sg:.95, sn:.22};
 const BR_HAND = brXP(FLM.mul(FLM.model(-.245, 1.44, 0, .12, .55), FLM.model(0, -.3, 0, 0, 1.05)), [0, -.29, 0]);
 function brDrawPerson(M, G, ms, g, A, me) {
   const fem = me ? lzSex() === 'w' : brIsBot(g.id) ? Number(g.id.slice(4)) % 2 === 1 : !!(M.p[g.id] && M.p[g.id].sx === 'w'), col = brCol(M, g.id), h = brHash(g.id), key = col + fem + (h % 160);
@@ -15230,7 +15232,7 @@ function brRender(M, t, dt) {
   else if (spec) { if (focus.s === 0) { const p = brShipPos(C, Math.max(0, t)); head = [p[0], p[1] + 6, p[2]]; back = 70; } else { head = [focus.x, focus.y + 1.62, focus.z]; back = focus.s === 3 ? 4.2 : 8; } fwd = brFwd(brc.cy, brc.cp); side = 0; }
   else if (brc.s === 0) { const p = brShipPos(C, Math.max(0, t)); head = [p[0], p[1] + 6, p[2]]; fwd = brFwd(brc.cy, brc.cp); back = 70; side = 0; }
   else if (brc.s === 1 || brc.s === 2) { head = [brc.x, brc.y + 1.2, brc.z]; fwd = brFwd(brc.cy, brc.cp); back = 8; side = 0; }
-  else { head = brHead(); fwd = brFwd(brc.cy, brc.cp + brc.recoil); const w = brc.inv[brc.cur]; if (brc.aim && w) { back = -.3; side = 0; fov = BR_ZOOM[w.t]; } else { back = 3.4; side = .85; } }
+  else { head = brHead(); fwd = brFwd(brc.cy, brc.cp + brc.recoil); const w = brc.inv[brc.cur]; if (brc.aim && w && w.t === 'sn') { back = -.3; side = 0; fov = BR_ZOOM.sn; } else if (brc.aim && w) { back = 1.9; side = .82; fov = BR_ZOOM[w.t]; } else { back = 3.4; side = .85; } }
   const right = [-Math.cos(brc.cy), 0, Math.sin(brc.cy)];
   let cam = head.map((v, i) => v - fwd[i] * back + right[i] * side + (i === 1 && back > 0 && back < 20 ? .15 : 0));
   if (back > 0 && back < 20) { const v = cam.map((q, i) => q - head[i]), L = Math.hypot(...v), hitT = brRay(C, head, v.map(q => q / L), L); if (hitT < L) cam = head.map((q, i) => q + v[i] / L * Math.max(.3, hitT - .25)); }
@@ -15241,7 +15243,7 @@ function brRender(M, t, dt) {
   gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
   gl.uniform1f(G.k.uH, Math.max(-.6, Math.min(.4, -Math.sin(brc.cp) * 1.2 - .15))); gl.uniform3fv(G.k.uS0, s0); gl.uniform3fv(G.k.uS1, s1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP);
   gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
-  const VP = FLM.mul(FLM.persp(fov, brc.W / brc.H, .15, 6000), FLM.look(cam, tgt, [0, 1, 0])); brc.VP = VP;
+  const VP = FLM.mul(FLM.persp(fov, brc.W / brc.H, .3, 3200), FLM.look(cam, tgt, [0, 1, 0])); brc.VP = VP;
   gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, brNrm([-.4, .78, .45])); gl.uniform3fv(G.u.uFog, s0); gl.uniform3fv(G.u.uCam, cam); gl.uniform2fv(G.u.uFR, FR);
   gl.uniform1f(G.u.uTime, (now / 1000) % 1000); gl.uniform1f(G.u.uStyle, 1);
   const I = BR_I, TX = v => gl.uniform1f(G.u.uTex, v), all = list => { for (const x of list) flDraw(G, x, I); };
@@ -15265,7 +15267,7 @@ function brRender(M, t, dt) {
   TX(0);
   for (const g of gh) { if (g.dead || g.s === 0) continue; const d = Math.hypot(g.x - cam[0], g.z - cam[2]); if (d > 320) continue; brDrawPerson(M, G, ms, g, 1, false); }
   const myW = brc.inv && brc.inv[brc.cur];
-  if (mine && !brc.dead && brc.s !== 0 && !(brc.aim && myW)) brDrawPerson(M, G, ms, {id:myPid(), x:brc.x, y:brc.y, z:brc.z, yw:brc.yw, pt:brc.cp, an:brc.an, spd:brc.gr ? Math.hypot(brc.vx, brc.vz) : 0, s:brc.s, w:myW ? myW.t : '', r:myW ? myW.r : 0, flash:brc.nextShot - 1000 * (myW ? BR_W[myW.t].rt : 0)}, 1, true);
+  if (mine && !brc.dead && brc.s !== 0 && !(brc.aim && myW && myW.t === 'sn')) brDrawPerson(M, G, ms, {id:myPid(), x:brc.x, y:brc.y, z:brc.z, yw:brc.yw, pt:brc.cp, an:brc.an, spd:brc.gr ? Math.hypot(brc.vx, brc.vz) : 0, s:brc.s, w:myW ? myW.t : '', r:myW ? myW.r : 0, flash:brc.nextShot - 1000 * (myW ? BR_W[myW.t].rt : 0)}, 1, true);
   lzDrawPics(G, VP); lzc.texs = saveT;
   // durchsichtig: Wasser, Schatten, Lichtsäulen, Schüsse, Sturm
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
@@ -15316,8 +15318,8 @@ function brHud(M, t) {
   if (now - brc.hurtAt < 300) { const g = c.createRadialGradient(W / 2, H / 2, m * .3, W / 2, H / 2, m * .8); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(255,0,0,${.45 * (1 - (now - brc.hurtAt) / 300)})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
   // Zielfernrohr
   const w = brc.inv && brc.inv[brc.cur];
-  // Zielfernrohr (alle Waffen): Sniper mit Fadenkreuz, sonst Rotpunkt mit Ring
-  if (mine && !brc.dead && brc.aim && w && brc.s === 3) { const sn = w.t === 'sn', r = m * (sn ? .42 : .46), cx = W / 2, cy = H / 2;
+  // Zielfernrohr nur bei der Sniper
+  if (mine && !brc.dead && brc.aim && w && w.t === 'sn' && brc.s === 3) { const sn = w.t === 'sn', r = m * (sn ? .42 : .46), cx = W / 2, cy = H / 2;
     c.fillStyle = sn ? '#000' : 'rgba(0,0,0,.93)'; c.beginPath(); c.rect(0, 0, W, H); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill('evenodd');
     const g = c.createRadialGradient(cx, cy, r * .75, cx, cy, r); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.65)'); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
     c.strokeStyle = '#111'; c.lineWidth = 7; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
@@ -15333,7 +15335,7 @@ function brHud(M, t) {
   brc.nums = brc.nums.filter(n => now - n.at < 900);
   for (const n of brc.nums) { const p = brProj(n.p[0], n.p[1] + .4 + (now - n.at) / 900, n.p[2]); if (p) txt(String(n.v), p[0], p[1], fs * (n.head ? 1.3 : 1.05), n.head ? '#ffb02e' : '#fff', 'center', 900, fd); }
   // Fadenkreuz
-  if (mine && !brc.dead && brc.s === 3 && !(brc.aim && w)) {
+  if (mine && !brc.dead && brc.s === 3 && !(brc.aim && w && w.t === 'sn')) {
     const sp = w ? (BR_W[w.t].sp * (brc.aim ? .45 : 1) * (Math.hypot(brc.vx, brc.vz) > 1 ? 1.4 : 1)) : .02, g = Math.max(5, sp * H / brc.fov * 1.2 + 4);
     c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 2; c.beginPath(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(W / 2 + dx * g, H / 2 + dy * g); c.lineTo(W / 2 + dx * (g + 7), H / 2 + dy * (g + 7)); } c.stroke();
     c.fillStyle = '#fff'; c.fillRect(W / 2 - 1, H / 2 - 1, 2, 2);
@@ -15397,7 +15399,7 @@ function brHud(M, t) {
   else if (mine && brc.s === 1) txt(touch ? 'Lenken mit dem Joystick' : 'WASD: lenken · der Gleiter öffnet sich von selbst', W / 2, H * .22, fs * .9);
   if (!mine || brc.dead) { const g = brc.spec && brWho(brc.spec); if (g && !(mine && brc.win)) txt(`👀 Du schaust ${g.name} zu`, W / 2, H - 24, fs * .9, '#fff'); }
   if (brc.msg && now - brc.msgAt < 2200) txt(brc.msg, W / 2, H * .3, fs * 1.1, '#ffcf3f', 'center', 900, fd);
-  if (mine && !touch && !document.pointerLockElement && !brc.dead && t > 0 && brc.s !== 0 && !brc.big && !brc.aim) { const ht = '🖱️ Ins Bild klicken: Maus steuert das Zielen (Esc = Maus frei)'; c.font = `700 ${fs * .75}px ${fb}`; const hw = c.measureText(ht).width + 24; box(W / 2 - hw / 2, H * .14, hw, 30); txt(ht, W / 2, H * .14 + 15, fs * .75); }
+  if (mine && !touch && !document.pointerLockElement && !brc.dead && t > 0 && brc.s !== 0 && !brc.big && !(brc.aim && w && w.t === 'sn')) { const ht = '🖱️ Ins Bild klicken: Maus steuert das Zielen (Esc = Maus frei)'; c.font = `700 ${fs * .75}px ${fb}`; const hw = c.measureText(ht).width + 24; box(W / 2 - hw / 2, H * .14, hw, 30); txt(ht, W / 2, H * .14 + 15, fs * .75); }
   if (brc.big) brBigMap(c, M, t, st, me2, fs, fb, fd, txt, touch);
 }
 // große Karte (Taste M oder Karte antippen): ganze Insel mit Orten, Sturm, Flugroute, fliegender Insel und dir
