@@ -14359,7 +14359,7 @@ function brMap(seed) {
       if (!door) seg(0, L, hy, ht); else { const s2 = (L - gw) / 2; seg(-(gw / 2 + s2 / 2), s2, hy, ht); seg(gw / 2 + s2 / 2, s2, hy, ht); const lh = ht - 2.5; if (lh > .05) seg(0, gw, y0 + 2.5 + lh / 2, lh);
         for (const q of [-1, 1]) at(q * (gw / 2 + .07), y0 + 1.28, .14, 2.56, t + .14, trim, 2); at(0, y0 + 2.56, gw + .28, .14, t + .14, trim, 2);
         const inn = -1, pp = [gw / 2 - .05, y0 + 1.22, .07, 2.3, gw * .92];
-        if (alongX) deco(cx + pp[0], pp[1], cz + on[1] * inn * (gw * .46 + t / 2), pp[2], pp[3], pp[4], [.45, .3, .18], 6); else deco(cx + on[0] * inn * (gw * .46 + t / 2), pp[1], cz + pp[0], pp[4], pp[3], pp[2], [.45, .3, .18], 6); }
+        if (alongX) box(cx + pp[0], pp[1], cz + on[1] * inn * (gw * .46 + t / 2), pp[2], pp[3], pp[4], [.45, .3, .18], 6); else box(cx + on[0] * inn * (gw * .46 + t / 2), pp[1], cz + pp[0], pp[4], pp[3], pp[2], [.45, .3, .18], 6); }
       if (!door && L > 4.6) for (const f of (L > 9 ? [-.3, 0, .3] : [-.25, .25])) { const a = f * L, wy = y0 + Math.min(1.6, ht * .52);
         at(a, wy, 1.1, 1.05, t + .04, glass, 7);
         for (const q of [-1, 1]) { at(a, wy + q * .56, 1.32, .11, t + .12, trim, 2); at(a + q * .6, wy, .11, 1.2, t + .12, trim, 2); }
@@ -14403,7 +14403,7 @@ function brMap(seed) {
       house(x, z, P.h, w, d, ht, side, wc, wt, rc, rt, gw, nl, roof); k++;
       // Gartenzaun um manche Dorfhäuser (vorne offen)
       if (P.kind === 'town' && R() < .45) { const fw = w / 2 + 2.2, fd = d / 2 + 2.2, fc = [.95, .94, .9], sides = [[0, fd, fw, 0], [0, -fd, fw, 1], [fw, 0, fd, 2], [-fw, 0, fd, 3]];
-        for (const [ox, oz, L2, sd] of sides) { if (sd === side) continue; const ax = sd < 2; deco(x + ox, P.h + .55, z + oz, ax ? 2 * L2 : .07, .08, ax ? .07 : 2 * L2, fc, 2); deco(x + ox, P.h + .25, z + oz, ax ? 2 * L2 : .07, .08, ax ? .07 : 2 * L2, fc, 2);
+        for (const [ox, oz, L2, sd] of sides) { if (sd === side) continue; const ax = sd < 2; box(x + ox, P.h + .45, z + oz, ax ? 2 * L2 : .14, .9, ax ? .14 : 2 * L2, null, 0, true, false); deco(x + ox, P.h + .55, z + oz, ax ? 2 * L2 : .07, .08, ax ? .07 : 2 * L2, fc, 2); deco(x + ox, P.h + .25, z + oz, ax ? 2 * L2 : .07, .08, ax ? .07 : 2 * L2, fc, 2);
           for (let q = -L2; q <= L2 + .01; q += 1) deco(x + ox + (ax ? q : 0), P.h + .4, z + oz + (ax ? 0 : q), .09, .8, .09, fc, 2); } }
     }
     if (P.kind === 'port' || P.kind === 'fab') for (let k = 0, tr = 0; k < (P.kind === 'port' ? 12 : 6) && tr < 200; tr++) {
@@ -14419,8 +14419,8 @@ function brMap(seed) {
     // Laternen und Bänke im Dorf
     if (P.kind === 'town') { for (let k = 0, tr = 0; k < 7 && tr < 80; tr++) { const a = R() * 6.283, rr = 7 + R() * (P.r - 10), x = P.x + Math.sin(a) * rr, z = P.z + Math.cos(a) * rr; if (!free(x, z, .4, .4)) continue; k++; placed.push([x, z, .3, .3]);
         box(x, P.h + 2, z, .16, 4, .16, [.18, .2, .22], 7); deco(x, P.h + 4.1, z, .55, .35, .55, [1, .88, .55], 15); deco(x, P.h + 4.33, z, .7, .1, .7, [.18, .2, .22], 7); }
-      for (let k = 0; k < 4; k++) { const a = k * 1.571 + .785, x = P.x + Math.sin(a) * 4.5, z = P.z + Math.cos(a) * 4.5, ax = k % 2 === 0; deco(x, P.h + .45, z, ax ? 1.8 : .5, .08, ax ? .5 : 1.8, [.55, .36, .2], 6); deco(x + (ax ? 0 : (k === 1 ? .22 : -.22)), P.h + .75, z + (ax ? (k === 0 ? .22 : -.22) : 0), ax ? 1.8 : .08, .5, ax ? .08 : 1.8, [.55, .36, .2], 6); } }
-    if (P.kind === 'town') { box(P.x, P.h + .4, P.z, 4, .8, 4, [.7, .7, .72], 8); deco(P.x, P.h + 1.3, P.z, .8, 1.8, .8, [.7, .7, .72], 8); deco(P.x, P.h + .82, P.z, 3.3, .06, 3.3, [.3, .55, .8], 3); }
+      for (let k = 0; k < 4; k++) { const a = k * 1.571 + .785, x = P.x + Math.sin(a) * 4.5, z = P.z + Math.cos(a) * 4.5, ax = k % 2 === 0; box(x, P.h + .4, z, ax ? 1.8 : .6, .8, ax ? .6 : 1.8, null, 0, true, false); deco(x, P.h + .45, z, ax ? 1.8 : .5, .08, ax ? .5 : 1.8, [.55, .36, .2], 6); deco(x + (ax ? 0 : (k === 1 ? .22 : -.22)), P.h + .75, z + (ax ? (k === 0 ? .22 : -.22) : 0), ax ? 1.8 : .08, .5, ax ? .08 : 1.8, [.55, .36, .2], 6); } }
+    if (P.kind === 'town') { box(P.x, P.h + .4, P.z, 4, .8, 4, [.7, .7, .72], 8); box(P.x, P.h + 1.3, P.z, .8, 1.8, .8, [.7, .7, .72], 8); deco(P.x, P.h + .82, P.z, 3.3, .06, 3.3, [.3, .55, .8], 3); }
     for (let k = 0; k < 4; k++) { const a = R() * 6.283, rr = R() * P.r, x = P.x + Math.sin(a) * rr, z = P.z + Math.cos(a) * rr; if (free(x, z, .5, .5)) loot(x, P.h + .05, z); }
   }
   for (const c of cabins) house(c.x, c.z, c.h, 5.5, 5.5, 2.9, Math.floor(R() * 4), [.6, .44, .28], 6, [.32, .25, .2], 6, 1.7, 1);
@@ -14448,7 +14448,8 @@ function brMap(seed) {
     const h0 = Math.max(BR_WATER + 1, H(...at(0))), h1 = Math.max(BR_WATER + 1, H(...at(len))), wood = [.5, .34, .2];
     for (let k = 0; k < N2; k++) { const f = (k + .5) / N2, top = Math.max(h0 + (h1 - h0) * f, BR_WATER + 1.3 + Math.sin(f * Math.PI) * .6), [px, pz] = at(f * len), sl = len / N2 + .05;
       if (ax) box(px, top - .15, pz, sl, .3, wd, wood, 6); else box(px, top - .15, pz, wd, .3, sl, wood, 6);
-      for (const q of [-1, 1]) { if (ax) deco(px, top + .5, pz + q * (wd / 2 - .06), sl, .1, .1, wood, 6); else deco(px + q * (wd / 2 - .06), top + .5, pz, .1, .1, sl, wood, 6);
+      for (const q of [-1, 1]) { if (ax) box(px, top + .45, pz + q * (wd / 2 - .06), sl, .9, .12, wood, 6, true, false); else box(px + q * (wd / 2 - .06), top + .45, pz, .12, .9, sl, wood, 6, true, false);
+        if (ax) deco(px, top + .5, pz + q * (wd / 2 - .06), sl, .1, .1, wood, 6); else deco(px + q * (wd / 2 - .06), top + .5, pz, .1, .1, sl, wood, 6);
         if (k % 3 === 0) { if (ax) deco(px, top + .25, pz + q * (wd / 2 - .06), .12, .6, .12, wood, 6); else deco(px + q * (wd / 2 - .06), top + .25, pz, .12, .6, .12, wood, 6); } } }
   }
   // Fliegende Insel mit Haus, Bäumen und goldener Beute; daneben ein Aufwind, der einen hochträgt
@@ -14767,6 +14768,8 @@ function brStepLocal(M, h, t) {
   if (brPhys(C, s, h, ix * sp, iz * sp, s.jb > 0 && !s.sw)) { s.jb = 0; brSnd('jump2'); }
   s.jb -= h; s.yw = s.cy;
   s.an += Math.hypot(s.vx, s.vz) * h * 1.6;
+  // Schrittgeräusch bei jedem Aufsetzen eines Fußes
+  const stp = Math.floor(s.an * 2.6 / Math.PI); if (stp !== s.stp) { s.stp = stp; if (s.gr && Math.hypot(s.vx, s.vz) > 1.5) brSnd(s.sw ? 'stepw' : 'step', .8); }
 }
 // Sicht: Kamera-Blickrichtung
 const brFwd = (cy, cp) => [Math.sin(cy) * Math.cos(cp), Math.sin(cp), Math.cos(cy) * Math.cos(cp)];
@@ -15002,24 +15005,31 @@ function brCharMesh(G, col, fem, h) {
   const fore = brMB();
   brLathe(arm, BR_I, [[0, .07, S], [-.06, .074, S], [-.15, .066, S], [-.155, .056, skin], [-.3, .05, skin]], skin, 9); brEll(arm, BR_I, 0, -.3, 0, .05, .05, .05, skin, 8, 5);
   brLathe(fore, BR_I, [[0, .05], [-.24, .042]], skin, 9); brEll(fore, BR_I, 0, -.29, .005, .045, .06, .035, skin, 8, 5);
-  brLathe(leg, BR_I, [[.04, .1, P], [-.2, .09, P], [-.45, .072, P], [-.74, .062, P], [-.8, .06, P]], P, 9);
-  brEll(leg, BR_I, 0, -.865, .045, .068, .055, .12, shoe, 9, 5); brBox(leg, BR_I, 0, -.905, .045, .12, .025, .24, sole);
-  return {torso:brMk(G, torso)[0], head:brMk(G, head)[0], arm:brMk(G, arm)[0], fore:brMk(G, fore)[0], leg:brMk(G, leg)[0]};
+  const shin = brMB();
+  brLathe(leg, BR_I, [[.04, .1, P], [-.2, .09, P], [-.45, .074, P]], P, 9); brEll(leg, BR_I, 0, -.45, 0, .074, .07, .074, P, 8, 5);
+  brLathe(shin, BR_I, [[0, .072, P], [-.29, .062, P], [-.35, .06, P]], P, 9);
+  brEll(shin, BR_I, 0, -.415, .045, .068, .055, .12, shoe, 9, 5); brBox(shin, BR_I, 0, -.455, .045, .12, .025, .24, sole);
+  return {torso:brMk(G, torso)[0], head:brMk(G, head)[0], arm:brMk(G, arm)[0], fore:brMk(G, fore)[0], leg:brMk(G, leg)[0], shin:brMk(G, shin)[0]};
 }
 // Pose: armed = Gewehr vor der Brust; s 1 = freier Fall (Bauch nach unten, Arme ausgebreitet), 2 = Gleiter (Arme hoch)
-function brDrawChar(G, P, M0, an, s, armed, A = 1) {
-  const fall = s === 1, glide = s === 2, sw = fall || glide ? 0 : Math.sin(an * 3.2);
+// Laufanimation: amp 0 = stehen (leichtes Atmen), 1 = rennen. Oberschenkel schwingen, Knie beugen sich beim Vorschwingen,
+// Körper wippt und beugt sich leicht vor, Schultern drehen gegen die Hüfte, Arme schwingen mit Ellbogen (oder halten die Waffe)
+function brDrawChar(G, P, M0, an, s, armed, A = 1, amp = 0) {
+  const fall = s === 1, glide = s === 2, air = fall || glide, ph = an * 2.6, t = performance.now() / 1000;
+  const am = air ? 0 : amp, br = Math.sin(t * 2.2) * .008 * (1 - am);
   const Mb = fall ? FLM.mul(M0, FLM.mul(FLM.model(0, .95, 0, 0, -1.25), FLM.model(0, -.95, 0, 0))) : M0;
-  const bob = fall || glide ? 0 : Math.abs(sw) * .025, Mt = FLM.mul(Mb, FLM.model(0, bob, 0, 0));
+  const bob = Math.abs(Math.cos(ph)) * .06 * am - .03 * am + br, lean = .14 * am * (armed ? .5 : 1), tw = Math.sin(ph) * .16 * am;
+  const Mh = FLM.mul(Mb, FLM.model(0, bob, 0, 0));
+  const Mt = FLM.mul(Mh, FLM.mul(FLM.model(0, .92, 0, armed ? 0 : -tw * .6, lean), FLM.model(0, -.92, 0, 0)));
   flDraw(G, P.torso, Mt, [1, 1, 1], 0, A); flDraw(G, P.head, Mt, [1, 1, 1], 0, A);
   for (const k of [1, -1]) {
-    const lp = fall ? .15 * k + .2 : glide ? .25 * k : sw * k * .65;
-    flDraw(G, P.leg, FLM.mul(Mt, FLM.model(k * .1, .92, 0, 0, lp, fall ? k * .18 : 0)), [1, 1, 1], 0, A);
+    const pk = ph + (k > 0 ? 0 : Math.PI), th = fall ? .15 * k + .2 : glide ? .25 * k : Math.sin(pk) * .7 * am, kn = fall ? -.5 : glide ? -.2 : -(.08 + 1.15 * Math.max(0, Math.cos(pk))) * am - .04;
+    const Ml = FLM.mul(Mh, FLM.model(k * .1, .92, 0, 0, th, fall ? k * .18 : 0)); flDraw(G, P.leg, Ml, [1, 1, 1], 0, A); flDraw(G, P.shin, FLM.mul(Ml, FLM.model(0, -.45, 0, 0, kn)), [1, 1, 1], 0, A);
     // Arme mit Ellbogen: k = 1 linke Seite (+x), -1 rechte Seite (-x)
     let ay = 0, ap, ar = k * .08, fp = .25, fy = 0;
     if (fall) { ap = .3; ar = k * 1.35; fp = .1; } else if (glide) { ap = 2.75; ar = k * .25; fp = .2; }
     else if (armed) { ar = 0; if (k < 0) { ap = .55; ay = .12; fp = 1.05; } else { ap = 1.3; ay = -.6; fp = .15; fy = 0; } }
-    else ap = -sw * k * .55;
+    else { ap = -Math.sin(pk) * .75 * am + .05; fp = .3 + .75 * am * Math.max(.2, -Math.sin(pk) * .5 + .6); ar = k * (.08 + .06 * am); }
     const Mu = FLM.mul(Mt, FLM.model(k * .245, 1.44, 0, ay, ap, ar)), Mf = FLM.mul(Mu, FLM.model(0, -.3, 0, fy, fp));
     flDraw(G, P.arm, Mu, [1, 1, 1], 0, A); flDraw(G, P.fore, Mf, [1, 1, 1], 0, A);
   }
@@ -15123,12 +15133,11 @@ function brMeshes(G, C) {
       mills.push({x:q.x + Math.sin(q.r) * 2.3, y:q.y + 10.6, z:q.z + Math.cos(q.r) * 2.3, r:q.r, m:brMk(G, bl)[0]}); }
   }
   // weiche Schatten unter Bäumen, Häusern und Wahrzeichen (dunkle Flecken, dem Gelände folgend)
-  const shd = brMB(), sd = [.42, -.48], blob = (x, z, rx, rz, k = 12) => { const A = shd.room(k + 1), v0 = A.pos.length / 3, y0 = brFloor(C, x, 200, z);
+  const shd = brMB(), sd = [.42, -.48], blob = (x, z, rx, rz, y0, k = 12) => { const A = shd.room(k + 1), v0 = A.pos.length / 3;
     A.pos.push(x, y0 + .1, z); A.nor.push(0, 1, 0); A.col.push(0, 0, 0);
     for (let i = 0; i < k; i++) { const a = i / k * 6.283, px = x + Math.cos(a) * rx, pz = z + Math.sin(a) * rz; A.pos.push(px, Math.max(brH(C, px, pz), y0 - .4) + .1, pz); A.nor.push(0, 1, 0); A.col.push(0, 0, 0); A.idx.push(v0, v0 + 1 + i, v0 + 1 + (i + 1) % k); } };
-  for (const t of C.trees) blob(t.x + sd[0] * 1.6 * t.s, t.z - sd[1] * 1.6 * t.s, 2.3 * t.s, 2.3 * t.s);
-  for (const f of C.roofs) if (f.y - brH(C, f.x, f.z) < 30) blob(f.x + sd[0] * 2, f.z - sd[1] * 2, f.w * .62 + 1, f.d * .62 + 1, 16);
-  for (const q of C.props || []) blob(q.x + sd[0] * 4, q.z - sd[1] * 4, 3.2, 3.2);
+  for (const t of C.trees) blob(t.x + sd[0] * 1.6 * t.s, t.z - sd[1] * 1.6 * t.s, 2.3 * t.s, 2.3 * t.s, t.y + .1);
+  for (const q of C.props || []) blob(q.x + sd[0] * 4, q.z - sd[1] * 4, 3.2, 3.2, q.y);
   // ferne Inseln am Horizont
   const far = brMB(), R3 = rngFrom((C.seed ^ 0x51a7) >>> 0);
   for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283 + R3() * .5, d = 1050 + R3() * 450, x = Math.sin(a) * d, z = Math.cos(a) * d, r = 70 + R3() * 120, hh = 25 + R3() * 70;
@@ -15184,9 +15193,11 @@ function brGhosts(M, dt) {
     if (Math.hypot(r.x - g.x, r.z - g.z) > 40) { g.x = r.x; g.y = r.y; g.z = r.z; }
     g.x += (r.x - g.x) * k; g.y += (r.y - g.y) * k; g.z += (r.z - g.z) * k;
     let dy = r.yw - g.yw; while (dy > Math.PI) dy -= 6.283; while (dy < -Math.PI) dy += 6.283; g.yw += dy * Math.min(1, k * 1.5);
-    g.an += Math.hypot(g.x - ox, g.z - oz) * 1.6;
+    const mv = Math.hypot(g.x - ox, g.z - oz); g.an += mv * 1.6; if (dt > 0) g.spd = (g.spd || 0) + (Math.min(12, mv / dt) - (g.spd || 0)) * Math.min(1, dt * 8);
+    // Schritte der anderen in der Nähe hören
+    const stp = Math.floor(g.an * 2.6 / Math.PI); if (stp !== g.stp) { g.stp = stp; const d = Math.hypot(g.x - cam[0], g.z - cam[2]); if (r.s === 3 && g.spd > 1.5 && d < 30) brSnd(r.y < BR_WATER - .5 ? 'stepw' : 'step', .25 + .75 * (1 - d / 30)); }
     if (r.fs > g.fs) { g.fs = r.fs; g.flash = now; if (r.w) { const d = Math.hypot(g.x - cam[0], g.z - cam[2]); if (d < 160) brSnd('shot_' + r.w, Math.max(.08, 1 - d / 160)); } }
-    out.push({id, x:g.x, y:g.y, z:g.z, yw:g.yw, pt:r.pt, an:g.an, s:r.s, w:r.w, r:r.r, dead:r.dead, flash:g.flash, hp:r.hp, sh:r.sh});
+    out.push({id, x:g.x, y:g.y, z:g.z, yw:g.yw, pt:r.pt, an:g.an, spd:g.spd, s:r.s, w:r.w, r:r.r, dead:r.dead, flash:g.flash, hp:r.hp, sh:r.sh});
   }
   return out;
 }
@@ -15195,7 +15206,7 @@ const BR_HAND = brXP(FLM.mul(FLM.model(-.245, 1.44, 0, .12, .55), FLM.model(0, -
 function brDrawPerson(M, G, ms, g, A, me) {
   const fem = me ? lzSex() === 'w' : brIsBot(g.id) ? Number(g.id.slice(4)) % 2 === 1 : !!(M.p[g.id] && M.p[g.id].sx === 'w'), col = brCol(M, g.id), h = brHash(g.id), key = col + fem + (h % 160);
   const P = ms.ppl[key] || (ms.ppl[key] = brCharMesh(G, col, fem, h)), armed = !!g.w && g.s === 3;
-  const Mb = FLM.model(g.x, g.y, g.z, g.yw), Mt = brDrawChar(G, P, Mb, g.an, g.s, armed, A);
+  const Mb = FLM.model(g.x, g.y, g.z, g.yw), Mt = brDrawChar(G, P, Mb, g.an, g.s, armed, A, Math.min(1, (g.spd || 0) / 5.5));
   if (!brIsBot(g.id)) lzc.pics.push([Mt, lzPicTex(G, g.id), fem, A]);
   if (g.s === 2) flDraw(G, ms.glider, FLM.mul(Mb, FLM.model(0, 3.05, 0, 0)), flHex(col), .1, A);
   // Waffe in der rechten Hand (Lage aus der Armhaltung oben)
@@ -15250,7 +15261,7 @@ function brRender(M, t, dt) {
   TX(0);
   for (const g of gh) { if (g.dead || g.s === 0) continue; const d = Math.hypot(g.x - cam[0], g.z - cam[2]); if (d > 320) continue; brDrawPerson(M, G, ms, g, 1, false); }
   const myW = brc.inv && brc.inv[brc.cur];
-  if (mine && !brc.dead && brc.s !== 0 && !(brc.aim && myW && myW.t === 'sn')) brDrawPerson(M, G, ms, {id:myPid(), x:brc.x, y:brc.y, z:brc.z, yw:brc.yw, pt:brc.cp, an:brc.an, s:brc.s, w:myW ? myW.t : '', r:myW ? myW.r : 0, flash:brc.nextShot - 1000 * (myW ? BR_W[myW.t].rt : 0)}, 1, true);
+  if (mine && !brc.dead && brc.s !== 0 && !(brc.aim && myW && myW.t === 'sn')) brDrawPerson(M, G, ms, {id:myPid(), x:brc.x, y:brc.y, z:brc.z, yw:brc.yw, pt:brc.cp, an:brc.an, spd:brc.gr ? Math.hypot(brc.vx, brc.vz) : 0, s:brc.s, w:myW ? myW.t : '', r:myW ? myW.r : 0, flash:brc.nextShot - 1000 * (myW ? BR_W[myW.t].rt : 0)}, 1, true);
   lzDrawPics(G, VP); lzc.texs = saveT;
   // durchsichtig: Wasser, Schatten, Lichtsäulen, Schüsse, Sturm
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
@@ -15420,6 +15431,8 @@ window.addEventListener('blur', () => { brc.keys = {}; brc.fire = false; });
 function brSnd(n, v = 1) {
   if (!actx || muted) return;
   if (n.startsWith('shot_')) { const t = n.slice(5), k = v; if (t === 'sg') { kNoise(.22, 1400, 200, .2 * k, 0, 1); tone(70, .18, 'sine', .14 * k, 0); } else if (t === 'sn') { kNoise(.35, 1000, 140, .22 * k, 0, 1); tone(60, .3, 'sine', .16 * k, 0); } else if (t === 'smg') { kNoise(.06, 3000, 1200, .09 * k, 0, 1); } else if (t === 'ar') { kNoise(.09, 2200, 700, .12 * k, 0, 1); tone(110, .06, 'square', .04 * k, 0); } else { kNoise(.08, 2600, 900, .1 * k, 0, 1); tone(180, .05, 'square', .04 * k, 0); } }
+  else if (n === 'step') { kNoise(.05, 700, 180, .045 * v, 0, 1); tone(70 + Math.random() * 20, .04, 'sine', .025 * v, 0); }
+  else if (n === 'stepw') kNoise(.09, 2600, 700, .04 * v, 0, 1);
   else if (n === 'hit') tone(1500, .03, 'square', .035, 0);
   else if (n === 'head') { tone(1900, .04, 'square', .045, 0); tone(2500, .05, 'square', .03, .03); }
   else if (n === 'kill') { tone(880, .1, 'triangle', .08, 0); tone(1320, .18, 'triangle', .08, .08); }
