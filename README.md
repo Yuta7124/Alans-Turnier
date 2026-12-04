@@ -250,7 +250,7 @@ Themen in `CATS` (Index): 0 Videospiele, 1 Flaggen, 2 Geschichte, 3 Allgemeinwis
 In der Turnier-Lobby (`lobby().tour`) zählen Punkte direkt aufs Turnier-Konto (`points`, schreibt der Admin als Host, feste IDs verhindern Doppelbuchungen, siehe `tourPay`):
 - Quiz: jede richtige Antwort sofort, sehr leicht 1 bis sehr schwer 5 Punkte (`tourQuizPay`, IDs `tq_<quiz>_<runde>_<feld>`).
 - ApoRed: am Ende die Nummer der Frage, bei der man rausfliegt (IDs `tap_<spiel>_<spieler>`).
-- Alle anderen Spiele: am Spielende nach `TOUR_RULES`/`tourRows` (IDs `tg_<art>_<spiel>_<spieler>`): Malen Malpunkte ÷ 25, Minigolf pro Bahn 6 − Schläge (min. 0), Kartenwahn und Uncle Grandpa nach Platz 10/6/3/1, Blackjack Chips ÷ Start × 5, Dicktris 1 pro Reihe, Tischtennis und Air-Hockey 1 pro eigenem Punkt/Tor + 5 für den Sieg, Bowling Punkte ÷ 10, Schach Sieg 10 / Remis 5 / Niederlage 1, WARUM BIST DU SO GROß! nach Platz 10/7/5/3/2/1 (ohne Apfel 0).
+- Alle anderen Spiele: am Spielende nach `TOUR_RULES`/`tourRows` (IDs `tg_<art>_<spiel>_<spieler>`): Malen Malpunkte ÷ 25, Minigolf pro Bahn 6 − Schläge (min. 0), Kartenwahn und Uncle Grandpa nach Platz 10/6/3/1, Blackjack Chips ÷ Start × 5, Dicktris 1 pro Reihe, Tischtennis und Air-Hockey 1 pro eigenem Punkt/Tor + 5 für den Sieg, Bowling Punkte ÷ 10, Schach Sieg 10 / Remis 5 / Niederlage 1, WARUM BIST DU SO GROß?! nach Platz 10/7/5/3/2/1 (ohne Apfel 0).
 - Am Spielende zeigt `tourCardHTML` (über `lobbyHsHTML`) die Regel und die vergebenen Turnierpunkte.
 
 ## Codenames
@@ -432,7 +432,7 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Strecke: Kisten bekommen je nach Farbe Holz-, Metall- oder Putz-Oberfläche (`route` in `rcScene`). Berge rundherum als Höhenfeld mit Wald, Fels und Schnee (`rcMountains`, in den Alpen höher). Wolken. Sichtweite 9 km.
 
 
-## WARUM BIST DU SO GROß! (Snake, Raum-Spiel)
+## WARUM BIST DU SO GROß?! (Snake, Raum-Spiel)
 - **Spiel:** klassisches Snake auf 18 × 18 Feldern, aber es liegen **immer 5 Äpfel** auf dem Feld. Wird einer gefressen, kommt sofort ein neuer auf ein zufälliges freies Feld. Wand oder eigener Körper = raus. Jeder Apfel macht die Schlange 1 länger (Start: Länge 3).
 - **Steuerung:** Pfeiltasten oder WASD; am Handy auf dem Feld wischen oder die Pfeilknöpfe. Bis zu 3 Richtungswechsel werden vorgemerkt, Umdrehen ist nicht möglich.
 - **Einstellungen (Host):** Tempo fest 125 ms pro Schritt (keine Auswahl); Dauer „Bis alle raus sind“ (Standard), 2, 3 oder 5 Minuten. Bots spielen nicht mit.

@@ -3603,7 +3603,7 @@ body.icrop-open{overflow:hidden}
 .dt-fan{display:flex;gap:16px;justify-content:center;margin:14px 0 6px}
 .dt-fan span{display:grid;grid-template-columns:repeat(4,18px);grid-template-rows:repeat(2,18px);gap:2px}
 .dt-fan i{background:var(--c);border-radius:3px;box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
-/* WARUM BIST DU SO GROß! (Snake) */
+/* WARUM BIST DU SO GROß?! (Snake) */
 .sn-wrap{display:flex;justify-content:center;margin-top:6px}
 .sn-cv{display:block;width:min(92vw,64vh,640px);aspect-ratio:1;border-radius:12px;box-shadow:0 0 0 4px #578a34,0 0 40px -10px rgba(80,200,80,.6);touch-action:none}
 .sn-stat{text-align:center;margin:6px 0 0;font-weight:600}.sn-hint{text-align:center;margin:4px 0}
@@ -8596,7 +8596,7 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="fl" style="--tc:#ffb347"><span aria-hidden="true">✈️</span><b>Flugrennen</b><small>In 3D durch Canyon, Alpen oder Höhle: Ringe einsammeln, Turbo-Power-ups schnappen, an Felssäulen vorbei. Alle fliegen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="rc" style="--tc:#ff4f6d"><span aria-hidden="true">🏎️</span><b>Autorennen</b><small>In 3D auf einer Rundstrecke mit Startampel, Tribünen und Boxengasse. Runden wählst du vorher. Alle fahren gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="lz" style="--tc:#7bd389"><span aria-hidden="true">🧗</span><b>Ich habe die Lizenz nicht bezahlt</b><small>Klettern in 3D wie „Only Up“: 1000 m nach oben, weg vom Finanzamt. Unten leicht, oben richtig schwer.</small></button>
-        <button class="pick-big" type="button" data-act="room-kind" data-v="sn" style="--tc:#5fbf3f"><span aria-hidden="true">🐍</span><b>WARUM BIST DU SO GROß!</b><small>Snake, aber mit immer 5 Äpfeln auf dem Feld. Jeder spielt auf seinem eigenen Feld, die längste Schlange gewinnt. Wer raus ist, schaut den anderen zu.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="sn" style="--tc:#5fbf3f"><span aria-hidden="true">🐍</span><b>WARUM BIST DU SO GROß?!</b><small>Snake, aber mit immer 5 Äpfeln auf dem Feld. Jeder spielt auf seinem eigenen Feld, die längste Schlange gewinnt. Wer raus ist, schaut den anderen zu.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schieß&shy;stand</b><small>Zielscheiben auf Zeit mit dem Sniper. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sv" data-m="multi" style="--tc:#3f8cff"><span aria-hidden="true">🚢</span><b>Schiffe versenken Krieg</b><small>Jeder gegen jeden, 3 bis 7 Spieler. Du suchst dir aus, auf wen du schießt, und siehst nur deine eigenen Schüsse.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="malen" style="--tc:#ff7fc3"><span aria-hidden="true">🎨</span><b>Malen</b><small>Einer malt, alle anderen raten. Wie skribbl.io.</small></button>
@@ -10770,13 +10770,13 @@ function dtMount() {
 }
 function dtOnSnap() { if (ctl()) dtHostTick(); }
 
-/* ---------- WARUM BIST DU SO GROß! (Snake mit 5 Äpfeln): jeder spielt sein eigenes Feld, wer raus ist, schaut zu ----------
+/* ---------- WARUM BIST DU SO GROß?! (Snake mit 5 Äpfeln): jeder spielt sein eigenes Feld, wer raus ist, schaut zu ----------
    Gespeichert im Raum-Feld uno (g:'sn'): {g, id, status, cfg:{time, spd}, players, startAt, seed, endAt, p:{Spieler:{k, mv, dead, dk, len, ts}}, transferred, early, tour}.
    Das Spiel ist pro Spieler festgelegt: gleicher Startwert (seed + Spieler) und dieselben Richtungswechsel ergeben genau denselben Ablauf.
    Jeder schreibt nur k (gespielte Schritte), mv (Richtungswechsel „Schritt+Richtung“, mit Komma getrennt), dead/dk und len.
    Zuschauer spielen das auf ihrem Gerät nach und sehen so jede Schlange flüssig, etwa eine halbe Sekunde verzögert.
    Es liegen immer 5 Äpfel auf dem Feld; wird einer gefressen, kommt sofort ein neuer auf ein freies Feld. Wand oder eigener Körper = raus. */
-const SN_NAME = 'WARUM BIST DU SO GROß!', SN_W = 18, SN_H = 18, SN_APPLES = 5, SN_SYNC = 700, SN_TOUR = [10, 7, 5, 3, 2, 1];
+const SN_NAME = 'WARUM BIST DU SO GROß?!', SN_W = 18, SN_H = 18, SN_APPLES = 5, SN_SYNC = 700, SN_TOUR = [10, 7, 5, 3, 2, 1];
 const SN_TIMES = [[0, 'Bis alle raus sind'], [120, '2 Min'], [180, '3 Min'], [300, '5 Min']];
 const SN_SPD = {2:['🐍 Normal', 125]}; // nur noch ein Tempo
 const SN_COLS = ['#4f8cff', '#ff9f43', '#c493ff', '#ff4f6d', '#39d6f2', '#ffcf3f', '#e040fb', '#ff7ad9', '#8d6e63', '#26a69a'];
@@ -18669,7 +18669,7 @@ async function vgmLinkSubmit() {
 /* ---------- Spieler-Profile im Steam-Stil ----------
    Der Tab „Spieler“ zeigt alle Spieler. Ein Tipp auf einen Spieler öffnet sein Profil: Kopfbereich mit Level und Status,
    Lieblingsspiel, Screenshots, kürzliche Aktivität, Spielebibliothek; daneben Abzeichen, Zahlen und die anderen Spieler. */
-const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen', lz:'Ich habe die Lizenz nicht bezahlt', sn:'WARUM BIST DU SO GROß!'};
+const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen', lz:'Ich habe die Lizenz nicht bezahlt', sn:'WARUM BIST DU SO GROß?!'};
 /* Status wie bei Steam: im Spiel (in einem Raum mit laufendem Spiel), online oder offline */
 function spStatus(pid) {
   const now = Date.now();
@@ -18945,7 +18945,7 @@ const TK_TYPES = [
 ];
 const TK_AREAS = [
   ['menu', 'Main-Menü', '🏠'], ['turnier', 'Turnier', '🏆'], ['raeume', 'Spiele-Räume', '🚪'], ['quiz', 'Quiz', '❔'], ['malen', 'Malen', '🎨'],
-  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Flugrennen', '✈️'], ['rc', 'Autorennen', '🏎️'], ['lz', 'Ich habe die Lizenz nicht bezahlt', '🧗'], ['sn', 'WARUM BIST DU SO GROß!', '🐍'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
+  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Flugrennen', '✈️'], ['rc', 'Autorennen', '🏎️'], ['lz', 'Ich habe die Lizenz nicht bezahlt', '🧗'], ['sn', 'WARUM BIST DU SO GROß?!', '🐍'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
   ['shop', 'Shop', '🛒'], ['support', 'Support', '🛟'], ['musik', 'Musik und Sound', '🎵'], ['optionen', 'Optionen', '⚙️'], ['login', 'Login und Einladungen', '🔑'], ['handy', 'Handy-Ansicht', '📱'], ['other', 'Sonstiges', '🧩']
 ];
 const TK_SUB = {
