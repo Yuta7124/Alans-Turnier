@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regeln kopieren</title>
+<style>
+body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#131920;color:#e4ebf2;padding:24px 16px}
+main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:28px;line-height:1.1;margin:0}
+ol{margin:0;padding-left:1.3em}li{margin-bottom:6px}
+.btn{display:grid;place-items:center;min-height:52px;border-radius:12px;border:0;background:#66c0f4;color:#0b1520;font:600 18px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:disabled{opacity:.6}.btn.sec{background:none;border:1px solid #2d3a47;color:#e4ebf2}
+#st{color:#beee11;min-height:1.5em;margin:0}
+textarea{width:100%;height:200px;font:13px/1.4 monospace;background:#1c252f;color:#e4ebf2;border:1px solid #2d3a47;border-radius:10px;padding:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Firebase-Regeln für die Spiele-App</h1>
+<ol>
+<li>Tippe auf „Regeln kopieren“.</li>
+<li>Tippe auf „Firebase öffnen“ und melde dich mit deinem Google-Konto an.</li>
+<li>Im Regel-Editor alles markieren, einfügen und auf „Veröffentlichen“ tippen.</li>
+</ol>
+<button class="btn" id="cp" disabled>Lädt …</button>
+<p id="st" role="status"></p>
+<a class="btn sec" href="https://console.firebase.google.com/project/alans-turnier-dc34c/firestore/rules" target="_blank" rel="noopener">Firebase öffnen</a>
+<textarea id="tx" readonly hidden aria-label="Regeln"></textarea>
+</main>
+<script>
+{
+const b=document.getElementById('cp'),st=document.getElementById('st'),tx=document.getElementById('tx');let t='';
+// Vorher laden: iPhones erlauben das Kopieren nur direkt beim Tippen, ohne Warten auf das Netz.
+fetch('../firestore.rules',{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(x=>{t=x;tx.value=x;b.disabled=false;b.textContent='Regeln kopieren'}).catch(()=>{b.textContent='Konnte nicht laden – Seite neu laden'});
+const manual=()=>{tx.hidden=false;tx.focus();tx.select();st.textContent='Automatisch kopieren ging nicht. Der Text unten ist markiert – tippe darauf und wähle „Kopieren“.'};
+b.addEventListener('click',()=>{if(!navigator.clipboard)return manual();navigator.clipboard.writeText(t).then(()=>st.textContent='Kopiert! Jetzt Firebase öffnen.',manual)});
+}
+</script>
+</body>
+</html>
