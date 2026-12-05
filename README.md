@@ -321,6 +321,12 @@ Attack on Titan 3 zählt bis zur Digital Deluxe Edition (72 Stunden Early Access
 - Quelle ist die öffentliche Statusseite von Epic (`status.epicgames.com/api/v2/summary.json` und `scheduled-maintenances.json`, Gruppe „Fortnite“), jede Minute, nur solange es eine solche Ankündigung gibt. Hat Epic eine laufende Wartung mit Endzeit eingetragen, steht diese Zeit da („laut Epic“).
 - Die Statusseite zeigt bei Season-Downtimes oft trotzdem „Operational“. Darum hat der Admin an der Ankündigung drei Knöpfe (`fnm`): „🔴 Noch offline“ (NEIN, bis Epic eine Fortnite-Wartung abschließt, die nach dem Drücken endet), „🟢 Jetzt spielbar“ (JA für alle) und „🤖 Automatisch“ (nur Epic-Statusseite). Springt es auf JA, kommt bei allen eine Meldung mit Ton.
 
+## Fortnite-Wächter (Push aufs Handy, nur für dich)
+
+- GitHub Action `.github/workflows/fortnite-watch.yml` prüft jede Minute Epics Statusseite und schickt über **ntfy.sh** eine Push-Nachricht, sobald die laufende Fortnite-Wartung vorbei ist (höchstens knapp 6 Stunden lang).
+- Empfangen: App „ntfy“ installieren und das Thema aus der Workflow-Datei (`TOPIC`) abonnieren. Nur wer das Thema kennt, bekommt die Nachricht.
+- Starten: auf GitHub unter Actions → „Fortnite-Server-Waechter“ → „Run workflow“, oder die Datei `.github/fortnite-watch.txt` ändern und pushen.
+
 ## Trailer zu Ankündigungen
 
 - Jede Ankündigung kann einen Trailer-Link haben (beim Anlegen oder später über 🎬 an der Ankündigung). Dann steht dort „🎬 Trailer ansehen“, auch groß im Main-Menü-Countdown. YouTube-Links laufen direkt auf der Seite (youtube-nocookie), andere Links öffnen sich in einem neuen Tab. Feld `trailer` in `meta/news`.
