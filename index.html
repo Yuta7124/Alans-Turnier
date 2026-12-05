@@ -1395,7 +1395,8 @@ body.ingame.pv-on{padding-top:0}
 .news-title{font-family:var(--display);font-weight:700;font-size:clamp(28px,4vw,42px);text-transform:uppercase;line-height:1;text-shadow:3px 3px 0 var(--shadow)}
 .news-text{margin:0;font-size:17px;white-space:pre-line}
 .fn-status{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
-.fn-row{display:flex;align-items:center;gap:10px;font-size:17px}.fn-dot{font-size:20px}
+.fn-row{display:flex;align-items:center;gap:10px;font-size:18px}.fn-dot{font-size:26px}.fn-row small{display:block;font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.06em}
+.fn-row.off b{color:#ff7a7a}.fn-exp{margin:10px 0 0;font-size:15px}.fn-adm{margin-top:8px}
 .fn-row.online b{color:#5ee08a}.fn-row.down b,.fn-row.maint b{color:#ff7a7a}.fn-row.part b{color:#ffd166}
 .fn-sub{margin:6px 0 0;font-size:13px;opacity:.75}.fn-sub a{color:inherit}
 .news-img{display:block;width:auto;max-width:100%;max-height:560px;height:auto;margin:0 auto;box-shadow:0 0 0 3px var(--shadow),0 0 0 6px var(--edge)}
@@ -22285,8 +22286,10 @@ const actions = {
   'win-add': b => { const p = playerById(b.dataset.pid); if (!p) return; ops.savePlayer({...p, wins:Math.max(0, (p.wins || 0) + Number(b.dataset.d))}); },
   'news-open': () => { D.newsOpen = !D.newsOpen; render(); },
   // Vorlage füllt nur das Formular aus (Trailer-Link trägt man selbst ein). TGA 2026: 10.12. 16:30 Uhr Los Angeles = 11.12. 1:30 Uhr deutsche Zeit; Nominierte Spiel des Jahres vom 17.11.2026
+  'news-fnm0': b => { D.news = {...D.news, fnm:b.dataset.k}; render(); },
+  'news-fnm': b => { const n = clone(S.news), it = n.items.find(x => x.id === b.dataset.id); if (!it) return; it.fnm = b.dataset.k; it.fnSince = Date.now(); ops.saveNews(n); },
   'news-fn': () => { D.news = {...D.news, fn:!D.news.fn}; render(); },
-  'news-fnt': () => { D.news = {...D.news, kind:'text', title:'Fortnite Infinite – Season 1', text:'Die neue Ära von Fortnite startet: Fortnite Infinite Season 1 kommt am 5. Dezember 2026. Nach dem Live-Event „Out of Time“ gehen die Server für die Umstellung offline. Hier siehst du live, wann sie wieder online sind.', fn:true, trailer:D.news.trailer || ''}; render(); },
+  'news-fnt': () => { D.news = {...D.news, kind:'text', title:'Fortnite Infinite – Season 1', text:'Nach dem Live-Event „Out of Time“ sind die Fortnite-Server für das Update auf Fortnite Infinite (v44.00) offline. Hier siehst du, ab wann man wieder spielen kann.', fn:true, fnm:'off', fnDate:'2026-12-06', fnTime:'00:30', trailer:D.news.trailer || ''}; render(); },
   'news-tga': () => { D.news = {...D.news, kind:'countdown', title:'The Game Awards 2026', date:'2026-12-11', time:'01:30', text:'Die große Gaming-Preisverleihung live aus Los Angeles, Start um 1:30 Uhr deutscher Zeit, live auf YouTube und Twitch.\n\nNominiert als Spiel des Jahres:\n• 007 First Light\n• Control Resonant\n• Grand Theft Auto VI\n• Phantom Blade Zero\n• Resident Evil Requiem\n• The Legend of Zelda: Ocarina of Time'}; render(); },
   'news-trailer': b => {
     const it = (S.news.items || []).find(x => x.id === b.dataset.id); if (!it || !it.trailer) return;
@@ -22755,7 +22758,8 @@ document.addEventListener('submit', e => {
       at = berlinToUtc(n.date, n.time || '00:00');
     }
     const tr = String(n.trailer || '').trim(); if (tr && !trailerOk(tr)) { toast('Der Trailer-Link muss mit https:// anfangen.'); return; }
-    const nn = clone(S.news); nn.items.unshift({id:uid(), kind:n.kind, title, text, at, look:n.look === 'none' ? 'none' : 'sunset', trailer:tr, fn:!!n.fn});
+    const nn = clone(S.news); nn.items.unshift({id:uid(), kind:n.kind, title, text, at, look:n.look === 'none' ? 'none' : 'sunset', trailer:tr, fn:!!n.fn,
+      fnm:n.fn && n.fnm === 'off' ? 'off' : '', fnSince:Date.now(), fnAt:n.fn && /^\d{4}-\d{2}-\d{2}$/.test(n.fnDate || '') ? berlinToUtc(n.fnDate, n.fnTime || '00:00') : 0});
     D.news = {kind:n.kind, title:'', text:'', date:n.date, time:n.time, look:n.look, trailer:'', fn:false};
     D.newsOpen = false;
     ops.saveNews(nn); toast('Ankündigung veröffentlicht.');
@@ -22861,7 +22865,8 @@ function normNews(x) {
   return {items:x.items.map(it => ({
     id:str(it && it.id, 40) || uid(), kind:it && it.kind === 'countdown' ? 'countdown' : 'text',
     title:str(it && it.title, 80), text:str(it && it.text, 600), at:Number(it && it.at) || 0, img:str(it && it.img, 300000),
-    look:it && it.look === 'none' ? 'none' : 'sunset', trailer:trailerOk(it && it.trailer) ? str(it.trailer, 300) : '', fn:!!(it && it.fn === true)
+    look:it && it.look === 'none' ? 'none' : 'sunset', trailer:trailerOk(it && it.trailer) ? str(it.trailer, 300) : '', fn:!!(it && it.fn === true),
+    fnm:it && ['on', 'off'].includes(it.fnm) ? it.fnm : '', fnAt:it && Number.isFinite(it.fnAt) && it.fnAt > 0 ? it.fnAt : 0, fnSince:it && Number.isFinite(it.fnSince) ? it.fnSince : 0
   })).filter(it => it.title || it.text).slice(0, 30)};
 }
 function berlinParts(ms) {
@@ -23029,7 +23034,7 @@ function newsCardsHTML() {
       ${newsImg(it) ? `<img class="news-img" src="${newsImg(it)}" alt="${esc(it.title || 'Bild zur Ankündigung')}">` : ''}
       ${it.kind === 'countdown' ? `<div class="cd-row" data-cd="${it.at}">${cdInner(it.at)}</div><p class="cd-when">${esc(fmtBerlin(it.at))} (deutsche Zeit)</p>` : ''}
       ${it.text ? `<p class="news-text">${esc(it.text)}</p>` : ''}
-      ${it.fn ? `<div class="fn-status" data-fn>${fnStatusHTML()}</div>` : ''}
+      ${it.fn ? `<div class="fn-status" data-fn="${esc(it.id)}">${fnStatusHTML(it)}</div>${adm ? fnAdminHTML(it) : ''}` : ''}
       ${trailerBtn(it)}
     </article>`).join('')
     : `<div class="card empty-box"><strong>Gerade gibt es keine Ankündigungen</strong></div>`;
@@ -23045,47 +23050,76 @@ function newsFormHTML() {
       <div class="field"><label for="nw-text">Text (optional)</label><textarea class="input" id="nw-text" data-draft="news.text" rows="3" maxlength="600">${esc(n.text)}</textarea></div>
       <div class="field"><label for="nw-trailer">🎬 Trailer-Link (optional, z. B. YouTube)</label><input class="input" id="nw-trailer" data-draft="news.trailer" value="${esc(n.trailer || '')}" inputmode="url" placeholder="https://www.youtube.com/watch?v=…"></div>
       ${n.kind === 'countdown' ? `<div class="field"><span class="lbl">In den letzten 5 Stunden groß im Main-Menü, mit diesem Look für die ganze Seite:</span><div class="chips"><button class="chip" type="button" data-act="news-look" data-k="sunset" aria-pressed="${n.look !== 'none'}">🌴 Neon-Sonnenuntergang</button><button class="chip" type="button" data-act="news-look" data-k="none" aria-pressed="${n.look === 'none'}">Normal</button></div></div>` : ''}
-      <div class="field"><span class="lbl">Live-Anzeige</span><div class="chips"><button class="chip" type="button" data-act="news-fn" aria-pressed="${!!n.fn}">🎮 Fortnite-Serverstatus live anzeigen</button></div><p class="muted">Zeigt in der Ankündigung, ob die Fortnite-Server gerade online sind (von status.epicgames.com, jede Minute neu). Gehen sie online, kommt eine Meldung.</p></div>
+      <div class="field"><span class="lbl">Live-Anzeige</span><div class="chips"><button class="chip" type="button" data-act="news-fn" aria-pressed="${!!n.fn}">🎮 Fortnite-Serverstatus live anzeigen</button></div><p class="muted">Zeigt in der Ankündigung, ob man Fortnite gerade spielen kann. Gehen die Server online, kommt eine Meldung.</p>
+        ${n.fn ? `<div class="news-dt"><div class="field"><label for="nw-fnd">Voraussichtlich spielbar ab (Datum)</label><input class="input" type="date" id="nw-fnd" data-draft="news.fnDate" value="${esc(n.fnDate || '')}"></div><div class="field"><label for="nw-fnt">Uhrzeit (deutsche Zeit)</label><input class="input" type="time" id="nw-fnt" data-draft="news.fnTime" value="${esc(n.fnTime || '')}"></div></div>
+        <div class="chips"><button class="chip" type="button" data-act="news-fnm0" data-k="off" aria-pressed="${n.fnm === 'off'}">🔴 Server sind gerade offline</button><button class="chip" type="button" data-act="news-fnm0" data-k="" aria-pressed="${n.fnm !== 'off'}">🤖 Nur Epic-Statusseite</button></div>` : ''}</div>
       <div><button class="btn btn-gold" type="submit">Veröffentlichen</button></div>
     </form>`;
 }
 
 /* ---------- Fortnite-Serverstatus (für Ankündigungen mit fn:true) ----------
-   Fragt jede Minute die öffentliche Statusseite von Epic ab (status.epicgames.com, Statuspage-API) und wertet die Gruppe „Fortnite“ aus.
-   Wechselt der Status auf „online“, kommt eine Meldung mit Ton. */
-const FN_URL = 'https://status.epicgames.com/api/v2/summary.json', FN_PAGE = 'https://status.epicgames.com/';
-const fns = {st:'', at:0, err:false, bad:[], busy:false, timer:0, mt:''};
-const FN_LBL = {online:['🟢', 'Die Fortnite-Server sind online'], down:['🔴', 'Die Fortnite-Server sind offline'], maint:['🔧', 'Wartung – die Fortnite-Server sind offline'], part:['🟡', 'Fortnite läuft, aber mit Störungen']};
-function fnStatusHTML() {
-  const l = FN_LBL[fns.st], when = fns.at ? new Date(fns.at).toLocaleTimeString(LOC, {hour:'2-digit', minute:'2-digit'}) + (EN ? '' : ' Uhr') : '';
-  return `<div class="fn-row ${esc(fns.st || 'wait')}"><span class="fn-dot">${l ? l[0] : fns.err ? '⚪' : '⏳'}</span><b>${l ? esc(l[1]) : fns.err ? 'Status gerade nicht abrufbar' : 'Status wird geladen …'}</b></div>
-    ${fns.mt ? `<p class="fn-sub">🛠️ ${esc(fns.mt)}</p>` : ''}${fns.bad.length && fns.st !== 'online' ? `<p class="fn-sub">Betroffen: ${esc(fns.bad.slice(0, 6).join(', '))}</p>` : ''}
-    <p class="fn-sub">${when ? `Stand: ${esc(when)} · ` : ''}wird jede Minute aktualisiert · <a href="${FN_PAGE}" target="_blank" rel="noopener">status.epicgames.com</a></p>`;
+   Quelle: öffentliche Statusseite von Epic (Statuspage-API). Die zeigt bei Season-Downtimes oft trotzdem „Operational“,
+   darum kann der Admin pro Ankündigung „offline“ setzen (fnm:'off'). Dann gilt: offline, bis Epic eine Fortnite-Wartung
+   abschließt, die nach diesem Zeitpunkt (fnSince) endet – oder bis der Admin „Jetzt spielbar“ drückt (fnm:'on'). */
+const FN_URL = 'https://status.epicgames.com/api/v2/', FN_PAGE = 'https://status.epicgames.com/';
+const fns = {st:'', at:0, err:false, bad:[], busy:false, mt:'', until:0, done:0, prev:{}};
+const FN_LBL = {online:['🟢', 'JA – Fortnite ist spielbar'], down:['🔴', 'NEIN – die Server sind offline'], off:['🔴', 'NEIN – die Server sind noch offline'], maint:['🔧', 'NEIN – Wartung, die Server sind offline'], part:['🟡', 'JA, aber mit Störungen']};
+const fnIsFn = c => /fortnite/i.test(String(c && c.name || ''));
+function fnEff(it) {
+  if (it.fnm === 'on') return 'online';
+  if (it.fnm !== 'off') return fns.st;
+  if (fns.st === 'maint' || fns.st === 'down') return fns.st;
+  return fns.done > (it.fnSince || 0) && fns.st ? fns.st : 'off';
 }
-function fnShow() { const h = H(fnStatusHTML()); document.querySelectorAll('[data-fn]').forEach(el => { if (el.innerHTML !== h) el.innerHTML = h; }); }
+function fnHM(t) { return new Date(t).toLocaleTimeString(LOC, {timeZone:'Europe/Berlin', hour:'2-digit', minute:'2-digit'}) + (EN ? '' : ' Uhr'); }
+function fnLeft(ms) { const m = Math.ceil(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} Std. ${m % 60} Min.` : `${m} Min.`; }
+function fnStatusHTML(it) {
+  const st = fnEff(it), l = FN_LBL[st], now = Date.now(), up = st === 'online' || st === 'part';
+  const exp = !up && (fns.until > now ? fns.until : it.fnAt);
+  return `<div class="fn-row ${esc(st || 'wait')}"><span class="fn-dot">${l ? l[0] : fns.err ? '⚪' : '⏳'}</span><span><small>Kann man spielen?</small><b>${l ? esc(l[1]) : fns.err ? 'Status gerade nicht abrufbar' : 'Status wird geladen …'}</b></span></div>
+    ${exp ? `<p class="fn-exp">${exp > now ? `⏰ Voraussichtlich spielbar ab <b>${esc(fnHM(exp))}</b> · noch ca. ${esc(fnLeft(exp - now))}` : `⏰ Geplant war ${esc(fnHM(exp))} – dauert länger, es kann jetzt jede Minute so weit sein`}${exp === fns.until ? ' (laut Epic)' : ' (Schätzung)'}</p>` : ''}
+    ${fns.mt && !up ? `<p class="fn-sub">🛠️ ${esc(fns.mt)}</p>` : ''}${fns.bad.length && !up ? `<p class="fn-sub">Betroffen: ${esc(fns.bad.slice(0, 6).join(', '))}</p>` : ''}
+    <p class="fn-sub">${fns.at ? `Stand: ${esc(fnHM(fns.at))} · ` : ''}wird jede Minute geprüft · <a href="${FN_PAGE}" target="_blank" rel="noopener">status.epicgames.com</a></p>`;
+}
+function fnAdminHTML(it) {
+  const b = (k, t) => `<button class="chip" type="button" data-act="news-fnm" data-id="${esc(it.id)}" data-k="${k}" aria-pressed="${(it.fnm || '') === k}">${t}</button>`;
+  return `<div class="chips fn-adm">${b('off', '🔴 Noch offline')}${b('on', '🟢 Jetzt spielbar')}${b('', '🤖 Automatisch')}</div>`;
+}
+function fnShow() {
+  const items = S.news ? S.news.items.filter(it => it.fn) : [];
+  for (const it of items) {
+    const st = fnEff(it), was = fns.prev[it.id]; fns.prev[it.id] = st;
+    if (was && was !== st && st === 'online' && (fns.at || it.fnm === 'on')) { toast('🟢 Fortnite ist wieder spielbar – die Server sind online!'); try { ensureAudio(); [523, 659, 784, 1046].forEach((f, i) => tone(f, .25, 'triangle', .08, i * .12)); } catch (_) {} }
+    const h = H(fnStatusHTML(it));
+    document.querySelectorAll(`[data-fn="${CSS.escape(it.id)}"]`).forEach(el => { if (el.innerHTML !== h) el.innerHTML = h; });
+  }
+}
 async function fnPoll() {
   if (fns.busy) return; fns.busy = true;
   try {
-    const r = await fetch(FN_URL + '?t=' + Math.floor(Date.now() / 30000), {cache:'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json(), comps = Array.isArray(j.components) ? j.components : [];
-    const grp = comps.find(c => c.group && /^fortnite$/i.test(String(c.name || '').trim())) || comps.find(c => /fortnite/i.test(String(c.name || '')));
+    const t = '?t=' + Math.floor(Date.now() / 30000), get = async u => { const r = await fetch(FN_URL + u + t, {cache:'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+    const [j, sm] = await Promise.all([get('summary.json'), get('scheduled-maintenances.json').catch(() => null)]);
+    const comps = Array.isArray(j.components) ? j.components : [];
+    const grp = comps.find(c => c.group && /^fortnite$/i.test(String(c.name || '').trim())) || comps.find(fnIsFn);
     const kids = grp ? comps.filter(c => c.group_id === grp.id) : [], all = grp ? [grp, ...kids] : [];
-    const ids = new Set(all.map(c => c.id)), stOf = c => String(c.status || '');
-    const mt = (Array.isArray(j.scheduled_maintenances) ? j.scheduled_maintenances : []).find(m => m.status === 'in_progress' && (m.components || []).some(c => ids.has(c.id) || /fortnite/i.test(c.name || '')));
+    const ids = new Set(all.map(c => c.id)), stOf = c => String(c.status || ''), forFn = m => fnIsFn(m) || (m.components || []).some(c => ids.has(c.id) || fnIsFn(c));
+    const mt = (Array.isArray(j.scheduled_maintenances) ? j.scheduled_maintenances : []).find(m => m.status === 'in_progress' && forFn(m));
+    const inc = (Array.isArray(j.incidents) ? j.incidents : []).find(m => m.status !== 'resolved' && forFn(m) && /critical|major/.test(m.impact || ''));
+    const done = (sm && Array.isArray(sm.scheduled_maintenances) ? sm.scheduled_maintenances : []).filter(m => m.status === 'completed' && forFn(m)).map(m => Date.parse(m.resolved_at || m.updated_at) || 0);
     const bad = kids.filter(c => stOf(c) !== 'operational').map(c => c.name);
     const key = ['Game Services', 'Login', 'Matchmaking'], core = kids.filter(c => key.some(k => String(c.name).toLowerCase().includes(k.toLowerCase())));
     let st = 'online';
     if (!grp) st = '';
     else if (mt || all.some(c => stOf(c) === 'under_maintenance')) st = 'maint';
-    else if ((core.length ? core : all).some(c => stOf(c) === 'major_outage')) st = 'down';
+    else if (inc || (core.length ? core : all).some(c => stOf(c) === 'major_outage')) st = 'down';
     else if (all.some(c => stOf(c) !== 'operational')) st = 'part';
-    const prev = fns.st; Object.assign(fns, {st, at:Date.now(), err:!grp, bad, mt:mt ? String(mt.name || '') : ''});
-    if (prev && prev !== 'online' && st === 'online') { toast('🟢 Die Fortnite-Server sind wieder online!'); try { ensureAudio(); [523, 659, 784, 1046].forEach((f, i) => tone(f, .25, 'triangle', .08, i * .12)); } catch (_) {} }
-  } catch (e) { fns.err = true; fns.at = Date.now(); }
+    Object.assign(fns, {st, at:Date.now(), err:!grp, bad, mt:mt ? String(mt.name || '') : inc ? String(inc.name || '') : '', until:mt ? Date.parse(mt.scheduled_until) || 0 : 0, done:Math.max(0, ...done)});
+  } catch (e) { fns.err = true; fns.at = 0; fns.st = ''; }
   fns.busy = false; fnShow();
 }
+let fnLast = 0;
 // läuft nur, solange es eine Ankündigung mit Fortnite-Status gibt
-setInterval(() => { const on = !!(S.news && S.news.items.some(it => it.fn)); if (on && !document.hidden && Date.now() - fns.at > 60000) fnPoll(); else if (on && !fns.at && !fns.busy) fnPoll(); }, 5000);
+setInterval(() => { if (!(S.news && S.news.items.some(it => it.fn))) return; if (!document.hidden && Date.now() - fnLast > 60000) { fnLast = Date.now(); fnPoll(); } else fnShow(); }, 5000);
 
 /* ---------- Quiz-Musik: MP3 bleibt auf diesem Gerät (IndexedDB) ---------- */
 function idb() {

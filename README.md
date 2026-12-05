@@ -316,9 +316,10 @@ Attack on Titan 3 zählt bis zur Digital Deluxe Edition (72 Stunden Early Access
 
 ## Fortnite-Serverstatus in Ankündigungen
 
-- Im Formular „+ Neue Ankündigung“ gibt es den Schalter „🎮 Fortnite-Serverstatus live anzeigen“ (Feld `fn:true` in `meta/news`). Die Ankündigung zeigt dann live: 🟢 online, 🟡 Störungen, 🔧 Wartung/offline oder 🔴 offline, dazu betroffene Dienste und „Stand: …“.
-- „🎮 Vorlage: Fortnite Infinite“ füllt Titel und Text aus und schaltet den Status ein.
-- Quelle ist die öffentliche Statusseite von Epic (`status.epicgames.com/api/v2/summary.json`, Gruppe „Fortnite“). Jedes Gerät fragt sie jede Minute selbst ab, aber nur solange es eine solche Ankündigung gibt und der Tab sichtbar ist. Springt der Status auf online, kommt eine Meldung mit Ton. Ist die Seite nicht erreichbar, steht dort „Status gerade nicht abrufbar“ mit Link.
+- Im Formular „+ Neue Ankündigung“ gibt es den Schalter „🎮 Fortnite-Serverstatus live anzeigen“ (Feld `fn:true` in `meta/news`). Die Ankündigung zeigt dann groß „Kann man spielen? JA / NEIN“, dazu „Voraussichtlich spielbar ab … · noch ca. …“ (`fnAt`, deutsche Zeit, optional) und betroffene Dienste.
+- „🎮 Vorlage: Fortnite Infinite“ füllt Titel und Text aus, setzt „spielbar ab“ auf 6.12.2026, 0:30 Uhr (Schätzung, ca. 18:30 Uhr US-Ostküste) und „Server sind gerade offline“.
+- Quelle ist die öffentliche Statusseite von Epic (`status.epicgames.com/api/v2/summary.json` und `scheduled-maintenances.json`, Gruppe „Fortnite“), jede Minute, nur solange es eine solche Ankündigung gibt. Hat Epic eine laufende Wartung mit Endzeit eingetragen, steht diese Zeit da („laut Epic“).
+- Die Statusseite zeigt bei Season-Downtimes oft trotzdem „Operational“. Darum hat der Admin an der Ankündigung drei Knöpfe (`fnm`): „🔴 Noch offline“ (NEIN, bis Epic eine Fortnite-Wartung abschließt, die nach dem Drücken endet), „🟢 Jetzt spielbar“ (JA für alle) und „🤖 Automatisch“ (nur Epic-Statusseite). Springt es auf JA, kommt bei allen eine Meldung mit Ton.
 
 ## Trailer zu Ankündigungen
 
