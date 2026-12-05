@@ -321,6 +321,13 @@ Attack on Titan 3 zählt bis zur Digital Deluxe Edition (72 Stunden Early Access
 - Quelle ist die öffentliche Statusseite von Epic (`status.epicgames.com/api/v2/summary.json` und `scheduled-maintenances.json`, Gruppe „Fortnite“), jede Minute, nur solange es eine solche Ankündigung gibt. Hat Epic eine laufende Wartung mit Endzeit eingetragen, steht diese Zeit da („laut Epic“).
 - Die Statusseite zeigt bei Season-Downtimes oft trotzdem „Operational“. Darum hat der Admin an der Ankündigung drei Knöpfe (`fnm`): „🔴 Noch offline“ (NEIN, bis Epic eine Fortnite-Wartung abschließt, die nach dem Drücken endet), „🟢 Jetzt spielbar“ (JA für alle) und „🤖 Automatisch“ (nur Epic-Statusseite). Springt es auf JA, kommt bei allen eine Meldung mit Ton.
 
+## Handy-Nachrichten (ntfy)
+
+- Optionen → „📱 Handy-Nachrichten“ (nur Admin): dein Thema mit Anleitung, und pro Spieler ein Schalter „📱 an/aus“. Eingeschaltete Spieler bekommen ein eigenes zufälliges Thema (`settings.push.on`) und sehen unter Optionen ihre Anleitung. Empfangen geht mit der kostenlosen App „ntfy“.
+- **Neue Ankündigung:** schickt die Webseite beim Veröffentlichen sofort an alle (dein Thema + freigeschaltete Spieler). Ebenso „🟢 Jetzt spielbar“ an einer Fortnite-Ankündigung.
+- **Countdown abgelaufen** und **Fortnite automatisch wieder online:** GitHub Action `.github/workflows/push.yml` mit `.github/push.py`, alle 5 Minuten (GitHub startet das oft ein paar Minuten später). Liest `meta/news` und `meta/settings` öffentlich aus Firestore, merkt sich Gesendetes im Actions-Cache. Gilt für alle aktuellen und künftigen Ankündigungen.
+- Die Themen stehen in `meta/settings` und sind damit nicht geheim. Wer eins kennt, bekommt nur dieselben Ankündigungen.
+
 ## Fortnite-Wächter (Push aufs Handy, nur für dich)
 
 - GitHub Action `.github/workflows/fortnite-watch.yml` prüft jede Minute Epics Statusseite und schickt über **ntfy.sh** eine Push-Nachricht, sobald die laufende Fortnite-Wartung vorbei ist (höchstens knapp 6 Stunden lang).

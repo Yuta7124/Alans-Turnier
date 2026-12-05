@@ -1,0 +1,23 @@
+# Handy-Nachrichten ohne offene Webseite: abgelaufene Countdowns und Fortnite wieder online (siehe .github/push.py).
+# GitHub startet geplante Läufe oft ein paar Minuten zu spät.
+name: Handy-Nachrichten
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: {group: push-notify, cancel-in-progress: false}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: .github, sparse-checkout-cone-mode: false}
+      - uses: actions/cache@v4
+        with:
+          path: .push-state.json
+          key: push-state-${{ github.run_id }}
+          restore-keys: push-state-
+      - run: python3 .github/push.py

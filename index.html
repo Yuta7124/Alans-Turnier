@@ -1699,6 +1699,7 @@ body.ah-locked .ah-lockhint{display:none}
 .uid-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1rem;letter-spacing:.06em;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.35);user-select:all}
 .uid-list{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .uid-li b{min-width:90px}
+.push-how{margin:6px 0 8px;padding-left:20px}
 .uid-in{text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em}
 .uid-ask summary{cursor:pointer;font-weight:700}
 .uid-mini{margin-top:8px;font-size:.85rem}
@@ -5064,9 +5065,37 @@ function normSettings(x) {
     afk: Math.min(30, Math.max(1, Math.round(Number(x.afk)) || 30)),
     pshow: ['places', 'total', 'both'].includes(x.pshow) ? x.pshow : 'places',
     cer: Number(x.cer) || 0, // Zeitpunkt, an dem der Spielleiter die Siegerehrung für alle gestartet hat
+    push: normPush(x.push), // Handy-Nachrichten (ntfy.sh): Thema vom Admin und von freigeschalteten Spielern
     cerMusic: /^https?:\/\//i.test(x.cerMusic || '') ? str(x.cerMusic, 400) : '', // Musik-Link für die Siegerehrung (YouTube oder MP3)
     tgo: x.tgo && typeof x.tgo === 'object' && ['r1', 'r2', 'r3', 'rt'].includes(x.tgo.room) ? {id:str(x.tgo.id, 40), room:x.tgo.room, kind:str(x.tgo.kind, 8), at:Number(x.tgo.at) || 0, go:Number(x.tgo.go) || 0} : null
   };
+}
+const PUSH_ADM = 'darkime-fn-76170da9bcf0', PUSH_RE = /^darkime-[a-z0-9-]{6,40}$/;
+function normPush(p) {
+  p = p && typeof p === 'object' ? p : {}; const on = {};
+  for (const [k, v] of Object.entries(p.on && typeof p.on === 'object' ? p.on : {})) if (/^[\w-]{1,40}$/.test(k) && PUSH_RE.test(String(v))) on[k] = String(v);
+  return {adm:PUSH_RE.test(String(p.adm || '')) ? p.adm : PUSH_ADM, on};
+}
+function pushTopics() { const p = S.settings.push; return [...new Set([p.adm, ...Object.entries(p.on).filter(([id]) => S.players.some(x => x.id === id)).map(x => x[1])])]; }
+// ntfy nimmt JSON an der Wurzel-URL an; ohne eigene Header ist das ein „einfacher“ Request, also kein CORS-Vorabcheck
+function pushPost(topic, title, message, tags, priority = 4) {
+  return fetch('https://ntfy.sh/', {method:'POST', body:JSON.stringify({topic, title:String(title).slice(0, 120), message:String(message || ' ').slice(0, 500), tags:tags || ['loudspeaker'], priority, click:location.origin + location.pathname})}).then(r => r.ok, () => false);
+}
+function pushSend(title, message, tags, priority) { if (S.admin && S.mode === 'db') pushTopics().forEach(t => pushPost(t, title, message, tags, priority)); }
+function pushTopicHTML(t) { return `<div class="uid-row"><code class="uid-code">${esc(t)}</code><button class="btn btn-sm" type="button" data-act="push-test" data-t="${esc(t)}">Test senden</button></div>`; }
+const PUSH_HOW = `<ol class="m-text push-how"><li>Die kostenlose App <b>„ntfy“</b> installieren (App Store / Play Store).</li><li>Auf <b>+</b> tippen und dieses Thema genau so eintragen (Server: ntfy.sh):</li></ol>`;
+function pushOptsHTML() {
+  const p = S.settings.push, ps = S.players.filter(x => !isBot(x.id));
+  return `<div class="card share-card"><h3>📱 Handy-Nachrichten</h3>
+    <p class="m-text">Eine Push-Nachricht kommt bei jeder neuen Ankündigung, wenn ein Countdown abgelaufen ist und wenn die Fortnite-Server bei einer Ankündigung mit Fortnite-Status online gehen.</p>
+    <h4>Für dich</h4>${PUSH_HOW}${pushTopicHTML(p.adm)}
+    <h4>Wer bekommt die Nachrichten auch?</h4>
+    ${ps.length ? `<div class="uid-list">${ps.map(x => `<div class="uid-li">${avatar(x, 28)}<b>${esc(x.name)}</b><button class="chip" type="button" data-act="push-tog" data-pid="${esc(x.id)}" aria-pressed="${!!p.on[x.id]}">${p.on[x.id] ? '📱 an' : 'aus'}</button>${p.on[x.id] ? `<code class="uid-code">${esc(p.on[x.id])}</code>` : ''}</div>`).join('')}</div>` : '<p class="muted">Noch keine Spieler.</p>'}
+    <p class="muted">Eingeschaltete Spieler sehen unter Optionen ihr eigenes Thema mit Anleitung. Ausschalten löscht ihr Thema.</p></div>`;
+}
+function pushMyCardHTML() {
+  const t = S.mode === 'db' && S.settings.push.on[lsGet('turnier-me', '')];
+  return t ? `<div class="card share-card"><h3>📱 Handy-Nachrichten</h3><p class="m-text">Du bekommst neue Ankündigungen und abgelaufene Countdowns als Push-Nachricht aufs Handy.</p>${PUSH_HOW}${pushTopicHTML(t)}</div>` : '';
 }
 function normTeams(a) {
   const seen = new Set();
@@ -6379,6 +6408,7 @@ function viewSettings() {
     <div class="sec-head"><h2 class="h">Optionen</h2></div>
     ${myUidCardHTML()}
     ${inviteCardHTML()}
+    ${pushMyCardHTML()}
     ${langCardHTML()}
     <div class="card share-card">
       <h3>Hintergrundmusik</h3>
@@ -6406,6 +6436,7 @@ function viewSettings() {
     ['musik', '🎵', 'Musik und Sounds', 'Musik, Klick-Sounds'],
     ['spiele', '🎮', 'Spiele', 'Telefon-Joker bei ApoRed'],
     ['freunde', '🔗', 'Freunde einladen', 'Link und Einladung'],
+    ['push', '📱', 'Handy-Nachrichten', `${1 + Object.keys(S.settings.push.on).length} Empfänger`],
     ['lobby', '⏱️', 'Lobby', `Rauswurf nach ${S.settings.afk || 30} Min.`],
     ['sprache', '🌐', 'Sprache', LANG === 'en' ? 'English' : 'Deutsch'],
     ['ids', '🔑', 'User-IDs', 'IDs aller Spieler'],
@@ -6415,6 +6446,7 @@ function viewSettings() {
   const cur = secs.find(x => x[0] === sec);
   const parts = {
     spiele: () => aphCardHTML(),
+    push: () => pushOptsHTML(),
     shop: () => shopOptsHTML(),
     ids: () => { pkLoad(); const ps = S.players.filter(x => !isBot(x.id)); return (lsGet('turnier-me', '') ? myUidCardHTML() : '') + `<div class="card share-card"><h3>🔑 User-IDs</h3><p class="m-text">Mit seiner User-ID kann jeder Spieler sein Profil und seine Spiele auf Handy und PC benutzen. Jeder sieht nur seine eigene, du als Admin siehst alle.</p>
       ${!D.pkAll ? '<p class="muted">Lädt …</p>' : `<div class="uid-list">${ps.map(x => `<div class="uid-li">${avatar(x, 28)}<b>${esc(x.name)}</b>${D.pkAll[x.id] ? `<code class="uid-code">${esc(D.pkAll[x.id])}</code><button class="btn btn-sm" type="button" data-act="uid-copy" data-v="${esc(D.pkAll[x.id])}">Kopieren</button>` : '<span class="muted">Noch keine</span>'}<button class="btn btn-sm btn-ghost" type="button" data-act="uid-new" data-pid="${esc(x.id)}">${D.pkAll[x.id] ? 'Neu' : 'Vergeben'}</button></div>`).join('')}</div>
@@ -22286,8 +22318,14 @@ const actions = {
   'win-add': b => { const p = playerById(b.dataset.pid); if (!p) return; ops.savePlayer({...p, wins:Math.max(0, (p.wins || 0) + Number(b.dataset.d))}); },
   'news-open': () => { D.newsOpen = !D.newsOpen; render(); },
   // Vorlage füllt nur das Formular aus (Trailer-Link trägt man selbst ein). TGA 2026: 10.12. 16:30 Uhr Los Angeles = 11.12. 1:30 Uhr deutsche Zeit; Nominierte Spiel des Jahres vom 17.11.2026
+  'push-tog': b => { if (!S.admin) return; const p = clone(S.settings.push), id = b.dataset.pid;
+    if (p.on[id]) delete p.on[id]; else p.on[id] = 'darkime-' + [...crypto.getRandomValues(new Uint8Array(6))].map(x => x.toString(16).padStart(2, '0')).join('');
+    ops.saveSettings(normSettings({...S.settings, push:p})); },
+  'push-test': b => { pushPost(b.dataset.t, 'Darkime: Test', 'Klappt! So kommen die Nachrichten bei dir an.', ['white_check_mark'], 3).then(ok => toast(ok ? '📱 Testnachricht geschickt.' : 'Senden hat nicht geklappt.')); },
   'news-fnm0': b => { D.news = {...D.news, fnm:b.dataset.k}; render(); },
-  'news-fnm': b => { const n = clone(S.news), it = n.items.find(x => x.id === b.dataset.id); if (!it) return; it.fnm = b.dataset.k; it.fnSince = Date.now(); ops.saveNews(n); },
+  'news-fnm': b => { const n = clone(S.news), it = n.items.find(x => x.id === b.dataset.id); if (!it) return;
+    if (b.dataset.k === 'on' && fnEff(it) !== 'online' && fnEff(it) !== 'part') pushSend('🟢 Fortnite ist online!', 'Die Server sind wieder da, du kannst spielen.', ['green_circle', 'video_game'], 5);
+    it.fnm = b.dataset.k; it.fnSince = Date.now(); ops.saveNews(n); },
   'news-fn': () => { D.news = {...D.news, fn:!D.news.fn}; render(); },
   'news-fnt': () => { D.news = {...D.news, kind:'text', title:'Fortnite Infinite – Season 1', text:'Nach dem Live-Event „Out of Time“ sind die Fortnite-Server für das Update auf Fortnite Infinite (v44.00) offline. Hier siehst du, ab wann man wieder spielen kann.', fn:true, fnm:'off', fnDate:'2026-12-06', fnTime:'00:30', trailer:D.news.trailer || ''}; render(); },
   'news-tga': () => { D.news = {...D.news, kind:'countdown', title:'The Game Awards 2026', date:'2026-12-11', time:'01:30', text:'Die große Gaming-Preisverleihung live aus Los Angeles, Start um 1:30 Uhr deutscher Zeit, live auf YouTube und Twitch.\n\nNominiert als Spiel des Jahres:\n• 007 First Light\n• Control Resonant\n• Grand Theft Auto VI\n• Phantom Blade Zero\n• Resident Evil Requiem\n• The Legend of Zelda: Ocarina of Time'}; render(); },
@@ -22763,6 +22801,7 @@ document.addEventListener('submit', e => {
     D.news = {kind:n.kind, title:'', text:'', date:n.date, time:n.time, look:n.look, trailer:'', fn:false};
     D.newsOpen = false;
     ops.saveNews(nn); toast('Ankündigung veröffentlicht.');
+    pushSend('📢 ' + (title || 'Neue Ankündigung'), [n.kind === 'countdown' ? `⏰ ${fmtBerlin(at)}` : '', text].filter(Boolean).join('\n'));
   } else if (f === 'unlock') {
     tryUnlock(D.pwIn);
   } else if (f === 'game-save') {
