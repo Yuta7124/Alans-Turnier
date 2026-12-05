@@ -326,6 +326,9 @@ Attack on Titan 3 zählt bis zur Digital Deluxe Edition (72 Stunden Early Access
 - Optionen → „📱 Handy-Nachrichten“ (nur Admin): dein Thema mit Anleitung, und pro Spieler ein Schalter „📱 an/aus“. Eingeschaltete Spieler bekommen ein eigenes zufälliges Thema (`settings.push.on`) und sehen unter Optionen ihre Anleitung. Empfangen geht mit der kostenlosen App „ntfy“.
 - **Neue Ankündigung:** schickt die Webseite beim Veröffentlichen sofort an alle (dein Thema + freigeschaltete Spieler). Ebenso „🟢 Jetzt spielbar“ an einer Fortnite-Ankündigung.
 - **Countdown abgelaufen** und **Fortnite automatisch wieder online:** GitHub Action `.github/workflows/push.yml` mit `.github/push.py`, alle 5 Minuten (GitHub startet das oft ein paar Minuten später). Liest `meta/news` und `meta/settings` öffentlich aus Firestore, merkt sich Gesendetes im Actions-Cache. Gilt für alle aktuellen und künftigen Ankündigungen.
+- **Termin geändert:** ⏰ an einem Countdown (nur Admin) ändert Datum/Uhrzeit und schickt sofort „📅 Verschoben: …“ mit dem neuen Termin.
+- **Fortnite: neue Zeit:** ändert Epic das geplante Ende der laufenden Wartung, schickt die GitHub Action „⏰ Fortnite: neue Zeit“.
+- **Ankündigungen verschwinden** 24 Stunden, nachdem sie vorbei sind (Countdown abgelaufen bzw. Fortnite wieder online). Sie werden nur ausgeblendet, die Daten bleiben in `meta/news`. Reine Text-Ankündigungen bleiben, bis du sie löschst.
 - Die Themen stehen in `meta/settings` und sind damit nicht geheim. Wer eins kennt, bekommt nur dieselben Ankündigungen.
 
 ## Fortnite-Wächter (Push aufs Handy, nur für dich)

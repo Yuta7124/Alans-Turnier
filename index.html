@@ -3695,6 +3695,10 @@ body.icrop-open{overflow:hidden}
 const LANG = window.DARKIME_LANG === 'en' ? 'en' : 'de';
 const EN = LANG === 'en' && window.DARKIME_EN ? window.DARKIME_EN : null;
 const LOC = EN ? 'en-GB' : 'de-DE';
+// Fortnite-Serverstatus (Funktionen bei fnPoll); steht hier oben, weil schon das erste Zeichnen der Ankündigungen sie braucht
+const FN_URL = 'https://status.epicgames.com/api/v2/', FN_PAGE = 'https://status.epicgames.com/';
+const fns = {st:'', at:0, err:false, bad:[], busy:false, mt:'', until:0, done:0, prev:{}};
+const FN_LBL = {online:['🟢', 'JA – Fortnite ist spielbar'], down:['🔴', 'NEIN – die Server sind offline'], off:['🔴', 'NEIN – die Server sind noch offline'], maint:['🔧', 'NEIN – Wartung, die Server sind offline'], part:['🟡', 'JA, aber mit Störungen']};
 const H = h => EN ? EN.html(h) : h;
 const tx = t => EN ? EN.text(t) : t;
 const FLAG_DE = '<svg class="flag" viewBox="0 0 5 3" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#d00"/><rect y="2" width="5" height="1" fill="#ffce00"/></svg>';
@@ -21982,7 +21986,7 @@ function tick() {
   if (!roomPaused()) drawTick();
   if (eventSync()) render();
   if (document.body.classList.contains('is-nye')) try { seasonSync(); } catch (e) {}
-  if (S.tab === 'start') { updateCountdowns(); const tk = tourState().k; if (tk !== lastTourK) { lastTourK = tk; render(); } }
+  if (S.tab === 'start') { updateCountdowns(); { const nn = S.news ? S.news.items.filter(newsLive).length : 0; if (D.newsN !== undefined && nn !== D.newsN) { D.newsN = nn; render(); } } const tk = tourState().k; if (tk !== lastTourK) { lastTourK = tk; render(); } }
   renderGate();
   renderGatebar();
   roomBeat();
@@ -22134,6 +22138,11 @@ function renderModal() {
   else if (m.type === 'shop') inner = shopModalHTML();
   else if (m.type === 'trailer') inner = trailerModalHTML();
   else if (m.type === 'trailer-edit') inner = trailerEditHTML();
+  else if (m.type === 'time-edit') { const it = (S.news.items || []).find(x => x.id === m.id); inner = `<div class="m-head"><h2 id="m-title">⏰ Termin ändern</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div>
+    <p class="m-text">${esc(it ? it.title || it.text : '')}</p>
+    <div class="news-dt"><div class="field"><label for="te-date">Neues Datum</label><input class="input" type="date" id="te-date" data-draft="teDate" value="${esc(D.teDate || '')}"></div><div class="field"><label for="te-time">Uhrzeit (deutsche Zeit)</label><input class="input" type="time" id="te-time" data-draft="teTime" value="${esc(D.teTime || '')}"></div></div>
+    <p class="muted">Alle mit Handy-Nachrichten bekommen „📅 Verschoben“ mit dem neuen Termin.</p>
+    <div class="m-foot"><button class="btn btn-ghost" type="button" data-act="modal-close">Abbrechen</button><button class="btn btn-gold" type="button" data-act="news-time-save">Speichern</button></div>`; }
   else if (m.type === 'lhs') inner = `<div class="m-head"><h2 id="m-title">🏆 Highscore · ${esc((lobby() || {}).name || '')}</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div>${lobbyHsHTML(lobby(), 50, true)}`;
   else if (m.type === 'gplayer') inner = `
     <div class="m-head"><h2 id="m-title">Dein Spieler</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div>
@@ -22343,6 +22352,15 @@ const actions = {
     const u = b.dataset.v === 'del' ? '' : String(D.trUrl || '').trim();
     if (u && !trailerOk(u)) { toast('Der Link muss mit https:// anfangen.'); return; }
     it.trailer = u; closeModal(); ops.saveNews(n); toast(u ? '🎬 Trailer gespeichert.' : 'Trailer entfernt.');
+  },
+  'news-time-edit': b => { if (!S.admin) return; const it = (S.news.items || []).find(x => x.id === b.dataset.id); if (!it) return;
+    const p = berlinParts(it.at); D.teDate = `${p.year}-${p.month}-${p.day}`; D.teTime = `${p.hour}:${p.minute}`; openModal({type:'time-edit', id:it.id}); },
+  'news-time-save': () => {
+    if (!S.admin || !S.modal) return; const n = clone(S.news), it = n.items.find(x => x.id === S.modal.id); if (!it) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(D.teDate || '')) { toast('Wähl ein Datum.'); return; }
+    const at = berlinToUtc(D.teDate, D.teTime || '00:00'); closeModal(); if (at === it.at) return;
+    const later = at > it.at; it.at = at; ops.saveNews(n); toast('Termin gespeichert.');
+    pushSend(`📅 ${later ? 'Verschoben' : 'Neuer Termin'}: ${it.title || 'Countdown'}`, `Neuer Termin: ${fmtBerlin(at)} (deutsche Zeit)`, ['date']);
   },
   'news-up': b => { const i = Number(b.dataset.i); if (i < 1) return; const n = clone(S.news); [n.items[i - 1], n.items[i]] = [n.items[i], n.items[i - 1]]; ops.saveNews(n); },
   'gplayer-open': () => { if (myPid()) { toast('Du hast schon deinen eigenen Spieler.'); return; } if (!D.gp.color) D.gp.color = COLORS[S.players.length % COLORS.length]; openModal({type:'gplayer'}); },
@@ -23025,6 +23043,14 @@ function newsFix() {
   if (ti >= 0 && ti < ai) [n.items[ti], n.items[ai]] = [n.items[ai], n.items[ti]];
   ops.saveNews(n);
 }
+// Ankündigungen verschwinden 24 Stunden, nachdem sie vorbei sind (nur ausgeblendet, die Daten bleiben).
+// Vorbei = Countdown abgelaufen, bzw. bei Fortnite-Status: Server wieder online. Reine Text-Ankündigungen bleiben.
+function newsEnd(it) {
+  if (it.kind === 'countdown') return it.at;
+  if (!it.fn || !['online', 'part'].includes(fnEff(it))) return 0;
+  return it.fnm === 'on' ? it.fnSince : fns.done > (it.fnSince || 0) ? fns.done : 0;
+}
+function newsLive(it) { const e = newsEnd(it); return !e || Date.now() < e + 24 * 3600000; }
 function newsImg(it) {
   if (it.img === 'builtin:aot3' || (it.id === 'aot3' && !it.img)) return AOT3_IMG;
   if (it.img === 'builtin:tga26' || (!it.img && /game awards/i.test(it.title))) return TGA_IMG;
@@ -23065,10 +23091,11 @@ function eventHeroHTML() {
 function newsCardsHTML() {
   const adm = S.admin;
   const items = S.news.items;
-  return items.length ? items.map((it, i) => `
+  D.newsN = items.filter(newsLive).length;
+  return D.newsN ? items.map((it, i) => !newsLive(it) ? '' : `
     <article class="card news-card ${it.kind === 'countdown' ? 'is-cd' : ''}">
       <div class="news-head"><span class="eyebrow">${it.kind === 'countdown' ? 'Countdown' : 'Ankündigung'}</span>
-        ${adm ? `<span class="news-tools"><button class="x" type="button" data-act="news-trailer-edit" data-id="${esc(it.id)}" title="Trailer-Link" aria-label="Trailer-Link">🎬</button><button class="x" type="button" data-act="news-up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Nach oben">▲</button><button class="x" type="button" data-act="news-del" data-id="${esc(it.id)}" aria-label="Ankündigung löschen">×</button></span>` : ''}</div>
+        ${adm ? `<span class="news-tools">${it.kind === 'countdown' ? `<button class="x" type="button" data-act="news-time-edit" data-id="${esc(it.id)}" title="Termin ändern" aria-label="Termin ändern">⏰</button>` : ''}<button class="x" type="button" data-act="news-trailer-edit" data-id="${esc(it.id)}" title="Trailer-Link" aria-label="Trailer-Link">🎬</button><button class="x" type="button" data-act="news-up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Nach oben">▲</button><button class="x" type="button" data-act="news-del" data-id="${esc(it.id)}" aria-label="Ankündigung löschen">×</button></span>` : ''}</div>
       ${it.title ? `<h3 class="news-title">${esc(it.title)}</h3>` : ''}
       ${newsImg(it) ? `<img class="news-img" src="${newsImg(it)}" alt="${esc(it.title || 'Bild zur Ankündigung')}">` : ''}
       ${it.kind === 'countdown' ? `<div class="cd-row" data-cd="${it.at}">${cdInner(it.at)}</div><p class="cd-when">${esc(fmtBerlin(it.at))} (deutsche Zeit)</p>` : ''}
@@ -23100,9 +23127,6 @@ function newsFormHTML() {
    Quelle: öffentliche Statusseite von Epic (Statuspage-API). Die zeigt bei Season-Downtimes oft trotzdem „Operational“,
    darum kann der Admin pro Ankündigung „offline“ setzen (fnm:'off'). Dann gilt: offline, bis Epic eine Fortnite-Wartung
    abschließt, die nach diesem Zeitpunkt (fnSince) endet – oder bis der Admin „Jetzt spielbar“ drückt (fnm:'on'). */
-const FN_URL = 'https://status.epicgames.com/api/v2/', FN_PAGE = 'https://status.epicgames.com/';
-const fns = {st:'', at:0, err:false, bad:[], busy:false, mt:'', until:0, done:0, prev:{}};
-const FN_LBL = {online:['🟢', 'JA – Fortnite ist spielbar'], down:['🔴', 'NEIN – die Server sind offline'], off:['🔴', 'NEIN – die Server sind noch offline'], maint:['🔧', 'NEIN – Wartung, die Server sind offline'], part:['🟡', 'JA, aber mit Störungen']};
 const fnIsFn = c => /fortnite/i.test(String(c && c.name || ''));
 function fnEff(it) {
   if (it.fnm === 'on') return 'online';
