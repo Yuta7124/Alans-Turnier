@@ -1,0 +1,35 @@
+# Fortnite-Wächter: prüft jede Minute die Epic-Statusseite und schickt eine Push-Nachricht über ntfy.sh,
+# sobald die laufende Fortnite-Wartung vorbei ist. Start: Datei .github/fortnite-watch.txt ändern und pushen
+# (oder auf GitHub unter Actions → "Run workflow"). Läuft höchstens knapp 6 Stunden.
+name: Fortnite-Server-Waechter
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/fortnite-watch.txt']
+permissions: {}
+concurrency: {group: fortnite-watch, cancel-in-progress: true}
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Warten, bis Fortnite wieder online ist
+        env:
+          TOPIC: darkime-fn-76170da9bcf0
+        run: |
+          API=https://status.epicgames.com/api/v2
+          push() { curl -s -m 20 -H "Title: $1" -H "Priority: $3" -H "Tags: $4" -d "$2" "https://ntfy.sh/$TOPIC" >/dev/null || true; }
+          push "Fortnite-Waechter laeuft" "Ich melde mich, sobald die Fortnite-Server wieder online sind." default hourglass
+          for i in $(seq 1 330); do
+            j=$(curl -sf -m 20 "$API/summary.json?t=$i") || { sleep 60; continue; }
+            mt=$(echo "$j" | jq '[.scheduled_maintenances[]? | select(.status=="in_progress" and (.name|test("fortnite";"i")))] | length')
+            st=$(echo "$j" | jq -r '[.components[]? | select(.group==true and .name=="Fortnite")][0].status // "unbekannt"')
+            echo "$(date -u +%H:%M) Wartung=$mt Status=$st"
+            if [ "$mt" = 0 ] && [ "$st" != under_maintenance ] && [ "$st" != major_outage ]; then
+              extra=""; [ "$st" != operational ] && extra=" (Epic meldet noch kleine Stoerungen)"
+              push "Fortnite ist online!" "Die Wartung ist vorbei, du kannst spielen$extra." urgent green_circle,video_game
+              exit 0
+            fi
+            sleep 60
+          done
+          push "Fortnite-Waechter beendet" "Nach knapp 6 Stunden noch nicht online. Schau auf status.epicgames.com." default warning
