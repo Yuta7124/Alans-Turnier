@@ -9,6 +9,8 @@ FS = f'https://firestore.googleapis.com/v1/projects/{PROJ}/databases/(default)/d
 EPIC = 'https://status.epicgames.com/api/v2/'
 SITE = 'https://yuta7124.github.io/Alans-Turnier/'
 STATE = '.push-state.json'
+FIX = 'news-fix.json'          # vom täglichen Claude-Auftrag: automatisch verschobene Countdowns
+SNAP = '.github/news.json'     # Countdowns für den Claude-Auftrag (der kommt nicht an Firestore)
 TOPIC_RE = re.compile(r'^darkime-[a-z0-9-]{6,40}$')
 H3 = 3 * 3600 * 1000
 
@@ -71,6 +73,9 @@ def ms(t):
     except Exception: return 0
 
 
+def hm_day(t): return datetime.datetime.fromtimestamp(t / 1000, ZoneInfo('Europe/Berlin')).strftime('%d.%m.%Y, %H:%M Uhr')
+
+
 def hm(t): return datetime.datetime.fromtimestamp(t / 1000, ZoneInfo('Europe/Berlin')).strftime('%H:%M Uhr')
 
 
@@ -83,6 +88,19 @@ def main():
     topics = [p.get('adm') or 'darkime-fn-76170da9bcf0'] + list((p.get('on') or {}).values())
     topics = list(dict.fromkeys(t for t in topics if isinstance(t, str) and TOPIC_RE.match(t)))
     items = news.get('items') or []
+    fixes = {f['id']: f for f in (json.load(open(FIX)).get('fixes', []) if os.path.exists(FIX) else []) if isinstance(f, dict) and f.get('id')}
+    snap = [{'id': it.get('id'), 'title': it.get('title'), 'text': it.get('text'), 'at': int(it.get('at') or 0)} for it in items if it.get('kind') == 'countdown']
+    old = open(SNAP).read() if os.path.exists(SNAP) else ''
+    new = json.dumps({'countdowns': snap}, ensure_ascii=False, indent=1) + '\n'
+    if new != old: open(SNAP, 'w').write(new)
+    for it in items:
+        f = fixes.get(it.get('id'))
+        if f and int(it.get('at') or 0) == f.get('oldAt'):
+            it['at'] = f['at']
+            k = f"fix:{it['id']}:{f['at']}"
+            if k not in state and f['at'] > now:
+                send(topics, f"📅 Verschoben: {it.get('title') or 'Countdown'}"[:120], (f"Neuer Termin: {hm_day(f['at'])}. " + str(f.get('why') or ''))[:400], ['date'])
+            state.setdefault(k, now)
     ep = None
     for it in items:
         iid, title, text = str(it.get('id', '')), str(it.get('title') or 'Ankündigung'), str(it.get('text') or '')
@@ -113,7 +131,7 @@ def main():
             if not up and until and prev and state.get(ku) != until:
                 send(topics, '⏰ Fortnite: neue Zeit', f'Voraussichtlich spielbar ab {hm(until)} (laut Epic).', ['alarm_clock', 'video_game'], 3)
             if until: state[ku] = until
-    state = {k: v for k, v in state.items() if not (k.startswith('cd:') and isinstance(v, int) and now - v > 30 * 86400000)}
+    state = {k: v for k, v in state.items() if not (k[:3] in ('cd:', 'fix') and isinstance(v, int) and now - v > 30 * 86400000)}
     json.dump(state, open(STATE, 'w'))
     print('Status:', state)
 
