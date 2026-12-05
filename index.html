@@ -22327,7 +22327,7 @@ const actions = {
     if (b.dataset.k === 'on' && fnEff(it) !== 'online' && fnEff(it) !== 'part') pushSend('🟢 Fortnite ist online!', 'Die Server sind wieder da, du kannst spielen.', ['green_circle', 'video_game'], 5);
     it.fnm = b.dataset.k; it.fnSince = Date.now(); ops.saveNews(n); },
   'news-fn': () => { D.news = {...D.news, fn:!D.news.fn}; render(); },
-  'news-fnt': () => { D.news = {...D.news, kind:'text', title:'Fortnite Infinite – Season 1', text:'Nach dem Live-Event „Out of Time“ sind die Fortnite-Server für das Update auf Fortnite Infinite (v44.00) offline. Hier siehst du, ab wann man wieder spielen kann.', fn:true, fnm:'off', fnDate:'2026-12-06', fnTime:'00:30', trailer:D.news.trailer || ''}; render(); },
+  'news-fnt': () => { D.news = {...D.news, kind:'text', title:'Fortnite – Server offline', text:'Die Fortnite-Server sind gerade für ein Update offline. Hier siehst du, ab wann man wieder spielen kann.', fn:true, fnm:'off', fnDate:'', fnTime:'', trailer:D.news.trailer || ''}; render(); },
   'news-tga': () => { D.news = {...D.news, kind:'countdown', title:'The Game Awards 2026', date:'2026-12-11', time:'01:30', text:'Die große Gaming-Preisverleihung live aus Los Angeles, Start um 1:30 Uhr deutscher Zeit, live auf YouTube und Twitch.\n\nNominiert als Spiel des Jahres:\n• 007 First Light\n• Control Resonant\n• Grand Theft Auto VI\n• Phantom Blade Zero\n• Resident Evil Requiem\n• The Legend of Zelda: Ocarina of Time'}; render(); },
   'news-trailer': b => {
     const it = (S.news.items || []).find(x => x.id === b.dataset.id); if (!it || !it.trailer) return;
@@ -23082,7 +23082,7 @@ function newsFormHTML() {
   const n = D.news;
   return `<form class="card news-form" data-form="news-add">
       <h3>Neue Ankündigung</h3>
-      <div class="chips"><button class="btn btn-sm" type="button" data-act="news-tga">🏆 Vorlage: The Game Awards 2026</button><button class="btn btn-sm" type="button" data-act="news-fnt">🎮 Vorlage: Fortnite Infinite</button></div>
+      <div class="chips"><button class="btn btn-sm" type="button" data-act="news-tga">🏆 Vorlage: The Game Awards 2026</button><button class="btn btn-sm" type="button" data-act="news-fnt">🎮 Vorlage: Fortnite-Downtime</button></div>
       <div class="chips"><button class="chip" type="button" data-act="news-kind" data-k="text" aria-pressed="${n.kind === 'text'}">Text</button><button class="chip" type="button" data-act="news-kind" data-k="countdown" aria-pressed="${n.kind === 'countdown'}">Countdown</button></div>
       <div class="field"><label for="nw-title">Überschrift</label><input class="input" id="nw-title" data-draft="news.title" value="${esc(n.title)}" maxlength="80" placeholder="${n.kind === 'countdown' ? 'z. B. Turnierstart' : 'z. B. Pizza ist da!'}"></div>
       ${n.kind === 'countdown' ? `<div class="news-dt"><div class="field"><label for="nw-date">Datum</label><input class="input" type="date" id="nw-date" data-draft="news.date" value="${esc(n.date)}"></div><div class="field"><label for="nw-time">Uhrzeit (deutsche Zeit)</label><input class="input" type="time" id="nw-time" data-draft="news.time" value="${esc(n.time)}"></div></div>` : ''}
