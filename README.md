@@ -6,6 +6,8 @@ Firebase ist bereits eingerichtet (Projekt `alans-turnier-dc34c`, Firestore in F
 
 Die Anleitung unten beschreibt die Einrichtung von Grund auf, falls du sie einmal neu machen musst.
 
+**Spiele-App:** https://yuta7124.github.io/Alans-Turnier/spiele/ (Ordner `spiele/`). Eine eigene, private App für die eigenen Spiele: Plattform, Ziel (nur spielen oder 100 % Erfolge), Erfolge, Test mit Noten von 1 bis 10 und Fazit, Wunschliste mit den letzten 3 Angeboten und Kauf-Empfehlung. Cover kommen per Suche aus der Wikipedia (wie bei Videogames). Anmeldung mit E-Mail und Passwort (eigene Sitzung, unabhängig von der Turnierseite); die Daten liegen unter `spiele/{uid}/games` und sind nur für das eigene Konto lesbar. Dafür braucht es den Abschnitt „Spiele-App“ in `firestore.rules`. Lässt sich über `manifest.webmanifest` als App auf den Startbildschirm oder am PC installieren.
+
 ---
 
 ## Anleitung für GitHub Pages

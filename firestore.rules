@@ -38,6 +38,16 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Spiele-App (Ordner spiele/): private Spieleliste je Konto. Nur das eigene Konto liest und schreibt.
+    match /spiele/{uid}/games/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'img', 'plat', 'owned', 'goal', 'next', 'got', 'total', 'rev', 'fazit', 'sales', 'cur', 'updated'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && (request.resource.data.get('img', null) == null || (request.resource.data.img is string && request.resource.data.img.size() < 400000))
+        && request.resource.data.get('fazit', '') is string && request.resource.data.get('fazit', '').size() <= 1000;
+    }
+
     // Einladungslinks: ein Zufallscode zeigt 24 Stunden lang auf einen Raum. Danach ist er nicht mehr lesbar.
     // Ausnahme: der Dauerlink des Spielleiters (perm) läuft erst im Jahr 2100 ab.
     // Anlegen kann ihn nur, wer die Raum-ID schon kennt (also schon drin ist); auflisten kann niemand.

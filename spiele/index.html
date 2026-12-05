@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spiele</title>
+<meta name="theme-color" content="#131920">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Spiele">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig und knapp, wie die eigene Steam-Bibliothek am Abend
+   IDEA: ein Spielregal – Karten mit Cover, Wertung und Erfolgsbalken wie in der Bibliotheksansicht
+   PICTURE: das Regal selbst; oben „Als Nächstes“, auf Wunschlisten-Karten die Angebotsleiste
+   COLOUR+TYPE: Steam-Schiefer als Grund, Steam-Blau als Akzent, Rabatt-Grün für „Kaufen“; Barlow Semi Condensed + Barlow
+   LAYOUT: Kopf mit Zahlen, Bereiche, Filter + Suche, Raster; Formular als Blatt von unten am Handy */
+:root{color-scheme:light dark;--bg:light-dark(#e8edf2,#131920);--card:light-dark(#fff,#1c252f);--line:light-dark(#d2dae2,#2d3a47);--ink:light-dark(#101720,#e4ebf2);--mute:light-dark(#566473,#8fa0b0);--acc:light-dark(#1569ad,#66c0f4);--onacc:light-dark(#fff,#0b1520);--buy:light-dark(#3d5a14,#beee11);--buybg:light-dark(#e3f0c8,#26360f);--wait:light-dark(#a8261d,#ff9a8f);--waitbg:light-dark(#fbe3e0,#3a1f1d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.band{padding:clamp(16px,3vw,32px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
+label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
+.note{color:var(--wait);margin:0}.note:empty{display:none}.note.good{color:var(--buy)}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.f input,.two input,.pr input{min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;justify-content:space-between;padding-top:clamp(24px,4vw,48px);padding-bottom:0}
+.top h1{font-size:clamp(32px,6vw,48px)}
+.stats{color:var(--mute);margin:6px 0 0}
+.hb{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<header class="band"><div class="wrap top"><div><h1>Spiele</h1><p class="stats" id="stats">Lädt …</p></div><span class="hb" hidden><button class="btn" id="inst" hidden>App installieren</button><button class="btn" id="out">Abmelden</button><button class="btn pri" id="add">+ Spiel</button></span></div>
+<div class="wrap"><p class="note" id="note" role="status"></p></div></header>
+
+<style>
+.lf{max-width:440px;display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.lf h2{font-size:26px}.lacts{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<section class="band" id="login" hidden><div class="wrap"><form class="lf" id="lf" novalidate>
+<h2>Anmelden</h2>
+<p class="hint">Mit deiner E-Mail und deinem Passwort, zum Beispiel deinem Konto von der Turnierseite. Auf jedem Gerät reicht es, dich einmal anzumelden.</p>
+<label class="f">E-Mail<input name="em" type="email" autocomplete="username" required></label>
+<label class="f">Passwort<input name="pw" type="password" autocomplete="current-password" required></label>
+<p class="note" id="lmsg" role="alert"></p>
+<div class="lacts"><button class="btn pri" id="lin">Anmelden</button><button type="button" class="btn" id="forgot">Passwort vergessen?</button><button type="button" class="btn" id="signup">Neues Konto erstellen</button></div>
+</form></div></section>
+
+<div id="appv" hidden>
+<style>
+.views{display:flex;border-bottom:2px solid var(--line)}
+.views button{min-height:48px;padding:0 16px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;font:700 21px "Barlow Semi Condensed",sans-serif;color:var(--mute);cursor:pointer}
+.views [aria-pressed=true]{color:var(--ink);border-color:var(--acc)}.views .n{font-size:16px;opacity:.7}
+</style>
+<nav class="band" style="padding-bottom:0" aria-label="Bereiche"><div class="wrap views"><button data-v="own" aria-pressed="true">Meine Spiele <span class="n" data-vc="own">0</span></button><button data-v="wish" aria-pressed="false">Wunschliste <span class="n" data-vc="wish">0</span></button></div></nav>
+
+<style>
+.nextb h2{font-size:22px;margin-bottom:12px}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.mini{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--acc);border-radius:12px;background:var(--card);text-align:start;cursor:pointer}
+.mini .th{position:relative;flex:none;width:48px;aspect-ratio:3/4;border-radius:6px;overflow:hidden}
+.mini b{display:block;font-weight:600;line-height:1.2}
+</style>
+<section class="band nextb" id="nextb" hidden><div class="wrap"><h2>Als Nächstes</h2><div class="minis" id="minis"></div></div></section>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .n{opacity:.65;margin-inline-start:2px}
+.find{display:flex;flex-wrap:wrap;gap:8px}
+#q,#pf{min-height:44px;font-size:16px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:min(100%,240px)}
+</style>
+<section class="band" style="padding-bottom:0"><div class="wrap ctl">
+<div class="chips" role="group" aria-label="Filter">
+<button class="chip" data-f="all" aria-pressed="true">Alle <span class="n" data-c="all">0</span></button>
+<button class="chip" data-f="next" aria-pressed="false">Als Nächstes <span class="n" data-c="next">0</span></button>
+<button class="chip" data-f="100" aria-pressed="false">100 %-Ziel <span class="n" data-c="100">0</span></button>
+<button class="chip" data-f="play" aria-pressed="false">Nur spielen <span class="n" data-c="play">0</span></button>
+</div>
+<span class="find"><select id="pf" aria-label="Plattform"><option value="">Alle Plattformen</option><option>Steam</option><option>Epic Games</option><option>Switch</option><option>Switch 2</option><option>PS3</option><option>PS4</option><option>PS5</option><option>Xbox Series</option></select><input id="q" type="search" placeholder="Spiel suchen" aria-label="Spiel suchen" autocomplete="off"></span>
+</div></section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.card{display:grid;grid-template-columns:108px minmax(0,1fr);text-align:start;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgb(0 0 0/.18)}
+.cover{position:relative;display:block;aspect-ratio:3/4;align-self:start}
+.ph{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#2a475e,#1b2838);font:700 32px "Barlow Semi Condensed",sans-serif;color:#c7d5e0}
+.cover img,.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;left:6px;top:6px;background:var(--acc);color:var(--onacc);font-size:13px;font-weight:600;padding:1px 6px;border-radius:6px}
+.cb{display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px}
+.cb h3{font-size:21px;display:block}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.score{position:absolute;right:6px;bottom:6px;padding:3px 7px;border-radius:8px;background:rgb(11 21 32/.88);font:700 22px/1 "Barlow Semi Condensed",sans-serif;white-space:nowrap}.score small{font:600 13px Barlow,sans-serif;color:#c7d5e0}
+.score.hi{color:#beee11}.score.mid{color:#66c0f4}.score.lo{color:#ff9a8f}
+.fz{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;color:var(--mute);font-size:15px}
+.pill{font-size:13px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.pill.p100{border-color:var(--acc);color:var(--acc)}
+.prog{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--acc)}.prog.full i{background:var(--buy)}
+.small{display:block;font-size:14px;color:var(--mute)}
+.price{display:flex;flex-direction:column;gap:4px;border-radius:8px;padding:8px 10px;background:var(--bg)}
+.price.buy{background:var(--buybg)}.price.wait{background:var(--waitbg)}
+.verdict{font-weight:600;font-size:15px;line-height:1.3}.buy .verdict{color:var(--buy)}.wait .verdict{color:var(--wait)}
+.sale{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.sale .b{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.sale .b i{display:block;height:100%;background:var(--mute)}
+.sale.low .b i{background:var(--acc)}.sale b{font-weight:600;white-space:nowrap}
+.empty{color:var(--mute);grid-column:1/-1;padding:24px 0}
+</style>
+<main class="band"><div class="wrap grid" id="grid"><p class="empty">Lädt …</p></div></main>
+</div>
+
+<style>
+dialog{border:0;padding:0;width:min(560px,calc(100% - 32px));max-height:92vh;border-radius:16px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:16px 16px 0 0;max-height:94vh}}
+#frm{display:flex;flex-direction:column;gap:16px;padding:20px}
+#frm h2{font-size:26px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}legend{font-size:14px;color:var(--mute);margin-bottom:6px;padding:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg label{flex:1;position:relative}.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:grid;place-items:center;min-height:44px;cursor:pointer;padding:0 8px;text-align:center}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}.seg input:focus-visible+span{outline:2px solid var(--acc);outline-offset:-2px}
+.plats{display:flex;flex-wrap:wrap;gap:6px}.plats label{position:relative}.plats input{position:absolute;opacity:0;pointer-events:none}
+.plats span{display:grid;place-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;white-space:nowrap}
+.plats input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}.plats input:focus-visible+span{outline:2px solid var(--acc)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.two{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.rv{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2em;gap:10px;align-items:center}.rv input{width:100%;height:44px;accent-color:var(--acc)}.rv output{text-align:right;font-weight:600}
+#frm textarea{min-height:88px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical;width:100%}
+#tot{font-weight:600;color:var(--ink)}
+#sales{display:grid;gap:8px}.pr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}
+.pic{display:flex;gap:12px;align-items:flex-start}
+.pvw{position:relative;flex:none;width:96px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#2a475e,#1b2838)}.pvw img{width:100%;height:100%;object-fit:cover;display:block}
+.pbtn{display:flex;flex-wrap:wrap;gap:8px}
+.csl{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:6px}
+.csi{padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;aspect-ratio:3/4;background:var(--bg);cursor:pointer}.csi:hover{border-color:var(--acc)}
+.csi img{width:100%;height:100%;object-fit:cover;display:block}.csi.busy{opacity:.4}
+#frm.wish .own,#frm.ownd .wonly{display:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;position:sticky;bottom:0;background:var(--card);padding:8px 0 4px}
+.acts span{display:flex;gap:8px}
+.btn.del{color:var(--wait);border-color:currentColor}
+</style>
+<dialog id="dlg" aria-labelledby="dt">
+<form id="frm" novalidate>
+<h2 id="dt">Spiel hinzufügen</h2>
+<label class="f">Name<input name="n" autocomplete="off" maxlength="100" required></label>
+<div class="f"><span>Cover</span>
+<div class="pic"><span class="pvw"><img id="pv" alt="Cover-Vorschau" hidden></span>
+<span class="pbtn"><button type="button" class="btn pri" id="csb">Cover suchen</button><label class="btn" for="file">Eigenes Bild</label><input type="file" id="file" accept="image/*" hidden><button type="button" class="btn" id="rmimg" hidden>Bild entfernen</button></span></div>
+<div id="cs" aria-live="polite"></div>
+<p class="hint">Tipp den Namen ein, dann sucht die App passende Cover. Am PC geht auch ein kopiertes Bild mit Strg+V.</p></div>
+<fieldset><legend>Plattform</legend><div class="plats"><label><input type="radio" name="pl" value="Steam"><span>Steam</span></label><label><input type="radio" name="pl" value="Epic Games"><span>Epic Games</span></label><label><input type="radio" name="pl" value="Switch"><span>Switch</span></label><label><input type="radio" name="pl" value="Switch 2"><span>Switch 2</span></label><label><input type="radio" name="pl" value="PS3"><span>PS3</span></label><label><input type="radio" name="pl" value="PS4"><span>PS4</span></label><label><input type="radio" name="pl" value="PS5"><span>PS5</span></label><label><input type="radio" name="pl" value="Xbox Series"><span>Xbox Series</span></label></div></fieldset>
+<fieldset><legend>Status</legend><div class="seg"><label><input type="radio" name="o" value="1"><span>Gekauft</span></label><label><input type="radio" name="o" value="0"><span>Wunschliste</span></label></div></fieldset>
+<fieldset><legend>Ziel</legend><div class="seg"><label><input type="radio" name="g" value="play"><span>Nur spielen</span></label><label><input type="radio" name="g" value="100"><span>100 % Erfolge</span></label></div></fieldset>
+<label class="chk own"><input type="checkbox" name="x"> Als Nächstes spielen</label>
+<fieldset class="own"><legend>Erfolge</legend><div class="two"><input name="got" inputmode="numeric" aria-label="Erfolge erreicht" placeholder="erreicht"><span>von</span><input name="tot" inputmode="numeric" aria-label="Erfolge gesamt" placeholder="gesamt"></div></fieldset>
+<fieldset class="own"><legend>Test – Wertung von 1 bis 10 (ganz links = keine Note)</legend><label class="rv"><span>Grafik</span><input type="range" name="r_gfx" min="0" max="10" step="1"><output id="o_gfx">–</output></label><label class="rv"><span>Sound</span><input type="range" name="r_snd" min="0" max="10" step="1"><output id="o_snd">–</output></label><label class="rv"><span>Gameplay</span><input type="range" name="r_gp" min="0" max="10" step="1"><output id="o_gp">–</output></label><label class="rv"><span>Story</span><input type="range" name="r_story" min="0" max="10" step="1"><output id="o_story">–</output></label><label class="rv"><span>Umfang</span><input type="range" name="r_umf" min="0" max="10" step="1"><output id="o_umf">–</output></label><label class="rv"><span>Erfolge</span><input type="range" name="r_erf" min="0" max="10" step="1"><output id="o_erf">–</output></label><p class="hint" id="tot"></p><label class="f">Fazit<textarea name="fz" rows="3" maxlength="1000" placeholder="Dein Urteil in ein paar Sätzen"></textarea></label></fieldset>
+<fieldset class="wonly"><legend>Letzte Angebote</legend><p class="hint">Datum und Angebotspreis. Trägst du ein neues ein, fällt das älteste weg – es bleiben immer die letzten 3.</p><div id="sales"></div>
+<label class="f">Preis jetzt (€)<input name="cur" inputmode="decimal" placeholder="z. B. 49,99" autocomplete="off"></label></fieldset>
+<p class="note" id="fmsg" role="alert"></p>
+<div class="acts"><button type="button" class="btn del" id="del">Löschen</button><span><button type="button" class="btn" id="cancel">Abbrechen</button><button class="btn pri" id="ok">Speichern</button></span></div>
+</form>
+</dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../config.js"></script>
+<script>
+{
+/*LOGIC*/
+const num=v=>{v=String(v??'').trim().replace(',','.');if(!v)return null;const n=Number(v);return Number.isFinite(n)&&n>=0?Math.round(n*100)/100:null};
+const isDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d);
+// Behält nur gültige Angebote, sortiert nach Datum, die neuesten 3.
+const keep3=s=>s.filter(x=>x&&isDate(x.d)&&x.p!=null).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).slice(-3);
+// info: nur Angebote bekannt; buy: Preis jetzt <= bestes Angebot; wait: es war schon billiger.
+function verdict(g){const s=g.sales||[];if(!s.length)return null;const low=s.reduce((a,b)=>b.p<a.p?b:a);if(g.cur==null)return{k:'info',low};return{k:g.cur<=low.p?'buy':'wait',low}}
+const CATS=[['gfx','Grafik'],['snd','Sound'],['gp','Gameplay'],['story','Story'],['umf','Umfang'],['erf','Erfolge']];
+// Gesamtwertung = Schnitt der vergebenen Noten (0 = nicht bewertet), eine Nachkommastelle.
+const score=r=>{const v=CATS.map(([k])=>+r?.[k]||0).filter(x=>x>=1&&x<=10);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};
+// Wikipedia-Treffer (englisch + deutsch) zu Cover-Vorschlägen: Titel mit allen Suchwörtern zuerst, nur Bilder von upload.wikimedia.org.
+function pickCovers(q,results){
+  const words=q.toLowerCase().split(/\s+/).filter(Boolean),seen=new Set(),out=[];
+  for(const res of results){
+    const pages=res?.query?.pages?Object.values(res.query.pages):[];
+    pages.sort((a,b)=>(a.index||0)-(b.index||0)).forEach(pg=>{
+      const src=pg.thumbnail?.source,t=String(pg.title||''),tk=t.toLowerCase();
+      if(typeof src!=='string'||!/^https:\/\/upload\.wikimedia\.org\//.test(src)||/\.svg/i.test(src)||seen.has(src)||seen.has(tk))return;
+      seen.add(src);seen.add(tk);
+      out.push({title:t,src,score:words.filter(w=>tk.includes(w)).length*10-(pg.index||0)+(/(video game|computerspiel|spiel\))/i.test(t)?3:0)});
+    });
+  }
+  return out.sort((a,b)=>b.score-a.score).slice(0,8);
+}
+/*END*/
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],mon=d=>{const[y,m]=d.split('-');return M[+m-1]+' '+y};
+const EUR=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}),eur=n=>EUR.format(n);
+const PLAT=['Steam','Epic Games','Switch','Switch 2','PS3','PS4','PS5','Xbox Series'],plat=v=>PLAT.includes(v)?v:'Steam';
+const FILT={all:g=>g.owned,next:g=>g.owned&&g.next,'100':g=>g.owned&&g.goal==='100',play:g=>g.owned&&g.goal==='play'};
+const okImg=v=>typeof v==='string'&&v.startsWith('data:image/')&&v.length<400000?v:null;
+const norm=(id,d)=>({id,name:String(d.name||'Ohne Namen'),img:okImg(d.img),plat:plat(d.plat),owned:d.owned!==false,goal:d.goal==='100'?'100':'play',next:!!d.next,got:num(d.got),total:num(d.total),rev:Object.fromEntries(CATS.map(([k])=>[k,Math.max(0,Math.min(10,Math.round(+d.rev?.[k]||0)))])),fazit:String(d.fazit||'').slice(0,1000),sales:keep3(Array.isArray(d.sales)?d.sales.map(s=>({d:String(s?.d||''),p:num(s?.p)})):[]),cur:num(d.cur)});
+const sortWish=a=>a.slice().sort((x,y)=>((verdict(y)?.k==='buy')-(verdict(x)?.k==='buy'))||x.name.localeCompare(y.name,'de'));
+const sorted=a=>a.slice().sort((x,y)=>(y.next-x.next)||x.name.localeCompare(y.name,'de'));
+const dlg=$('#dlg'),frm=$('#frm'),F=frm.elements,ok=$('#ok'),del=$('#del'),LF=$('#lf').elements;
+let auth=null,col=null,unsub=null,games=[],loaded=false,filt='all',view='own',cur=null,pic={data:null,remove:false},armed=false;
+
+const cover=(g,cls)=>`<span class="${cls}"><span class="ph" aria-hidden="true">${esc(g.name.trim().charAt(0).toUpperCase())}</span>${g.img?`<img src="${esc(g.img)}" alt="">`:''}`;
+const fmt1=n=>n.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+const badge=g=>{const s=score(g.rev);return s==null?'':`<span class="score ${s>=8?'hi':s>=5?'mid':'lo'}" aria-label="Wertung ${fmt1(s)} von 10">${fmt1(s)}<small>/10</small></span>`};
+const pct=g=>g.total>0?Math.min(100,Math.round((g.got||0)/g.total*100)):null;
+function priceHtml(g,v){
+  const max=Math.max(...g.sales.map(s=>s.p))||1;
+  const msg=v.k==='buy'?`Kaufen: ${eur(g.cur)} ist ${g.cur<v.low.p?'günstiger als':'so günstig wie'} das beste der letzten Angebote`
+    :v.k==='wait'?`Lieber warten: ${eur(g.cur)} jetzt, war aber schon ${eur(v.low.p)} (${mon(v.low.d)})`:`Bestes Angebot: ${eur(v.low.p)} (${mon(v.low.d)})`;
+  return `<span class="price ${v.k}"><span class="verdict">${msg}</span>${g.sales.map(s=>`<span class="sale${s===v.low?' low':''}"><span>${mon(s.d)}</span><span class="b"><i style="width:${Math.round(s.p/max*100)}%"></i></span><b>${eur(s.p)}</b></span>`).join('')}</span>`;
+}
+function card(g){
+  const p=pct(g),v=!g.owned&&verdict(g);
+  return `<button class="card" data-id="${esc(g.id)}">${cover(g,'cover')}${g.owned&&g.next?'<span class="tag">Als Nächstes</span>':''}${badge(g)}</span>
+  <span class="cb"><h3>${esc(g.name)}</h3><span class="meta"><span class="pill">${esc(g.plat)}</span><span class="pill${g.goal==='100'?' p100':''}">${g.goal==='100'?'Ziel 100 %':'Nur spielen'}</span></span>
+  ${g.owned&&p!=null?`<span class="prog${p===100?' full':''}"><i style="width:${p}%"></i></span><span class="small">${g.got||0} von ${g.total} Erfolgen · ${p} %</span>`:''}
+  ${g.fazit?`<span class="fz">„${esc(g.fazit)}“</span>`:''}${v?priceHtml(g,v):''}</span></button>`;
+}
+const mini=g=>{const p=pct(g);return `<button class="mini" data-id="${esc(g.id)}">${cover(g,'th')}</span><span><b>${esc(g.name)}</b><span class="small">${esc(g.plat)} · ${p!=null?p+' % Erfolge':'Gekauft'}</span></span></button>`};
+
+function render(){
+  const owned=games.filter(g=>g.owned),done=owned.filter(g=>g.total>0&&g.got>=g.total).length,own=view==='own';
+  $('#stats').textContent=!col?'Melde dich an, um deine Spiele zu sehen.':loaded?`${owned.length} ${owned.length===1?'Spiel':'Spiele'} · ${done} auf 100 % · ${games.length-owned.length} auf der Wunschliste`:'Lädt …';
+  const pf=$('#pf').value,base=games.filter(g=>!pf||g.plat===pf);
+  for(const el of document.querySelectorAll('[data-v]'))el.setAttribute('aria-pressed',el.dataset.v===view);
+  for(const el of document.querySelectorAll('[data-vc]'))el.textContent=base.filter(g=>g.owned===(el.dataset.vc==='own')).length;
+  const nx=sorted(base.filter(FILT.next));$('#nextb').hidden=!own||!nx.length;$('#minis').innerHTML=nx.map(mini).join('');
+  $('.chips').hidden=!own;
+  for(const el of document.querySelectorAll('[data-c]'))el.textContent=base.filter(FILT[el.dataset.c]).length;
+  for(const el of document.querySelectorAll('[data-f]'))el.setAttribute('aria-pressed',el.dataset.f===filt);
+  const q=$('#q').value.trim().toLowerCase(),hit=g=>!q||g.name.toLowerCase().includes(q);
+  const list=own?sorted(base.filter(FILT[filt]).filter(hit)):sortWish(base.filter(g=>!g.owned&&hit(g)));
+  const any=games.some(g=>g.owned===own);
+  $('#grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">${!loaded?'Lädt …':any?'Hier ist nichts.':own?'Noch keine Spiele. Tippe auf „+ Spiel“, um dein erstes einzutragen.':'Deine Wunschliste ist leer. Tippe auf „+ Spiel“, um ein Spiel draufzusetzen.'}</p>`;
+}
+const fmsg=t=>$('#fmsg').textContent=t,note=t=>$('#note').textContent=t;
+function updateRev(){const r={};for(const[k]of CATS){r[k]=+F['r_'+k].value||0;$('#o_'+k).textContent=r[k]||'–'}const t=score(r);$('#tot').textContent=t==null?'Noch keine Wertung':'Gesamtwertung: '+fmt1(t)+' von 10'}
+function salesRows(s){$('#sales').innerHTML=[...s,{d:'',p:null}].map(x=>`<div class="pr"><input type="date" aria-label="Datum des Angebots" value="${esc(x.d)}"><input inputmode="decimal" aria-label="Angebotspreis in Euro" placeholder="Preis €" autocomplete="off" value="${x.p==null?'':esc(String(x.p).replace('.',','))}"></div>`).join('')}
+const readSales=()=>[...$('#sales').children].map(r=>({d:r.children[0].value,p:num(r.children[1].value)}));
+function showPic(src){$('#pv').hidden=!src;if(src)$('#pv').src=src;$('#rmimg').hidden=!src}
+const hasPic=()=>!!(pic.data||(cur?.img&&!pic.remove));
+function mode(){const w=F.o.value==='0';frm.classList.toggle('wish',w);frm.classList.toggle('ownd',!w)}
+
+// Bild auf 3:4 zuschneiden (Mitte, oben etwas mehr behalten) und klein als JPEG speichern.
+async function toCover(blob){
+  const u=URL.createObjectURL(blob);
+  try{
+    const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
+    const w0=im.naturalWidth,h0=im.naturalHeight;if(!w0||!h0)throw new Error('leer');
+    let sw=w0,sh=w0*4/3;if(sh>h0){sh=h0;sw=h0*3/4}
+    const sx=(w0-sw)/2,sy=Math.max(0,(h0-sh)*.4);
+    for(const[w,q]of[[300,.82],[240,.75],[180,.7]]){
+      const h=Math.round(w*4/3),c=document.createElement('canvas');c.width=w;c.height=h;
+      const x=c.getContext('2d');x.fillStyle='#1b2838';x.fillRect(0,0,w,h);x.drawImage(im,sx,sy,sw,sh,0,0,w,h);
+      const d=c.toDataURL('image/jpeg',q);if(d.length<200000)return d;
+    }
+    throw new Error('zu groß');
+  }finally{URL.revokeObjectURL(u)}
+}
+async function setPicFile(f){try{pic={data:await toCover(f),remove:false};showPic(pic.data);cs.q='';csPaint()}catch{fmsg('Das Bild ließ sich nicht lesen. Nimm ein anderes.')}}
+
+// Cover-Suche über Wikipedia (braucht keinen Schlüssel).
+const cs={q:'',st:'',list:[],seq:0};let csT=0;
+function csPaint(){
+  const el=$('#cs');if(!cs.q){el.innerHTML='';return}
+  el.innerHTML=cs.st==='load'?`<p class="hint">Suche Cover für „${esc(cs.q)}“ …</p>`
+    :cs.st==='err'?'<p class="hint">Die Suche hat gerade nicht geklappt. Versuch es gleich nochmal oder nimm ein eigenes Bild.</p>'
+    :!cs.list.length?`<p class="hint">Kein Cover für „${esc(cs.q)}“ gefunden. Probier den genauen Namen, z. B. „The Witcher 3“, oder nimm ein eigenes Bild.</p>`
+    :`<p class="hint">Gefundene Cover – tipp eins an</p><div class="csl">${cs.list.map((r,i)=>`<button type="button" class="csi" data-ci="${i}" title="${esc(r.title)}"><img src="${esc(r.src)}" alt="${esc(r.title)}" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>`;
+}
+async function csRun(q){
+  q=String(q||'').trim();if(q.length<2){fmsg('Gib zuerst den Namen vom Spiel ein.');return}
+  const my=++cs.seq;Object.assign(cs,{q,st:'load',list:[]});csPaint();
+  const api=(l,t)=>`https://${l}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=8&gsrsearch=${encodeURIComponent(t)}&prop=pageimages&piprop=thumbnail&pithumbsize=480&pilicense=any`;
+  const get=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
+  const res=await Promise.all([get(api('en',q+' video game')),get(api('de',q+' Computerspiel'))]);
+  if(my!==cs.seq)return;
+  if(!res[0]&&!res[1]){cs.st='err';csPaint();return}
+  cs.list=pickCovers(q,res);cs.st='ok';csPaint();
+}
+async function csPick(i){
+  const r=cs.list[i],btn=document.querySelectorAll('.csi')[i];if(!r)return;
+  btn?.classList.add('busy');
+  try{const b=await fetch(r.src).then(x=>{if(!x.ok)throw new Error('http');return x.blob()});pic={data:await toCover(b),remove:false};showPic(pic.data);cs.q='';csPaint()}
+  catch{btn?.classList.remove('busy');fmsg('Das Bild ließ sich nicht laden. Nimm ein anderes.')}
+}
+
+function openGame(id){
+  cur=games.find(g=>g.id===id)||null;
+  const g=cur||{name:'',img:null,plat:$('#pf').value||'Steam',owned:view==='own',goal:'play',next:false,got:null,total:null,rev:{},fazit:'',sales:[],cur:null};
+  F.n.value=g.name;F.pl.value=g.plat;F.o.value=g.owned?'1':'0';F.g.value=g.goal;F.x.checked=g.next;F.got.value=g.got??'';F.tot.value=g.total??'';
+  F.cur.value=g.cur==null?'':String(g.cur).replace('.',',');$('#file').value='';pic={data:null,remove:false};
+  cs.seq++;cs.q='';csPaint();clearTimeout(csT);
+  for(const[k]of CATS)F['r_'+k].value=g.rev[k]||0;F.fz.value=g.fazit;updateRev();salesRows(g.sales);showPic(g.img);
+  $('#dt').textContent=cur?'Spiel bearbeiten':'Spiel hinzufügen';del.hidden=!cur;del.textContent='Löschen';armed=false;
+  fmsg('');mode();dlg.showModal();
+}
+
+document.addEventListener('click',e=>{
+  const ci=e.target.closest('[data-ci]');if(ci)return csPick(+ci.dataset.ci);
+  const c=e.target.closest('[data-id]');if(c)return openGame(c.dataset.id);
+  const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render();return}
+  const v=e.target.closest('[data-v]');if(v){view=v.dataset.v;filt='all';render()}
+});
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.closest('.cover,.th'))e.target.remove()},true);
+$('#q').addEventListener('input',render);$('#pf').addEventListener('change',render);
+$('#add').addEventListener('click',()=>openGame(null));
+$('#cancel').addEventListener('click',()=>dlg.close());
+$('#csb').addEventListener('click',()=>{fmsg('');csRun(F.n.value)});
+$('#rmimg').addEventListener('click',()=>{pic={data:null,remove:true};$('#file').value='';showPic(null)});
+$('#file').addEventListener('change',e=>{if(e.target.files[0])setPicFile(e.target.files[0])});
+frm.addEventListener('input',e=>{
+  if(e.target.type==='range')updateRev();
+  // Neues Spiel ohne Bild: kurz nach dem Tippen von selbst Cover suchen.
+  if(e.target.name==='n'&&!hasPic()){clearTimeout(csT);csT=setTimeout(()=>F.n.value.trim().length>1&&csRun(F.n.value),900)}
+});
+frm.addEventListener('change',e=>{if(e.target.name==='o')mode()});
+// Kopiertes Bild per Strg+V übernehmen.
+document.addEventListener('paste',e=>{if(!dlg.open)return;const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();setPicFile(f)}});
+const saveErr=err=>note((err?.code==='permission-denied'?'Nicht gespeichert: Die Datenbank-Regeln für die Spiele-App fehlen noch in Firebase.':'Nicht gespeichert ('+(err?.code||err?.message||'Fehler')+').'));
+frm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=F.n.value.trim();if(!name){fmsg('Bitte einen Namen eingeben.');F.n.focus();return}
+  if(!col){fmsg('Bitte zuerst anmelden.');return}
+  const got=num(F.got.value),total=num(F.tot.value);
+  const data={name,img:pic.remove?null:pic.data||cur?.img||null,plat:plat(F.pl.value),owned:F.o.value!=='0',goal:F.g.value==='100'?'100':'play',next:F.x.checked,got:got==null?null:Math.round(got),total:total==null?null:Math.round(total),rev:Object.fromEntries(CATS.map(([k])=>[k,Math.round(+F['r_'+k].value||0)])),fazit:F.fz.value.trim().slice(0,1000),sales:keep3(readSales()),cur:num(F.cur.value),updated:Date.now()};
+  // Nicht auf den Server warten: Firestore zeigt die Änderung sofort und schickt sie nach, auch bei schlechtem Netz.
+  (cur?col.doc(cur.id):col.doc()).set(data).catch(saveErr);
+  dlg.close();
+});
+del.addEventListener('click',()=>{
+  if(!cur)return;if(!armed){armed=true;del.textContent='Wirklich löschen?';return}
+  col.doc(cur.id).delete().catch(saveErr);dlg.close();
+});
+
+// PC und Android: eigener Knopf zum Installieren, wenn der Browser es anbietet.
+let bip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('#inst').hidden=false});
+addEventListener('appinstalled',()=>{bip=null;$('#inst').hidden=true});
+$('#inst').addEventListener('click',async()=>{if(!bip)return;bip.prompt();await bip.userChoice.catch(()=>{});bip=null;$('#inst').hidden=true});
+
+// Anmeldung und Daten
+const AUTHERR={'auth/invalid-credential':'E-Mail oder Passwort stimmt nicht.','auth/wrong-password':'E-Mail oder Passwort stimmt nicht.','auth/user-not-found':'E-Mail oder Passwort stimmt nicht.','auth/invalid-email':'Die E-Mail-Adresse sieht nicht richtig aus.','auth/missing-email':'Bitte gib deine E-Mail ein.','auth/missing-password':'Bitte gib dein Passwort ein.','auth/too-many-requests':'Zu viele Versuche. Warte kurz und versuch es dann nochmal.','auth/network-request-failed':'Keine Verbindung. Prüf dein Internet.','auth/email-already-in-use':'Für diese E-Mail gibt es schon ein Konto. Melde dich einfach an.','auth/weak-password':'Das Passwort braucht mindestens 6 Zeichen.'};
+const lmsg=(t,good)=>{const el=$('#lmsg');el.textContent=t;el.classList.toggle('good',!!good)};
+const authErr=e=>lmsg(AUTHERR[e?.code]||'Das hat nicht geklappt ('+(e?.code||'Fehler')+').');
+$('#lf').addEventListener('submit',e=>{e.preventDefault();lmsg('');auth?.signInWithEmailAndPassword(LF.em.value.trim(),LF.pw.value).catch(authErr)});
+$('#signup').addEventListener('click',()=>{lmsg('');auth?.createUserWithEmailAndPassword(LF.em.value.trim(),LF.pw.value).catch(authErr)});
+$('#forgot').addEventListener('click',()=>{const m=LF.em.value.trim();if(!m)return lmsg('Gib oben deine E-Mail ein, dann schicke ich dir einen Link.');auth?.sendPasswordResetEmail(m).then(()=>lmsg('Link zum Zurücksetzen ist unterwegs. Schau in dein Postfach.',true),authErr)});
+$('#out').addEventListener('click',()=>auth?.signOut());
+
+if(!window.firebase||!window.TURNIER_CONFIG){$('#stats').textContent='';note('Die App konnte nicht laden. Prüf dein Internet und lade die Seite neu.')}
+else{
+  // Eigener App-Name: Die Anmeldung hier ist unabhängig von der Turnierseite.
+  const app=firebase.initializeApp(window.TURNIER_CONFIG.firebase,'spiele'),fs=app.firestore();
+  fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+  auth=app.auth();
+  auth.onAuthStateChanged(u=>{
+    unsub?.();unsub=null;games=[];loaded=false;note('');
+    col=u?fs.collection('spiele').doc(u.uid).collection('games'):null;
+    $('#login').hidden=!!u;$('#appv').hidden=!u;$('.hb').hidden=!u;
+    if(!u){if(dlg.open)dlg.close();render();return}
+    LF.pw.value='';lmsg('');
+    // shortcut: Cover liegen als kleine JPEGs direkt in den Dokumenten; ab einigen hundert Spielen auf Firebase Storage umstellen.
+    unsub=col.onSnapshot(s=>{games=s.docs.map(d=>norm(d.id,d.data()||{}));loaded=true;render()},
+      e=>{loaded=true;render();note(e.code==='permission-denied'?'Die Datenbank-Regeln für die Spiele-App fehlen noch in Firebase. Sobald sie veröffentlicht sind, lade die Seite neu.':'Daten konnten nicht geladen werden ('+e.code+').')});
+    render();
+  });
+}
+}
+</script>
+</body>
+</html>
