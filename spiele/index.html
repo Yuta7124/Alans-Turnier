@@ -118,7 +118,7 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 .stk.nx{left:0;bottom:11px;background:var(--acc);color:var(--onacc);padding:3px 6px;border-radius:0 4px 4px 0}
 .stk.prc{left:5px;top:calc(12% + 5px);background:#fff;color:#111;padding:4px 6px;border-radius:3px}.stk.prc.buy{color:#2f6b00}.stk.prc.wait{color:#b3261e}
 .stk.done{right:0;bottom:11px;background:#beee11;color:#0b1520;padding:3px 6px;border-radius:4px 0 0 4px}
-.empty{color:var(--mute);text-align:center;margin:8px 0 0;padding:0 16px}
+.empty{color:var(--mute);text-align:center;margin:8px 0 0;padding:0 16px}.empty.err{color:var(--ink);max-width:520px;margin:8px auto 0;line-height:1.5}.empty.err b{color:var(--wait)}.empty.err .btn{margin-top:14px}
 </style>
 <main class="band"><div class="wrap" id="grid"></div></main>
 <style>.foot{padding-top:0;text-align:center}@media(max-width:600px){.foot{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}</style>
@@ -220,7 +220,7 @@ const norm=(id,d)=>({id,name:String(d.name||'Ohne Namen'),img:okImg(d.img),plat:
 const sortWish=a=>a.slice().sort((x,y)=>((verdict(y)?.k==='buy')-(verdict(x)?.k==='buy'))||x.name.localeCompare(y.name,'de'));
 const sorted=a=>a.slice().sort((x,y)=>(y.next-x.next)||x.name.localeCompare(y.name,'de'));
 const dlg=$('#dlg'),frm=$('#frm'),F=frm.elements,ok=$('#ok'),del=$('#del'),LF=$('#lf').elements;
-let auth=null,col=null,unsub=null,games=[],loaded=false,filt='all',view='own',cur=null,pic={data:null,remove:false},armed=false;
+let dbErr='',auth=null,col=null,unsub=null,games=[],loaded=false,filt='all',view='own',cur=null,pic={data:null,remove:false},armed=false;
 
 const fmt1=n=>n.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
 // Erfolge: 'done' = alle geschafft, 'open' = sammle noch, null = keine Angabe.
@@ -259,6 +259,7 @@ function render(){
   const q=$('#q').value.trim().toLowerCase(),hit=g=>!q||g.name.toLowerCase().includes(q);
   const list=own?sorted(base.filter(FILT[filt]).filter(hit)):sortWish(base.filter(g=>!g.owned&&hit(g)));
   const any=games.some(g=>g.owned===own);
+  if(dbErr){$('#grid').innerHTML=`<div class="regal"><div class="empty err">${dbErr==='permission-denied'?'<b>Deine Spiele werden noch nicht gespeichert.</b> In Firebase fehlen die Regeln für die Spiele-App. Richte sie einmal ein und lade die App danach neu. Spiele, die du vorher eingetragen hast, musst du dann noch einmal eintragen.<br><a class="btn pri" href="regeln.html" target="_blank" rel="noopener">Regeln einrichten</a>':'Deine Spiele konnten nicht geladen werden ('+esc(dbErr)+'). Prüf dein Internet und lade die App neu.'}</div><div class="brett"></div></div>`;return}
   $('#grid').innerHTML=list.length?shelf(list):`<div class="regal"><p class="empty">${!loaded?'Lädt …':any?'Hier ist nichts.':own?'Noch keine Spiele. Tippe auf „+ Spiel“, um dein erstes einzutragen.':'Deine Wunschliste ist leer. Tippe auf „+ Spiel“, um ein Spiel draufzusetzen.'}</p><div class="brett"></div></div>`;
 }
 const fmsg=t=>$('#fmsg').textContent=t,note=t=>$('#note').textContent=t;
@@ -347,7 +348,8 @@ frm.addEventListener('input',e=>{
 frm.addEventListener('change',e=>{if(e.target.name==='o'||e.target.name==='g')mode()});
 // Kopiertes Bild per Strg+V übernehmen.
 document.addEventListener('paste',e=>{if(!dlg.open)return;const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();setPicFile(f)}});
-const saveErr=err=>note((err?.code==='permission-denied'?'Nicht gespeichert: Die Datenbank-Regeln für die Spiele-App fehlen noch in Firebase.':'Nicht gespeichert ('+(err?.code||err?.message||'Fehler')+').'));
+// Fehlen die Firebase-Regeln, sieht man das groß im Regal statt nur als kleine Zeile oben.
+const saveErr=err=>{if(err?.code==='permission-denied'){dbErr=err.code;render()}else note('Nicht gespeichert ('+(err?.code||err?.message||'Fehler')+').')};
 frm.addEventListener('submit',e=>{
   e.preventDefault();
   const name=F.n.value.trim();if(!name){fmsg('Bitte einen Namen eingeben.');F.n.focus();return}
@@ -386,14 +388,14 @@ else{
   fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
   auth=app.auth();
   auth.onAuthStateChanged(u=>{
-    unsub?.();unsub=null;games=[];loaded=false;note('');
+    unsub?.();unsub=null;games=[];loaded=false;dbErr='';note('');
     col=u?fs.collection('spiele').doc(u.uid).collection('games'):null;
     $('#login').hidden=!!u;$('#appv').hidden=!u;$('.hb').hidden=!u;
     if(!u){if(dlg.open)dlg.close();render();return}
     LF.pw.value='';lmsg('');
     // shortcut: Cover liegen als kleine JPEGs direkt in den Dokumenten; ab einigen hundert Spielen auf Firebase Storage umstellen.
     unsub=col.onSnapshot(s=>{games=s.docs.map(d=>norm(d.id,d.data()||{}));loaded=true;render()},
-      e=>{loaded=true;render();note(e.code==='permission-denied'?'Die Datenbank-Regeln für die Spiele-App fehlen noch in Firebase. Sobald sie veröffentlicht sind, lade die Seite neu.':'Daten konnten nicht geladen werden ('+e.code+').')});
+      e=>{loaded=true;dbErr=e.code;render()});
     render();
   });
 }
