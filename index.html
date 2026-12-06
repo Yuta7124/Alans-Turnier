@@ -1974,7 +1974,7 @@ body.is-nye header{box-shadow:inset 0 -3px 0 #ffcf3f}
 .ssn-gate-ban.ssn-xmas{background:linear-gradient(90deg,#9e1b2b,#1f6e43);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 22px rgba(214,40,57,.45)}
 .ssn-gate-ban.ssn-nye{background:linear-gradient(90deg,#1a1450,#3b2a7a);box-shadow:0 0 0 2px #ffcf3f,0 0 24px rgba(255,207,63,.4)}
 @media (max-width:600px){.ssn-gate-ban{white-space:normal;text-align:center;width:90%;top:58px}}
-.rare-row{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}.rare-p{display:inline-flex;align-items:center;gap:6px}.rare-p .input{width:72px}
+.rare-row{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}.rare-p{display:inline-flex;align-items:center;gap:6px}.cap-in{display:flex;flex-wrap:wrap;margin-top:8px}.rare-p .input{width:72px}
 .shop-sec{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 .shop-note{margin:0;padding:8px 12px;border-radius:12px;background:rgba(255,207,63,.12);font-size:14px}
 .shop-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.shop-head h2{margin:0}
@@ -5070,6 +5070,7 @@ function normSettings(x) {
     pshow: ['places', 'total', 'both'].includes(x.pshow) ? x.pshow : 'places',
     cer: Number(x.cer) || 0, // Zeitpunkt, an dem der Spielleiter die Siegerehrung für alle gestartet hat
     push: normPush(x.push), // Handy-Nachrichten (ntfy.sh): Thema vom Admin und von freigeschalteten Spielern
+    cerCap: capNum(x.cerCap), // Siegerehrungs-Musik: nur die ersten X Sekunden
     cerMusic: /^https?:\/\//i.test(x.cerMusic || '') ? str(x.cerMusic, 400) : '', // Musik-Link für die Siegerehrung (YouTube oder MP3)
     tgo: x.tgo && typeof x.tgo === 'object' && ['r1', 'r2', 'r3', 'rt'].includes(x.tgo.room) ? {id:str(x.tgo.id, 40), room:x.tgo.room, kind:str(x.tgo.kind, 8), at:Number(x.tgo.at) || 0, go:Number(x.tgo.go) || 0} : null
   };
@@ -5589,9 +5590,9 @@ async function cerSaveFile(f) {
 function cerMusicStart(el) {
   try {
     const link = S.settings && S.settings.cerMusic, id = !cerLocal.url && link ? ytId(link) : '';
-    if (id) { const t = (link.match(/[?&](?:t|start)=(\d+)/) || [])[1] || 0; el.insertAdjacentHTML('beforeend', `<iframe class="cer-yt" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&start=${t}&controls=0&playsinline=1&rel=0" allow="autoplay; encrypted-media" title="Musik der Siegerehrung" tabindex="-1"></iframe>`); return true; }
+    if (id) { const t = (link.match(/[?&](?:t|start)=(\d+)/) || [])[1] || 0; el.insertAdjacentHTML('beforeend', `<iframe class="cer-yt" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&start=${t}${S.settings.cerCap ? `&end=${+t + Math.ceil(S.settings.cerCap)}` : ''}&controls=0&playsinline=1&rel=0" allow="autoplay; encrypted-media" title="Musik der Siegerehrung" tabindex="-1"></iframe>`); return true; }
     const src = cerLocal.url || link; if (!src) return false;
-    const a = new Audio(src); a.volume = .9; a.play().catch(() => {}); el._audio = a; return true;
+    const a = audCap(new Audio(src), S.settings.cerCap); a.volume = .9; a.play().catch(() => {}); el._audio = a; return true;
   } catch (e) { return false; }
 }
 function cerMusicStop(el) { const a = el._audio; if (a) { let v = a.volume; const iv = setInterval(() => { v -= .1; if (v <= 0) { clearInterval(iv); a.pause(); } else a.volume = v; }, 60); } el.querySelectorAll('.cer-yt').forEach(f => f.remove()); }
@@ -6467,7 +6468,8 @@ function viewSettings() {
       <div class="cer-mus"><span class="lbl">🎵 Musik für die Siegerehrung</span>
         <div class="wadd"><input class="input" id="cer-link" data-draft="cerLink" value="${esc(D.cerLink ?? S.settings.cerMusic)}" maxlength="400" placeholder="YouTube-Link oder Link zu einer MP3" aria-label="Musik-Link für die Siegerehrung"><button class="btn" type="button" data-act="cer-link-save">Speichern</button></div>
         <div class="chips"><label class="btn btn-sm" for="cer-file">📁 MP3 von diesem Gerät</label><input class="vh" type="file" id="cer-file" accept="audio/mpeg,audio/*,.mp3">${S.settings.cerMusic ? '<button class="btn btn-sm btn-ghost" type="button" data-act="cer-link-del">Link entfernen</button>' : ''}${cerLocal.name ? `<button class="btn btn-sm btn-ghost" type="button" data-act="cer-file-del">MP3 entfernen</button>` : ''}</div>
-        <p class="muted">${cerLocal.name ? `Spielt: <b>${esc(cerLocal.name)}</b> (MP3 von diesem Gerät, nur hier zu hören). ` : S.settings.cerMusic ? `Spielt: ${ytId(S.settings.cerMusic) ? 'YouTube-Video' : 'MP3-Link'} auf allen Geräten. ` : 'Noch keine Musik: Es gibt nur kurze Klänge. '}Ein Link läuft auf allen Geräten, eine MP3 von diesem Gerät nur hier (z. B. auf dem Fernseher). Manche Handys spielen Ton erst, wenn man vorher auf die Seite getippt hat.</p></div>
+        <p class="muted">${cerLocal.name ? `Spielt: <b>${esc(cerLocal.name)}</b> (MP3 von diesem Gerät, nur hier zu hören). ` : S.settings.cerMusic ? `Spielt: ${ytId(S.settings.cerMusic) ? 'YouTube-Video' : 'MP3-Link'} auf allen Geräten. ` : 'Noch keine Musik: Es gibt nur kurze Klänge. '}Ein Link läuft auf allen Geräten, eine MP3 von diesem Gerät nur hier (z. B. auf dem Fernseher). Manche Handys spielen Ton erst, wenn man vorher auf die Seite getippt hat.</p>
+        ${S.admin && (cerLocal.name || S.settings.cerMusic) ? capHTML('cer', S.settings.cerCap) : ''}</div>
       ${tourKey() ? `<div class="ts-run"><span><b>🟢 Das Turnier läuft gerade</b><small>${tourCheckin() ? `Check-in läuft · ${tourIn().length} angemeldet` : 'Gestartet, alle sind drin.'}</small></span>
         <div class="chips"><button class="btn btn-sm btn-gold" type="button" data-act="tour-stop">⏹ Turnier stoppen</button><button class="btn btn-sm" type="button" data-act="tour-restart">↺ Neu starten mit Check-in</button></div></div>` : ''}</div>
     <div class="card share-card">
@@ -22724,6 +22726,7 @@ document.addEventListener('change', async e => {
   if (/^aph-n-\d$/.test(t.id)) { const i = +t.id.slice(6), n = t.value.trim().slice(0, 30); if (n !== ((aph.list[i] || {}).n || '')) { if (await aphSave(i, {n})) delete aph.draft[i]; } else delete aph.draft[i]; return; }
   if (t.id && t.id.startsWith('rare-file-')) { const f = t.files && t.files[0]; t.value = ''; if (f) rareUpload(t.id.slice(10), f); return; }
   if (t.id && t.id.startsWith('rare-p-')) { rareChanceSave(t.id.slice(7), t.value); return; }
+  if (t.dataset && t.dataset.cap) { capSave(t.dataset.cap, t.value); return; }
   if (t.id === 'apm-file') { const f = t.files && t.files[0]; t.value = ''; if (f) apmUpload(f); return; }
   if (t.id === 'apfx-ok' || t.id === 'apfx-bad') { const f = t.files && t.files[0]; t.value = ''; if (f) apFxUpload(t.id.slice(5), f); return; }
   if (t.id === 'music-auto') { music.auto = t.checked; lsSet('turnier-music-auto', music.auto ? '1' : '0'); syncMusic(); return; }
@@ -23221,9 +23224,9 @@ async function idbDo(mode, fn) {
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const music = {el:null, url:'', name:'', size:0, ready:false, blocked:false, preview:false, resumeAt:0,
-  on: lsGet('turnier-music-on', '1') === '1', auto: lsGet('turnier-music-auto', '1') === '1', vol: Number(lsGet('turnier-music-vol', '0.6')) || 0.6, failed:false};
+  on: lsGet('turnier-music-on', '1') === '1', auto: lsGet('turnier-music-auto', '1') === '1', vol: Number(lsGet('turnier-music-vol', '0.6')) || 0.6, failed:false, cap:capNum(lsGet('turnier-music-cap', ''))};
 function musicEl() {
-  if (!music.el) { music.el = new Audio(); music.el.loop = true; music.el.preload = 'auto'; music.el.volume = music.vol; }
+  if (!music.el) { music.el = audCap(new Audio(), () => music.cap); music.el.loop = true; music.el.preload = 'auto'; music.el.volume = music.vol; }
   return music.el;
 }
 async function loadMusic() {
@@ -23295,6 +23298,7 @@ function musicCardHTML() {
         <label class="vol" for="music-vol">Lautstärke <input type="range" id="music-vol" min="0" max="1" step="0.05" value="${music.vol}"></label>
         <button class="btn btn-sm btn-ghost danger" type="button" data-act="music-remove">Entfernen</button>
       </div>
+      ${capHTML('quiz', music.cap)}
       <label class="toggle"><input type="checkbox" id="music-auto" ${music.auto ? 'checked' : ''}> Während des Quiz automatisch abspielen</label>` : ''}
     </div>`;
 }
@@ -23305,7 +23309,30 @@ function musicCardHTML() {
    Sie läuft in Schleife, solange „Wer wird der nächste ApoRed?“ läuft; im Spiel stummschaltbar (gilt pro Gerät). */
 const APM_CHUNK = 900000, APM_MAX = 10 * 1024 * 1024;
 const apm = {meta:null, v:'', url:'', loading:'', el:null, blocked:false, mute:lsGet('turnier-ap-mute', '0') === '1', vol:Number(lsGet('turnier-ap-vol', '0.55')) || .55, up:0, done:''};
-function apmNorm(x) { return x && typeof x.v === 'string' && Number.isInteger(x.n) && x.n > 0 && x.n <= 16 ? {v:x.v, n:x.n, name:str(x.name || 'Musik', 80), size:+x.size || 0, type:str(x.type || 'audio/mpeg', 40), loop:x.loop !== false, cut:x.cut === true} : null; }
+/* ---------- Sound-Länge: bei jedem hochgeladenen Sound / jeder Musik „nur die ersten X Sekunden“ (cap, 0 = ganz) ----------
+   Speicherort je Sound: media/<doc>.cap (ApoRed, ApoRed-Sounds, seltene Musik), settings.cerCap (Siegerehrung), Gerät (Quiz-Musik). */
+function capNum(v) { const n = Math.round((parseFloat(String(v ?? '').replace(',', '.')) || 0) * 10) / 10; return n > 0 ? Math.min(3600, n) : 0; }
+// secs darf eine Funktion sein (Element wird mit wechselnden Dateien wiederverwendet). Mit Schleife springt es zurück an den Anfang.
+function audCap(a, secs) {
+  const get = () => +(typeof secs === 'function' ? secs() : secs) || 0;
+  const chk = () => { const c = get(); if (!c || a.paused || a.currentTime < c) return; if (a.loop) { a.currentTime = 0; clearTimeout(a._capT); a._capT = setTimeout(chk, c * 1000 + 15); } else { a.pause(); a.dispatchEvent(new Event('ended')); } };
+  a.addEventListener('timeupdate', chk);
+  // timeupdate kommt nur etwa 4-mal pro Sekunde, für kurze Sounds stoppt zusätzlich ein Timer genau
+  a.addEventListener('playing', () => { clearTimeout(a._capT); const c = get(); if (c > a.currentTime) a._capT = setTimeout(chk, (c - a.currentTime) * 1000 + 15); });
+  return a;
+}
+function capHTML(key, cap) {
+  return `<label class="rare-p cap-in">⏱️ Nur die ersten <input class="input" data-cap="${key}" inputmode="decimal" value="${cap ? String(cap).replace('.', ',') : ''}" placeholder="alle" aria-label="Nur die ersten Sekunden abspielen"> Sekunden <small class="muted">(leer = ganz)</small></label>`;
+}
+function capSave(key, v) {
+  const cap = capNum(v);
+  if (key === 'quiz') { music.cap = cap; lsSet('turnier-music-cap', String(cap)); }
+  else if (!S.admin || !db) return;
+  else if (key === 'cer') ops.saveSettings(normSettings({...S.settings, cerCap:cap}));
+  else db.collection('media').doc(key).set({cap}, {merge:true}).catch(() => toast('Das hat nicht geklappt.'));
+  toast(cap ? `Spielt nur die ersten ${String(cap).replace('.', ',')} Sekunden.` : 'Spielt wieder ganz.');
+}
+function apmNorm(x) { return x && typeof x.v === 'string' && Number.isInteger(x.n) && x.n > 0 && x.n <= 16 ? {v:x.v, n:x.n, name:str(x.name || 'Musik', 80), size:+x.size || 0, type:str(x.type || 'audio/mpeg', 40), loop:x.loop !== false, cut:x.cut === true, cap:capNum(x.cap)} : null; }
 function apmWanted() { if (aph.show) return false; if (apm.test && apm.meta) return true; if (apm.meta && !apm.meta.loop && S.ap && apm.done === S.ap.id) return false; return !!(apm.meta && !apm.mute && S.tab === 'ap' && S.ap && S.ap.status === 'running' && !roomPaused() && document.visibilityState === 'visible'); }
 /* Gemeinsam für ApoRed-Musik und -Sounds: Datei aus media/<doc>_0 … zusammensetzen (einmal laden, dann aus IndexedDB) */
 async function medBlob(doc, m) {
@@ -23345,7 +23372,7 @@ async function rareLoad(k) {
     if (R.meta !== m) { R.loading = ''; return; }
     if (R.url) URL.revokeObjectURL(R.url);
     R.url = URL.createObjectURL(blob); R.v = m.v;
-    if (k === 'music') { if (!R.el) { R.el = new Audio(); R.el.loop = true; } R.el.src = R.url; }
+    if (k === 'music') { if (!R.el) { R.el = audCap(new Audio(), () => rar.music.meta && rar.music.meta.cap); R.el.loop = true; } R.el.src = R.url; }
   } catch (e) { console.warn('seltene Überraschung', e); }
   R.loading = '';
   if (k === 'bg') { siteBgKey = '?'; try { applySiteBg(); } catch (e) {} } else bgmSync();
@@ -23417,6 +23444,7 @@ function rareRowHTML(k) {
       <input class="vh" type="file" id="rare-file-${k}" accept="${isM ? 'audio/mpeg,audio/*,.mp3' : 'image/*'}" ${R.up ? 'disabled' : ''}>
       ${m ? `<span class="music-name">${isM ? '♪' : '🖼️'} ${esc(m.name)} <small>${(m.size / 1048576).toFixed(1).replace('.', ',')} MB</small></span>` : '<span class="muted">Noch nichts hochgeladen.</span>'}
     </div>
+    ${m && isM ? capHTML(RARE.music.doc, m.cap) : ''}
     ${m ? `<div class="music-row">${isM ? '' : '<button class="btn btn-sm" type="button" data-act="rare-focus">✂️ Ausschnitt &amp; Handy-Vorschau</button>'}<button class="btn btn-sm btn-ghost danger" type="button" data-act="rare-remove" data-k="${k}">Entfernen</button></div>` : ''}
   </div>`;
 }
@@ -23548,7 +23576,7 @@ async function apFxLoad(k) {
 /* Spielt den eigenen Sound (Musik wird so lange leiser). false = keiner da, dann nimmt das Spiel den eingebauten Ton */
 function apFxPlay(k) {
   const f = apm.fx[k]; if (!f.meta || !f.url || f.v !== f.meta.v) return false;
-  const a = new Audio(f.url); a.volume = Math.min(1, .35 + apm.vol);
+  const a = audCap(new Audio(f.url), f.meta.cap); a.volume = Math.min(1, .35 + apm.vol);
   const el = apm.el;
   if (el && !el.paused) { const pv = apm.vol; el.volume = pv * .25; const back = () => { if (apm.el === el) el.volume = apm.vol; }; a.addEventListener('ended', back); a.addEventListener('error', back); setTimeout(back, 15000); }
   const p = a.play(); if (p && p.catch) p.catch(() => {});
@@ -23568,7 +23596,7 @@ function apFxRowHTML(k) {
   return `<div class="apfx-row"><b>${AP_FX[k].label}</b>
     <div class="music-row"><label class="btn btn-sm ${m ? '' : 'btn-gold'}" for="apfx-${k}">${f.up ? `Lädt hoch … ${f.up} %` : m ? 'Andere MP3 wählen' : 'MP3 wählen'}</label>
       <input class="vh" type="file" id="apfx-${k}" accept="audio/mpeg,audio/*,.mp3" ${f.up ? 'disabled' : ''}>
-      ${m ? `<span class="music-name">♪ ${esc(m.name)} <small>${(m.size / 1048576).toFixed(1).replace('.', ',')} MB${m.cut ? ' · gekürzt' : ''}</small></span><button class="btn btn-sm" type="button" data-act="apfx-test" data-k="${k}">Probehören</button><button class="btn btn-sm btn-ghost danger" type="button" data-act="apfx-remove" data-k="${k}">Entfernen</button>` : '<span class="muted">Eingebauter Ton.</span>'}</div></div>`;
+      ${m ? `<span class="music-name">♪ ${esc(m.name)} <small>${(m.size / 1048576).toFixed(1).replace('.', ',')} MB${m.cut ? ' · gekürzt' : ''}</small></span><button class="btn btn-sm" type="button" data-act="apfx-test" data-k="${k}">Probehören</button><button class="btn btn-sm btn-ghost danger" type="button" data-act="apfx-remove" data-k="${k}">Entfernen</button>` : '<span class="muted">Eingebauter Ton.</span>'}</div>${m ? capHTML(AP_FX[k].doc, m.cap) : ''}</div>`;
 }
 async function apmLoad() {
   const m = apm.meta; if (!m || apm.v === m.v || apm.loading === m.v) return;
@@ -23578,7 +23606,7 @@ async function apmLoad() {
     if (apm.meta !== m) { apm.loading = ''; return; }
     if (apm.url) URL.revokeObjectURL(apm.url);
     apm.url = URL.createObjectURL(blob); apm.v = m.v;
-    if (!apm.el) { apm.el = new Audio(); apm.el.volume = apm.vol; apm.el.addEventListener('ended', () => { apm.done = S.ap ? S.ap.id : 'x'; if (apm.test) { apm.test = false; render(); } }); }
+    if (!apm.el) { apm.el = audCap(new Audio(), () => apm.meta && apm.meta.cap); apm.el.volume = apm.vol; apm.el.addEventListener('ended', () => { apm.done = S.ap ? S.ap.id : 'x'; if (apm.test) { apm.test = false; render(); } }); }
     apm.el.src = apm.url;
   } catch (e) { console.warn('apoRed-Musik', e); }
   apm.loading = '';
@@ -23620,6 +23648,7 @@ function apmCardHTML() {
       </div>
       ${m ? `<span class="lbl">Wenn das Lied zu Ende ist</span><div class="chips"><button class="chip" type="button" data-act="apm-loop" data-v="1" aria-pressed="${m.loop}">🔁 In Schleife</button><button class="chip" type="button" data-act="apm-loop" data-v="0" aria-pressed="${!m.loop}">▶️ Einmal abspielen</button></div>` : ''}
       ${m ? `<div class="music-row"><button class="btn btn-sm" type="button" data-act="apm-test">${apm.test ? 'Stopp' : 'Probehören'}</button><button class="btn btn-sm btn-ghost danger" type="button" data-act="apm-remove">Entfernen</button></div>` : ''}
+      ${m ? capHTML('apored', m.cap) : ''}
       ${Object.keys(AP_FX).map(apFxRowHTML).join('')}
     </div>`;
 }

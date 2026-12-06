@@ -284,6 +284,11 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 - 1 gegen 1: streng abwechselnd (kein Extraschuss nach Treffer), graue Bretter.
 - Turnier: jedes versenkte Schiff 2 Punkte, der Sieger 5 extra. Modul-Kopie: build/sv/sv.js.
 
+## Sound-Länge
+
+- Bei jedem hochgeladenen Sound und jeder Musik gibt es das Feld „⏱️ Nur die ersten … Sekunden“ (leer = ganz): ApoRed-Musik und die beiden ApoRed-Sounds, seltene Musik (gespeichert als `cap` im jeweiligen `media`-Dokument, gilt für alle), Siegerehrungs-Musik (`settings.cerCap`, bei YouTube über `end=`) und Quiz-Musik (nur dieses Gerät).
+- Ohne Schleife hört der Sound nach der Zeit auf, mit Schleife fängt er dann wieder von vorn an (`audCap`). Neue Sounds bekommen das Feld mit `capHTML()` und `audCap()`.
+
 ## Seltene Überraschung
 
 - Optionen → Musik (und Aussehen) → „🍀 Seltene Überraschung“ (nur Spielleiter): eine MP3 (bis 10 MB) und ein Hintergrundbild (wird auf 1920 px verkleinert) hochladen.
