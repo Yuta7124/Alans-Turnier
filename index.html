@@ -5507,7 +5507,7 @@ function applySiteBg() {
   const me = myPid(), p = me && playerById(me);
   let img = '', blur = 18, op = .45, fo = {x:50, y:50, z:1}, rare = '';
   try { rare = rareBgImg(); } catch (e) {}
-  if (rare) { img = rare; blur = 0; op = .55; } // seltener Hintergrund (Glück beim Laden der Seite)
+  if (rare) { img = rare; blur = 0; op = .55; fo = focusParse(rar.bg.meta && rar.bg.meta.f); } // seltener Hintergrund (Glück beim Laden der Seite), Ausschnitt vom Admin
   else if (p && pbgSite(p.pbg)) {
     const all = typeof vgOf === 'function' ? vgOf(me) : [];
     img = pbgImgOf({...p, pbnImg:undefined}, all);
@@ -23332,7 +23332,7 @@ const RARE = {music:{doc:'rare_music', label:'🎵 Seltene Musik', max:APM_MAX},
 const RARE_ROLL = Math.random() * 100; // ein Wurf für beides: Musik und Hintergrund kommen nur zusammen
 const rar = {force:false, music:{meta:null, force:false, url:'', v:'', loading:'', el:null, blocked:false, up:0},
   bg:{meta:null, force:false, url:'', v:'', loading:'', up:0}};
-function rareNorm(x) { const m = apmNorm(x); return m ? {...m, p:Math.max(.1, Math.min(100, +x.p || 1))} : null; }
+function rareNorm(x) { const m = apmNorm(x); return m ? {...m, p:Math.max(.1, Math.min(100, +x.p || 1)), f:/^@\d{1,3},\d{1,3},\d(\.\d{1,2})?$/.test(x.f || '') ? x.f : ''} : null; }
 /* Trifft die Überraschung, wird die Musik für diesen Besuch automatisch angeschaltet (auch wenn der Spieler sie aus hatte). Schaltet er sie danach selbst aus, bleibt sie aus. */
 function rareAuto() { if (rar.autoSet || !rareOn('music')) return; rar.autoSet = true; rar.autoOn = true; if (bgm.vol <= 0) bgm.vol = .45; }
 const rareP = () => (rar.music.meta || rar.bg.meta || {p:1}).p;
@@ -23391,6 +23391,14 @@ async function rareUpload(k, file) {
 const rareActions = {
   'rare-force': () => { if (!rar.music.meta && !rar.bg.meta) return; rar.force = !rar.force; if (rar.force) { rar.autoSet = false; rareAuto(); } siteBgKey = '?'; applySiteBg(); bgm.unlocked = true; bgmSync(); render();
     toast(rar.force ? '🍀 Seltene Überraschung ist jetzt bei dir an (Test).' : 'Test aus. Ab jetzt entscheidet wieder der Zufall.'); },
+  'rare-focus': async () => {
+    const R = rar.bg; if (!S.admin || !R.meta) return;
+    if (R.v !== R.meta.v) { toast('Bild wird geladen …'); await rareLoad('bg'); }
+    if (!R.url) { toast('Das Bild konnte nicht geladen werden.'); return; }
+    const fo = await imgFocus(R.url, focusParse(R.meta.f)); if (!fo) return;
+    const f = focusStr(fo); R.meta = {...R.meta, f}; siteBgKey = '?'; applySiteBg(); render();
+    db.collection('media').doc(RARE.bg.doc).set({f}, {merge:true}).then(() => toast('Ausschnitt gespeichert.'), () => toast('Das hat nicht geklappt.'));
+  },
   'rare-remove': b => { const k = b.dataset.k, R = rar[k]; if (!S.admin || !R || !R.meta) return;
     confirmBox(k === 'music' ? 'Seltene Musik entfernen?' : 'Seltenen Hintergrund entfernen?', 'Dann kommt diese Überraschung bei niemandem mehr.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Entfernen', cls:'btn-gold', fn:async () => {
       try { await medRemove(RARE[k].doc, R.meta.n); toast('Entfernt.'); } catch (e) { toast('Das hat nicht geklappt.'); } }}]); }
@@ -23409,7 +23417,7 @@ function rareRowHTML(k) {
       <input class="vh" type="file" id="rare-file-${k}" accept="${isM ? 'audio/mpeg,audio/*,.mp3' : 'image/*'}" ${R.up ? 'disabled' : ''}>
       ${m ? `<span class="music-name">${isM ? '♪' : '🖼️'} ${esc(m.name)} <small>${(m.size / 1048576).toFixed(1).replace('.', ',')} MB</small></span>` : '<span class="muted">Noch nichts hochgeladen.</span>'}
     </div>
-    ${m ? `<div class="music-row"><button class="btn btn-sm btn-ghost danger" type="button" data-act="rare-remove" data-k="${k}">Entfernen</button></div>` : ''}
+    ${m ? `<div class="music-row">${isM ? '' : '<button class="btn btn-sm" type="button" data-act="rare-focus">✂️ Ausschnitt &amp; Handy-Vorschau</button>'}<button class="btn btn-sm btn-ghost danger" type="button" data-act="rare-remove" data-k="${k}">Entfernen</button></div>` : ''}
   </div>`;
 }
 function rareCardHTML() {
