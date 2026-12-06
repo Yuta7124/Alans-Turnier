@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spiele</title>
-<meta name="theme-color" content="#131920">
+<meta name="theme-color" content="#14181d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -16,20 +16,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: ruhig und knapp, wie die eigene Steam-Bibliothek am Abend
-   IDEA: ein Spielregal – Karten mit Cover, Wertung und Erfolgsbalken wie in der Bibliotheksansicht
-   PICTURE: das Regal selbst; oben „Als Nächstes“, auf Wunschlisten-Karten die Angebotsleiste
-   COLOUR+TYPE: Steam-Schiefer als Grund, Steam-Blau als Akzent, Rabatt-Grün für „Kaufen“; Barlow Semi Condensed + Barlow
-   LAYOUT: Kopf mit Zahlen, Bereiche, Filter + Suche, Raster; Formular als Blatt von unten am Handy */
-:root{color-scheme:light dark;--bg:light-dark(#e8edf2,#131920);--card:light-dark(#fff,#1c252f);--line:light-dark(#d2dae2,#2d3a47);--ink:light-dark(#101720,#e4ebf2);--mute:light-dark(#566473,#8fa0b0);--acc:light-dark(#1569ad,#66c0f4);--onacc:light-dark(#fff,#0b1520);--buy:light-dark(#3d5a14,#beee11);--buybg:light-dark(#e3f0c8,#26360f);--wait:light-dark(#a8261d,#ff9a8f);--waitbg:light-dark(#fbe3e0,#3a1f1d)}
+/* VOICE: ruhig, wie ein Abend im eigenen Spielzimmer
+   IDEA: ein echtes Holzregal – Spielehüllen mit Plattform-Band, Etiketten wie im Laden
+   PICTURE: das Regal selbst, ganz oben unter Titel und Filtern
+   COLOUR+TYPE: dunkle Wand, warmes Holz, Steam-Blau als Akzent, Rabatt-Grün für „Kaufen“; Barlow Semi Condensed + Barlow
+   LAYOUT: Kopf mit Zahlen, Bereiche, Filter + Suche, Regal; Formular als Blatt von unten am Handy */
+:root{color-scheme:dark;--bg:#14181d;--card:#1d242c;--line:#2e3946;--ink:#eef2f6;--mute:#94a3b3;--acc:#66c0f4;--onacc:#0b1520;--buy:#beee11;--buybg:#26360f;--wait:#ff9a8f;--waitbg:#3a1f1d}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body{margin:0;background:radial-gradient(1100px 420px at 50% -160px,rgb(102 192 244/.10),transparent 70%),var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .band{padding:clamp(16px,3vw,32px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;white-space:nowrap}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;white-space:nowrap}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
 label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 .note{color:var(--wait);margin:0}.note:empty{display:none}.note.good{color:var(--buy)}
@@ -42,17 +42,19 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 <body>
 
 <style>
-.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;justify-content:space-between;padding-top:clamp(24px,4vw,48px);padding-bottom:0}
-.top h1{font-size:clamp(32px,6vw,48px)}
-.stats{color:var(--mute);margin:6px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:14px 16px;align-items:center;justify-content:space-between;padding-top:clamp(24px,4vw,44px);padding-bottom:0}
+.brand{display:flex;gap:14px;align-items:center}.brand img{flex:none;width:52px;height:52px;border-radius:12px;box-shadow:0 6px 16px rgb(0 0 0/.5)}
+.top h1{font-size:clamp(34px,6vw,48px)}
+.stats{color:var(--mute);margin:4px 0 0}.stats b{color:var(--ink);font-weight:600}
 .hb{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){#add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;min-height:56px;padding:0 22px;border-radius:999px;font-size:18px;box-shadow:0 10px 24px rgb(0 0 0/.6)}}
 </style>
-<header class="band"><div class="wrap top"><div><h1>Spiele</h1><p class="stats" id="stats">Lädt …</p></div><span class="hb" hidden><button class="btn" id="inst" hidden>App installieren</button><button class="btn" id="out">Abmelden</button><button class="btn pri" id="add">+ Spiel</button></span></div>
+<header class="band"><div class="wrap top"><div class="brand"><img src="icon-192.png" alt=""><div><h1>Spiele</h1><p class="stats" id="stats">Lädt …</p></div></div><span class="hb" hidden><button class="btn" id="inst" hidden>App installieren</button><button class="btn pri" id="add">+ Spiel</button></span></div>
 <div class="wrap"><p class="note" id="note" role="status"></p></div></header>
 
 <style>
-.lf{max-width:440px;display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.lf h2{font-size:26px}.lacts{display:flex;flex-wrap:wrap;gap:8px}
+.lf{max-width:440px;margin:clamp(8px,4vw,40px) auto 0;display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 20px 40px -20px rgb(0 0 0/.8)}
+.lf h2{font-size:28px}.lacts{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 <section class="band" id="login" hidden><div class="wrap"><form class="lf" id="lf" novalidate>
 <h2>Anmelden</h2>
@@ -68,23 +70,17 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 .views{display:flex;border-bottom:2px solid var(--line)}
 .views button{min-height:48px;padding:0 16px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;font:700 21px "Barlow Semi Condensed",sans-serif;color:var(--mute);cursor:pointer}
 .views [aria-pressed=true]{color:var(--ink);border-color:var(--acc)}.views .n{font-size:16px;opacity:.7}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}
+.chip .n{opacity:.7;margin-inline-start:2px}
+.find{flex:1 1 340px;max-width:520px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#q,#pf{min-height:44px;font-size:16px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background-color:var(--card);color:var(--ink)}
+#q{padding-left:40px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b3' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 12px 50%/18px}
 </style>
 <nav class="band" style="padding-bottom:0" aria-label="Bereiche"><div class="wrap views"><button data-v="own" aria-pressed="true">Meine Spiele <span class="n" data-vc="own">0</span></button><button data-v="wish" aria-pressed="false">Wunschliste <span class="n" data-vc="wish">0</span></button></div></nav>
 
-<style>
-.nextb h2{font-size:22px;margin-bottom:12px}
-</style>
-<section class="band nextb" id="nextb" hidden><div class="wrap"><h2>Als Nächstes</h2><div id="minis"></div></div></section>
-
-<style>
-.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip .n{opacity:.65;margin-inline-start:2px}
-.find{display:flex;flex-wrap:wrap;gap:8px}
-#q,#pf{min-height:44px;font-size:16px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:min(100%,240px)}
-</style>
 <section class="band" style="padding-bottom:0"><div class="wrap ctl">
 <div class="chips" role="group" aria-label="Filter">
 <button class="chip" data-f="all" aria-pressed="true">Alle <span class="n" data-c="all">0</span></button>
@@ -92,16 +88,16 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 <button class="chip" data-f="100" aria-pressed="false">100 %-Ziel <span class="n" data-c="100">0</span></button>
 <button class="chip" data-f="play" aria-pressed="false">Nur spielen <span class="n" data-c="play">0</span></button>
 </div>
-<span class="find"><select id="pf" aria-label="Plattform"><option value="">Alle Plattformen</option><option>Steam</option><option>Epic Games</option><option>Switch</option><option>Switch 2</option><option>PS3</option><option>PS4</option><option>PS5</option><option>Xbox Series</option></select><input id="q" type="search" placeholder="Spiel suchen" aria-label="Spiel suchen" autocomplete="off"></span>
+<span class="find"><input id="q" type="search" placeholder="Spiel suchen" aria-label="Spiel suchen" autocomplete="off"><select id="pf" aria-label="Plattform"><option value="">Alle Plattformen</option><option>Steam</option><option>Epic Games</option><option>Switch</option><option>Switch 2</option><option>PS3</option><option>PS4</option><option>PS5</option><option>Xbox Series</option></select></span>
 </div></section>
 
 <style>
 /* Regal: Holzrahmen, Bretter, Spielehüllen mit Plattform-Band, Etiketten wie im Laden */
-.regal{position:relative;display:flex;flex-direction:column;gap:clamp(22px,3vw,34px);padding:20px 10px 26px;border-radius:6px;background:light-dark(#cfd7df,#0c1117);box-shadow:inset 0 0 0 10px #7a4d2b,inset 0 0 0 12px #5e3a1f,inset 0 26px 30px -10px rgb(0 0 0/.45)}
+.regal{position:relative;display:flex;flex-direction:column;gap:clamp(22px,3vw,34px);padding:22px 0 28px;border:12px solid #6e4426;border-image:linear-gradient(#a06e42,#6e4426 30%,#4f2f18) 1;background:linear-gradient(rgb(255 214 160/.07),transparent 45%),repeating-linear-gradient(90deg,rgb(255 255 255/.025) 0 1px,transparent 1px 140px),#1c1713;box-shadow:inset 0 22px 26px -12px rgb(0 0 0/.7),inset 16px 0 20px -16px rgb(0 0 0/.7),inset -16px 0 20px -16px rgb(0 0 0/.7),0 30px 40px -24px rgb(0 0 0/.9)}
 .boxes,.tags{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:var(--gap);padding:0 var(--pad)}
 .fach{--gap:clamp(10px,2vw,18px);--pad:clamp(8px,2vw,20px)}
 .boxes{align-items:end;justify-items:center;position:relative;z-index:1;margin-bottom:-6px}
-.brett{height:24px;background:repeating-linear-gradient(90deg,rgb(0 0 0/.06) 0 2px,transparent 2px 11px),linear-gradient(#c69262 0 8px,#8c5b34 8px 100%);box-shadow:0 12px 16px -8px rgb(0 0 0/.6)}
+.brett{height:22px;background:linear-gradient(rgb(255 255 255/.2),transparent 2px),repeating-linear-gradient(90deg,rgb(0 0 0/.06) 0 2px,transparent 2px 13px),linear-gradient(#c8955f 0 7px,#7d4f2c 7px 100%);box-shadow:0 14px 18px -8px rgb(0 0 0/.75)}
 .tags{position:relative;z-index:1;margin-top:-12px;align-items:start}
 .tagl{background:#f6f3ea;color:#1a1a1a;border-radius:2px;padding:5px 7px 6px;font-size:13px;line-height:1.25;box-shadow:0 2px 4px rgb(0 0 0/.35);cursor:pointer}
 .tn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}
@@ -125,6 +121,8 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 .empty{color:var(--mute);text-align:center;margin:8px 0 0;padding:0 16px}
 </style>
 <main class="band"><div class="wrap" id="grid"></div></main>
+<style>.foot{padding-top:0;text-align:center}@media(max-width:600px){.foot{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}</style>
+<footer class="band foot"><button class="btn" id="out">Abmelden</button></footer>
 </div>
 
 <style>
@@ -133,14 +131,14 @@ dialog::backdrop{background:rgb(0 0 0/.55)}
 @media(max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:16px 16px 0 0;max-height:94vh}}
 #frm{display:flex;flex-direction:column;gap:16px;padding:20px}
 #frm h2{font-size:26px}
-fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}legend{font-size:14px;color:var(--mute);margin-bottom:6px;padding:0}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}legend{width:100%;font:600 18px "Barlow Semi Condensed",Barlow,sans-serif;color:var(--ink);margin-bottom:6px;padding:14px 0 0;border-top:1px solid var(--line)}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg label{flex:1;position:relative}.seg input{position:absolute;opacity:0;pointer-events:none}
 .seg span{display:grid;place-items:center;min-height:44px;cursor:pointer;padding:0 8px;text-align:center}
-.seg input:checked+span{background:var(--ink);color:var(--bg)}.seg input:focus-visible+span{outline:2px solid var(--acc);outline-offset:-2px}
+.seg input:checked+span{background:var(--acc);color:var(--onacc);font-weight:600}.seg input:focus-visible+span{outline:2px solid var(--acc);outline-offset:-2px}
 .plats{display:flex;flex-wrap:wrap;gap:6px}.plats label{position:relative}.plats input{position:absolute;opacity:0;pointer-events:none}
 .plats span{display:grid;place-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;white-space:nowrap}
-.plats input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}.plats input:focus-visible+span{outline:2px solid var(--acc)}
+.plats input:checked+span{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}.plats input:focus-visible+span{outline:2px solid var(--acc)}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--acc)}
 #frm:not(.g100) .ach{display:none}
 .rv{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2em;gap:10px;align-items:center}.rv input{width:100%;height:44px;accent-color:var(--acc)}.rv output{text-align:right;font-weight:600}
@@ -154,13 +152,14 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 .csi{padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;aspect-ratio:3/4;background:var(--bg);cursor:pointer}.csi:hover{border-color:var(--acc)}
 .csi img{width:100%;height:100%;object-fit:cover;display:block}.csi.busy{opacity:.4}
 #frm.wish .own,#frm.ownd .wonly{display:none}
-.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;position:sticky;bottom:0;background:var(--card);padding:8px 0 4px}
-.acts span{display:flex;gap:8px}
+.acts{display:flex;gap:8px;position:sticky;bottom:0;background:var(--card);padding:10px 0 4px;border-top:1px solid var(--line)}.acts #ok{margin-left:auto;min-width:140px}
+.dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-20px -20px 0;padding:16px 20px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
 .btn.del{color:var(--wait);border-color:currentColor}
 </style>
 <dialog id="dlg" aria-labelledby="dt">
 <form id="frm" novalidate>
-<h2 id="dt">Spiel hinzufügen</h2>
+<div class="dh"><h2 id="dt">Spiel hinzufügen</h2><button type="button" class="x" id="cancel" aria-label="Schließen">×</button></div>
 <label class="f">Name<input name="n" autocomplete="off" maxlength="100" required></label>
 <div class="f"><span>Cover</span>
 <div class="pic"><span class="pvw"><img id="pv" alt="Cover-Vorschau" hidden></span>
@@ -176,7 +175,7 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 <fieldset class="wonly"><legend>Letzte Angebote</legend><p class="hint">Datum und Angebotspreis. Trägst du ein neues ein, fällt das älteste weg – es bleiben immer die letzten 3.</p><div id="sales"></div>
 <label class="f">Preis jetzt (€)<input name="cur" inputmode="decimal" placeholder="z. B. 49,99" autocomplete="off"></label></fieldset>
 <p class="note" id="fmsg" role="alert"></p>
-<div class="acts"><button type="button" class="btn del" id="del">Löschen</button><span><button type="button" class="btn" id="cancel">Abbrechen</button><button class="btn pri" id="ok">Speichern</button></span></div>
+<div class="acts"><button type="button" class="btn del" id="del">Löschen</button><button class="btn pri" id="ok">Speichern</button></div>
 </form>
 </dialog>
 
@@ -250,11 +249,10 @@ function shelf(list){
 }
 function render(){
   const owned=games.filter(g=>g.owned),done=owned.filter(g=>ach(g)==='done').length,own=view==='own';
-  $('#stats').textContent=!col?'Melde dich an, um deine Spiele zu sehen.':loaded?`${owned.length} ${owned.length===1?'Spiel':'Spiele'} · ${done} auf 100 % · ${games.length-owned.length} auf der Wunschliste`:'Lädt …';
+  $('#stats').innerHTML=!col?'Melde dich an, um deine Spiele zu sehen.':loaded?`<b>${owned.length}</b> ${owned.length===1?'Spiel':'Spiele'} · <b>${done}</b> auf 100 % · <b>${games.length-owned.length}</b> auf der Wunschliste`:'Lädt …';
   const pf=$('#pf').value,base=games.filter(g=>!pf||g.plat===pf);
   for(const el of document.querySelectorAll('[data-v]'))el.setAttribute('aria-pressed',el.dataset.v===view);
   for(const el of document.querySelectorAll('[data-vc]'))el.textContent=base.filter(g=>g.owned===(el.dataset.vc==='own')).length;
-  const nx=sorted(base.filter(FILT.next));$('#nextb').hidden=!own||!nx.length;$('#minis').innerHTML=nx.length?shelf(nx):'';
   $('.chips').hidden=!own;
   for(const el of document.querySelectorAll('[data-c]'))el.textContent=base.filter(FILT[el.dataset.c]).length;
   for(const el of document.querySelectorAll('[data-f]'))el.setAttribute('aria-pressed',el.dataset.f===filt);
