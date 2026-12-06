@@ -17148,7 +17148,7 @@ const apActions = {
         if (ok) { const n = lv + 1; apWrite(me, {...cur, lv:n, st:n >= AP_N ? 'won' : 'play', at:Date.now()}); if (n >= AP_N) apConfetti(); else if (!S.ap.tour && AP_SAFE.includes(n)) toast(`🛡️ Sicher: ${apEur(AP_LADDER[n - 1])}`); else if (n % 5 === 0) toast(`⬆️ Jetzt wird es schwerer: ${tx(AP_TIERS[apTier(n)])}`); }
         else { const nx = apMissed(S.ap, cur); apWrite(me, nx); if (nx.st === 'play') toast(`💔 Ein Leben weg! Noch ${AP_LIVES - nx.mx}.`); else if (S.ap.tour) toast(`Raus bei Frage ${cur.lv + 1}: ${cur.lv + 1} Punkte.`); }
         render();
-      }, ok ? 2000 : 2600); // nach „Richtig“ 2 Sekunden, bis die nächste Frage kommt
+      }, ok ? 3500 : 2600); // nach „Richtig“ 3,5 Sekunden, bis die nächste Frage kommt
     }, 1600);
   },
   'ap-joker': b => {
