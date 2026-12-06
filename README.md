@@ -245,7 +245,7 @@ Unter „Optionen“ kann der Spielleiter einen **Dauerlink** erstellen. Er läu
 
 ## Quiz-Fragen
 
-Themen in `CATS` (Index): 0 Videospiele, 1 Flaggen, 2 Geschichte, 3 Allgemeinwissen, 4 Schätzfragen, 5 Filme, 6 Serien, 7 Animes, 8 Deutschland (`GERMANY`, 5 × 30). Weitere Fragen stehen in `QUIZ_MORE` und `FLAGS_MORE` und werden hinten an `BANK` angehängt, damit alte IDs (`v3-Thema-Stufe-Nr`) gleich bleiben. Die 280 ApoRed-Fragen (`AP_QB`) kommen im Quiz mit Thema aus `AP_QB_CAT` dazu (IDs `ap-Stufe-Nr`). Jedes Thema hat pro Stufe mindestens 40 Fragen (Dezember 2026: je Thema 100 neue, bei Videospielen und Animes je 125, plus 100 neue ApoRed-Fragen; neue Fragen immer hinten anhängen). Schon gestellte Fragen merkt sich das Quiz in `seen` und nimmt erst ungestellte.
+Themen in `CATS` (Index): 0 Videospiele, 1 Flaggen, 2 Geschichte, 3 Allgemeinwissen, 4 Schätzfragen, 5 Filme, 6 Serien, 7 Animes, 8 Deutschland (`GERMANY`, 5 × 30). Weitere Fragen stehen in `QUIZ_MORE` und `FLAGS_MORE` und werden hinten an `BANK` angehängt, damit alte IDs (`v3-Thema-Stufe-Nr`) gleich bleiben. Die 280 ApoRed-Fragen (`AP_QB`) kommen im Quiz mit Thema aus `AP_QB_CAT` dazu (IDs `ap-Stufe-Nr`). Jedes Thema hat pro Stufe mindestens 40 Fragen (Dezember 2026: je Thema 100 neue, bei Videospielen und Animes je 125, plus 100 neue ApoRed-Fragen; danach noch einmal je Thema und Stufe 10 neue sowie 50 ApoRed-Allgemeinwissensfragen, jetzt 330 eigene ApoRed-Fragen; neue Fragen immer hinten anhängen). Schon gestellte Fragen merkt sich das Quiz in `seen` und nimmt erst ungestellte.
 
 ## Spiele im Turnier
 
