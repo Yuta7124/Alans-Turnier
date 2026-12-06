@@ -28,6 +28,7 @@ jobs:
       - run: python3 .github/push.py
       - name: Countdowns für den Claude-Auftrag speichern
         run: |
+          [ -f .github/news.json ] || exit 0
           git add .github/news.json
           git diff --cached --quiet && exit 0
           git -c user.name=darkime-bot -c user.email=bot@users.noreply.github.com commit -qm "Countdowns aktualisiert"

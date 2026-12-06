@@ -1,13 +1,14 @@
 # Handy-Nachrichten, die ohne offene Webseite kommen müssen (läuft alle 5 Minuten als GitHub Action):
 # abgelaufene Countdowns, Fortnite-Server wieder online und neue Endzeit der Fortnite-Wartung. Neue Ankündigungen schickt die Webseite selbst.
 # Liest meta/news und meta/settings öffentlich aus Firestore, merkt sich Gesendetes in .push-state.json (Actions-Cache).
-import calendar, datetime, json, os, re, sys, time, urllib.request
+import calendar, datetime, json, os, re, sys, time, urllib.error, urllib.request
 from zoneinfo import ZoneInfo
 
 PROJ = 'alans-turnier-dc34c'
 FS = f'https://firestore.googleapis.com/v1/projects/{PROJ}/databases/(default)/documents/'
 EPIC = 'https://status.epicgames.com/api/v2/'
 SITE = 'https://yuta7124.github.io/Alans-Turnier/'
+KEY = 'AIzaSyAqFWeCgs-l-nfaPvwUFduOycepH8ux2dM'  # öffentlicher Web-Schlüssel aus config.js
 STATE = '.push-state.json'
 FIX = 'news-fix.json'          # vom täglichen Claude-Auftrag: automatisch verschobene Countdowns
 SNAP = '.github/news.json'     # Countdowns für den Claude-Auftrag (der kommt nicht an Firestore)
@@ -15,8 +16,8 @@ TOPIC_RE = re.compile(r'^darkime-[a-z0-9-]{6,40}$')
 H3 = 3 * 3600 * 1000
 
 
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'darkime-push'}), timeout=20) as r:
+def get(url, hdr=None):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'darkime-push', **(hdr or {})}), timeout=20) as r:
         return json.load(r)
 
 
@@ -31,7 +32,9 @@ def val(v):
 
 
 def doc(path):
-    try: return {k: val(x) for k, x in get(FS + path).get('fields', {}).items()}
+    # wie der Browser der Seite: mit Web-Schlüssel und Referer (falls der Schlüssel auf die Seite beschränkt ist)
+    try: return {k: val(x) for k, x in get(FS + path + '?key=' + KEY, {'Referer': SITE, 'Origin': SITE.rstrip('/').rsplit('/', 1)[0]}).get('fields', {}).items()}
+    except urllib.error.HTTPError as e: print('Firestore', path, e, e.read()[:500]); return None
     except Exception as e: print('Firestore', path, e); return None
 
 
