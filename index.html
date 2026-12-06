@@ -23107,8 +23107,8 @@ function newsImg(it) {
   if (it.img === 'builtin:tga26' || (!it.img && /game awards/i.test(it.title))) return TGA_IMG;
   return /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(it.img || '') ? it.img : '';
 }
-/* Event: In den letzten 5 Stunden eines Countdowns (und 1 Stunde danach) leuchtet seine Karte orange (bleibt an ihrem Platz),
-   und die ganze Seite bekommt den Neon-Sonnenuntergang-Look (pro Ankündigung abschaltbar). */
+/* Event: Ab 5 Stunden vor einem Countdown leuchtet seine Karte orange (an ihrem Platz), bis sie 24 Stunden nach dem Termin verschwindet.
+   Von 5 Stunden vorher bis 1 Stunde danach bekommt die ganze Seite den Neon-Sonnenuntergang-Look (pro Ankündigung abschaltbar). */
 const EVENT_BEFORE = 5 * 3600000, EVENT_AFTER = 3600000;
 const PALM_SVG = '<svg viewBox="0 0 120 200" aria-hidden="true"><path d="M60 200C57 150 56 112 64 72" stroke="currentColor" stroke-width="8" fill="none" stroke-linecap="round"/><path fill="currentColor" d="M64 72C40 50 18 54 2 74 26 62 44 64 64 76ZM64 72C88 46 108 50 120 66 98 56 82 62 64 76ZM64 72C54 40 38 26 18 22 38 34 50 50 62 76ZM64 72C78 38 94 26 114 24 94 36 82 52 66 76ZM64 72C62 46 68 24 80 8 72 30 70 50 66 76Z"/></svg>';
 function eventItem(now = Date.now()) {
@@ -23126,7 +23126,7 @@ function newsCardsHTML() {
   const items = S.news.items;
   D.newsN = items.filter(newsLive).length;
   return D.newsN ? items.map((it, i) => !newsLive(it) ? '' : `
-    <article class="card news-card ${it.kind === 'countdown' ? 'is-cd' : ''} ${eventItem() === it ? 'ev-glow' : ''}">
+    <article class="card news-card ${it.kind === 'countdown' ? 'is-cd' : ''} ${it.kind === 'countdown' && it.at && Date.now() > it.at - EVENT_BEFORE ? 'ev-glow' : ''}">
       <div class="news-head"><span class="eyebrow">${it.kind === 'countdown' ? 'Countdown' : 'Ankündigung'}</span>
         ${adm ? `<span class="news-tools">${it.kind === 'countdown' ? `<button class="x" type="button" data-act="news-time-edit" data-id="${esc(it.id)}" title="Termin ändern" aria-label="Termin ändern">⏰</button>` : ''}<button class="x" type="button" data-act="news-trailer-edit" data-id="${esc(it.id)}" title="Trailer-Link" aria-label="Trailer-Link">🎬</button><button class="x" type="button" data-act="news-up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Nach oben">▲</button><button class="x" type="button" data-act="news-del" data-id="${esc(it.id)}" aria-label="Ankündigung löschen">×</button></span>` : ''}</div>
       ${it.title ? `<h3 class="news-title">${esc(it.title)}</h3>` : ''}
