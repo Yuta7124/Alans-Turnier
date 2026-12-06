@@ -1,6 +1,6 @@
-# Handy-Nachrichten ohne offene Webseite: abgelaufene Countdowns, verschobene Countdowns (news-fix.json) und Fortnite
-# (siehe .github/push.py). Legt außerdem .github/news.json an, die Countdowns für den täglichen Claude-Auftrag.
-# GitHub startet geplante Läufe oft ein paar Minuten zu spät.
+# Handy-Nachrichten ohne offene Webseite: abgelaufene Countdowns und Fortnite (siehe .github/push.py).
+# Braucht das GitHub-Secret DARKIME_ROOM (Raum-Schlüssel, steht beim Admin unter Optionen > Handy-Nachrichten).
+# GitHub startet geplante Läufe oft deutlich zu spät.
 name: Handy-Nachrichten
 on:
   schedule:
@@ -9,7 +9,7 @@ on:
   push:
     paths: ['.github/push.py', '.github/workflows/push.yml']
 permissions:
-  contents: write
+  contents: read
 concurrency: {group: push-notify, cancel-in-progress: false}
 jobs:
   check:
@@ -17,21 +17,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            .github
-            news-fix.json
-          sparse-checkout-cone-mode: false
+        with: {sparse-checkout: .github, sparse-checkout-cone-mode: false}
       - uses: actions/cache@v4
         with:
           path: .push-state.json
           key: push-state-${{ github.run_id }}
           restore-keys: push-state-
       - run: python3 .github/push.py
-      - name: Countdowns für den Claude-Auftrag speichern
-        run: |
-          [ -f .github/news.json ] || exit 0
-          git add .github/news.json
-          git diff --cached --quiet && exit 0
-          git -c user.name=darkime-bot -c user.email=bot@users.noreply.github.com commit -qm "Countdowns aktualisiert"
-          git pull -q --rebase && git push -q
+        env:
+          ROOM: ${{ secrets.DARKIME_ROOM }}
