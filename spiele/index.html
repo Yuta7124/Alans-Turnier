@@ -35,7 +35,7 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 .note{color:var(--wait);margin:0}.note:empty{display:none}.note.good{color:var(--buy)}
 .hint{font-size:14px;color:var(--mute);margin:0}
 .f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
-.f input,.two input,.pr input{min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.f input,.pr input{min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -121,7 +121,7 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 .stk.score.hi{background:#beee11}.stk.score.mid{background:#66c0f4}.stk.score.lo{background:#ff9a8f}
 .stk.nx{left:0;bottom:11px;background:var(--acc);color:var(--onacc);padding:3px 6px;border-radius:0 4px 4px 0}
 .stk.prc{left:5px;top:calc(12% + 5px);background:#fff;color:#111;padding:4px 6px;border-radius:3px}.stk.prc.buy{color:#2f6b00}.stk.prc.wait{color:#b3261e}
-.pb{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgb(0 0 0/.55);z-index:3}.pb i{display:block;height:100%;background:#66c0f4}.pb.full i{background:#beee11}
+.stk.done{right:0;bottom:11px;background:#beee11;color:#0b1520;padding:3px 6px;border-radius:4px 0 0 4px}
 .empty{color:var(--mute);text-align:center;margin:8px 0 0;padding:0 16px}
 </style>
 <main class="band"><div class="wrap" id="grid"></div></main>
@@ -142,7 +142,7 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 .plats span{display:grid;place-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;white-space:nowrap}
 .plats input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}.plats input:focus-visible+span{outline:2px solid var(--acc)}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--acc)}
-.two{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+#frm:not(.g100) .ach{display:none}
 .rv{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2em;gap:10px;align-items:center}.rv input{width:100%;height:44px;accent-color:var(--acc)}.rv output{text-align:right;font-weight:600}
 #frm textarea{min-height:88px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical;width:100%}
 #tot{font-weight:600;color:var(--ink)}
@@ -171,7 +171,7 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 <fieldset><legend>Status</legend><div class="seg"><label><input type="radio" name="o" value="1"><span>Gekauft</span></label><label><input type="radio" name="o" value="0"><span>Wunschliste</span></label></div></fieldset>
 <fieldset><legend>Ziel</legend><div class="seg"><label><input type="radio" name="g" value="play"><span>Nur spielen</span></label><label><input type="radio" name="g" value="100"><span>100 % Erfolge</span></label></div></fieldset>
 <label class="chk own"><input type="checkbox" name="x"> Als Nächstes spielen</label>
-<fieldset class="own"><legend>Erfolge</legend><div class="two"><input name="got" inputmode="numeric" aria-label="Erfolge erreicht" placeholder="erreicht"><span>von</span><input name="tot" inputmode="numeric" aria-label="Erfolge gesamt" placeholder="gesamt"></div></fieldset>
+<fieldset class="own ach"><legend>Erfolge</legend><div class="seg"><label><input type="radio" name="a" value="0"><span>Sammle noch</span></label><label><input type="radio" name="a" value="1"><span>Alle geschafft</span></label></div></fieldset>
 <fieldset class="own"><legend>Test – Wertung von 1 bis 10 (ganz links = keine Note)</legend><label class="rv"><span>Grafik</span><input type="range" name="r_gfx" min="0" max="10" step="1"><output id="o_gfx">–</output></label><label class="rv"><span>Sound</span><input type="range" name="r_snd" min="0" max="10" step="1"><output id="o_snd">–</output></label><label class="rv"><span>Gameplay</span><input type="range" name="r_gp" min="0" max="10" step="1"><output id="o_gp">–</output></label><label class="rv"><span>Story</span><input type="range" name="r_story" min="0" max="10" step="1"><output id="o_story">–</output></label><label class="rv"><span>Umfang</span><input type="range" name="r_umf" min="0" max="10" step="1"><output id="o_umf">–</output></label><label class="rv"><span>Erfolge</span><input type="range" name="r_erf" min="0" max="10" step="1"><output id="o_erf">–</output></label><p class="hint" id="tot"></p><label class="f">Fazit<textarea name="fz" rows="3" maxlength="1000" placeholder="Dein Urteil in ein paar Sätzen"></textarea></label></fieldset>
 <fieldset class="wonly"><legend>Letzte Angebote</legend><p class="hint">Datum und Angebotspreis. Trägst du ein neues ein, fällt das älteste weg – es bleiben immer die letzten 3.</p><div id="sales"></div>
 <label class="f">Preis jetzt (€)<input name="cur" inputmode="decimal" placeholder="z. B. 49,99" autocomplete="off"></label></fieldset>
@@ -224,20 +224,21 @@ const dlg=$('#dlg'),frm=$('#frm'),F=frm.elements,ok=$('#ok'),del=$('#del'),LF=$(
 let auth=null,col=null,unsub=null,games=[],loaded=false,filt='all',view='own',cur=null,pic={data:null,remove:false},armed=false;
 
 const fmt1=n=>n.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
-const pct=g=>g.total>0?Math.min(100,Math.round((g.got||0)/g.total*100)):null;
+// Erfolge: 'done' = alle geschafft, 'open' = sammle noch, null = keine Angabe.
+const ach=g=>g.total>0?(g.got>=g.total?'done':'open'):null;
 // Hüllenform und Farbband je Plattform: PC-DVD-Hülle, Blu-ray-Hülle oder schmale Switch-Hülle.
 const CASE={Steam:['pc','#171a21','#c7d5e0'],'Epic Games':['pc','#2a2a2a','#fff'],Switch:['sw','#e60012','#fff'],'Switch 2':['sw','#b8000f','#fff'],PS3:['bd','#111','#fff'],PS4:['bd','#003791','#fff'],PS5:['bd','#f2f2f2','#111'],'Xbox Series':['bd','#107c10','#fff']};
 function boxHtml(g){
-  const[k,band,ink]=CASE[g.plat],p=pct(g),v=!g.owned&&verdict(g),s=score(g.rev);
+  const[k,band,ink]=CASE[g.plat],v=!g.owned&&verdict(g),s=score(g.rev);
   return `<button class="box ${k}${g.owned?'':' neu'}" data-id="${esc(g.id)}" aria-label="${esc(g.name)} öffnen" style="--band:${band};--bink:${ink}"><span class="cband">${esc(g.plat)}</span><span class="face"><span class="ph" aria-hidden="true">${esc(g.name)}</span>${g.img?`<img src="${esc(g.img)}" alt="">`:''}</span>`
     +(s!=null?`<span class="stk score ${s>=8?'hi':s>=5?'mid':'lo'}" aria-label="Wertung ${fmt1(s)} von 10">${fmt1(s)}</span>`:'')
     +(g.owned&&g.next?'<span class="stk nx">Als Nächstes</span>':'')
     +(!g.owned&&g.cur!=null?`<span class="stk prc ${v?v.k:''}">${eur(g.cur)}</span>`:'')
-    +(g.owned&&p!=null?`<span class="pb${p===100?' full':''}" aria-label="${p} % Erfolge"><i style="width:${p}%"></i></span>`:'')+'</button>';
+    +(g.owned&&ach(g)==='done'?'<span class="stk done" aria-label="Alle Erfolge geschafft">100 %</span>':'')+'</button>';
 }
 function tagHtml(g){
-  const p=pct(g),v=!g.owned&&verdict(g);
-  const sub=g.owned?esc(g.plat)+(p!=null?` · ${p} % Erfolge`:''):!v?esc(g.plat)
+  const a=ach(g),v=!g.owned&&verdict(g);
+  const sub=g.owned?esc(g.plat)+(a==='done'?' · alle Erfolge':a==='open'?' · sammle noch':''):!v?esc(g.plat)
     :v.k==='buy'?'<b class="ok">Jetzt kaufen</b>':v.k==='wait'?`<b class="no">Warten · war ${eur(v.low.p)}</b>`:`Bestes Angebot ${eur(v.low.p)}`;
   return `<div class="tagl" data-id="${esc(g.id)}"><span class="tn">${esc(g.name)}</span><span class="ts">${sub}</span></div>`;
 }
@@ -248,7 +249,7 @@ function shelf(list){
   return `<div class="regal">${h}</div>`;
 }
 function render(){
-  const owned=games.filter(g=>g.owned),done=owned.filter(g=>g.total>0&&g.got>=g.total).length,own=view==='own';
+  const owned=games.filter(g=>g.owned),done=owned.filter(g=>ach(g)==='done').length,own=view==='own';
   $('#stats').textContent=!col?'Melde dich an, um deine Spiele zu sehen.':loaded?`${owned.length} ${owned.length===1?'Spiel':'Spiele'} · ${done} auf 100 % · ${games.length-owned.length} auf der Wunschliste`:'Lädt …';
   const pf=$('#pf').value,base=games.filter(g=>!pf||g.plat===pf);
   for(const el of document.querySelectorAll('[data-v]'))el.setAttribute('aria-pressed',el.dataset.v===view);
@@ -268,7 +269,7 @@ function salesRows(s){$('#sales').innerHTML=[...s,{d:'',p:null}].map(x=>`<div cl
 const readSales=()=>[...$('#sales').children].map(r=>({d:r.children[0].value,p:num(r.children[1].value)}));
 function showPic(src){$('#pv').hidden=!src;if(src)$('#pv').src=src;$('#rmimg').hidden=!src}
 const hasPic=()=>!!(pic.data||(cur?.img&&!pic.remove));
-function mode(){const w=F.o.value==='0';frm.classList.toggle('wish',w);frm.classList.toggle('ownd',!w)}
+function mode(){const w=F.o.value==='0';frm.classList.toggle('wish',w);frm.classList.toggle('ownd',!w);frm.classList.toggle('g100',F.g.value==='100')}
 
 // Bild auf 3:4 zuschneiden (Mitte, oben etwas mehr behalten) und klein als JPEG speichern.
 async function toCover(blob){
@@ -317,7 +318,7 @@ async function csPick(i){
 function openGame(id){
   cur=games.find(g=>g.id===id)||null;
   const g=cur||{name:'',img:null,plat:$('#pf').value||'Steam',owned:view==='own',goal:'play',next:false,got:null,total:null,rev:{},fazit:'',sales:[],cur:null};
-  F.n.value=g.name;F.pl.value=g.plat;F.o.value=g.owned?'1':'0';F.g.value=g.goal;F.x.checked=g.next;F.got.value=g.got??'';F.tot.value=g.total??'';
+  F.n.value=g.name;F.pl.value=g.plat;F.o.value=g.owned?'1':'0';F.g.value=g.goal;F.x.checked=g.next;F.a.value=ach(g)==='done'?'1':'0';
   F.cur.value=g.cur==null?'':String(g.cur).replace('.',',');$('#file').value='';pic={data:null,remove:false};
   cs.seq++;cs.q='';csPaint();clearTimeout(csT);
   for(const[k]of CATS)F['r_'+k].value=g.rev[k]||0;F.fz.value=g.fazit;updateRev();salesRows(g.sales);showPic(g.img);
@@ -345,7 +346,7 @@ frm.addEventListener('input',e=>{
   // Neues Spiel ohne Bild: kurz nach dem Tippen von selbst Cover suchen.
   if(e.target.name==='n'&&!hasPic()){clearTimeout(csT);csT=setTimeout(()=>F.n.value.trim().length>1&&csRun(F.n.value),900)}
 });
-frm.addEventListener('change',e=>{if(e.target.name==='o')mode()});
+frm.addEventListener('change',e=>{if(e.target.name==='o'||e.target.name==='g')mode()});
 // Kopiertes Bild per Strg+V übernehmen.
 document.addEventListener('paste',e=>{if(!dlg.open)return;const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();setPicFile(f)}});
 const saveErr=err=>note((err?.code==='permission-denied'?'Nicht gespeichert: Die Datenbank-Regeln für die Spiele-App fehlen noch in Firebase.':'Nicht gespeichert ('+(err?.code||err?.message||'Fehler')+').'));
@@ -353,8 +354,9 @@ frm.addEventListener('submit',e=>{
   e.preventDefault();
   const name=F.n.value.trim();if(!name){fmsg('Bitte einen Namen eingeben.');F.n.focus();return}
   if(!col){fmsg('Bitte zuerst anmelden.');return}
-  const got=num(F.got.value),total=num(F.tot.value);
-  const data={name,img:pic.remove?null:pic.data||cur?.img||null,plat:plat(F.pl.value),owned:F.o.value!=='0',goal:F.g.value==='100'?'100':'play',next:F.x.checked,got:got==null?null:Math.round(got),total:total==null?null:Math.round(total),rev:Object.fromEntries(CATS.map(([k])=>[k,Math.round(+F['r_'+k].value||0)])),fazit:F.fz.value.trim().slice(0,1000),sales:keep3(readSales()),cur:num(F.cur.value),updated:Date.now()};
+  // Als got/total gespeichert (1 von 1 = alle geschafft), damit die Firebase-Regeln unverändert bleiben.
+  const g100=F.g.value==='100',got=g100?(F.a.value==='1'?1:0):null,total=g100?1:null;
+  const data={name,img:pic.remove?null:pic.data||cur?.img||null,plat:plat(F.pl.value),owned:F.o.value!=='0',goal:F.g.value==='100'?'100':'play',next:F.x.checked,got,total,rev:Object.fromEntries(CATS.map(([k])=>[k,Math.round(+F['r_'+k].value||0)])),fazit:F.fz.value.trim().slice(0,1000),sales:keep3(readSales()),cur:num(F.cur.value),updated:Date.now()};
   // Nicht auf den Server warten: Firestore zeigt die Änderung sofort und schickt sie nach, auch bei schlechtem Netz.
   (cur?col.doc(cur.id):col.doc()).set(data).catch(saveErr);
   dlg.close();
