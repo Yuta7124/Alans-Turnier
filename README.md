@@ -314,6 +314,10 @@ Im Formular „+ Neue Ankündigung“ (nur Admin) füllt der Knopf „🏆 Vorla
 Bild: Jede Ankündigung mit „Game Awards“ im Titel ohne eigenes Bild zeigt das eingebaute Game-Awards-Bild (`TGA_IMG`, auch `img:'builtin:tga26'`).
 Attack on Titan 3 zählt bis zur Digital Deluxe Edition (72 Stunden Early Access = So, 7.12.2026, 00:00 Uhr deutsche Zeit, `AOT3_EA`). Bestehende Daten stellt `newsFix()` einmalig um, sobald ein Admin die Seite offen hat: neues Datum, neuer Text (nur wenn der alte Standardtext drinsteht), Attack on Titan über die Game Awards. Erkennt sich am alten Datum, danach passiert nichts mehr.
 
+## Metro 2039
+
+- Countdown-Ankündigung „Metro 2039“ (4. Februar 2027, 0:00 Uhr deutsche Zeit, Bild eingebaut als `builtin:metro2039`). Der Admin-Browser hängt sie einmalig unten an (`newsFix`, gemerkt in `news-metro2039`), danach lässt sie sich normal verschieben oder löschen.
+
 ## Fortnite-Serverstatus in Ankündigungen
 
 - Im Formular „+ Neue Ankündigung“ gibt es den Schalter „🎮 Fortnite-Serverstatus live anzeigen“ (Feld `fn:true` in `meta/news`). Die Ankündigung zeigt dann groß „Kann man spielen? JA / NEIN“, dazu „Voraussichtlich spielbar ab … · noch ca. …“ (`fnAt`, deutsche Zeit, optional) und betroffene Dienste.
