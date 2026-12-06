@@ -63,6 +63,7 @@ Das Repository ist öffentlich, aber nur der Programmcode. Die Daten stecken in 
 - Jeder legt **seinen eigenen Spieler mit Foto** an (genau einen pro Gerät) und ist auf seinem Gerät automatisch dieser Spieler. Spieler für andere anlegen oder sich als fremder Spieler eintragen geht nicht.
 - Oben links steht neben dem Logo, wie viele gerade **online** sind.
 - **Quiz, Malen, Golf und Kartenwahn gehen jederzeit, auch ohne dich:** Unter „Spiele“ gibt es 3 Räume mit je bis zu 8 Spielern. Wer als Erster beitritt, ist Host: Er wählt Quiz, Malen oder Golf, stellt alles ein und startet. Die anderen sehen live mit. Im Quiz wählt, wer dran ist, das Feld und die Antwort selbst.
+- **Spiele-Regal:** Beim Host-Fenster „Was spielt ihr?“ stehen die Spiele wie Spielehüllen im Holzregal (am PC etwa 15 pro Reihe, am Handy 6), mit Symbol oben und Titel auf dem Rücken. Beim Drüberfahren wird die Hülle ein Stück herausgezogen, beim Antippen zieht sie sich heraus, klappt auf und das Spiel wird geöffnet.
 - Das Host-Gerät steuert Zeit und Ablauf. Geht der Host raus, übernimmt automatisch der Nächste im Raum. Ist das Host-Gerät länger weg (Handy aus), kann jemand „Host übernehmen“ drücken, nach 90 Sekunden passiert das automatisch. Der Host kann Spieler aus dem Raum nehmen.
 - Links steht, wer gerade dran ist und wer danach kommt, rechts die Punkteführung, die sich live neu sortiert. 5 Sekunden nach jeder Antwort geht es automatisch weiter; mit **Anhalten** stoppt der Host das.
 
