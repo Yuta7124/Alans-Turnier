@@ -6095,9 +6095,10 @@ function tourLocked() {
   if (S.mode !== 'db') return false;
   if (S.admin && D.tourPeek) return true;
   const k = tourState().k;
-  if ((k === 'live' || k === 'today') && tourCheckin()) return !(S.admin && D.tourEdit);
+  // Bearbeitungsmodus bleibt auch in der Spieler-Ansicht offen (realAdmin), dann so, wie die Spieler es später sehen
+  if ((k === 'live' || k === 'today') && tourCheckin()) return !(S.realAdmin && D.tourEdit);
   if (k === 'live' || k === 'today') return false;
-  return !(S.admin && D.tourEdit);
+  return !(S.realAdmin && D.tourEdit);
 }
 /* Gesperrter Turnier-Tab: der Wartebildschirm im TV-Look („Gleich geht’s los!“), hier im Tab statt über der ganzen Seite.
    Nichts anklickbar außer den Knöpfen für den Spielleiter. */

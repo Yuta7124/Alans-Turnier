@@ -105,6 +105,7 @@ Das Repository ist öffentlich, aber nur der Programmcode. Die Daten stecken in 
 ## Turnier-Vorschau (Wartebildschirm)
 
 Solange kein Turnier läuft (Status nicht „Läuft gerade“ und kein Turnier heute), zeigt der Tab „Turnier“ allen den **Wartebildschirm im TV-Look** („Gleich geht’s los!“ mit Scheinwerfern, „Live in Kürze“, Uhr, Laufschrift und fliegenden Bildern aus den Optionen), mit Termin und Countdown, wenn einer eingetragen ist. Highscore, Zufallsrad und Spieleliste sind so lange nicht erreichbar. Der Spielleiter sieht denselben Bildschirm mit **„Turnier bearbeiten“** (alles einrichten, die Spieler sehen weiter den Wartebildschirm) und **„Jetzt für alle starten“**.
+Wechselt der Admin im Bearbeitungsmodus („✏️ Turnier bearbeiten“) in die Spieler-Ansicht, bleibt der Modus offen: Er sieht Highscore, Zufallsrad und Spieleliste dann so, wie die Spieler sie später sehen, ohne Admin-Knöpfe. Zurück in der Admin-Ansicht ist er wieder im Bearbeitungsmodus (`tourLocked` prüft dafür `S.realAdmin`).
 
 Ganz oben in **Optionen** gibt es die Karte **„🏆 Turnier“** mit vier Stufen:
 - **Kein Turnier geplant:** Wartebildschirm „Aktuell kein Turnier“, Laufschrift „Aktuell ist kein Turnier geplant“ (Standard).
