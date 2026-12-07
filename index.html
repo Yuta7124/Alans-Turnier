@@ -215,6 +215,11 @@ h2.h .count{font-family:var(--pixel);font-size:10px;color:var(--muted);text-tran
 .stage.big .pos1 .pod-block{height:220px}
 .stage.big .pos2 .pod-block{height:165px}
 .stage.big .pos3 .pod-block{height:124px}
+.hero.hs.hs-solo{grid-template-columns:minmax(0,1fr);justify-items:center}
+.hero.hs.hs-solo .stage.big{width:min(820px,100%);position:static;order:0}
+.hs-me{justify-self:start;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;background:var(--panel);box-shadow:0 0 0 3px var(--coin),0 6px 0 3px var(--shadow)}
+.hs-me small{display:block;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.hs-me b{font-family:var(--display);font-size:26px;color:var(--coin);line-height:1.1}
 .pod-rest{margin:0 -24px;padding:16px 14px 22px;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.12));box-shadow:inset 0 4px 0 var(--edge);text-align:center}
 .pod-rest-h{display:block;font-family:var(--display);font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
 .pod-rest-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
@@ -6050,6 +6055,12 @@ function shopInput(t) {
 
 /* Rangliste */
 // Platz 4 und weiter: als kleine Stufen in einer Reihe unter dem Treppchen (so viele, wie Spieler bzw. Preisgeld-Plätze da sind)
+// Spieler sehen beim Turnier nur das Treppchen und oben links ihren eigenen Punktestand (die Punkte der anderen bleiben verborgen)
+function myScoreHTML(list) {
+  const me = myPid(), e = me && list.find(x => x.isTeam ? x.members.some(p => p.id === me) : x.id === me);
+  if (!e) return '';
+  return `<div class="hs-me">${entAvatar(e, 40)}<span><small>${e.isTeam ? `Dein Team · ${entName(e)}` : 'Dein Punktestand'}</small><b>${e.pts} ${ptsWord(e.pts)}</b></span></div>`;
+}
 function podRestHTML(list, amounts) {
   const n = Math.max(list.length, amounts.length);
   if (n <= 3) return '';
@@ -6286,15 +6297,16 @@ function viewBoard() {
     : `<div class="empty-box"><strong>Noch keine Spieler</strong><span>${adm ? 'Leg zuerst die Spieler mit Namen und Foto an.' : 'Der Spielleiter trägt die Spieler gleich ein.'}</span>${adm ? `<button class="btn btn-gold" type="button" data-act="tab" data-tab="spieler">Spieler hinzufügen</button>` : ''}</div>`;
   return `${banner}
   ${adm && D.teamOpen ? teamCardHTML() : ''}
-  <section class="hero hs">
-    <div class="hs-list">
+  <section class="hero hs ${adm ? '' : 'hs-solo'}">
+    ${adm ? '' : myScoreHTML(list)}
+    ${adm ? `<div class="hs-list">
       <div class="sec-head"><h2 class="h">Punkte <span class="count">${list.length} ${teamMode() ? (list.length === 1 ? 'Team' : 'Teams') : 'Spieler'}</span></h2></div>
       <div class="board ${adm ? 'is-admin' : ''}">${rows}</div>
-    </div>
+    </div>` : ''}
     <div class="stage big">
       <div class="stage-head"><h2 class="h">Siegertreppchen</h2>${adm ? `<div class="chips"><button class="btn" type="button" data-act="prize-edit">💰 Preisgeld einstellen</button><button class="btn" type="button" data-act="teams-edit">${teamMode() ? `👥 ${fmtName()}` : '⚔️ Spielmodus'}</button>${list.length ? `<button class="btn btn-gold" type="button" data-act="open-points">+ Punkte vergeben</button>` : ''}</div>` : ''}</div>
       <div class="podium">${podiumSlot(list[1], 2, amounts[1])}${podiumSlot(list[0], 1, amounts[0])}${podiumSlot(list[2], 3, amounts[2])}</div>
-      ${podRestHTML(list, amounts)}
+      ${adm ? podRestHTML(list, amounts) : ''}
     </div>
   </section>`;
 }
