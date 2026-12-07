@@ -177,20 +177,42 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 #vw{border:0;padding:0;width:min(780px,calc(100% - 32px));max-height:92vh;border-radius:16px;background:var(--card);color:var(--ink)}
 #vw::backdrop{background:rgb(0 0 0/.65)}
 @media(max-width:600px){#vw{margin:auto 0 0;width:100%;max-width:100%;border-radius:16px 16px 0 0;max-height:94vh}}
-.vw{display:grid;grid-template-columns:220px minmax(0,1fr);gap:26px;padding:26px;align-items:start}
-@media(max-width:600px){.vw{grid-template-columns:1fr;justify-items:center;padding:22px 20px}}
-.vcase{width:min(220px,58vw);perspective:900px}
-.vcase .box{animation:pull .55s cubic-bezier(.2,.8,.2,1) both}
-#vw.flown .vcase .box{animation:none}#vw.wait .vcase .box{visibility:hidden}
+.vw{display:flex;flex-direction:column;align-items:center;gap:16px;padding:26px 26px 22px}
+@media(max-width:600px){.vw{padding:22px 16px 18px}}
+.vcase{width:min(220px,56vw);perspective:1400px;margin-top:6px}
+.vcase .case{animation:pull .55s cubic-bezier(.2,.8,.2,1) backwards}
+#vw.flown .vcase .case{animation:none}#vw.wait .vcase .case{visibility:hidden}
+/* Hülle zum Aufklappen: Deckel dreht um die linke Kante, innen liegt die Disc */
+.case{position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.vw:not([data-st=closed]) .case{transform:scale(var(--os,1)) translateX(50%)}
+.tray{position:absolute;inset:0;display:grid;place-items:center;border-radius:4px;background:radial-gradient(circle,#3a3e46 0 3.5%,#24272d 4% 6.5%,transparent 7%),#101216;box-shadow:inset 0 0 0 2px #1f232a,inset 0 0 22px rgb(0 0 0/.85)}
+.door{position:relative;transform-origin:left center;transform-style:preserve-3d;transform:translateZ(1px);transition:transform .9s cubic-bezier(.3,.7,.2,1);cursor:pointer}
+.vw:not([data-st=closed]) .door{transform:translateZ(1px) rotateY(-180deg)}
+.door>div{backface-visibility:hidden}
+.door-back{position:absolute;inset:0;transform:rotateY(180deg);border-radius:4px;background:#16181c;box-shadow:inset 0 0 0 2px #1f232a}
+.bk{position:absolute;inset:7% 9%;overflow:hidden;border-radius:2px;background:#e9e6df;box-shadow:0 2px 6px rgb(0 0 0/.5)}
+.bk img{width:100%;height:100%;object-fit:cover;opacity:.28;filter:grayscale(1)}
+.bk b{position:absolute;left:10%;right:10%;bottom:9%;color:#22252b;font:700 15px/1.15 "Barlow Semi Condensed",sans-serif}
+.disc{position:relative;width:88%;aspect-ratio:1;padding:0;border:0;border-radius:50%;overflow:hidden;cursor:pointer;background:#c9ccd2;box-shadow:0 2px 8px rgb(0 0 0/.7);-webkit-mask:radial-gradient(circle,transparent 0 7.6%,#000 8.2%);mask:radial-gradient(circle,transparent 0 7.6%,#000 8.2%)}
+.disc img,.dph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dph{display:grid;place-items:center;padding:22%;text-align:center;background:linear-gradient(135deg,#2a475e,#1b2838);color:#c7d5e0;font:700 16px/1.1 "Barlow Semi Condensed",sans-serif}
+.disc::before{content:"";position:absolute;inset:0;z-index:1;border-radius:50%;background:radial-gradient(circle,transparent 0 8.2%,rgb(214 218 226/.96) 8.7% 15%,rgb(255 255 255/.55) 15.4%,transparent 16% 96.5%,rgb(255 255 255/.4) 97.5%)}
+.disc::after{content:"";position:absolute;inset:0;z-index:2;border-radius:50%;background:conic-gradient(from 30deg,transparent,rgb(255 255 255/.3) 8%,transparent 18% 48%,rgb(255 255 255/.24) 56%,transparent 66%);mix-blend-mode:screen;pointer-events:none}
+.vw[data-st=info] .disc{animation:spin 1.1s cubic-bezier(.2,.7,.2,1)}@keyframes spin{to{transform:rotate(360deg)}}
+.vw:not([data-st=closed]) .vcase{margin-bottom:4px}
+.vbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px}
+.vhint{margin:0;color:var(--mute)}.vhint:empty{display:none}
+#vw.flown .vbar{animation:fadeup .35s .75s both}
+.vw:not([data-st=info]) .vinfo{display:none}.vw[data-st=info] .vinfo{animation:fadeup .45s .35s both}
 #vw.flown{animation:fadein .35s .45s both}#vw.flown::backdrop{animation:fadein .35s both}@keyframes fadein{from{opacity:0}}
 #vw.leaving{animation:fadeout .3s both}#vw.leaving::backdrop{animation:fadeout .45s .15s both}@keyframes fadeout{to{opacity:0}}
-#vw.flown .vinfo{animation:fadeup .35s .75s both}@keyframes fadeup{from{opacity:0;transform:translateY(10px)}}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}}
 #fly{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;overflow:visible;pointer-events:none;perspective:1400px}
 .cube{position:absolute;transform-style:preserve-3d;will-change:transform}
 .cf{position:absolute;top:0;left:0;width:100%;height:100%;backface-visibility:hidden}.cf .box{height:100%;aspect-ratio:auto}
 .cf.back{border-radius:4px;background:#0d0d0f;box-shadow:inset 0 0 0 1px rgb(255 255 255/.08)}.cf.edge{background:linear-gradient(90deg,#1b1b1e,#0a0a0b)}
 @keyframes pull{from{transform:translateY(40px) rotateY(-80deg) scale(.5);opacity:.2}to{transform:none;opacity:1}}
-.vinfo{width:100%;display:flex;flex-direction:column;gap:14px}
+.vinfo{width:100%;max-width:600px;display:flex;flex-direction:column;gap:14px;padding-top:16px;border-top:1px solid var(--line)}
 .vinfo h2{font-size:clamp(28px,5vw,36px)}
 .vmeta{margin:-6px 0 0;color:var(--mute)}
 .vscore{display:flex;align-items:center;gap:10px}.vscore b{padding:6px 10px;border-radius:10px;color:#0b1520;font:700 30px/1 "Barlow Semi Condensed",sans-serif}
@@ -333,8 +355,19 @@ function showView(g,flying){
   const s=score(g.rev),a=ach(g),v=!g.owned&&verdict(g);
   const meta=[g.plat,g.owned&&regale.find(r=>r.id===g.regal)?.name,g.owned?'Gekauft':'Wunschliste',g.owned?(g.goal==='100'?'Ziel 100 %':'Nur spielen'):'',a==='done'?'Alle Erfolge':a==='open'?'Sammle noch Erfolge':'',g.owned&&g.next?'Als Nächstes':''].filter(Boolean).map(esc).join(' · ');
   const test=s==null?'':`<div class="vtest"><div class="vscore"><b class="${tier(s)}">${fmt1(s)}</b><span>von 10</span></div>${CATS.filter(([k])=>g.rev[k]).map(([k,l])=>`<div class="vrow"><span>${l}</span><span class="b"><i style="width:${g.rev[k]*10}%"></i></span><b>${g.rev[k]}</b></div>`).join('')}</div>`;
-  $('#vwc').innerHTML=`<div class="vcase">${boxHtml(g)}</div><div class="vinfo"><h2 id="vt">${esc(g.name)}</h2><p class="vmeta">${meta}</p>${test}${g.fazit?`<p class="vfz">„${esc(g.fazit)}“</p>`:''}${v?priceHtml(g,v):''}<div class="vacts"><button class="btn pri" data-edit="${esc(g.id)}">Bearbeiten</button><button class="btn" data-back>Zurückstellen</button></div></div>`;
-  vw.showModal();
+  const art=g.img?`<img src="${esc(g.img)}" alt="">`:'';
+  $('#vwc').innerHTML=`<div class="vcase"><div class="case"><div class="tray"><button class="disc" aria-label="Disc antippen: Bewertungen anzeigen">${art||`<span class="dph">${esc(g.name)}</span>`}</button></div>`
+    +`<div class="door" role="button" tabindex="0" aria-label="Hülle auf- oder zuklappen"><div class="door-front">${boxHtml(g)}</div><div class="door-back"><div class="bk">${art}<b>${esc(g.name)}</b></div></div></div></div></div>`
+    +`<div class="vbar"><p class="vhint" id="vhint"></p><button class="btn" data-back>Zurückstellen</button></div>`
+    +`<div class="vinfo"><h2 id="vt">${esc(g.name)}</h2><p class="vmeta">${meta}</p>${test}${g.fazit?`<p class="vfz">„${esc(g.fazit)}“</p>`:''}${v?priceHtml(g,v):''}<div class="vacts"><button class="btn pri" data-edit="${esc(g.id)}">Bearbeiten</button></div></div>`;
+  setSt('closed');vw.showModal();
+}
+// Drei Schritte: zu (Cover) → aufgeklappt (Disc) → Bewertungen.
+function setSt(st){
+  const v=$('#vwc');
+  if(st!=='closed'){const c=v.querySelector('.case');c.style.setProperty('--os',Math.min(1,(v.clientWidth-8)/(2*c.offsetWidth)).toFixed(3))}
+  v.dataset.st=st;$('#vhint').textContent=st==='closed'?'Tippe auf die Hülle, um sie aufzuklappen.':st==='open'?'Tippe auf die Disc.':'';
+  if(st==='info')setTimeout(()=>v.querySelector('.vinfo').scrollIntoView({behavior:'smooth',block:'nearest'}),450);
 }
 // Antippen: Die Hülle wird aus dem Regal gezogen, dreht sich einmal um sich selbst und landet im Menü.
 const fly=$('#fly');
@@ -375,6 +408,7 @@ async function putBack(){
   // Wird während des Herausziehens zurückgestellt, erst landen lassen, dann zurückfliegen.
   while(flying)await new Promise(r=>setTimeout(r,50));
   const sp=document.querySelector('.sp.out'),box=$('#vw .vcase .box'),g=sp&&games.find(x=>x.id===sp.dataset.id);
+  if(vw.open&&$('#vwc').dataset.st!=='closed'){setSt('closed');await new Promise(r=>setTimeout(r,850))}
   if(fly.showPopover&&g&&box&&vw.open){
     const to=box.getBoundingClientRect();
     vw.classList.add('wait','leaving');
@@ -499,6 +533,8 @@ document.addEventListener('click',e=>{
   const ci=e.target.closest('[data-ci]');if(ci)return csPick(+ci.dataset.ci);
   const re=e.target.closest('[data-redit],[data-rnew]');if(re)return openShelf(re.dataset.redit||null);
   if(e.target.closest('[data-rclose]'))return rd.close();
+  if(e.target.closest('.disc')&&$('#vwc').dataset.st==='open')return setSt('info');
+  if(e.target.closest('.door')&&!flying)return setSt($('#vwc').dataset.st==='closed'?'open':'closed');
   const ed=e.target.closest('[data-edit]');if(ed){vw.close();return openGame(ed.dataset.edit)}
   if(e.target.closest('[data-back]'))return putBack();
   const c=e.target.closest('.sp[data-id]');if(c)return pullOut(c);
@@ -508,6 +544,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.closest('.face'))e.target.remove()},true);
 // Nur neu zeichnen, wenn sich Spiele pro Brett oder Rückenhöhe ändern.
 let lastDims='';new ResizeObserver(()=>{const d=dims(),k=d.n+'/'+d.sh;if(k!==lastDims){lastDims=k;render()}}).observe($('#grid'));
+// Deckel per Tastatur auf- und zuklappen.
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
 $('#q').addEventListener('input',render);$('#pf').addEventListener('change',render);
 $('#add').addEventListener('click',()=>openGame(null));
 $('#cancel').addEventListener('click',()=>dlg.close());
