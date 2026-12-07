@@ -215,15 +215,23 @@ h2.h .count{font-family:var(--pixel);font-size:10px;color:var(--muted);text-tran
 .stage.big .pos1 .pod-block{height:220px}
 .stage.big .pos2 .pod-block{height:165px}
 .stage.big .pos3 .pod-block{height:124px}
+.pod-rest{margin:0 -24px;padding:16px 14px 22px;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.12));box-shadow:inset 0 4px 0 var(--edge);text-align:center}
+.pod-rest-h{display:block;font-family:var(--display);font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.pod-rest-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.podr{display:flex;flex-direction:column;align-items:center;gap:4px;width:112px;min-width:0}
+.podr .av{box-shadow:0 0 0 3px var(--edge),0 0 0 6px var(--shadow)}
+.podr-name{font-family:var(--display);font-weight:700;font-size:16px;text-transform:uppercase;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.podr.empty .podr-name{color:var(--muted)}
+.podr .pod-pts{font-size:12px}
+.podr-block{width:100%;min-height:44px;margin-top:4px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;font-family:var(--pixel);font-size:20px;line-height:1;color:var(--muted);
+  background:linear-gradient(rgba(0,0,0,.18) 2px,transparent 2px) 0 0/100% 16px,var(--panel-2);box-shadow:inset 0 4px 0 var(--edge)}
+.podr-block .pod-prize{font-size:12px;padding:5px 7px}
+@media (max-width:560px){.pod-rest{margin:0 -12px}.podr{width:92px}.podr-name{font-size:14px}}
 .pod-prize{display:inline-flex;align-items:center;gap:6px;font-family:var(--pixel);font-size:15px;color:var(--coin);background:rgba(0,0,0,.35);padding:7px 10px;white-space:nowrap;box-shadow:0 0 0 2px rgba(255,207,63,.45);max-width:94%;overflow:hidden}
 .pos1 .pod-prize{font-size:18px}
 .card.flash{animation:prizeFlash 1.6s ease-out}
 @keyframes prizeFlash{0%,30%{box-shadow:0 0 0 3px var(--coin),0 0 40px rgba(255,207,63,.45)}100%{box-shadow:none}}
 #prize-form{scroll-margin-top:110px}
-.hs-rest{list-style:none;margin:4px 4px 30px;padding:6px 16px}
-.hs-rest li{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:2px dashed rgba(255,255,255,.08)}
-.hs-rest li:first-child{border-top:0}
-.hs-rest b{display:inline-flex;align-items:center;gap:6px;font-family:var(--pixel);font-size:14px;color:var(--coin);white-space:nowrap}
 .tav{display:inline-grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;place-items:center;flex:none;vertical-align:middle;border-radius:28%;overflow:hidden;
   background:color-mix(in srgb,var(--c) 22%,var(--panel-2));box-shadow:0 0 0 3px var(--c),0 0 0 6px var(--shadow)}
 .tav>.av{width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
@@ -2289,6 +2297,17 @@ display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .wheel-msg.win .wm-big{color:var(--coin);text-shadow:3px 3px 0 var(--hp),6px 6px 0 var(--shadow);animation:popsm .4s steps(3) both}
 .wheel-btn{min-width:260px}
 .wheel-side{display:flex;flex-direction:column;gap:18px}
+.wnotes{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.wn-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.wn-head h3{margin:0}
+.wn-list{display:flex;flex-direction:column;gap:8px}
+.wn-item{background:var(--bg-2);padding:10px 14px;box-shadow:0 0 0 2px var(--edge)}
+.wn-item summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+.wn-item summary::-webkit-details-marker{display:none}
+.wn-item summary::before{content:'▸';color:var(--muted)}.wn-item[open] summary::before{content:'▾'}
+.wn-item summary b{flex:1;min-width:0;overflow-wrap:anywhere}
+.wn-tools{display:flex;gap:4px}
+.wn-text{margin:8px 0 2px;white-space:pre-line;line-height:1.5}
+.wn-form{display:flex;flex-direction:column;gap:8px}.wn-form textarea{resize:vertical;min-height:90px}
 .wadd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .wadd .input{flex:1 1 160px;width:auto;min-width:0}
 .witems{display:flex;flex-wrap:wrap;gap:10px}
@@ -5074,6 +5093,7 @@ function normSettings(x) {
     cer: Number(x.cer) || 0, // Zeitpunkt, an dem der Spielleiter die Siegerehrung für alle gestartet hat
     push: normPush(x.push), // Handy-Nachrichten (ntfy.sh): Thema vom Admin und von freigeschalteten Spielern
     cerCap: capNum(x.cerCap), // Siegerehrungs-Musik: nur die ersten X Sekunden
+    wnotes: (Array.isArray(x.wnotes) ? x.wnotes : []).filter(n => n && typeof n.id === 'string').slice(0, 60).map(n => ({id:str(n.id, 40), t:str(n.t, 60), x:str(n.x, 2000)})), // Notizblock am Zufallsrad (nur Admin sieht ihn)
     cerMusic: /^https?:\/\//i.test(x.cerMusic || '') ? str(x.cerMusic, 400) : '', // Musik-Link für die Siegerehrung (YouTube oder MP3)
     tgo: x.tgo && typeof x.tgo === 'object' && ['r1', 'r2', 'r3', 'rt'].includes(x.tgo.room) ? {id:str(x.tgo.id, 40), room:x.tgo.room, kind:str(x.tgo.kind, 8), at:Number(x.tgo.at) || 0, go:Number(x.tgo.go) || 0} : null
   };
@@ -6029,6 +6049,15 @@ function shopInput(t) {
 }
 
 /* Rangliste */
+// Platz 4 und weiter: als kleine Stufen in einer Reihe unter dem Treppchen (so viele, wie Spieler bzw. Preisgeld-Plätze da sind)
+function podRestHTML(list, amounts) {
+  const n = Math.max(list.length, amounts.length);
+  if (n <= 3) return '';
+  const slot = i => { const p = list[i], a = amounts[i] || 0, pos = i + 1;
+    return `<div class="podr ${p ? '' : 'empty'}">${p ? entAvatar(p, 52) : '<span class="av ghost" style="width:52px;height:52px"></span>'}<span class="podr-name">${p ? entName(p) : 'Frei'}</span><span class="pod-pts">${p ? `${p.pts} ${ptsWord(p.pts)}` : '&nbsp;'}</span>
+      <div class="podr-block"><span>${pos}</span>${a > 0 ? `<span class="pod-prize">${COIN(14)}${moneyHTML(a)}</span>` : ''}</div></div>`; };
+  return `<div class="pod-rest"><span class="pod-rest-h">Weitere Plätze</span><div class="pod-rest-row">${Array.from({length:n - 3}, (_, k) => slot(k + 3)).join('')}</div></div>`;
+}
 function podiumSlot(p, pos, amount = 0) {
   const big = pos === 1 ? 124 : 96;
   const money = v => v > 0 ? `<span class="pod-prize">${COIN(18)}${moneyHTML(v)}</span>` : '';
@@ -6258,14 +6287,13 @@ function viewBoard() {
   ${adm && D.teamOpen ? teamCardHTML() : ''}
   <section class="hero hs">
     <div class="hs-list">
-      ${amounts.length > 3 ? `<div class="sec-head"><h2 class="h">Preisgeld <span class="count">Platz 4–${amounts.length}</span></h2></div>
-      <ul class="px hs-rest">${amounts.slice(3).map((a, i) => `<li><span class="medal m4">${i + 4}</span><span>${i + 4}. Platz</span><b>${COIN(14)}${moneyHTML(a)}</b></li>`).join('')}</ul>` : ''}
       <div class="sec-head"><h2 class="h">Punkte <span class="count">${list.length} ${teamMode() ? (list.length === 1 ? 'Team' : 'Teams') : 'Spieler'}</span></h2></div>
       <div class="board ${adm ? 'is-admin' : ''}">${rows}</div>
     </div>
     <div class="stage big">
       <div class="stage-head"><h2 class="h">Siegertreppchen</h2>${adm ? `<div class="chips"><button class="btn" type="button" data-act="prize-edit">💰 Preisgeld einstellen</button><button class="btn" type="button" data-act="teams-edit">${teamMode() ? `👥 ${fmtName()}` : '⚔️ Spielmodus'}</button>${list.length ? `<button class="btn btn-gold" type="button" data-act="open-points">+ Punkte vergeben</button>` : ''}</div>` : ''}</div>
       <div class="podium">${podiumSlot(list[1], 2, amounts[1])}${podiumSlot(list[0], 1, amounts[0])}${podiumSlot(list[2], 3, amounts[2])}</div>
+      ${podRestHTML(list, amounts)}
     </div>
   </section>`;
 }
@@ -6796,8 +6824,23 @@ function viewWheel() {
         ${adm && (hist.length || w.spin) ? `<div><button class="btn btn-sm btn-ghost" type="button" data-act="wheel-reset" ${spinning ? 'disabled' : ''}>Neu starten</button></div>` : ''}
       </div>
     </div>
+    ${adm ? wNotesHTML() : ''}
   </section>`;
 }
+/* Notizblock am Zufallsrad: Spiele außerhalb der Seite (z. B. Steam) und wie sie funktionieren. Nur der Admin sieht ihn
+   (gespeichert in settings.wnotes). */
+function wNotesHTML() {
+  const ns = S.settings.wnotes || [], ed = D.wnEdit && ns.find(n => n.id === D.wnEdit);
+  return `<div class="card wnotes"><div class="wn-head"><h3>📝 Notizblock</h3><small class="muted">Nur du siehst das</small></div>
+    <p class="m-text">Spiele außerhalb der Webseite, z. B. auf Steam, und wie sie genau funktionieren.</p>
+    ${ns.length ? `<div class="wn-list">${ns.map(n => `<details class="wn-item" ${D.wnOpen === n.id ? 'open' : ''}><summary><b>${esc(n.t)}</b><span class="wn-tools"><button class="x" type="button" data-act="wnote-edit" data-id="${esc(n.id)}" aria-label="${esc(n.t)} bearbeiten">✏️</button><button class="x" type="button" data-act="wnote-del" data-id="${esc(n.id)}" aria-label="${esc(n.t)} löschen">×</button></span></summary>${n.x ? `<p class="wn-text">${esc(n.x)}</p>` : '<p class="muted">Noch keine Beschreibung.</p>'}</details>`).join('')}</div>` : '<p class="muted">Noch leer.</p>'}
+    <form class="wn-form" data-form="wnote-add">
+      <input class="input" id="wn-t" data-draft="wnT" value="${esc(D.wnT || '')}" maxlength="60" placeholder="Spiel, z. B. Pummel Party (Steam)" autocomplete="off" aria-label="Spielname">
+      <textarea class="input" id="wn-x" data-draft="wnX" rows="4" maxlength="2000" placeholder="Wie funktioniert es? Regeln, wer gewinnt, was man braucht …" aria-label="Beschreibung">${esc(D.wnX || '')}</textarea>
+      <div class="chips"><button class="btn btn-gold" type="submit">${ed ? 'Änderung speichern' : '+ Notiz hinzufügen'}</button>${ed ? '<button class="btn btn-ghost" type="button" data-act="wnote-cancel">Abbrechen</button>' : ''}</div>
+    </form></div>`;
+}
+function wNotesSave(ns) { ops.saveSettings(normSettings({...S.settings, wnotes:ns})); }
 function wheelSpin() {
   if (wheelSpinning()) return;
   const w = clone(S.wheel);
@@ -22657,6 +22700,10 @@ const actions = {
     it.m = itemMode(it) === 'team' ? 'solo' : 'team'; ops.saveWheel(w);
   },
   'wheel-del': b => { if (wheelSpinning()) return; const w = clone(S.wheel); w.items = w.items.filter(x => x.id !== b.dataset.id); ops.saveWheel(w); },
+  'wnote-edit': b => { const n = (S.settings.wnotes || []).find(x => x.id === b.dataset.id); if (!n || !S.admin) return; D.wnEdit = n.id; D.wnT = n.t; D.wnX = n.x; render(); const el = document.getElementById('wn-t'); if (el) el.focus(); },
+  'wnote-cancel': () => { D.wnEdit = null; D.wnT = ''; D.wnX = ''; render(); },
+  'wnote-del': b => { const n = (S.settings.wnotes || []).find(x => x.id === b.dataset.id); if (!n || !S.admin) return;
+    confirmBox(`„${n.t}“ löschen?`, 'Die Notiz ist danach weg.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Löschen', cls:'btn-gold', fn:() => wNotesSave(S.settings.wnotes.filter(x => x.id !== n.id))}]); },
   'wheel-reset': () => confirmBox('Zufallsrad neu starten?', 'Alle gezogenen Spiele kommen zurück ins Rad und die Reihenfolge wird geleert.', [
       {label:'Abbrechen', cls:'btn-ghost'}, {label:'Neu starten', cls:'btn-gold', fn:() => {
         const w = clone(S.wheel); const have = new Set(w.items.map(x => x.label.toLowerCase()));
@@ -22891,6 +22938,14 @@ document.addEventListener('submit', e => {
       const c = e && e.code || '';
       toast(authMsg(c, 'E-Mail oder Passwort stimmt nicht.'));
     });
+  } else if (f === 'wnote-add') {
+    if (!S.admin) return;
+    const t = str(D.wnT, 60), x = str(D.wnX, 2000);
+    if (!t) { toast('Schreib zuerst den Namen des Spiels.'); return; }
+    const ns = clone(S.settings.wnotes || []), i = ns.findIndex(n => n.id === D.wnEdit);
+    if (i >= 0) ns[i] = {...ns[i], t, x}; else { if (ns.length >= 60) { toast('Mehr als 60 Notizen passen nicht.'); return; } ns.push({id:uid(), t, x}); }
+    D.wnOpen = i >= 0 ? ns[i].id : ns[ns.length - 1].id; D.wnEdit = null; D.wnT = ''; D.wnX = '';
+    wNotesSave(ns); toast('Notiz gespeichert.');
   } else if (f === 'wheel-add') {
     const label = str(D.wnew, 40);
     if (!label) { toast('Schreib zuerst ein Spiel in das Feld.'); return; }
