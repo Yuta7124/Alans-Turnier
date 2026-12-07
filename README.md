@@ -212,7 +212,7 @@ entscheidet das Gerät des Annehmenden (bei Bots der Host). Sieger +3, Verlierer
 
 ## Geburtstage
 Jedes neue Konto muss seinen Geburtstag (Tag, Monat, Jahr) angeben; bestehende Spieler werden beim nächsten Besuch einmal danach gefragt.
-Hat jemand Geburtstag (deutsche Zeit, 29.2. in normalen Jahren am 28.2.), feiert die ganze Seite: bunter Banner, Ballons, Konfetti, Partyfarben.
+Hat jemand Geburtstag (deutsche Zeit, 29.2. in normalen Jahren am 28.2.), feiert die Seite dezent mit: schmales Banner unter der Leiste, ein paar blasse Ballons und etwas Konfetti im Hintergrund. In den Spielen (alle Raum-Ansichten, `roomTabs`) wird nichts davon angezeigt.
 Weil die Firestore-Regeln kein eigenes Feld erlauben, hängt das Datum hinten an `shape` (z. B. `oval~20000314`).
 Vorschau für den Spielleiter: Optionen → Aussehen → 🎂 Geburtstage.
 

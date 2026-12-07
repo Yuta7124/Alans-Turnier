@@ -287,23 +287,19 @@ button.wmode{cursor:pointer}
 @keyframes pzPulse{50%{transform:scale(1.12);opacity:.7}}
 @media (max-width:560px){#pz-btn{right:12px;bottom:86px;width:46px;height:46px;font-size:19px}}
 #bd-banner{display:none}
-body.is-bday #bd-banner{display:flex;align-items:center;justify-content:center;gap:12px;position:relative;z-index:6;padding:10px 14px;text-align:center;font-weight:800;color:#fff;
-  background:linear-gradient(90deg,#ff4f9a,#ff9f5a,#ffcf3f,#4ff08f,#39d6f2,#c493ff,#ff4f9a);background-size:300% 100%;animation:bdSlide 8s linear infinite;text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+/* Geburtstag: dezent im Hintergrund (schmales Banner, wenige blasse Ballons), in den Spielen gar nicht */
+body.is-bday #bd-banner{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;z-index:6;padding:6px 14px;text-align:center;font-weight:700;font-size:14px;color:#ffd9ec;
+  background:linear-gradient(90deg,rgba(255,79,154,.16),rgba(196,147,255,.16),rgba(255,79,154,.16));border-bottom:1px solid rgba(255,111,181,.25)}
 #bd-banner small{opacity:.85;font-weight:700}
-.bd-cake{font-size:24px;animation:bdBob 1.2s ease-in-out infinite}
-.bd-cake:last-child{animation-delay:.6s}
-@keyframes bdSlide{to{background-position:300% 0}}
-@keyframes bdBob{50%{transform:translateY(-4px) rotate(-8deg)}}
+.bd-cake{font-size:17px}
 #bd-layer{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 .bd-ball{position:absolute;left:var(--x);bottom:-140px;width:calc(54px * var(--s));height:calc(66px * var(--s));border-radius:50% 50% 48% 48%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.65),transparent 22%),var(--c);
-  opacity:.75;animation:bdRise var(--t) linear infinite;animation-delay:var(--d)}
+  opacity:.3;animation:bdRise var(--t) linear infinite;animation-delay:var(--d)}
 .bd-ball::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:60px;background:rgba(255,255,255,.4)}
-.bd-conf{position:absolute;left:var(--x);top:-20px;width:8px;height:13px;background:var(--c);transform:rotate(var(--r));animation:bdFall var(--t) linear infinite;animation-delay:var(--d);opacity:.85}
+.bd-conf{position:absolute;left:var(--x);top:-20px;width:8px;height:13px;background:var(--c);transform:rotate(var(--r));animation:bdFall var(--t) linear infinite;animation-delay:var(--d);opacity:.35}
 @keyframes bdRise{0%{transform:translateY(0) translateX(0)}50%{transform:translateY(-60vh) translateX(18px)}100%{transform:translateY(-130vh) translateX(-10px)}}
 @keyframes bdFall{to{transform:translateY(110vh) rotate(calc(var(--r) + 720deg))}}
-body.is-bday{--coin:#ff6fb5}
-body.is-bday::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 20% 0%,rgba(255,79,154,.22),transparent 55%),radial-gradient(ellipse at 85% 10%,rgba(255,207,63,.18),transparent 50%),radial-gradient(ellipse at 50% 100%,rgba(57,214,242,.14),transparent 60%)}
-body.is-bday .tab[aria-selected="true"]{box-shadow:0 0 0 2px #ff6fb5,0 0 18px rgba(255,111,181,.5)}
+body.is-bday::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 20% 0%,rgba(255,79,154,.08),transparent 55%),radial-gradient(ellipse at 85% 10%,rgba(255,207,63,.06),transparent 50%)}
 @media (prefers-reduced-motion:reduce){.bd-ball,.bd-conf{animation:none;display:none}#bd-banner{animation:none}}
 @media (max-width:560px){#bd-banner{font-size:13px;gap:8px;padding:8px 10px}.bd-cake{font-size:18px}.bd-row{grid-template-columns:0.8fr 1.5fr 1fr;gap:6px}.bd-row select{font-size:14px;padding-left:8px}}
 .opt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:24px}
@@ -4792,7 +4788,8 @@ function bdayKids() {
   bdCache = {k:key, list}; return list;
 }
 function bdaySync() {
-  const kids = D.bdPreview && !bdayKids().length ? [{p:{name:'Vorschau', id:''}, age:0}] : bdayKids(), on = kids.length > 0;
+  const kids = D.bdPreview && !bdayKids().length ? [{p:{name:'Vorschau', id:''}, age:0}] : bdayKids();
+  const on = kids.length > 0 && !roomTabs.includes(S.tab); // in den Spielen keine Geburtstags-Deko
   document.body.classList.toggle('is-bday', on);
   let lay = document.getElementById('bd-layer');
   if (!on) { if (lay) lay.remove(); return; }
@@ -4800,8 +4797,8 @@ function bdaySync() {
   if (!lay) {
     lay = document.createElement('div'); lay.id = 'bd-layer'; lay.setAttribute('aria-hidden', 'true');
     const cols = ['#ff4f9a', '#ffcf3f', '#39d6f2', '#4ff08f', '#c493ff', '#ff9f5a'];
-    lay.innerHTML = Array.from({length:12}, (_, i) => `<i class="bd-ball" style="--x:${(i * 8.3 + Math.random() * 5).toFixed(1)}%;--c:${cols[i % cols.length]};--t:${(11 + Math.random() * 9).toFixed(1)}s;--d:${(-Math.random() * 18).toFixed(1)}s;--s:${(0.7 + Math.random() * .6).toFixed(2)}"></i>`).join('')
-      + Array.from({length:40}, (_, i) => `<b class="bd-conf" style="--x:${(Math.random() * 100).toFixed(1)}%;--c:${cols[i % cols.length]};--t:${(6 + Math.random() * 7).toFixed(1)}s;--d:${(-Math.random() * 12).toFixed(1)}s;--r:${Math.round(Math.random() * 360)}deg"></b>`).join('');
+    lay.innerHTML = Array.from({length:6}, (_, i) => `<i class="bd-ball" style="--x:${(i * 16.6 + Math.random() * 8).toFixed(1)}%;--c:${cols[i % cols.length]};--t:${(11 + Math.random() * 9).toFixed(1)}s;--d:${(-Math.random() * 18).toFixed(1)}s;--s:${(0.7 + Math.random() * .6).toFixed(2)}"></i>`).join('')
+      + Array.from({length:12}, (_, i) => `<b class="bd-conf" style="--x:${(Math.random() * 100).toFixed(1)}%;--c:${cols[i % cols.length]};--t:${(6 + Math.random() * 7).toFixed(1)}s;--d:${(-Math.random() * 12).toFixed(1)}s;--r:${Math.round(Math.random() * 360)}deg"></b>`).join('');
     document.body.appendChild(lay);
   }
   let ban = document.getElementById('bd-banner');
@@ -6508,7 +6505,7 @@ function viewSettings() {
       ${S.admin ? `<label class="toggle"><input type="checkbox" id="season-auto" ${S.settings.season !== 'off' ? 'checked' : ''}><span>Automatisch einschalten (für alle)</span></label>` : ''}
       <div class="chips"><button class="btn btn-sm" type="button" data-act="season-preview" data-v="xmas" aria-pressed="${D.seasonPreview === 'xmas'}">🎄 Weihnachts-Look ansehen</button><button class="btn btn-sm" type="button" data-act="season-preview" data-v="nye" aria-pressed="${D.seasonPreview === 'nye'}">🎆 Silvester-Look ansehen</button>${D.seasonPreview ? '<button class="btn btn-sm btn-ghost" type="button" data-act="season-preview" data-v="">Vorschau beenden</button>' : ''}</div>
       <small class="muted">Die Vorschau siehst nur du.</small></div>
-    <div class="card share-card"><h3>🎂 Geburtstage</h3><p class="m-text">Hat ein Spieler Geburtstag, feiert die ganze Seite: Banner, Ballons, Konfetti und Partyfarben. ${(() => { const k = bdayKids(); return k.length ? `Heute: <b>${k.map(x => esc(x.p.name)).join(', ')}</b> 🎉` : `Eingetragen: ${S.players.filter(p => p.bday).length} von ${S.players.length} Spielern.`; })()}</p>
+    <div class="card share-card"><h3>🎂 Geburtstage</h3><p class="m-text">Hat ein Spieler Geburtstag, feiert die ganze Seite: ein dezentes Banner, ein paar blasse Ballons und etwas Konfetti (nicht in den Spielen). ${(() => { const k = bdayKids(); return k.length ? `Heute: <b>${k.map(x => esc(x.p.name)).join(', ')}</b> 🎉` : `Eingetragen: ${S.players.filter(p => p.bday).length} von ${S.players.length} Spielern.`; })()}</p>
       <div class="chips"><button class="btn btn-sm" type="button" data-act="bd-preview" aria-pressed="${!!D.bdPreview}">${D.bdPreview ? 'Vorschau beenden' : '👀 Vorschau ansehen'}</button></div></div>
     ${picsCardHTML()}
     ${S.admin ? rareCardHTML() : ''}`,
