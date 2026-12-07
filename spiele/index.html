@@ -99,8 +99,7 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 .sp{position:relative;flex:none;width:var(--sw);height:var(--sh);padding:0;border:0;background:none;cursor:pointer;transition:transform .22s ease}
 .sp.pc{height:calc(var(--sh)*1.1)}.sp.sw{width:calc(var(--sw)*.78)}
 .sp:hover{transform:translateY(-6px)}.sp.pull{transform:translateY(-26px) scale(1.06);z-index:3}
-.spi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;border-radius:3px 3px 2px 2px;background:var(--sbg);box-shadow:inset 2px 0 0 rgb(255 255 255/.14),inset -2px 0 0 rgb(0 0 0/.35),0 6px 8px -4px rgb(0 0 0/.8)}
-.spi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(1.2)}
+.spi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;border-radius:3px 3px 2px 2px;background:#0d0d0f;box-shadow:inset 2px 0 0 rgb(255 255 255/.14),inset -2px 0 0 rgb(0 0 0/.35),0 6px 8px -4px rgb(0 0 0/.8)}
 .spi::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(255 255 255/.16),transparent 30% 70%,rgb(0 0 0/.3));pointer-events:none}
 .sp.neu .spi::after{background:linear-gradient(90deg,rgb(255 255 255/.32),transparent 35% 62%,rgb(255 255 255/.14) 72%,transparent 85%)}
 .sb{position:relative;z-index:1;flex:none;width:100%;height:calc(var(--sh)*.19);display:grid;place-items:center;background:var(--band);color:var(--bink);font:700 13px/1 Barlow,sans-serif;writing-mode:vertical-rl}
@@ -260,14 +259,11 @@ const ach=g=>g.total>0?(g.got>=g.total?'done':'open'):null;
 // Hülle je Plattform: Form (PC-DVD, Blu-ray, schmale Switch-Hülle), Farbband, Schrift, Kurzname für den Rücken.
 const CASE={Steam:['pc','#171a21','#c7d5e0','Steam'],'Epic Games':['pc','#2a2a2a','#fff','Epic'],Switch:['sw','#e60012','#fff',''],'Switch 2':['sw','#c4001a','#fff','2'],PS3:['bd','#111','#fff','PS3'],PS4:['bd','#003791','#fff','PS4'],PS5:['bd','#f2f2f2','#111','PS5'],'Xbox Series':['bd','#107c10','#fff','Xbox']};
 const tier=s=>s>=8?'hi':s>=5?'mid':'lo';
-// Rückenfarbe ohne Cover: aus dem Namen, damit jedes Spiel immer gleich aussieht.
-const hue=t=>[...t].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
 function spineHtml(g){
-  const[k,band,ink,short]=CASE[g.plat],s=score(g.rev),v=!g.owned&&verdict(g),sw=k==='sw';
-  const bg=sw?band:`hsl(${hue(g.name)} 32% 30%)`;
-  return `<button class="sp ${k}${g.owned?'':' neu'}" data-id="${esc(g.id)}" aria-label="${esc(g.name)} herausziehen" style="--band:${band};--bink:${ink};--sbg:${bg}">`
+  const[k,band,ink,short]=CASE[g.plat],s=score(g.rev),v=!g.owned&&verdict(g);
+  return `<button class="sp ${k}${g.owned?'':' neu'}" data-id="${esc(g.id)}" aria-label="${esc(g.name)} herausziehen" style="--band:${band};--bink:${ink}">`
     +(g.owned&&g.next?'<span class="bm" aria-hidden="true"></span>':'')
-    +`<span class="spi">${g.img&&!sw?`<img src="${esc(g.img)}" alt="">`:''}${short?`<span class="sb">${esc(short)}</span>`:''}<span class="st">${esc(g.name)}</span>`
+    +`<span class="spi"><span class="sb">${esc(short)}</span><span class="st">${esc(g.name)}</span>`
     +(s!=null?`<span class="sc ${tier(s)}">${fmt1(s)}</span>`:'')
     +(v&&v.k!=='info'?`<span class="pd ${v.k}"></span>`:'')
     +(g.owned&&ach(g)==='done'?'<span class="dn"></span>':'')+'</span></button>';
@@ -399,7 +395,7 @@ document.addEventListener('click',e=>{
   const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render();return}
   const v=e.target.closest('[data-v]');if(v){view=v.dataset.v;filt='all';render()}
 });
-document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.closest('.face,.spi'))e.target.remove()},true);
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.closest('.face'))e.target.remove()},true);
 // Nur neu zeichnen, wenn sich Spiele pro Brett oder Rückenhöhe ändern.
 let lastDims='';new ResizeObserver(()=>{const d=dims(),k=d.n+'/'+d.sh;if(k!==lastDims){lastDims=k;render()}}).observe($('#grid'));
 $('#q').addEventListener('input',render);$('#pf').addEventListener('change',render);
