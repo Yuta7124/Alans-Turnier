@@ -98,7 +98,7 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 .row{position:relative;z-index:1;display:flex;align-items:flex-end;gap:3px;padding:0 12px;margin-bottom:-5px}
 .sp{position:relative;flex:none;width:var(--sw);height:var(--sh);padding:0;border:0;background:none;cursor:pointer;transition:transform .22s ease}
 .sp.pc{height:calc(var(--sh)*1.1)}.sp.sw{width:calc(var(--sw)*.78)}
-.sp:hover{transform:translateY(-6px)}.sp.pull{transform:translateY(-26px) scale(1.06);z-index:3}
+.sp:hover{transform:translateY(-6px)}.sp.out{visibility:hidden}
 .spi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;border-radius:3px 3px 2px 2px;background:#0d0d0f;box-shadow:inset 2px 0 0 rgb(255 255 255/.14),inset -2px 0 0 rgb(0 0 0/.35),0 6px 8px -4px rgb(0 0 0/.8)}
 .spi::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(255 255 255/.16),transparent 30% 70%,rgb(0 0 0/.3));pointer-events:none}
 .sp.neu .spi::after{background:linear-gradient(90deg,rgb(255 255 255/.32),transparent 35% 62%,rgb(255 255 255/.14) 72%,transparent 85%)}
@@ -172,6 +172,13 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 @media(max-width:600px){.vw{grid-template-columns:1fr;justify-items:center;padding:22px 20px}}
 .vcase{width:min(220px,58vw);perspective:900px}
 .vcase .box{animation:pull .55s cubic-bezier(.2,.8,.2,1) both}
+#vw.flown .vcase .box{animation:none}#vw.wait .vcase .box{visibility:hidden}
+#vw.flown{animation:fadein .35s .45s both}#vw.flown::backdrop{animation:fadein .35s both}@keyframes fadein{from{opacity:0}}
+#vw.flown .vinfo{animation:fadeup .35s .75s both}@keyframes fadeup{from{opacity:0;transform:translateY(10px)}}
+#fly{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;overflow:visible;pointer-events:none;perspective:1400px}
+.cube{position:absolute;transform-style:preserve-3d;will-change:transform}
+.cf{position:absolute;top:0;left:0;width:100%;height:100%;backface-visibility:hidden}.cf .box{height:100%;aspect-ratio:auto}
+.cf.back{border-radius:4px;background:#0d0d0f;box-shadow:inset 0 0 0 1px rgb(255 255 255/.08)}.cf.edge{background:linear-gradient(90deg,#1b1b1e,#0a0a0b)}
 @keyframes pull{from{transform:translateY(40px) rotateY(-80deg) scale(.5);opacity:.2}to{transform:none;opacity:1}}
 .vinfo{width:100%;display:flex;flex-direction:column;gap:14px}
 .vinfo h2{font-size:clamp(28px,5vw,36px)}
@@ -187,6 +194,7 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 .vacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 </style>
 <dialog id="vw" aria-labelledby="vt"><div class="vw" id="vwc"></div></dialog>
+<div id="fly" popover="manual" aria-hidden="true"></div>
 
 <dialog id="dlg" aria-labelledby="dt">
 <form id="frm" novalidate>
@@ -295,19 +303,45 @@ function shelf(list){
   return `<div class="regal" style="--sh:${sh}px;--sw:${sw}px;max-width:${max}px">${h}</div>`;
 }
 const vw=$('#vw');
-function showView(g){
+function showView(g,flying){
+  vw.classList.toggle('wait',flying);vw.classList.toggle('flown',flying);
   const s=score(g.rev),a=ach(g),v=!g.owned&&verdict(g);
   const meta=[g.plat,g.owned?'Gekauft':'Wunschliste',g.owned?(g.goal==='100'?'Ziel 100 %':'Nur spielen'):'',a==='done'?'Alle Erfolge':a==='open'?'Sammle noch Erfolge':'',g.owned&&g.next?'Als Nächstes':''].filter(Boolean).map(esc).join(' · ');
   const test=s==null?'':`<div class="vtest"><div class="vscore"><b class="${tier(s)}">${fmt1(s)}</b><span>von 10</span></div>${CATS.filter(([k])=>g.rev[k]).map(([k,l])=>`<div class="vrow"><span>${l}</span><span class="b"><i style="width:${g.rev[k]*10}%"></i></span><b>${g.rev[k]}</b></div>`).join('')}</div>`;
   $('#vwc').innerHTML=`<div class="vcase">${boxHtml(g)}</div><div class="vinfo"><h2 id="vt">${esc(g.name)}</h2><p class="vmeta">${meta}</p>${test}${g.fazit?`<p class="vfz">„${esc(g.fazit)}“</p>`:''}${v?priceHtml(g,v):''}<div class="vacts"><button class="btn pri" data-edit="${esc(g.id)}">Bearbeiten</button><button class="btn" data-back>Zurückstellen</button></div></div>`;
   vw.showModal();
 }
-// Antippen: Die Hülle rutscht erst ein Stück aus dem Regal, dann dreht sie sich nach vorne.
-function pullOut(el){
-  const g=games.find(x=>x.id===el.dataset.id);if(!g)return;
-  el.classList.add('pull');setTimeout(()=>showView(g),matchMedia('(prefers-reduced-motion: reduce)').matches?0:220);
+// Antippen: Die Hülle wird aus dem Regal gezogen, dreht sich einmal um sich selbst und landet im Menü.
+const fly=$('#fly');
+function cubeHtml(g,to,D,s0){
+  const[,band,ink,short]=CASE[g.plat],W=to.width,H=to.height;
+  return `<div class="cube" style="left:${to.left}px;top:${to.top}px;width:${W}px;height:${H}px;--band:${band};--bink:${ink};--sh:${H}px">`
+    +`<div class="cf" style="transform:translateZ(${D/2}px)">${boxHtml(g)}</div>`
+    +`<div class="cf back" style="transform:rotateY(180deg) translateZ(${D/2}px)"></div>`
+    +`<div class="cf side" style="width:${D}px;left:${(W-D)/2}px;transform:rotateY(-90deg) translateZ(${W/2}px)"><span class="spi"><span class="sb" style="font-size:${13/s0}px">${esc(short)}</span><span class="st" style="font-size:${15/s0}px">${esc(g.name)}</span></span></div>`
+    +`<div class="cf edge" style="width:${D}px;left:${(W-D)/2}px;transform:rotateY(90deg) translateZ(${W/2}px)"></div></div>`;
 }
-vw.addEventListener('close',()=>document.querySelectorAll('.sp.pull').forEach(x=>x.classList.remove('pull')));
+async function pullOut(el){
+  const g=games.find(x=>x.id===el.dataset.id);if(!g)return;
+  // Ohne Popover-Unterstützung oder mit „Bewegung reduzieren“: Menü direkt öffnen.
+  if(!fly.showPopover||matchMedia('(prefers-reduced-motion: reduce)').matches)return showView(g,false);
+  const from=el.getBoundingClientRect();
+  el.classList.add('out');showView(g,true);
+  const to=$('#vw .vcase .box').getBoundingClientRect(),s0=from.height/to.height,D=from.width/s0;
+  const fx=from.left+from.width/2-(to.left+to.width/2),fy=from.top+from.height/2-(to.top+to.height/2);
+  fly.innerHTML=cubeHtml(g,to,D,s0);try{fly.showPopover()}catch{}
+  const a=fly.firstElementChild.animate([
+    {transform:`translate3d(${fx}px,${fy}px,0) scale(${s0}) rotateY(90deg)`},
+    {transform:`translate3d(${fx}px,${fy-from.height*.4}px,80px) scale(${s0*1.12}) rotateY(90deg)`,offset:.3},
+    {transform:'translate3d(0,0,0) scale(1) rotateY(360deg)'}
+  ],{duration:1300,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
+  await a.finished.catch(()=>{});
+  vw.classList.remove('wait');try{fly.hidePopover()}catch{}fly.innerHTML='';
+}
+vw.addEventListener('close',()=>{
+  vw.classList.remove('wait','flown');try{fly.hidePopover()}catch{}fly.innerHTML='';
+  document.querySelectorAll('.sp.out').forEach(x=>x.classList.remove('out'));
+});
 vw.addEventListener('click',e=>{if(e.target===vw)vw.close()});
 function render(){
   const owned=games.filter(g=>g.owned),done=owned.filter(g=>ach(g)==='done').length,own=view==='own';
