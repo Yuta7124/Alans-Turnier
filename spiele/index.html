@@ -36,7 +36,6 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 .hint{font-size:14px;color:var(--mute);margin:0}
 .f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
 .f input,.pr input{min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -323,8 +322,8 @@ function cubeHtml(g,to,D,s0){
 }
 async function pullOut(el){
   const g=games.find(x=>x.id===el.dataset.id);if(!g)return;
-  // Ohne Popover-Unterstützung oder mit „Bewegung reduzieren“: Menü direkt öffnen.
-  if(!fly.showPopover||matchMedia('(prefers-reduced-motion: reduce)').matches)return showView(g,false);
+  // Animationen laufen hier bewusst auch mit „Bewegung reduzieren“ (Wunsch des Nutzers); nur ohne Popover direkt öffnen.
+  if(!fly.showPopover)return showView(g,false);
   const from=el.getBoundingClientRect();
   el.classList.add('out');showView(g,true);
   const to=$('#vw .vcase .box').getBoundingClientRect(),s0=from.height/to.height,D=from.width/s0;
