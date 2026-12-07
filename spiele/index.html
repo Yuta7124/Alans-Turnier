@@ -92,19 +92,27 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 </div></section>
 
 <style>
-/* Regal: Holzrahmen, Bretter, Spielehüllen mit Plattform-Band, Etiketten wie im Laden */
-.regal{position:relative;display:flex;flex-direction:column;gap:clamp(22px,3vw,34px);padding:22px 0 28px;border:12px solid #6e4426;border-image:linear-gradient(#a06e42,#6e4426 30%,#4f2f18) 1;background:linear-gradient(rgb(255 214 160/.07),transparent 45%),repeating-linear-gradient(90deg,rgb(255 255 255/.025) 0 1px,transparent 1px 140px),#1c1713;box-shadow:inset 0 22px 26px -12px rgb(0 0 0/.7),inset 16px 0 20px -16px rgb(0 0 0/.7),inset -16px 0 20px -16px rgb(0 0 0/.7),0 30px 40px -24px rgb(0 0 0/.9)}
-.boxes,.tags{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:var(--gap);padding:0 var(--pad)}
-.fach{--gap:clamp(10px,2vw,18px);--pad:clamp(8px,2vw,20px)}
-.boxes{align-items:end;justify-items:center;position:relative;z-index:1;margin-bottom:-6px}
+/* Regal wie im echten Leben: Spiele stehen mit dem Rücken nach vorne, 10 bis 15 pro Brett */
+.regal{position:relative;display:flex;flex-direction:column;margin-inline:auto;padding:8px 0 28px;border:12px solid #6e4426;border-image:linear-gradient(#a06e42,#6e4426 30%,#4f2f18) 1;background:linear-gradient(rgb(255 214 160/.07),transparent 45%),repeating-linear-gradient(90deg,rgb(255 255 255/.025) 0 1px,transparent 1px 140px),#1c1713;box-shadow:inset 0 22px 26px -12px rgb(0 0 0/.7),inset 16px 0 20px -16px rgb(0 0 0/.7),inset -16px 0 20px -16px rgb(0 0 0/.7),0 30px 40px -24px rgb(0 0 0/.9)}
+.fach{padding-top:26px}
+.row{position:relative;z-index:1;display:flex;align-items:flex-end;gap:3px;padding:0 12px;margin-bottom:-5px}
+.sp{position:relative;flex:none;width:var(--sw);height:var(--sh);padding:0;border:0;background:none;cursor:pointer;transition:transform .22s ease}
+.sp.pc{height:calc(var(--sh)*1.1)}.sp.sw{width:calc(var(--sw)*.78)}
+.sp:hover{transform:translateY(-6px)}.sp.pull{transform:translateY(-26px) scale(1.06);z-index:3}
+.spi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;border-radius:3px 3px 2px 2px;background:var(--sbg);box-shadow:inset 2px 0 0 rgb(255 255 255/.14),inset -2px 0 0 rgb(0 0 0/.35),0 6px 8px -4px rgb(0 0 0/.8)}
+.spi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(1.2)}
+.spi::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(255 255 255/.16),transparent 30% 70%,rgb(0 0 0/.3));pointer-events:none}
+.sp.neu .spi::after{background:linear-gradient(90deg,rgb(255 255 255/.32),transparent 35% 62%,rgb(255 255 255/.14) 72%,transparent 85%)}
+.sb{position:relative;z-index:1;flex:none;width:100%;height:calc(var(--sh)*.19);display:grid;place-items:center;background:var(--band);color:var(--bink);font:700 13px/1 Barlow,sans-serif;writing-mode:vertical-rl}
+.st{position:relative;z-index:1;flex:1;min-height:0;padding:8px 0;writing-mode:vertical-rl;font:600 15px/1 "Barlow Semi Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px rgb(0 0 0/.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc{position:relative;z-index:1;flex:none;width:calc(100% - 4px);margin-bottom:6px;padding:3px 0;border-radius:3px;text-align:center;font:700 13px/1 "Barlow Semi Condensed",sans-serif;color:#0b1520}
+.sc.hi,.vscore .hi{background:#beee11}.sc.mid,.vscore .mid{background:#66c0f4}.sc.lo,.vscore .lo{background:#ff9a8f}
+.dn{position:absolute;z-index:1;left:0;right:0;bottom:0;height:5px;background:#beee11}
+.pd{position:relative;z-index:1;flex:none;width:10px;height:10px;margin-bottom:7px;border-radius:50%;box-shadow:0 0 0 2px rgb(0 0 0/.45)}.pd.buy{background:#beee11}.pd.wait{background:#ff6b5e}
+.bm{position:absolute;z-index:2;top:-10px;left:50%;width:10px;height:16px;margin-left:-5px;background:var(--acc);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
 .brett{height:22px;background:linear-gradient(rgb(255 255 255/.2),transparent 2px),repeating-linear-gradient(90deg,rgb(0 0 0/.06) 0 2px,transparent 2px 13px),linear-gradient(#c8955f 0 7px,#7d4f2c 7px 100%);box-shadow:0 14px 18px -8px rgb(0 0 0/.75)}
-.tags{position:relative;z-index:1;margin-top:-12px;align-items:start}
-.tagl{background:#f6f3ea;color:#1a1a1a;border-radius:2px;padding:5px 7px 6px;font-size:13px;line-height:1.25;box-shadow:0 2px 4px rgb(0 0 0/.35);cursor:pointer}
-.tn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600}
-.ts{display:block;color:#555;margin-top:2px}.ts .ok{color:#2f6b00}.ts .no{color:#b3261e}
 .box{position:relative;display:flex;flex-direction:column;width:100%;aspect-ratio:135/190;padding:0;border:0;border-radius:4px 3px 3px 4px;overflow:hidden;cursor:pointer;background:var(--band);box-shadow:inset -2px 0 0 rgb(0 0 0/.3),0 10px 10px -6px rgb(0 0 0/.75),4px 0 8px -3px rgb(0 0 0/.4);transition:transform .15s}
 .box.bd{aspect-ratio:135/170}.box.sw{aspect-ratio:105/170;width:78%}
-.box:hover,.box:focus-visible{transform:translateY(-8px)}
 .cband{flex:none;height:12%;min-height:17px;display:flex;align-items:center;justify-content:center;background:var(--band);color:var(--bink);font:700 13px/1 Barlow,sans-serif;white-space:nowrap;overflow:hidden}
 .face{position:relative;flex:1;background:linear-gradient(135deg,#2a475e,#1b2838)}
 .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -157,6 +165,30 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 .x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
 .btn.del{color:var(--wait);border-color:currentColor}
 </style>
+<style>
+#vw{border:0;padding:0;width:min(780px,calc(100% - 32px));max-height:92vh;border-radius:16px;background:var(--card);color:var(--ink)}
+#vw::backdrop{background:rgb(0 0 0/.65)}
+@media(max-width:600px){#vw{margin:auto 0 0;width:100%;max-width:100%;border-radius:16px 16px 0 0;max-height:94vh}}
+.vw{display:grid;grid-template-columns:220px minmax(0,1fr);gap:26px;padding:26px;align-items:start}
+@media(max-width:600px){.vw{grid-template-columns:1fr;justify-items:center;padding:22px 20px}}
+.vcase{width:min(220px,58vw);perspective:900px}
+.vcase .box{animation:pull .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pull{from{transform:translateY(40px) rotateY(-80deg) scale(.5);opacity:.2}to{transform:none;opacity:1}}
+.vinfo{width:100%;display:flex;flex-direction:column;gap:14px}
+.vinfo h2{font-size:clamp(28px,5vw,36px)}
+.vmeta{margin:-6px 0 0;color:var(--mute)}
+.vscore{display:flex;align-items:center;gap:10px}.vscore b{padding:6px 10px;border-radius:10px;color:#0b1520;font:700 30px/1 "Barlow Semi Condensed",sans-serif}
+.vrow{display:grid;grid-template-columns:6.5em minmax(0,1fr) 1.6em;gap:10px;align-items:center;font-size:15px}
+.vrow .b{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.vrow .b i{display:block;height:100%;background:var(--acc)}.vrow b{text-align:right}
+.vtest{display:grid;gap:7px}.vfz{margin:0;font-style:italic;line-height:1.5}
+.price{display:flex;flex-direction:column;gap:6px;border-radius:10px;padding:10px 12px;background:var(--bg)}.price.buy{background:var(--buybg)}.price.wait{background:var(--waitbg)}
+.verdict{font-weight:600;line-height:1.3}.buy .verdict{color:var(--buy)}.wait .verdict{color:var(--wait)}
+.sale{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
+.sale .b{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.sale .b i{display:block;height:100%;background:var(--mute)}.sale.low .b i{background:var(--acc)}.sale b{white-space:nowrap}
+.vacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+</style>
+<dialog id="vw" aria-labelledby="vt"><div class="vw" id="vwc"></div></dialog>
+
 <dialog id="dlg" aria-labelledby="dt">
 <form id="frm" novalidate>
 <div class="dh"><h2 id="dt">Spiel hinzufügen</h2><button type="button" class="x" id="cancel" aria-label="Schließen">×</button></div>
@@ -225,28 +257,62 @@ let dbErr='',auth=null,col=null,unsub=null,games=[],loaded=false,filt='all',view
 const fmt1=n=>n.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
 // Erfolge: 'done' = alle geschafft, 'open' = sammle noch, null = keine Angabe.
 const ach=g=>g.total>0?(g.got>=g.total?'done':'open'):null;
-// Hüllenform und Farbband je Plattform: PC-DVD-Hülle, Blu-ray-Hülle oder schmale Switch-Hülle.
-const CASE={Steam:['pc','#171a21','#c7d5e0'],'Epic Games':['pc','#2a2a2a','#fff'],Switch:['sw','#e60012','#fff'],'Switch 2':['sw','#b8000f','#fff'],PS3:['bd','#111','#fff'],PS4:['bd','#003791','#fff'],PS5:['bd','#f2f2f2','#111'],'Xbox Series':['bd','#107c10','#fff']};
+// Hülle je Plattform: Form (PC-DVD, Blu-ray, schmale Switch-Hülle), Farbband, Schrift, Kurzname für den Rücken.
+const CASE={Steam:['pc','#171a21','#c7d5e0','Steam'],'Epic Games':['pc','#2a2a2a','#fff','Epic'],Switch:['sw','#e60012','#fff',''],'Switch 2':['sw','#c4001a','#fff','2'],PS3:['bd','#111','#fff','PS3'],PS4:['bd','#003791','#fff','PS4'],PS5:['bd','#f2f2f2','#111','PS5'],'Xbox Series':['bd','#107c10','#fff','Xbox']};
+const tier=s=>s>=8?'hi':s>=5?'mid':'lo';
+// Rückenfarbe ohne Cover: aus dem Namen, damit jedes Spiel immer gleich aussieht.
+const hue=t=>[...t].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
+function spineHtml(g){
+  const[k,band,ink,short]=CASE[g.plat],s=score(g.rev),v=!g.owned&&verdict(g),sw=k==='sw';
+  const bg=sw?band:`hsl(${hue(g.name)} 32% 30%)`;
+  return `<button class="sp ${k}${g.owned?'':' neu'}" data-id="${esc(g.id)}" aria-label="${esc(g.name)} herausziehen" style="--band:${band};--bink:${ink};--sbg:${bg}">`
+    +(g.owned&&g.next?'<span class="bm" aria-hidden="true"></span>':'')
+    +`<span class="spi">${g.img&&!sw?`<img src="${esc(g.img)}" alt="">`:''}${short?`<span class="sb">${esc(short)}</span>`:''}<span class="st">${esc(g.name)}</span>`
+    +(s!=null?`<span class="sc ${tier(s)}">${fmt1(s)}</span>`:'')
+    +(v&&v.k!=='info'?`<span class="pd ${v.k}"></span>`:'')
+    +(g.owned&&ach(g)==='done'?'<span class="dn"></span>':'')+'</span></button>';
+}
 function boxHtml(g){
   const[k,band,ink]=CASE[g.plat],v=!g.owned&&verdict(g),s=score(g.rev);
-  return `<button class="box ${k}${g.owned?'':' neu'}" data-id="${esc(g.id)}" aria-label="${esc(g.name)} öffnen" style="--band:${band};--bink:${ink}"><span class="cband">${esc(g.plat)}</span><span class="face"><span class="ph" aria-hidden="true">${esc(g.name)}</span>${g.img?`<img src="${esc(g.img)}" alt="">`:''}</span>`
-    +(s!=null?`<span class="stk score ${s>=8?'hi':s>=5?'mid':'lo'}" aria-label="Wertung ${fmt1(s)} von 10">${fmt1(s)}</span>`:'')
+  return `<div class="box ${k}${g.owned?'':' neu'}" style="--band:${band};--bink:${ink}"><span class="cband">${esc(g.plat)}</span><span class="face"><span class="ph" aria-hidden="true">${esc(g.name)}</span>${g.img?`<img src="${esc(g.img)}" alt="Cover von ${esc(g.name)}">`:''}</span>`
+    +(s!=null?`<span class="stk score ${tier(s)}">${fmt1(s)}</span>`:'')
     +(g.owned&&g.next?'<span class="stk nx">Als Nächstes</span>':'')
     +(!g.owned&&g.cur!=null?`<span class="stk prc ${v?v.k:''}">${eur(g.cur)}</span>`:'')
-    +(g.owned&&ach(g)==='done'?'<span class="stk done" aria-label="Alle Erfolge geschafft">100 %</span>':'')+'</button>';
+    +(g.owned&&ach(g)==='done'?'<span class="stk done">100 %</span>':'')+'</div>';
 }
-function tagHtml(g){
-  const a=ach(g),v=!g.owned&&verdict(g);
-  const sub=g.owned?esc(g.plat)+(a==='done'?' · alle Erfolge':a==='open'?' · sammle noch':''):!v?esc(g.plat)
-    :v.k==='buy'?'<b class="ok">Jetzt kaufen</b>':v.k==='wait'?`<b class="no">Warten · war ${eur(v.low.p)}</b>`:`Bestes Angebot ${eur(v.low.p)}`;
-  return `<div class="tagl" data-id="${esc(g.id)}"><span class="tn">${esc(g.name)}</span><span class="ts">${sub}</span></div>`;
+function priceHtml(g,v){
+  const max=Math.max(...g.sales.map(s=>s.p))||1;
+  const msg=v.k==='buy'?`Kaufen: ${eur(g.cur)} ist ${g.cur<v.low.p?'günstiger als':'so günstig wie'} das beste der letzten Angebote`
+    :v.k==='wait'?`Lieber warten: ${eur(g.cur)} jetzt, war aber schon ${eur(v.low.p)} (${mon(v.low.d)})`:`Bestes Angebot: ${eur(v.low.p)} (${mon(v.low.d)})`;
+  return `<div class="price ${v.k}"><span class="verdict">${msg}</span>${g.sales.map(s=>`<span class="sale${s===v.low?' low':''}"><span>${mon(s.d)}</span><span class="b"><i style="width:${Math.round(s.p/max*100)}%"></i></span><b>${eur(s.p)}</b></span>`).join('')}</div>`;
 }
-const cols=()=>{const w=$('#grid').clientWidth-40,m=w<560?96:124,gap=w<560?10:18;return Math.max(2,Math.floor((w+gap)/(m+gap)))};
+// Rückenhöhe je Bildschirm, Breite wie eine echte Hülle; höchstens 15 Spiele pro Brett.
+// Passen am Handy keine 10 nebeneinander, werden die Rücken etwas schmaler (mindestens 22 px).
+const dims=()=>{
+  const W=$('#grid').clientWidth,sh=W<600?190:W<1000?240:270,fit=w=>Math.floor((Math.min(W,15*(w+3)+45)-48+3)/(w+3));
+  let sw=Math.round(sh*.145);if(fit(sw)<10)sw=Math.max(22,Math.floor((W-48+3)/10)-3);
+  return{sh,sw,max:15*(sw+3)+45,n:Math.max(4,Math.min(15,fit(sw)))};
+};
 function shelf(list){
-  const n=cols();let h='';
-  for(let i=0;i<list.length;i+=n){const row=list.slice(i,i+n);h+=`<div class="fach" style="--n:${n}"><div class="boxes">${row.map(boxHtml).join('')}</div><div class="brett"></div><div class="tags">${row.map(tagHtml).join('')}</div></div>`}
-  return `<div class="regal">${h}</div>`;
+  const{n,sh,sw,max}=dims();let h='';
+  for(let i=0;i<list.length;i+=n)h+=`<div class="fach"><div class="row">${list.slice(i,i+n).map(spineHtml).join('')}</div><div class="brett"></div></div>`;
+  return `<div class="regal" style="--sh:${sh}px;--sw:${sw}px;max-width:${max}px">${h}</div>`;
 }
+const vw=$('#vw');
+function showView(g){
+  const s=score(g.rev),a=ach(g),v=!g.owned&&verdict(g);
+  const meta=[g.plat,g.owned?'Gekauft':'Wunschliste',g.owned?(g.goal==='100'?'Ziel 100 %':'Nur spielen'):'',a==='done'?'Alle Erfolge':a==='open'?'Sammle noch Erfolge':'',g.owned&&g.next?'Als Nächstes':''].filter(Boolean).map(esc).join(' · ');
+  const test=s==null?'':`<div class="vtest"><div class="vscore"><b class="${tier(s)}">${fmt1(s)}</b><span>von 10</span></div>${CATS.filter(([k])=>g.rev[k]).map(([k,l])=>`<div class="vrow"><span>${l}</span><span class="b"><i style="width:${g.rev[k]*10}%"></i></span><b>${g.rev[k]}</b></div>`).join('')}</div>`;
+  $('#vwc').innerHTML=`<div class="vcase">${boxHtml(g)}</div><div class="vinfo"><h2 id="vt">${esc(g.name)}</h2><p class="vmeta">${meta}</p>${test}${g.fazit?`<p class="vfz">„${esc(g.fazit)}“</p>`:''}${v?priceHtml(g,v):''}<div class="vacts"><button class="btn pri" data-edit="${esc(g.id)}">Bearbeiten</button><button class="btn" data-back>Zurückstellen</button></div></div>`;
+  vw.showModal();
+}
+// Antippen: Die Hülle rutscht erst ein Stück aus dem Regal, dann dreht sie sich nach vorne.
+function pullOut(el){
+  const g=games.find(x=>x.id===el.dataset.id);if(!g)return;
+  el.classList.add('pull');setTimeout(()=>showView(g),matchMedia('(prefers-reduced-motion: reduce)').matches?0:220);
+}
+vw.addEventListener('close',()=>document.querySelectorAll('.sp.pull').forEach(x=>x.classList.remove('pull')));
+vw.addEventListener('click',e=>{if(e.target===vw)vw.close()});
 function render(){
   const owned=games.filter(g=>g.owned),done=owned.filter(g=>ach(g)==='done').length,own=view==='own';
   $('#stats').innerHTML=!col?'Melde dich an, um deine Spiele zu sehen.':loaded?`<b>${owned.length}</b> ${owned.length===1?'Spiel':'Spiele'} · <b>${done}</b> auf 100 % · <b>${games.length-owned.length}</b> auf der Wunschliste`:'Lädt …';
@@ -327,13 +393,15 @@ function openGame(id){
 
 document.addEventListener('click',e=>{
   const ci=e.target.closest('[data-ci]');if(ci)return csPick(+ci.dataset.ci);
-  const c=e.target.closest('[data-id]');if(c)return openGame(c.dataset.id);
+  const ed=e.target.closest('[data-edit]');if(ed){vw.close();return openGame(ed.dataset.edit)}
+  if(e.target.closest('[data-back]'))return vw.close();
+  const c=e.target.closest('.sp[data-id]');if(c)return pullOut(c);
   const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render();return}
   const v=e.target.closest('[data-v]');if(v){view=v.dataset.v;filt='all';render()}
 });
-document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.closest('.face'))e.target.remove()},true);
-// Spalten nach Breite: am Handy 3 Hüllen pro Brett, am PC mehr. Nur neu zeichnen, wenn sich die Spaltenzahl ändert.
-let lastCols=0;new ResizeObserver(()=>{const c=cols();if(c!==lastCols){lastCols=c;render()}}).observe($('#grid'));
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.closest('.face,.spi'))e.target.remove()},true);
+// Nur neu zeichnen, wenn sich Spiele pro Brett oder Rückenhöhe ändern.
+let lastDims='';new ResizeObserver(()=>{const d=dims(),k=d.n+'/'+d.sh;if(k!==lastDims){lastDims=k;render()}}).observe($('#grid'));
 $('#q').addEventListener('input',render);$('#pf').addEventListener('change',render);
 $('#add').addEventListener('click',()=>openGame(null));
 $('#cancel').addEventListener('click',()=>dlg.close());
