@@ -248,8 +248,8 @@ const PLAT=['Steam','Epic Games','Switch','Switch 2','PS3','PS4','PS5','Xbox Ser
 const FILT={all:g=>g.owned,next:g=>g.owned&&g.next,'100':g=>g.owned&&g.goal==='100',play:g=>g.owned&&g.goal==='play'};
 const okImg=v=>typeof v==='string'&&v.startsWith('data:image/')&&v.length<400000?v:null;
 const norm=(id,d)=>({id,name:String(d.name||'Ohne Namen'),img:okImg(d.img),plat:plat(d.plat),owned:d.owned!==false,goal:d.goal==='100'?'100':'play',next:!!d.next,got:num(d.got),total:num(d.total),rev:Object.fromEntries(CATS.map(([k])=>[k,Math.max(0,Math.min(10,Math.round(+d.rev?.[k]||0)))])),fazit:String(d.fazit||'').slice(0,1000),sales:keep3(Array.isArray(d.sales)?d.sales.map(s=>({d:String(s?.d||''),p:num(s?.p)})):[]),cur:num(d.cur)});
-const sortWish=a=>a.slice().sort((x,y)=>((verdict(y)?.k==='buy')-(verdict(x)?.k==='buy'))||x.name.localeCompare(y.name,'de'));
-const sorted=a=>a.slice().sort((x,y)=>(y.next-x.next)||x.name.localeCompare(y.name,'de'));
+// Alphabetisch wie im echten Regal; Zahlen natürlich sortiert (Teil 2 vor Teil 10).
+const sorted=a=>a.slice().sort((x,y)=>x.name.localeCompare(y.name,'de',{numeric:true,sensitivity:'base'}));
 const dlg=$('#dlg'),frm=$('#frm'),F=frm.elements,ok=$('#ok'),del=$('#del'),LF=$('#lf').elements;
 let dbErr='',auth=null,col=null,unsub=null,games=[],loaded=false,filt='all',view='own',cur=null,pic={data:null,remove:false},armed=false;
 
@@ -319,7 +319,7 @@ function render(){
   for(const el of document.querySelectorAll('[data-c]'))el.textContent=base.filter(FILT[el.dataset.c]).length;
   for(const el of document.querySelectorAll('[data-f]'))el.setAttribute('aria-pressed',el.dataset.f===filt);
   const q=$('#q').value.trim().toLowerCase(),hit=g=>!q||g.name.toLowerCase().includes(q);
-  const list=own?sorted(base.filter(FILT[filt]).filter(hit)):sortWish(base.filter(g=>!g.owned&&hit(g)));
+  const list=sorted(own?base.filter(FILT[filt]).filter(hit):base.filter(g=>!g.owned&&hit(g)));
   const any=games.some(g=>g.owned===own);
   if(dbErr){$('#grid').innerHTML=`<div class="regal"><div class="empty err">${dbErr==='permission-denied'?'<b>Deine Spiele werden noch nicht gespeichert.</b> In Firebase fehlen die Regeln für die Spiele-App. Richte sie einmal ein und lade die App danach neu. Spiele, die du vorher eingetragen hast, musst du dann noch einmal eintragen.<br><a class="btn pri" href="regeln.html" target="_blank" rel="noopener">Regeln einrichten</a>':'Deine Spiele konnten nicht geladen werden ('+esc(dbErr)+'). Prüf dein Internet und lade die App neu.'}</div><div class="brett"></div></div>`;return}
   $('#grid').innerHTML=list.length?shelf(list):`<div class="regal"><p class="empty">${!loaded?'Lädt …':any?'Hier ist nichts.':own?'Noch keine Spiele. Tippe auf „+ Spiel“, um dein erstes einzutragen.':'Deine Wunschliste ist leer. Tippe auf „+ Spiel“, um ein Spiel draufzusetzen.'}</p><div class="brett"></div></div>`;
