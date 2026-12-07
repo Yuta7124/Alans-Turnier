@@ -3273,6 +3273,15 @@ html[data-design="neon"] .sh-text{font-size:clamp(14px,1.9vw,21px)}
   background:conic-gradient(from -45deg,var(--c1) 0 25%,var(--c2) 0 50%,var(--c3) 0 75%,var(--c0) 0);border:2px solid #2b1d10;box-shadow:inset 0 3px 5px rgba(0,0,0,.3)}
 .mb-mid b{font-size:clamp(10px,2.4vw,22px);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .mb-pcs{position:absolute;inset:2.6%;transform-style:preserve-3d}
+/* Große Karte (8 Arme): Felder frei gesetzt */
+.mb-free{position:absolute;inset:2.6%}
+.mb-free .mb-c{position:absolute;width:calc(100% / 16 * .8);transform:translate(-50%,-50%)}
+.mb-free .mb-c.start::after{font-size:clamp(6px,1vw,10px)}
+.mb-hz8{position:absolute;width:calc(100% / 16 * 2.35);aspect-ratio:1;margin:0;transform:translate(-50%,-50%);border-radius:30%}
+.mb-mid8{position:absolute;left:50%;top:50%;width:calc(100% / 16 * 3);transform:translate(-50%,-50%);border-radius:50%}
+.mboard8 .mp{width:calc(100% / 16 * .7)}
+.mboard8 .mp-av .av{font-size:min(.7vw,9px)!important}
+.mboard8{max-width:min(760px,calc(100vh - 150px))}
 /* Spielfiguren: flache runde Spielsteine (2D), liegen auf dem Brett */
 .mp{position:absolute;width:7%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;margin:0;background:none;transform-style:preserve-3d;z-index:2;color:inherit}
 .mp::before{content:"";position:absolute;inset:4%;border-radius:50%;background:rgba(40,20,5,.45);filter:blur(2px);transform:translate(10%,14%)}
@@ -8751,7 +8760,7 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="sv" data-m="multi" style="--tc:#3f8cff"><span aria-hidden="true">🚢</span><b>Schiffe versenken Krieg</b><small>Jeder gegen jeden, 3 bis 7 Spieler. Du suchst dir aus, auf wen du schießt, und siehst nur deine eigenen Schüsse.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="malen" style="--tc:#ff7fc3"><span aria-hidden="true">🎨</span><b>Malen</b><small>Einer malt, alle anderen raten. Wie skribbl.io.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="golf" style="--tc:#4ff08f"><span aria-hidden="true">⛳</span><b>Golf</b><small>Minigolf in 3D mit 30 Bahnen, von kurz und leicht bis extrem. Alle spielen gleichzeitig.</small></button>
-        <button class="pick-big" type="button" data-act="room-kind" data-v="mad" style="--tc:#ff9f5a"><span aria-hidden="true">🎲</span><b>Uncle Grandpa ärgere dich</b><small>Das Brettspiel für 2 bis 4: Würfeln, mit einer 6 rauskommen, Gegner rauswerfen und alle Figuren ins Ziel bringen.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="mad" style="--tc:#ff9f5a"><span aria-hidden="true">🎲</span><b>Uncle Grandpa ärgere dich</b><small>Das Brettspiel für 2 bis 8: Würfeln, mit einer 6 rauskommen, Gegner rauswerfen und alle Figuren ins Ziel bringen.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="karten" style="--tc:#ffcf3f"><span aria-hidden="true">🃏</span><b>Karten&shy;wahn</b><small>Das Ablegespiel für 2 bis 8: Farbe oder Zahl ablegen, +2, +4, Aussetzen, Richtungswechsel.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="bj" style="--tc:#2ecc71"><span aria-hidden="true">🂡</span><b>Blackjack</b><small>Alle gegen die Bank: Komm näher an 21 als die Bank. Mit Chips, Verdoppeln und Teilen. Auch allein spielbar.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="dt" style="--tc:#39d6f2"><span aria-hidden="true">🧱</span><b>Dicktris</b><small>Fallende Blöcke: Reihen voll machen, im Battle-Modus Müllzeilen an die anderen schicken. Alle spielen gleichzeitig.</small></button>
@@ -9554,41 +9563,69 @@ function kFxRun() {
    M = {g:'mad', id, status, cfg, players, s, r, transferred, early}. s schreibt nur das Host-Gerät,
    alle anderen schreiben ihren Wunsch in uno.r.<Spieler> = {n, a, i}; der Host prüft ihn mit madApply.
    Figuren: -1 = im Haus, 0..39 = Schritte auf der Runde ab dem eigenen Startfeld, 40..43 = Ziel. */
-const MAD_MAX = 4, MAD_N = 4;
-const MAD_HEX = ['#ffcf3f', '#4ff08f', '#ff4f6d', '#39d6f2'];
-const MAD_CNAME = ['Gelb', 'Grün', 'Rot', 'Blau'];
-const MAD_DEF_CFG = {time:30, quick:false, must:false};
+const MAD_MAX = 8, MAD_N = 4;
+const MAD_HEX = ['#ffcf3f', '#4ff08f', '#ff4f6d', '#39d6f2', '#ff7fc3', '#c493ff', '#ff9f5a', '#f2f2f7'];
+const MAD_CNAME = ['Gelb', 'Grün', 'Rot', 'Blau', 'Pink', 'Lila', 'Orange', 'Weiß'];
+const MAD_DEF_CFG = {time:30, quick:false, must:false, big:false, figs:4};
+// Große Karte: 8 Arme mit je 6 Feldern pro Spieler (48 in der Runde, damit eine Partie nicht ewig dauert).
+// s.n = Anzahl Arme (4 oder 8); die Runde hat s.n * madSeg(s) Felder.
+const madArms = s => s && s.n === 8 ? 8 : 4;
+const madSeg = s => madArms(s) === 8 ? 6 : 10;
+const madT = s => madArms(s) * madSeg(s);
 // Die 40 Felder der Runde auf dem 11×11-Brett, im Uhrzeigersinn ab dem Startfeld von Gelb
 const MAD_PATH = [[0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [4, 3], [4, 2], [4, 1], [4, 0], [5, 0], [6, 0], [6, 1], [6, 2], [6, 3], [6, 4], [7, 4], [8, 4], [9, 4], [10, 4], [10, 5],
   [10, 6], [9, 6], [8, 6], [7, 6], [6, 6], [6, 7], [6, 8], [6, 9], [6, 10], [5, 10], [4, 10], [4, 9], [4, 8], [4, 7], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6], [0, 5]];
 const MAD_GOAL = [[[1, 5], [2, 5], [3, 5], [4, 5]], [[5, 1], [5, 2], [5, 3], [5, 4]], [[9, 5], [8, 5], [7, 5], [6, 5]], [[5, 9], [5, 8], [5, 7], [5, 6]]];
 const MAD_HOME = [[[0, 0], [1, 0], [0, 1], [1, 1]], [[9, 0], [10, 0], [9, 1], [10, 1]], [[9, 9], [10, 9], [9, 10], [10, 10]], [[0, 9], [1, 9], [0, 10], [1, 10]]];
-const madAbs = (c, r) => (c * 10 + r) % 40;
-const madCell = (c, r, i) => r < 0 ? MAD_HOME[c][i] : r >= 40 ? MAD_GOAL[c][r - 40] : MAD_PATH[madAbs(c, r)];
+const madAbs = (c, r, s) => (c * madSeg(s) + r) % madT(s);
+/* Brett mit 8 Armen (Sternform), Koordinaten in Feldern auf einem 16×16-Brett, als linke obere Ecke (wie beim 11×11-Raster).
+   Arm j zeigt im Uhrzeigersinn ab links nach außen. Pro Spieler: Startfeld außen am Arm, 1 Feld nach innen, ein Eckfeld
+   zwischen den Armen, 2 Felder am nächsten Arm nach außen, dessen Spitze. Das Ziel (4 Felder) führt vom eigenen Arm zur Mitte. */
+const MAD8 = (() => {
+  const N = 16, C = 8, r0 = 4.1, P = [], G = [], H = [];
+  const ax = j => { const t = Math.PI + j * Math.PI / 4; return [Math.cos(t), Math.sin(t)]; };
+  const at = (j, k, side) => { const [ux, uy] = ax(j % 8), r = r0 + k; return [C + ux * r - uy * side, C + uy * r + ux * side]; };
+  for (let j = 0; j < 8; j++) {
+    const a = at(j, 1, 1), b = at(j + 1, 1, -1);
+    P.push(at(j, 2, 1), a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b, at(j + 1, 2, -1), at(j + 1, 2, 0));
+    G.push([1, 0, -1, -2].map(k => at(j, k, 0)));
+    const t = Math.PI + (j + .5) * Math.PI / 4, bx = Math.cos(t), by = Math.sin(t), hc = [C + bx * 7.2, C + by * 7.2];
+    H.push([[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([u, v]) => [hc[0] + (bx * u - by * v) * .56, hc[1] + (by * u + bx * v) * .56]));
+  }
+  // Index 6·j liegt genau auf dem Startfeld von Arm j
+  return {N, path:P.map(([x, y]) => [x - .5, y - .5]), goal:G.map(g => g.map(([x, y]) => [x - .5, y - .5])), home:H.map(h => h.map(([x, y]) => [x - .5, y - .5]))};
+})();
+const madGeo = s => madArms(s) === 8 ? MAD8 : {N:11, path:MAD_PATH, goal:MAD_GOAL, home:MAD_HOME};
+const madCell = (s, c, r, i) => { const g = madGeo(s), T = madT(s); return r < 0 ? g.home[c][i] : r >= T ? g.goal[c][r - T] : g.path[madAbs(c, r, s)]; };
 const ml = {n:0, pend:null, seenSeq:0, seqAt:0, hTurnKey:'', hTurnAt:0, warnSeq:'', wasMine:false};
 
 function madNormCfg(c) {
   c = c && typeof c === 'object' ? c : {};
-  return {time:K_TIMES.some(t => t[0] === Number(c.time)) ? Number(c.time) : 30, quick:c.quick === true, must:c.must === true};
+  return {time:K_TIMES.some(t => t[0] === Number(c.time)) ? Number(c.time) : 30, quick:c.quick === true, must:c.must === true, big:c.big === true, figs:[2, 3, 4].includes(Number(c.figs)) ? Number(c.figs) : 4};
 }
 function madNew(players, cfg, now = Date.now()) {
-  const cols = players.length === 2 ? [0, 2] : [0, 1, 2, 3].slice(0, players.length);
+  const n = cfg.big ? 8 : 4;
+  // Farben/Arme möglichst gleichmäßig verteilt (zu zweit gegenüber)
+  const cols = players.map((_, i) => Math.round(i * n / players.length) % n);
   const col = {}, pos = {};
-  players.forEach((p, i) => { col[p] = cols[i]; pos[p] = [cfg.quick ? 0 : -1, -1, -1, -1]; });
-  return {order:players.slice(), col, pos, turn:0, die:0, rolled:false, tries:0, seq:1, turnAt:now, log:[], win:'', done:{}};
+  // Weniger Figuren (kürzere Partie): die übrigen stehen von Anfang an ganz hinten im Ziel
+  const T = n * (n === 8 ? 6 : 10), pre = 4 - (cfg.figs || 4);
+  players.forEach((p, i) => { col[p] = cols[i]; pos[p] = [cfg.quick ? 0 : -1, -1, -1, -1].map((r, k) => k >= 4 - pre ? T + k : r); });
+  return {n, order:players.slice(), col, pos, turn:0, die:0, rolled:false, tries:0, seq:1, turnAt:now, log:[], win:'', done:{}};
 }
 function madNormState(s) {
   if (!s || typeof s !== 'object' || !Array.isArray(s.order) || !s.pos || typeof s.pos !== 'object' || !s.col) return null;
-  const order = s.order.filter(p => typeof p === 'string' && p.length <= 40).slice(0, MAD_MAX);
+  const n = s.n === 8 ? 8 : 4, T = n * 10;
+  const order = s.order.filter(p => typeof p === 'string' && p.length <= 40).slice(0, n === 8 ? 8 : 4);
   if (!order.length) return null;
   const col = {}, pos = {};
   for (const p of order) {
-    const c = Number(s.col[p]); if (!(c >= 0 && c <= 3)) return null; col[p] = c;
+    const c = Number(s.col[p]); if (!(c >= 0 && c < n)) return null; col[p] = c;
     const a = Array.isArray(s.pos[p]) ? s.pos[p] : [];
-    pos[p] = [0, 1, 2, 3].map(i => { const r = Math.round(Number(a[i])); return r >= -1 && r <= 43 ? r : -1; });
+    pos[p] = [0, 1, 2, 3].map(i => { const r = Math.round(Number(a[i])); return r >= -1 && r <= T + 3 ? r : -1; });
   }
   const num = (v, d = 0) => Number.isFinite(Number(v)) ? Number(v) : d;
-  return {order, col, pos, turn:Math.max(0, Math.min(order.length - 1, Math.round(num(s.turn)))), die:Math.max(0, Math.min(6, Math.round(num(s.die)))),
+  return {n, order, col, pos, turn:Math.max(0, Math.min(order.length - 1, Math.round(num(s.turn)))), die:Math.max(0, Math.min(6, Math.round(num(s.die)))),
     rolled:s.rolled === true, tries:Math.max(0, Math.min(3, Math.round(num(s.tries)))), seq:Math.round(num(s.seq, 1)), turnAt:num(s.turnAt),
     log:Array.isArray(s.log) ? s.log.filter(e => e && typeof e === 'object').slice(-10) : [], win:typeof s.win === 'string' ? s.win : '',
     done:s.done && typeof s.done === 'object' && !Array.isArray(s.done) ? s.done : {},
@@ -9605,18 +9642,18 @@ function madNorm(x) {
 const madTurnPid = s => s.order[s.turn];
 // Alle Figuren im Haus oder fertig ganz hinten im Ziel: dann gibt es 3 Würfe für eine 6
 function madStuck(s, pid) {
-  const a = s.pos[pid];
-  if (a.some(r => r >= 0 && r <= 39)) return false;
-  const g = a.filter(r => r >= 40).sort((x, y) => y - x);
-  return g.every((r, k) => r === 43 - k);
+  const a = s.pos[pid], T = madT(s);
+  if (a.some(r => r >= 0 && r < T)) return false;
+  const g = a.filter(r => r >= T).sort((x, y) => y - x);
+  return g.every((r, k) => r === T + 3 - k);
 }
 function madMoves(s, pid, d) {
-  const c = s.col[pid], a = s.pos[pid], own = r => a.includes(r), out = [];
+  const a = s.pos[pid], T = madT(s), own = r => a.includes(r), out = [];
   a.forEach((r, i) => {
     if (r < 0) { if (d === 6 && !own(0)) out.push({i, from:-1, to:0}); return; }
     const t = r + d;
-    if (t > 43 || own(t)) return;
-    if (t >= 40) for (let k = Math.max(40, r + 1); k < t; k++) if (own(k)) return; // im Ziel nicht überspringen
+    if (t > T + 3 || own(t)) return;
+    if (t >= T) for (let k = Math.max(T, r + 1); k < t; k++) if (own(k)) return; // im Ziel nicht überspringen
     out.push({i, from:r, to:t});
   });
   // Pflicht: Bei einer 6 muss eine Figur raus, solange Platz ist; das eigene Startfeld muss geräumt werden
@@ -9626,9 +9663,10 @@ function madMoves(s, pid, d) {
   return out;
 }
 function madCapturable(s, pid, m) {
-  if (m.to > 39) return null;
-  const ab = madAbs(s.col[pid], m.to);
-  for (const q of s.order) if (q !== pid) { const k = s.pos[q].findIndex(r => r >= 0 && r <= 39 && madAbs(s.col[q], r) === ab); if (k >= 0) return [q, k]; }
+  const T = madT(s);
+  if (m.to >= T) return null;
+  const ab = madAbs(s.col[pid], m.to, s);
+  for (const q of s.order) if (q !== pid) { const k = s.pos[q].findIndex(r => r >= 0 && r < T && madAbs(s.col[q], r, s) === ab); if (k >= 0) return [q, k]; }
   return null;
 }
 function madLog(s, e) { s.log.push({k:s.seq, ...e}); if (s.log.length > 10) s.log.splice(0, s.log.length - 10); }
@@ -9676,7 +9714,7 @@ function madApply(s0, cfg, pid, req, rnd = Math.random, now = Date.now()) {
     if (cap) s.pos[cap[0]][cap[1]] = -1;
     s.pos[pid][m.i] = m.to;
     madLog(s, {p:pid, a:'move', i:m.i, f:m.from, t:m.to, d:s.die, ...(cap ? {x:cap[0], xi:cap[1]} : {})});
-    if (s.pos[pid].every(r => r >= 40)) { s.win = pid; s.seq++; return s; }
+    if (s.pos[pid].every(r => r >= madT(s))) { s.win = pid; s.seq++; return s; }
     if (s.die === 6) { s.rolled = false; s.tries = 0; s.turnAt = now; } else madNext(s, now);
     s.seq++; return s;
   }
@@ -9685,7 +9723,7 @@ function madApply(s0, cfg, pid, req, rnd = Math.random, now = Date.now()) {
 // Fortschritt für die Platzierung: Schritte aller Figuren (Haus = 0)
 const madProg = (s, pid) => (s.pos[pid] || []).reduce((t, r) => t + (r < 0 ? 0 : r + 1), 0);
 function madRank(s) {
-  return s.order.map(id => ({id, prog:madProg(s, id), goal:(s.pos[id] || []).filter(r => r >= 40).length, win:id === s.win}))
+  return s.order.map(id => ({id, prog:madProg(s, id), goal:(s.pos[id] || []).filter(r => r >= madT(s)).length, win:id === s.win}))
     .sort((a, b) => (b.win - a.win) || (b.goal - a.goal) || (b.prog - a.prog)).map((r, i) => ({...r, rank:i + 1}));
 }
 function madIn() { const M = S.mad, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.s.order.includes(me) && L && L.members[me] && !S.spectate); }
@@ -9750,9 +9788,9 @@ function madOnState() {
 function madStart() {
   if (!ctl()) return;
   if (S.mad && S.mad.status === 'finished' && !S.mad.transferred) madTransfer();
-  const L = lobby(), players = roomMembers(L).slice(0, MAD_MAX);
-  if (players.length < 2) { toast('Ihr braucht mindestens 2 Spieler im Raum.'); return; }
   const cfg = madNormCfg(D.mcfg || MAD_DEF_CFG);
+  const L = lobby(), players = roomMembers(L).slice(0, cfg.big ? 8 : 4);
+  if (players.length < 2) { toast('Ihr braucht mindestens 2 Spieler im Raum.'); return; }
   const M = {g:'mad', id:uid(), status:'running', cfg, players, s:madNew(players, cfg), r:{}, transferred:false, early:false};
   ml.pend = null; ml.n = 0;
   S.lobbies[S.room] = {...L, uno:M}; S.mad = madNorm(M);
@@ -9776,32 +9814,38 @@ function madAv(pid) {
   return h;
 }
 function madBoardHTML(M, can) {
-  const s = M.s, used = new Set(s.order.map(p => s.col[p]));
+  const s = M.s, used = new Set(s.order.map(p => s.col[p])), n = madArms(s), g = madGeo(s), N = g.N;
   let cells = '';
-  const cell = (x, y, cls, st = '') => { cells += `<span class="mb-c ${cls}" style="grid-area:${y + 1}/${x + 1};${st}"></span>`; };
-  MAD_PATH.forEach(([x, y], k) => {
-    const sc = k % 10 === 0 ? k / 10 : -1;
+  const big = n === 8;
+  // 4 Arme: CSS-Raster 11×11. 8 Arme: frei gesetzte Felder (Prozent), gleiche Optik.
+  const pc = v => ((v + .5) / N * 100).toFixed(3) + '%';
+  const cell = (x, y, cls, st = '') => { cells += big ? `<span class="mb-c ${cls}" style="left:${pc(x)};top:${pc(y)};${st}"></span>` : `<span class="mb-c ${cls}" style="grid-area:${y + 1}/${x + 1};${st}"></span>`; };
+  g.path.forEach(([x, y], k) => {
+    const sc = k % madSeg(s) === 0 ? k / madSeg(s) : -1;
     cell(x, y, sc >= 0 ? 'start' : 'trk', sc >= 0 ? `--mc:${MAD_HEX[sc]}` : '');
   });
   // Farbige Haus-Ecken wie auf dem echten Brett
-  [[1, 1], [10, 1], [10, 10], [1, 10]].forEach(([x, y], c) => { cells = `<span class="mb-hz${used.has(c) ? '' : ' dim'}" style="grid-area:${y}/${x}/${y + 2}/${x + 2};--mc:${MAD_HEX[c]}"></span>` + cells; });
-  for (let c = 0; c < 4; c++) {
+  if (big) g.home.forEach((h, c) => { const cx = h.reduce((t, q) => t + q[0], 0) / 4, cy = h.reduce((t, q) => t + q[1], 0) / 4; cells = `<span class="mb-hz mb-hz8${used.has(c) ? '' : ' dim'}" style="left:${pc(cx)};top:${pc(cy)};--mc:${MAD_HEX[c]}"></span>` + cells; });
+  else [[1, 1], [10, 1], [10, 10], [1, 10]].forEach(([x, y], c) => { cells = `<span class="mb-hz${used.has(c) ? '' : ' dim'}" style="grid-area:${y}/${x}/${y + 2}/${x + 2};--mc:${MAD_HEX[c]}"></span>` + cells; });
+  for (let c = 0; c < n; c++) {
     const dim = used.has(c) ? '' : ' dim';
-    MAD_GOAL[c].forEach(([x, y]) => cell(x, y, 'goal' + dim, `--mc:${MAD_HEX[c]}`));
-    MAD_HOME[c].forEach(([x, y]) => cell(x, y, 'home' + dim, `--mc:${MAD_HEX[c]}`));
+    g.goal[c].forEach(([x, y]) => cell(x, y, 'goal' + dim, `--mc:${MAD_HEX[c]}`));
+    g.home[c].forEach(([x, y]) => cell(x, y, 'home' + dim, `--mc:${MAD_HEX[c]}`));
   }
   const me = myPid(), canI = new Set(can.map(m => m.i));
   const pcs = s.order.map(pid => {
     const c = s.col[pid], p = ghost(pid), ini = esc((p.name || '?').replace(/^🤖\s*/, '').slice(0, 1).toUpperCase());
     return s.pos[pid].map((r, i) => {
-      const [x, y] = madCell(c, r, i), ok = pid === me && canI.has(i);
+      const [x, y] = madCell(s, c, r, i), ok = pid === me && canI.has(i);
       const tag = ok ? 'button' : 'span';
-      return `<${tag} class="mp ${ok ? 'can' : ''} ${madTurnPid(s) === pid ? 'mp-on' : ''}" ${ok ? `type="button" data-act="mad-move" data-i="${i}" aria-label="Figur ${i + 1} ziehen"` : 'aria-hidden="true"'} data-k="${esc(pid)}:${i}" data-r="${r}" style="--mc:${MAD_HEX[c]};left:${(x + .5) / 11 * 100}%;top:${(y + .5) / 11 * 100}%"><span class="mp-3d">${madAv(pid)}</span><span class="vh">${ini}</span></${tag}>`;
+      return `<${tag} class="mp ${ok ? 'can' : ''} ${madTurnPid(s) === pid ? 'mp-on' : ''}" ${ok ? `type="button" data-act="mad-move" data-i="${i}" aria-label="Figur ${i + 1} ziehen"` : 'aria-hidden="true"'} data-k="${esc(pid)}:${i}" data-r="${r}" style="--mc:${MAD_HEX[c]};left:${(x + .5) / N * 100}%;top:${(y + .5) / N * 100}%"><span class="mp-3d">${madAv(pid)}</span><span class="vh">${ini}</span></${tag}>`;
     }).join('');
   }).join('');
-  return `<div class="mb-3d"><div class="mboard" id="mboard"><div class="mb-grid">${cells}<span class="mb-mid" aria-hidden="true" style="--c0:${MAD_HEX[0]};--c1:${MAD_HEX[1]};--c2:${MAD_HEX[2]};--c3:${MAD_HEX[3]}"><b>👴</b></span></div><div class="mb-pcs">${pcs}</div></div></div>`;
+  const mid = big ? `<span class="mb-mid mb-mid8" aria-hidden="true" style="background:conic-gradient(from -112.5deg,${MAD_HEX.map((h, k) => `${h} ${k * 12.5}% ${(k + 1) * 12.5}%`).join(',')})"><b>👴</b></span>`
+    : `<span class="mb-mid" aria-hidden="true" style="--c0:${MAD_HEX[0]};--c1:${MAD_HEX[1]};--c2:${MAD_HEX[2]};--c3:${MAD_HEX[3]}"><b>👴</b></span>`;
+  return `<div class="mb-3d"><div class="mboard ${big ? 'mboard8' : ''}" id="mboard"><div class="${big ? 'mb-free' : 'mb-grid'}">${cells}${mid}</div><div class="mb-pcs">${pcs}</div></div></div>`;
 }
-function madLogText(e) {
+function madLogText(e, s) {
   const n = kName(e.p);
   if (e.a === 'roll') return `${n} würfelt eine ${e.d}.`;
   if (e.a === 'pass') return `${n} kann nicht ziehen.`;
@@ -9809,7 +9853,7 @@ function madLogText(e) {
   if (e.a === 'move') {
     if (e.x) return `${n} wirft ${kName(e.x)} raus! 😈`;
     if (e.f < 0) return `${n} kommt raus.`;
-    if (e.t >= 40) return `${n} zieht ins Ziel.`;
+    if (e.t >= madT(s)) return `${n} zieht ins Ziel.`;
     return `${n} zieht ${e.d} ${e.d === 1 ? "Feld" : "Felder"}.`;
   }
   return '';
@@ -9829,6 +9873,8 @@ function madRulesHTML(open) {
       <li><b>Rauswerfen:</b> Landest du auf einem Gegner, muss er zurück ins Haus. Auf eigene Figuren darfst du nicht ziehen.</li>
       <li><b>Ziel:</b> Ins Ziel nur mit passender Zahl. Im Ziel darfst du nicht über eigene Figuren springen.</li>
       <li><b>Fairer Würfel:</b> Jede Zahl von 1 bis 6 kommt gleich oft. In je 6 Würfen hat jeder Spieler jede Zahl genau einmal.</li>
+      <li><b>Große Karte:</b> Für bis zu 8 Spieler. Das Brett hat 8 Arme und 48 Felder, die Regeln bleiben gleich.</li>
+      <li><b>Weniger Figuren:</b> Spielt ihr mit 3 oder 2 Figuren, stehen die übrigen schon im Ziel.</li>
       <li><b>Punkte:</b> Die anderen werden nach ihrem Weg sortiert.</li>
     </ul></details>`;
 }
@@ -9838,20 +9884,23 @@ function madSetupHTML() {
     <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Spiel gerade ein.` : 'Gerade ist niemand Host.'}</p>
     ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>
     ${madRulesHTML(false)}</section>`;
-  const c = madNormCfg(D.mcfg || MAD_DEF_CFG), n = roomMembers(L).length;
+  const c = madNormCfg(D.mcfg || MAD_DEF_CFG), n = roomMembers(L).length, mx = c.big ? 8 : 4;
   const chip = (k, v, label) => `<button class="chip" type="button" data-act="mad-cfg" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${label}</button>`;
   return `<section class="section msec"><div class="card k-setup">
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🎲 Uncle Grandpa ärgere dich</h2>
-    <p class="muted">Das Brettspiel-Klassiker für 2 bis 4: Würfeln, rauskommen, Gegner rauswerfen und als Erster alle Figuren ins Ziel bringen.</p>
+    <p class="muted">Der Brettspiel-Klassiker für 2 bis 4, auf der großen Karte für bis zu 8: Würfeln, rauskommen, Gegner rauswerfen und als Erster alle Figuren ins Ziel bringen.</p>
     <div class="md-fan" aria-hidden="true">${[6, 3, 5].map((d, i) => madDieHTML(d, 'fan' + i)).join('')}</div>
+    <span class="lbl">Karte</span><div class="chips"><button class="chip" type="button" data-act="mad-big" data-v="0" aria-pressed="${!c.big}">Normal · bis 4 Spieler</button><button class="chip" type="button" data-act="mad-big" data-v="1" aria-pressed="${c.big}">🌟 Groß · bis 8 Spieler</button></div>
+    <span class="lbl">Figuren pro Spieler</span><div class="chips">${[4, 3, 2].map(v => chip('figs', v, `${v} Figuren`)).join('')}</div>
+    <small class="muted">Weniger Figuren = kürzere Partie. Die übrigen stehen dann schon im Ziel.${c.big ? ' Zu acht dauert es mit 4 Figuren sehr lange, mit 3 oder 2 deutlich kürzer.' : ''}</small>
     <span class="lbl">Zeit pro Zug</span><div class="chips">${K_TIMES.map(([v, l]) => chip('time', v, l)).join('')}</div>
     <span class="lbl">Hausregeln</span>
     <div class="k-opts">
       <label class="toggle"><input type="checkbox" data-mopt="quick" ${c.quick ? 'checked' : ''}><span><b>Schnellstart</b><small>Jeder beginnt mit einer Figur auf dem Startfeld. Das Spiel geht schneller.</small></span></label>
       <label class="toggle"><input type="checkbox" data-mopt="must" ${c.must ? 'checked' : ''}><span><b>Schlagzwang</b><small>Kannst du einen Gegner rauswerfen, musst du das auch.</small></span></label>
     </div>
-    <button class="btn btn-gold btn-big" type="button" data-act="mad-start" ${n < 2 ? 'disabled' : ''}>Spiel starten · ${Math.min(n, MAD_MAX)} Spieler</button>
-    ${n < 2 ? '<p class="muted">Ihr braucht mindestens 2 Spieler im Raum. Hol dir sonst einen Bot dazu.</p>' : n > MAD_MAX ? `<p class="muted">Es spielen höchstens ${MAD_MAX}. Die anderen schauen zu.</p>` : ''}
+    <button class="btn btn-gold btn-big" type="button" data-act="mad-start" ${n < 2 ? 'disabled' : ''}>Spiel starten · ${Math.min(n, mx)} Spieler</button>
+    ${n < 2 ? '<p class="muted">Ihr braucht mindestens 2 Spieler im Raum. Hol dir sonst einen Bot dazu.</p>' : n > mx ? `<p class="muted">Es spielen höchstens ${mx}.${c.big ? '' : ' Mit der großen Karte können bis zu 8 mitspielen.'} Die anderen schauen zu.</p>` : ''}
   </div>${madRulesHTML(true)}</section>`;
 }
 function madPlayHTML(M) {
@@ -9863,7 +9912,7 @@ function madPlayHTML(M) {
     : mine ? (canRoll ? (s.tries ? `<b>Du bist dran!</b> Noch ${3 - s.tries} ${3 - s.tries === 1 ? 'Versuch' : 'Versuche'} für eine 6.` : '<b>Du bist dran!</b> Würfel!') : can.length ? `<b>Du hast eine ${s.die}.</b> Tipp auf eine leuchtende Figur.` : '…')
     : `${kName(tp)} ist dran …`;
   const players = s.order.map(pid => {
-    const p = ghost(pid), c = s.col[pid], g = s.pos[pid].filter(r => r >= 40).length, out = s.pos[pid].filter(r => r >= 0 && r < 40).length;
+    const p = ghost(pid), c = s.col[pid], g = s.pos[pid].filter(r => r >= madT(s)).length, out = s.pos[pid].filter(r => r >= 0 && r < madT(s)).length;
     return `<div class="md-pl ${pid === tp ? 'md-on' : ''}" style="--mc:${MAD_HEX[c]}">${avatar(p, 30)}<span class="md-pn">${esc(p.name)}${pid === me ? ' <small>(du)</small>' : ''}</span><span class="md-pg" title="Im Ziel">${'●'.repeat(g)}${'○'.repeat(4 - g)}</span>${out ? `<small class="md-po">${out} unterwegs</small>` : ''}</div>`;
   }).join('');
   return `<section class="section msec mplay ${mine ? 'mine' : ''}" style="--myc:${MAD_HEX[s.col[tp]] || '#ffcf3f'}">
@@ -9880,7 +9929,7 @@ function madPlayHTML(M) {
           ${canRoll ? `<button class="md-roll" type="button" data-act="mad-roll" aria-label="Würfeln">${madDieHTML(s.die || 6, 'big')}<b>Würfeln!</b></button>` : `<div class="md-roll off">${madDieHTML(mf.rolling ? mf.face : s.die, 'big' + (mf.rolling ? ' rolling' : ''))}</div>`}
         </div>
         <div class="k-status md-status ${mine ? 'mine' : ''}">${status}</div>
-        <div class="k-log" aria-live="polite">${s.log.slice(-2).reverse().map((e, i) => `<span class="${i ? 'old' : ''}">${madLogText(e)}</span>`).join('')}</div>
+        <div class="k-log" aria-live="polite">${s.log.slice(-2).reverse().map((e, i) => `<span class="${i ? 'old' : ''}">${madLogText(e, s)}</span>`).join('')}</div>
       </div>
       <div class="md-right"><span class="md-h">Spieler</span><div class="md-pls">${players}</div></div>
     </div>
@@ -9961,7 +10010,7 @@ function madCenterDie(d) {
 function madHop(pid, i, cells, opts = {}) {
   const el = document.querySelector(`.mb-pcs [data-k="${CSS.escape(pid + ':' + i)}"]`), b = document.getElementById('mboard');
   if (!el || !b || !cells.length || document.hidden) { if (opts.done) opts.done(); return; }
-  const W = (b.querySelector('.mb-pcs') || b).offsetWidth / 11, [fx, fy] = cells[cells.length - 1];
+  const W = (b.querySelector('.mb-pcs') || b).offsetWidth / madGeo(S.mad && S.mad.s).N, [fx, fy] = cells[cells.length - 1];
   const fr = [];
   cells.forEach(([x, y], k) => {
     const dx = (x - fx) * W, dy = (y - fy) * W;
@@ -9976,10 +10025,10 @@ function madHop(pid, i, cells, opts = {}) {
     an.onfinish = () => { el.classList.remove('moving'); if (opts.done) opts.done(); };
   } catch (e) { el.classList.remove('moving'); if (opts.done) opts.done(); }
 }
-function madPathCells(c, i, f, t) {
-  const out = [madCell(c, f, i)];
-  if (f < 0) { out.push(madCell(c, 0, i)); return out; }
-  for (let r = f + 1; r <= t; r++) out.push(madCell(c, r, i));
+function madPathCells(s, c, i, f, t) {
+  const out = [madCell(s, c, f, i)];
+  if (f < 0) { out.push(madCell(s, c, 0, i)); return out; }
+  for (let r = f + 1; r <= t; r++) out.push(madCell(s, c, r, i));
   return out;
 }
 /* Großer Hinweis „Du bist dran!“ über dem Brett, dazu kurzes Vibrieren am Handy */
@@ -10025,14 +10074,14 @@ function madMount() {
   if (rolls.length) { madRollFx(rolls[rolls.length - 1].d, !moves.length); delay = MAD_ROLL_MS; }
   moves.forEach(e => {
     const c = s.col[e.p]; if (c == null) return;
-    const cells = madPathCells(c, e.i, e.f, e.t), dur = 170 * Math.max(1, cells.length - 1);
+    const cells = madPathCells(s, c, e.i, e.f, e.t), dur = 170 * Math.max(1, cells.length - 1);
     if (e.f < 0) madSnd('out', delay / 1000);
     madHop(e.p, e.i, cells, {delay});
-    if (e.t >= 40) madSnd('goal', (delay + dur) / 1000);
+    if (e.t >= madT(s)) madSnd('goal', (delay + dur) / 1000);
     if (e.x != null && s.col[e.x] != null) {
       const xc = s.col[e.x], at = delay + dur;
       madSnd('cap', at / 1000); madSnd('home', (at + 150) / 1000);
-      madHop(e.x, e.xi, [MAD_PATH[madAbs(xc, e.t)], MAD_HOME[xc][e.xi]], {arc:true, delay:at});
+      madHop(e.x, e.xi, [madCell(s, c, e.t, e.i), madGeo(s).home[xc][e.xi]], {arc:true, delay:at});
       delay += 450;
     }
     delay += dur + 120;
@@ -10040,6 +10089,7 @@ function madMount() {
 }
 const madActions = {
   'mad-cfg': b => { const c = madNormCfg(D.mcfg || MAD_DEF_CFG); c[b.dataset.k] = Number(b.dataset.v); D.mcfg = c; render(); },
+  'mad-big': b => { const c = madNormCfg(D.mcfg || MAD_DEF_CFG); c.big = b.dataset.v === '1'; if (c.big && c.figs === 4) c.figs = 3; D.mcfg = c; render(); },
   'mad-start': () => madStart(),
   'mad-roll': () => { if (madMyTurn() && !S.mad.s.rolled) madSend('roll'); },
   'mad-move': b => { if (madMyTurn() && S.mad.s.rolled) madSend('move', {i:Number(b.dataset.i)}); },
@@ -10059,13 +10109,14 @@ function botMadPick(s, pid, lvl) {
   if (lvl === 'e' && Math.random() < .25) return mv[Math.floor(Math.random() * mv.length)];
   const hard = lvl !== 'e';
   const c = s.col[pid];
-  const danger = (r) => { if (r < 0 || r > 39) return 0; const ab = madAbs(c, r); let d = 0;
-    for (const q of s.order) if (q !== pid) for (const rr of s.pos[q]) if (rr >= 0 && rr <= 39) { const dist = (ab - madAbs(s.col[q], rr) + 40) % 40; if (dist >= 1 && dist <= 6) d++; } return d; };
+  const T = madT(s);
+  const danger = (r) => { if (r < 0 || r >= T) return 0; const ab = madAbs(c, r, s); let d = 0;
+    for (const q of s.order) if (q !== pid) for (const rr of s.pos[q]) if (rr >= 0 && rr < T) { const dist = (ab - madAbs(s.col[q], rr, s) + T) % T; if (dist >= 1 && dist <= 6) d++; } return d; };
   const score = m => {
     let sc = 0;
     if (madCapturable(s, pid, m)) sc += hard ? 60 : 40;
     if (m.from < 0) sc += 40;
-    if (m.to >= 40) sc += 30;
+    if (m.to >= T) sc += 30;
     sc += danger(m.from) * (hard ? 14 : 8) - danger(m.to) * (hard ? 18 : 8);
     sc += m.to * (lvl === 'h' ? .5 : .3);
     return sc + Math.random() * {e:6, m:3, h:.3}[lvl];
