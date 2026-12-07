@@ -83,17 +83,24 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 <section class="band" style="padding-bottom:0"><div class="wrap ctl">
 <div class="chips" role="group" aria-label="Filter">
 <button class="chip" data-f="all" aria-pressed="true">Alle <span class="n" data-c="all">0</span></button>
-<button class="chip" data-f="next" aria-pressed="false">Als Nächstes <span class="n" data-c="next">0</span></button>
-<button class="chip" data-f="100" aria-pressed="false">100 %-Ziel <span class="n" data-c="100">0</span></button>
+<button class="chip" data-f="open" aria-pressed="false">Noch zu spielen <span class="n" data-c="open">0</span></button>
+<button class="chip" data-f="done" aria-pressed="false">100 % geschafft <span class="n" data-c="done">0</span></button>
 <button class="chip" data-f="play" aria-pressed="false">Nur spielen <span class="n" data-c="play">0</span></button>
+<button class="chip" data-f="next" aria-pressed="false">Als Nächstes <span class="n" data-c="next">0</span></button>
 </div>
 <span class="find"><input id="q" type="search" placeholder="Spiel suchen" aria-label="Spiel suchen" autocomplete="off"><select id="pf" aria-label="Plattform"><option value="">Alle Plattformen</option><option>Steam</option><option>Epic Games</option><option>Switch</option><option>Switch 2</option><option>PS3</option><option>PS4</option><option>PS5</option><option>Xbox Series</option></select></span>
 </div></section>
 
 <style>
 /* Regal wie im echten Leben: Spiele stehen mit dem Rücken nach vorne, 10 bis 15 pro Brett */
-.regal{position:relative;display:flex;flex-direction:column;margin-inline:auto;padding:8px 0 28px;border:12px solid #6e4426;border-image:linear-gradient(#a06e42,#6e4426 30%,#4f2f18) 1;background:linear-gradient(rgb(255 214 160/.07),transparent 45%),repeating-linear-gradient(90deg,rgb(255 255 255/.025) 0 1px,transparent 1px 140px),#1c1713;box-shadow:inset 0 22px 26px -12px rgb(0 0 0/.7),inset 16px 0 20px -16px rgb(0 0 0/.7),inset -16px 0 20px -16px rgb(0 0 0/.7),0 30px 40px -24px rgb(0 0 0/.9)}
+.regal{position:relative;display:flex;flex-direction:column;margin-inline:auto;padding:8px 0 28px;border:12px solid var(--f2,#6e4426);border-image:linear-gradient(var(--f1,#a06e42),var(--f2,#6e4426) 30%,var(--f3,#4f2f18)) 1;background:linear-gradient(rgb(255 214 160/.07),transparent 45%),repeating-linear-gradient(90deg,rgb(255 255 255/.025) 0 1px,transparent 1px 140px),var(--back,#1c1713);box-shadow:inset 0 22px 26px -12px rgb(0 0 0/.7),inset 16px 0 20px -16px rgb(0 0 0/.7),inset -16px 0 20px -16px rgb(0 0 0/.7),0 30px 40px -24px rgb(0 0 0/.9)}
 .fach{padding-top:26px}
+/* Drei Regale in eigenen Farben: Nussbaum (noch zu spielen), helle Eiche (100 % geschafft), blau lackiert (nur spielen) */
+.oak{--f1:#e2c48c;--f2:#b8915a;--f3:#8d6a3a;--back:#241d15;--t1:#ecd3a0;--t2:#b08a52}
+.blue{--f1:#5b93b5;--f2:#2f5d78;--f3:#1f3f55;--back:#0f171e;--t1:#6aa3c4;--t2:#2f5d78}
+.sblk+.sblk{margin-top:clamp(30px,5vw,48px)}
+.rt{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 14px;font-size:24px}
+.rt i{width:16px;height:16px;border-radius:4px;background:linear-gradient(var(--f1,#a06e42),var(--f2,#6e4426))}.rt span{font-size:17px;color:var(--mute)}
 .row{position:relative;z-index:1;display:flex;align-items:flex-end;gap:3px;padding:0 12px;margin-bottom:-5px}
 .sp{position:relative;flex:none;width:var(--sw);height:var(--sh);padding:0;border:0;background:none;cursor:pointer;transition:transform .22s ease}
 .sp.pc{height:calc(var(--sh)*1.1)}.sp.sw{width:calc(var(--sw)*.78)}
@@ -108,7 +115,7 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 .dn{position:absolute;z-index:1;left:0;right:0;bottom:0;height:5px;background:#beee11}
 .pd{position:relative;z-index:1;flex:none;width:10px;height:10px;margin-bottom:7px;border-radius:50%;box-shadow:0 0 0 2px rgb(0 0 0/.45)}.pd.buy{background:#beee11}.pd.wait{background:#ff6b5e}
 .bm{position:absolute;z-index:2;top:-10px;left:50%;width:10px;height:16px;margin-left:-5px;background:var(--acc);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
-.brett{height:22px;background:linear-gradient(rgb(255 255 255/.2),transparent 2px),repeating-linear-gradient(90deg,rgb(0 0 0/.06) 0 2px,transparent 2px 13px),linear-gradient(#c8955f 0 7px,#7d4f2c 7px 100%);box-shadow:0 14px 18px -8px rgb(0 0 0/.75)}
+.brett{height:22px;background:linear-gradient(rgb(255 255 255/.2),transparent 2px),repeating-linear-gradient(90deg,rgb(0 0 0/.06) 0 2px,transparent 2px 13px),linear-gradient(var(--t1,#c8955f) 0 7px,var(--t2,#7d4f2c) 7px 100%);box-shadow:0 14px 18px -8px rgb(0 0 0/.75)}
 .box{position:relative;display:flex;flex-direction:column;width:100%;aspect-ratio:135/190;padding:0;border:0;border-radius:4px 3px 3px 4px;overflow:hidden;cursor:pointer;background:var(--band);box-shadow:inset -2px 0 0 rgb(0 0 0/.3),0 10px 10px -6px rgb(0 0 0/.75),4px 0 8px -3px rgb(0 0 0/.4);transition:transform .15s}
 .box.bd{aspect-ratio:135/170}.box.sw{aspect-ratio:105/170;width:78%}
 .cband{flex:none;height:12%;min-height:17px;display:flex;align-items:center;justify-content:center;background:var(--band);color:var(--bink);font:700 13px/1 Barlow,sans-serif;white-space:nowrap;overflow:hidden}
@@ -253,7 +260,9 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const M=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],mon=d=>{const[y,m]=d.split('-');return M[+m-1]+' '+y};
 const EUR=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}),eur=n=>EUR.format(n);
 const PLAT=['Steam','Epic Games','Switch','Switch 2','PS3','PS4','PS5','Xbox Series'],plat=v=>PLAT.includes(v)?v:'Steam';
-const FILT={all:g=>g.owned,next:g=>g.owned&&g.next,'100':g=>g.owned&&g.goal==='100',play:g=>g.owned&&g.goal==='play'};
+// Jedes gekaufte Spiel steht in genau einem Regal: 100 %-Ziel offen, 100 %-Ziel geschafft oder nur spielen.
+const FILT={all:g=>g.owned,open:g=>g.owned&&g.goal==='100'&&ach(g)!=='done',done:g=>g.owned&&g.goal==='100'&&ach(g)==='done',play:g=>g.owned&&g.goal==='play',next:g=>g.owned&&g.next};
+const SHELVES=[['open','Noch zu spielen',''],['done','100 % geschafft','oak'],['play','Nur spielen','blue']];
 const okImg=v=>typeof v==='string'&&v.startsWith('data:image/')&&v.length<400000?v:null;
 const norm=(id,d)=>({id,name:String(d.name||'Ohne Namen'),img:okImg(d.img),plat:plat(d.plat),owned:d.owned!==false,goal:d.goal==='100'?'100':'play',next:!!d.next,got:num(d.got),total:num(d.total),rev:Object.fromEntries(CATS.map(([k])=>[k,Math.max(0,Math.min(10,Math.round(+d.rev?.[k]||0)))])),fazit:String(d.fazit||'').slice(0,1000),sales:keep3(Array.isArray(d.sales)?d.sales.map(s=>({d:String(s?.d||''),p:num(s?.p)})):[]),cur:num(d.cur)});
 // Alphabetisch wie im echten Regal; Zahlen natürlich sortiert (Teil 2 vor Teil 10).
@@ -344,14 +353,18 @@ async function pullOut(el){
   await flight(g,from,$('#vw .vcase .box').getBoundingClientRect(),false);
   vw.classList.remove('wait');try{fly.hidePopover()}catch{}fly.innerHTML='';
 }
+let backing=false;
 async function putBack(){
-  if(flying)return;
+  if(backing)return;backing=true;
+  // Wird während des Herausziehens zurückgestellt, erst landen lassen, dann zurückfliegen.
+  while(flying)await new Promise(r=>setTimeout(r,50));
   const sp=document.querySelector('.sp.out'),box=$('#vw .vcase .box'),g=sp&&games.find(x=>x.id===sp.dataset.id);
-  if(!fly.showPopover||!g||!box)return vw.close();
-  const to=box.getBoundingClientRect();
-  vw.classList.add('wait','leaving');
-  await flight(g,sp.getBoundingClientRect(),to,true);
-  vw.close();
+  if(fly.showPopover&&g&&box&&vw.open){
+    const to=box.getBoundingClientRect();
+    vw.classList.add('wait','leaving');
+    await flight(g,sp.getBoundingClientRect(),to,true);
+  }
+  backing=false;vw.close();
 }
 vw.addEventListener('close',()=>{
   vw.classList.remove('wait','flown','leaving');try{fly.hidePopover()}catch{}fly.innerHTML='';outId=null;
@@ -369,10 +382,14 @@ function render(){
   for(const el of document.querySelectorAll('[data-c]'))el.textContent=base.filter(FILT[el.dataset.c]).length;
   for(const el of document.querySelectorAll('[data-f]'))el.setAttribute('aria-pressed',el.dataset.f===filt);
   const q=$('#q').value.trim().toLowerCase(),hit=g=>!q||g.name.toLowerCase().includes(q);
-  const list=sorted(own?base.filter(FILT[filt]).filter(hit):base.filter(g=>!g.owned&&hit(g)));
   const any=games.some(g=>g.owned===own);
   if(dbErr){$('#grid').innerHTML=`<div class="regal"><div class="empty err">${dbErr==='permission-denied'?'<b>Deine Spiele werden noch nicht gespeichert.</b> In Firebase fehlen die Regeln für die Spiele-App. Richte sie einmal ein und lade die App danach neu. Spiele, die du vorher eingetragen hast, musst du dann noch einmal eintragen.<br><a class="btn pri" href="regeln.html" target="_blank" rel="noopener">Regeln einrichten</a>':'Deine Spiele konnten nicht geladen werden ('+esc(dbErr)+'). Prüf dein Internet und lade die App neu.'}</div><div class="brett"></div></div>`;return}
-  $('#grid').innerHTML=list.length?shelf(list):`<div class="regal"><p class="empty">${!loaded?'Lädt …':any?'Hier ist nichts.':own?'Noch keine Spiele. Tippe auf „+ Spiel“, um dein erstes einzutragen.':'Deine Wunschliste ist leer. Tippe auf „+ Spiel“, um ein Spiel draufzusetzen.'}</p><div class="brett"></div></div>`;
+  const empty=t=>`<div class="regal"><p class="empty">${t}</p><div class="brett"></div></div>`;
+  if(!loaded||!any){$('#grid').innerHTML=empty(!loaded?'Lädt …':own?'Noch keine Spiele. Tippe auf „+ Spiel“, um dein erstes einzutragen.':'Deine Wunschliste ist leer. Tippe auf „+ Spiel“, um ein Spiel draufzusetzen.');return}
+  if(!own){const l=sorted(base.filter(g=>!g.owned&&hit(g)));$('#grid').innerHTML=l.length?shelf(l):empty('Hier ist nichts.');return}
+  // „Alle“ zeigt alle drei Regale untereinander, die anderen Filter nur ihr eigenes.
+  const sh=filt==='all'?SHELVES:filt==='next'?[['next','Als Nächstes','']]:SHELVES.filter(x=>x[0]===filt);
+  $('#grid').innerHTML=sh.map(([k,t,w])=>{const l=sorted(base.filter(FILT[k]).filter(hit));return `<section class="sblk ${w}"><h2 class="rt"><i></i>${t} <span>${l.length}</span></h2>${l.length?shelf(l):empty(q?'Nichts gefunden.':'Noch keine Spiele in diesem Regal.')}</section>`}).join('');
 }
 const fmsg=t=>$('#fmsg').textContent=t,note=t=>$('#note').textContent=t;
 function updateRev(){const r={};for(const[k]of CATS){r[k]=+F['r_'+k].value||0;$('#o_'+k).textContent=r[k]||'–'}const t=score(r);$('#tot').textContent=t==null?'Noch keine Wertung':'Gesamtwertung: '+fmt1(t)+' von 10'}
