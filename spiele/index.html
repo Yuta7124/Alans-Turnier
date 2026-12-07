@@ -73,7 +73,7 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:15px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}
-.chip .n{opacity:.7;margin-inline-start:2px}
+.chip .n{opacity:.7;margin-inline-start:2px}.chip.add{border-style:dashed;color:var(--mute)}
 .find{flex:1 1 340px;max-width:520px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 #q,#pf{min-height:44px;font-size:16px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background-color:var(--card);color:var(--ink)}
 #q{padding-left:40px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b3' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 12px 50%/18px}
@@ -87,6 +87,7 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 <button class="chip" data-f="done" aria-pressed="false">100 % geschafft <span class="n" data-c="done">0</span></button>
 <button class="chip" data-f="play" aria-pressed="false">Nur spielen <span class="n" data-c="play">0</span></button>
 <button class="chip" data-f="next" aria-pressed="false">Als Nächstes <span class="n" data-c="next">0</span></button>
+<span id="cch" style="display:contents"></span><button class="chip add" data-rnew>+ Regal</button>
 </div>
 <span class="find"><input id="q" type="search" placeholder="Spiel suchen" aria-label="Spiel suchen" autocomplete="off"><select id="pf" aria-label="Plattform"><option value="">Alle Plattformen</option><option>Steam</option><option>Epic Games</option><option>Switch</option><option>Switch 2</option><option>PS3</option><option>PS4</option><option>PS5</option><option>Xbox Series</option></select></span>
 </div></section>
@@ -95,12 +96,10 @@ label.btn,a.btn{display:inline-grid;place-items:center;text-decoration:none}
 /* Regal wie im echten Leben: Spiele stehen mit dem Rücken nach vorne, 10 bis 15 pro Brett */
 .regal{position:relative;display:flex;flex-direction:column;margin-inline:auto;padding:8px 0 28px;border:12px solid var(--f2,#6e4426);border-image:linear-gradient(var(--f1,#a06e42),var(--f2,#6e4426) 30%,var(--f3,#4f2f18)) 1;background:linear-gradient(rgb(255 214 160/.07),transparent 45%),repeating-linear-gradient(90deg,rgb(255 255 255/.025) 0 1px,transparent 1px 140px),var(--back,#1c1713);box-shadow:inset 0 22px 26px -12px rgb(0 0 0/.7),inset 16px 0 20px -16px rgb(0 0 0/.7),inset -16px 0 20px -16px rgb(0 0 0/.7),0 30px 40px -24px rgb(0 0 0/.9)}
 .fach{padding-top:26px}
-/* Drei Regale in eigenen Farben: Nussbaum (noch zu spielen), helle Eiche (100 % geschafft), blau lackiert (nur spielen) */
-.oak{--f1:#e2c48c;--f2:#b8915a;--f3:#8d6a3a;--back:#241d15;--t1:#ecd3a0;--t2:#b08a52}
-.blue{--f1:#5b93b5;--f2:#2f5d78;--f3:#1f3f55;--back:#0f171e;--t1:#6aa3c4;--t2:#2f5d78}
 .sblk+.sblk{margin-top:clamp(30px,5vw,48px)}
 .rt{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 14px;font-size:24px}
 .rt i{width:16px;height:16px;border-radius:4px;background:linear-gradient(var(--f1,#a06e42),var(--f2,#6e4426))}.rt span{font-size:17px;color:var(--mute)}
+.rtb{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--mute);font:500 14px Barlow,sans-serif;cursor:pointer}
 .row{position:relative;z-index:1;display:flex;align-items:flex-end;gap:3px;padding:0 12px;margin-bottom:-5px}
 .sp{position:relative;flex:none;width:var(--sw);height:var(--sh);padding:0;border:0;background:none;cursor:pointer;transition:transform .22s ease}
 .sp.pc{height:calc(var(--sh)*1.1)}.sp.sw{width:calc(var(--sw)*.78)}
@@ -165,7 +164,11 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 .csi{padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;aspect-ratio:3/4;background:var(--bg);cursor:pointer}.csi:hover{border-color:var(--acc)}
 .csi img{width:100%;height:100%;object-fit:cover;display:block}.csi.busy{opacity:.4}
 #frm.wish .own,#frm.ownd .wonly{display:none}
-.acts{display:flex;gap:8px;position:sticky;bottom:0;background:var(--card);padding:10px 0 4px;border-top:1px solid var(--line)}.acts #ok{margin-left:auto;min-width:140px}
+.acts{display:flex;gap:8px;position:sticky;bottom:0;background:var(--card);padding:10px 0 4px;border-top:1px solid var(--line)}.acts .pri{margin-left:auto;min-width:140px}
+.f select{min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#rf{display:flex;flex-direction:column;gap:16px;padding:20px}#rf h2{font-size:26px}
+.sw{display:flex;flex-wrap:wrap;gap:10px}.sw label{position:relative}.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw span{display:block;width:48px;height:48px;border-radius:10px;border:3px solid transparent;cursor:pointer}.sw input:checked+span{border-color:var(--ink)}.sw input:focus-visible+span{outline:2px solid var(--acc)}
 .dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-20px -20px 0;padding:16px 20px 12px;background:var(--card);border-bottom:1px solid var(--line)}
 .x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--bg);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
 .btn.del{color:var(--wait);border-color:currentColor}
@@ -203,6 +206,15 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 <dialog id="vw" aria-labelledby="vt"><div class="vw" id="vwc"></div></dialog>
 <div id="fly" popover="manual" aria-hidden="true"></div>
 
+<dialog id="rd" aria-labelledby="rdt"><form id="rf" novalidate>
+<div class="dh"><h2 id="rdt">Regal anlegen</h2><button type="button" class="x" data-rclose aria-label="Schließen">×</button></div>
+<label class="f">Name<input name="rn" maxlength="40" autocomplete="off" placeholder="z. B. Lieblingsspiele" required></label>
+<fieldset><legend>Farbe</legend><div class="sw" id="sw"></div></fieldset>
+<p class="hint" id="rhint">Ein Spiel stellst du hinein, indem du es bearbeitest und unter „Regal“ dieses Regal auswählst.</p>
+<p class="note" id="rmsg" role="alert"></p>
+<div class="acts"><button type="button" class="btn del" id="rdel">Löschen</button><button class="btn pri">Speichern</button></div>
+</form></dialog>
+
 <dialog id="dlg" aria-labelledby="dt">
 <form id="frm" novalidate>
 <div class="dh"><h2 id="dt">Spiel hinzufügen</h2><button type="button" class="x" id="cancel" aria-label="Schließen">×</button></div>
@@ -216,6 +228,7 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 <fieldset><legend>Status</legend><div class="seg"><label><input type="radio" name="o" value="1"><span>Gekauft</span></label><label><input type="radio" name="o" value="0"><span>Wunschliste</span></label></div></fieldset>
 <fieldset><legend>Ziel</legend><div class="seg"><label><input type="radio" name="g" value="play"><span>Nur spielen</span></label><label><input type="radio" name="g" value="100"><span>100 % Erfolge</span></label></div></fieldset>
 <label class="chk own"><input type="checkbox" name="x"> Als Nächstes spielen</label>
+<label class="f own">Regal<select name="rg"></select></label>
 <fieldset class="own ach"><legend>Erfolge</legend><div class="seg"><label><input type="radio" name="a" value="0"><span>Sammle noch</span></label><label><input type="radio" name="a" value="1"><span>Alle geschafft</span></label></div></fieldset>
 <fieldset class="own"><legend>Test – Wertung von 1 bis 10 (ganz links = keine Note)</legend><label class="rv"><span>Grafik</span><input type="range" name="r_gfx" min="0" max="10" step="1"><output id="o_gfx">–</output></label><label class="rv"><span>Sound</span><input type="range" name="r_snd" min="0" max="10" step="1"><output id="o_snd">–</output></label><label class="rv"><span>Gameplay</span><input type="range" name="r_gp" min="0" max="10" step="1"><output id="o_gp">–</output></label><label class="rv"><span>Story</span><input type="range" name="r_story" min="0" max="10" step="1"><output id="o_story">–</output></label><label class="rv"><span>Umfang</span><input type="range" name="r_umf" min="0" max="10" step="1"><output id="o_umf">–</output></label><label class="rv"><span>Erfolge</span><input type="range" name="r_erf" min="0" max="10" step="1"><output id="o_erf">–</output></label><p class="hint" id="tot"></p><label class="f">Fazit<textarea name="fz" rows="3" maxlength="1000" placeholder="Dein Urteil in ein paar Sätzen"></textarea></label></fieldset>
 <fieldset class="wonly"><legend>Letzte Angebote</legend><p class="hint">Datum und Angebotspreis. Trägst du ein neues ein, fällt das älteste weg – es bleiben immer die letzten 3.</p><div id="sales"></div>
@@ -260,15 +273,18 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const M=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'],mon=d=>{const[y,m]=d.split('-');return M[+m-1]+' '+y};
 const EUR=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}),eur=n=>EUR.format(n);
 const PLAT=['Steam','Epic Games','Switch','Switch 2','PS3','PS4','PS5','Xbox Series'],plat=v=>PLAT.includes(v)?v:'Steam';
-// Jedes gekaufte Spiel steht in genau einem Regal: 100 %-Ziel offen, 100 %-Ziel geschafft oder nur spielen.
-const FILT={all:g=>g.owned,open:g=>g.owned&&g.goal==='100'&&ach(g)!=='done',done:g=>g.owned&&g.goal==='100'&&ach(g)==='done',play:g=>g.owned&&g.goal==='play',next:g=>g.owned&&g.next};
-const SHELVES=[['open','Noch zu spielen',''],['done','100 % geschafft','oak'],['play','Nur spielen','blue']];
+// Holz- und Lackfarben: Name, Rahmen hell/mittel/dunkel, Rückwand, Brett oben/vorne.
+const WOODS={nuss:['Nussbaum','#a06e42','#6e4426','#4f2f18','#1c1713','#c8955f','#7d4f2c'],eiche:['Eiche hell','#e2c48c','#b8915a','#8d6a3a','#241d15','#ecd3a0','#b08a52'],weiss:['Weiß','#f4f4f2','#d9d9d6','#b5b5b1','#202124','#ffffff','#cfcfcb'],schwarz:['Schwarz','#4a4a50','#26262b','#121214','#0b0b0d','#55555c','#26262b'],blau:['Blau','#5b93b5','#2f5d78','#1f3f55','#0f171e','#6aa3c4','#2f5d78'],gruen:['Grün','#6fae7a','#3d7a4a','#25512f','#0f1a12','#80c08b','#3d7a4a'],rot:['Rot','#d46a5f','#a3362c','#6e1f18','#1c0f0e','#e07d72','#a3362c'],lila:['Lila','#a68ad4','#6d4fa3','#46306e','#15101e','#b59ce0','#6d4fa3']};
+const wood=c=>{const w=WOODS[c]||WOODS.nuss;return `--f1:${w[1]};--f2:${w[2]};--f3:${w[3]};--back:${w[4]};--t1:${w[5]};--t2:${w[6]}`};
+// Jedes gekaufte Spiel steht in genau einem Regal: im eigenen, falls zugeordnet, sonst nach Status.
+const place=g=>g.regal&&regale.some(r=>r.id===g.regal)?'r:'+g.regal:g.goal==='play'?'play':ach(g)==='done'?'done':'open';
+const inShelf=k=>k==='all'?g=>g.owned:k==='next'?g=>g.owned&&g.next:g=>g.owned&&place(g)===k;
 const okImg=v=>typeof v==='string'&&v.startsWith('data:image/')&&v.length<400000?v:null;
-const norm=(id,d)=>({id,name:String(d.name||'Ohne Namen'),img:okImg(d.img),plat:plat(d.plat),owned:d.owned!==false,goal:d.goal==='100'?'100':'play',next:!!d.next,got:num(d.got),total:num(d.total),rev:Object.fromEntries(CATS.map(([k])=>[k,Math.max(0,Math.min(10,Math.round(+d.rev?.[k]||0)))])),fazit:String(d.fazit||'').slice(0,1000),sales:keep3(Array.isArray(d.sales)?d.sales.map(s=>({d:String(s?.d||''),p:num(s?.p)})):[]),cur:num(d.cur)});
+const norm=(id,d)=>({id,name:String(d.name||'Ohne Namen'),regal:typeof d.regal==='string'&&d.regal.length<=64?d.regal:null,img:okImg(d.img),plat:plat(d.plat),owned:d.owned!==false,goal:d.goal==='100'?'100':'play',next:!!d.next,got:num(d.got),total:num(d.total),rev:Object.fromEntries(CATS.map(([k])=>[k,Math.max(0,Math.min(10,Math.round(+d.rev?.[k]||0)))])),fazit:String(d.fazit||'').slice(0,1000),sales:keep3(Array.isArray(d.sales)?d.sales.map(s=>({d:String(s?.d||''),p:num(s?.p)})):[]),cur:num(d.cur)});
 // Alphabetisch wie im echten Regal; Zahlen natürlich sortiert (Teil 2 vor Teil 10).
 const sorted=a=>a.slice().sort((x,y)=>x.name.localeCompare(y.name,'de',{numeric:true,sensitivity:'base'}));
 const dlg=$('#dlg'),frm=$('#frm'),F=frm.elements,ok=$('#ok'),del=$('#del'),LF=$('#lf').elements;
-let dbErr='',auth=null,col=null,unsub=null,games=[],loaded=false,filt='all',view='own',cur=null,pic={data:null,remove:false},armed=false;
+let dbErr='',regale=[],rcol=null,runsub=null,auth=null,col=null,unsub=null,games=[],loaded=false,filt='all',view='own',cur=null,pic={data:null,remove:false},armed=false;
 
 const fmt1=n=>n.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
 // Erfolge: 'done' = alle geschafft, 'open' = sammle noch, null = keine Angabe.
@@ -315,7 +331,7 @@ const vw=$('#vw');
 function showView(g,flying){
   vw.classList.toggle('wait',flying);vw.classList.toggle('flown',flying);
   const s=score(g.rev),a=ach(g),v=!g.owned&&verdict(g);
-  const meta=[g.plat,g.owned?'Gekauft':'Wunschliste',g.owned?(g.goal==='100'?'Ziel 100 %':'Nur spielen'):'',a==='done'?'Alle Erfolge':a==='open'?'Sammle noch Erfolge':'',g.owned&&g.next?'Als Nächstes':''].filter(Boolean).map(esc).join(' · ');
+  const meta=[g.plat,g.owned&&regale.find(r=>r.id===g.regal)?.name,g.owned?'Gekauft':'Wunschliste',g.owned?(g.goal==='100'?'Ziel 100 %':'Nur spielen'):'',a==='done'?'Alle Erfolge':a==='open'?'Sammle noch Erfolge':'',g.owned&&g.next?'Als Nächstes':''].filter(Boolean).map(esc).join(' · ');
   const test=s==null?'':`<div class="vtest"><div class="vscore"><b class="${tier(s)}">${fmt1(s)}</b><span>von 10</span></div>${CATS.filter(([k])=>g.rev[k]).map(([k,l])=>`<div class="vrow"><span>${l}</span><span class="b"><i style="width:${g.rev[k]*10}%"></i></span><b>${g.rev[k]}</b></div>`).join('')}</div>`;
   $('#vwc').innerHTML=`<div class="vcase">${boxHtml(g)}</div><div class="vinfo"><h2 id="vt">${esc(g.name)}</h2><p class="vmeta">${meta}</p>${test}${g.fazit?`<p class="vfz">„${esc(g.fazit)}“</p>`:''}${v?priceHtml(g,v):''}<div class="vacts"><button class="btn pri" data-edit="${esc(g.id)}">Bearbeiten</button><button class="btn" data-back>Zurückstellen</button></div></div>`;
   vw.showModal();
@@ -373,13 +389,15 @@ vw.addEventListener('close',()=>{
 vw.addEventListener('click',e=>{if(e.target===vw)putBack()});
 vw.addEventListener('cancel',e=>{e.preventDefault();putBack()});
 function render(){
+  if(filt.startsWith('r:')&&!regale.some(x=>'r:'+x.id===filt))filt='all';
   const owned=games.filter(g=>g.owned),done=owned.filter(g=>ach(g)==='done').length,own=view==='own';
   $('#stats').innerHTML=!col?'Melde dich an, um deine Spiele zu sehen.':loaded?`<b>${owned.length}</b> ${owned.length===1?'Spiel':'Spiele'} · <b>${done}</b> auf 100 % · <b>${games.length-owned.length}</b> auf der Wunschliste`:'Lädt …';
   const pf=$('#pf').value,base=games.filter(g=>!pf||g.plat===pf);
   for(const el of document.querySelectorAll('[data-v]'))el.setAttribute('aria-pressed',el.dataset.v===view);
   for(const el of document.querySelectorAll('[data-vc]'))el.textContent=base.filter(g=>g.owned===(el.dataset.vc==='own')).length;
   $('.chips').hidden=!own;
-  for(const el of document.querySelectorAll('[data-c]'))el.textContent=base.filter(FILT[el.dataset.c]).length;
+  $('#cch').innerHTML=regale.map(x=>`<button class="chip" data-f="r:${esc(x.id)}" aria-pressed="false">${esc(x.name)} <span class="n" data-c="r:${esc(x.id)}">0</span></button>`).join('');
+  for(const el of document.querySelectorAll('[data-c]'))el.textContent=base.filter(inShelf(el.dataset.c)).length;
   for(const el of document.querySelectorAll('[data-f]'))el.setAttribute('aria-pressed',el.dataset.f===filt);
   const q=$('#q').value.trim().toLowerCase(),hit=g=>!q||g.name.toLowerCase().includes(q);
   const any=games.some(g=>g.owned===own);
@@ -387,10 +405,32 @@ function render(){
   const empty=t=>`<div class="regal"><p class="empty">${t}</p><div class="brett"></div></div>`;
   if(!loaded||!any){$('#grid').innerHTML=empty(!loaded?'Lädt …':own?'Noch keine Spiele. Tippe auf „+ Spiel“, um dein erstes einzutragen.':'Deine Wunschliste ist leer. Tippe auf „+ Spiel“, um ein Spiel draufzusetzen.');return}
   if(!own){const l=sorted(base.filter(g=>!g.owned&&hit(g)));$('#grid').innerHTML=l.length?shelf(l):empty('Hier ist nichts.');return}
-  // „Alle“ zeigt alle drei Regale untereinander, die anderen Filter nur ihr eigenes.
-  const sh=filt==='all'?SHELVES:filt==='next'?[['next','Als Nächstes','']]:SHELVES.filter(x=>x[0]===filt);
-  $('#grid').innerHTML=sh.map(([k,t,w])=>{const l=sorted(base.filter(FILT[k]).filter(hit));return `<section class="sblk ${w}"><h2 class="rt"><i></i>${t} <span>${l.length}</span></h2>${l.length?shelf(l):empty(q?'Nichts gefunden.':'Noch keine Spiele in diesem Regal.')}</section>`}).join('');
+  // „Alle“ zeigt alle Regale untereinander (erst die drei festen, dann die eigenen), die anderen Filter nur ihr eigenes.
+  const all=[['open','Noch zu spielen','nuss'],['done','100 % geschafft','eiche'],['play','Nur spielen','blau'],...regale.map(x=>['r:'+x.id,x.name,x.color,x.id])];
+  const sh=filt==='all'?all:filt==='next'?[['next','Als Nächstes','nuss']]:all.filter(x=>x[0]===filt);
+  $('#grid').innerHTML=sh.map(([k,t,c,rid])=>{const l=sorted(base.filter(inShelf(k)).filter(hit));return `<section class="sblk" style="${wood(c)}"><h2 class="rt"><i></i>${esc(t)} <span>${l.length}</span>${rid?`<button class="rtb" data-redit="${esc(rid)}" aria-label="Regal ${esc(t)} bearbeiten">Bearbeiten</button>`:''}</h2>${l.length?shelf(l):empty(q?'Nichts gefunden.':'Noch keine Spiele in diesem Regal.')}</section>`}).join('');
 }
+const rd=$('#rd'),RF=$('#rf').elements;let rcur=null,rarmed=false;
+function openShelf(id){
+  rcur=regale.find(x=>x.id===id)||null;
+  $('#sw').innerHTML=Object.entries(WOODS).map(([k,w])=>`<label title="${w[0]}"><input type="radio" name="rc" value="${k}" aria-label="${w[0]}"><span style="background:linear-gradient(135deg,${w[1]},${w[3]})"></span></label>`).join('');
+  RF.rn.value=rcur?.name||'';RF.rc.value=rcur?.color||'nuss';
+  $('#rdt').textContent=rcur?'Regal bearbeiten':'Regal anlegen';$('#rdel').hidden=!rcur;$('#rdel').textContent='Löschen';rarmed=false;
+  $('#rhint').textContent='Ein Spiel stellst du hinein, indem du es bearbeitest und unter „Regal“ dieses Regal auswählst.';$('#rmsg').textContent='';
+  rd.showModal();
+}
+$('#rf').addEventListener('submit',e=>{
+  e.preventDefault();const name=RF.rn.value.trim().slice(0,40);
+  if(!name){$('#rmsg').textContent='Bitte gib dem Regal einen Namen.';RF.rn.focus();return}
+  if(!rcol)return;
+  (rcur?rcol.doc(rcur.id):rcol.doc()).set({name,color:WOODS[RF.rc.value]?RF.rc.value:'nuss',order:rcur?rcur.order:Date.now(),updated:Date.now()}).catch(saveErr);
+  rd.close();
+});
+$('#rdel').addEventListener('click',()=>{
+  if(!rcur)return;
+  if(!rarmed){rarmed=true;$('#rdel').textContent='Wirklich löschen?';$('#rhint').textContent='Die Spiele darin gehen nicht verloren, sie stehen danach wieder in ihren normalen Regalen.';return}
+  if(filt==='r:'+rcur.id)filt='all';rcol.doc(rcur.id).delete().catch(saveErr);rd.close();
+});
 const fmsg=t=>$('#fmsg').textContent=t,note=t=>$('#note').textContent=t;
 function updateRev(){const r={};for(const[k]of CATS){r[k]=+F['r_'+k].value||0;$('#o_'+k).textContent=r[k]||'–'}const t=score(r);$('#tot').textContent=t==null?'Noch keine Wertung':'Gesamtwertung: '+fmt1(t)+' von 10'}
 function salesRows(s){$('#sales').innerHTML=[...s,{d:'',p:null}].map(x=>`<div class="pr"><input type="date" aria-label="Datum des Angebots" value="${esc(x.d)}"><input inputmode="decimal" aria-label="Angebotspreis in Euro" placeholder="Preis €" autocomplete="off" value="${x.p==null?'':esc(String(x.p).replace('.',','))}"></div>`).join('')}
@@ -445,7 +485,8 @@ async function csPick(i){
 
 function openGame(id){
   cur=games.find(g=>g.id===id)||null;
-  const g=cur||{name:'',img:null,plat:$('#pf').value||'Steam',owned:view==='own',goal:'play',next:false,got:null,total:null,rev:{},fazit:'',sales:[],cur:null};
+  const g=cur||{name:'',img:null,regal:filt.startsWith('r:')?filt.slice(2):null,plat:$('#pf').value||'Steam',owned:view==='own',goal:'play',next:false,got:null,total:null,rev:{},fazit:'',sales:[],cur:null};
+  F.rg.innerHTML='<option value="">Automatisch (nach Status)</option>'+regale.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');F.rg.value=regale.some(x=>x.id===g.regal)?g.regal:'';
   F.n.value=g.name;F.pl.value=g.plat;F.o.value=g.owned?'1':'0';F.g.value=g.goal;F.x.checked=g.next;F.a.value=ach(g)==='done'?'1':'0';
   F.cur.value=g.cur==null?'':String(g.cur).replace('.',',');$('#file').value='';pic={data:null,remove:false};
   cs.seq++;cs.q='';csPaint();clearTimeout(csT);
@@ -456,6 +497,8 @@ function openGame(id){
 
 document.addEventListener('click',e=>{
   const ci=e.target.closest('[data-ci]');if(ci)return csPick(+ci.dataset.ci);
+  const re=e.target.closest('[data-redit],[data-rnew]');if(re)return openShelf(re.dataset.redit||null);
+  if(e.target.closest('[data-rclose]'))return rd.close();
   const ed=e.target.closest('[data-edit]');if(ed){vw.close();return openGame(ed.dataset.edit)}
   if(e.target.closest('[data-back]'))return putBack();
   const c=e.target.closest('.sp[data-id]');if(c)return pullOut(c);
@@ -487,7 +530,7 @@ frm.addEventListener('submit',e=>{
   if(!col){fmsg('Bitte zuerst anmelden.');return}
   // Als got/total gespeichert (1 von 1 = alle geschafft), damit die Firebase-Regeln unverändert bleiben.
   const g100=F.g.value==='100',got=g100?(F.a.value==='1'?1:0):null,total=g100?1:null;
-  const data={name,img:pic.remove?null:pic.data||cur?.img||null,plat:plat(F.pl.value),owned:F.o.value!=='0',goal:F.g.value==='100'?'100':'play',next:F.x.checked,got,total,rev:Object.fromEntries(CATS.map(([k])=>[k,Math.round(+F['r_'+k].value||0)])),fazit:F.fz.value.trim().slice(0,1000),sales:keep3(readSales()),cur:num(F.cur.value),updated:Date.now()};
+  const data={name,regal:F.o.value!=='0'&&F.rg.value||null,img:pic.remove?null:pic.data||cur?.img||null,plat:plat(F.pl.value),owned:F.o.value!=='0',goal:F.g.value==='100'?'100':'play',next:F.x.checked,got,total,rev:Object.fromEntries(CATS.map(([k])=>[k,Math.round(+F['r_'+k].value||0)])),fazit:F.fz.value.trim().slice(0,1000),sales:keep3(readSales()),cur:num(F.cur.value),updated:Date.now()};
   // Nicht auf den Server warten: Firestore zeigt die Änderung sofort und schickt sie nach, auch bei schlechtem Netz.
   (cur?col.doc(cur.id):col.doc()).set(data).catch(saveErr);
   dlg.close();
@@ -519,7 +562,9 @@ else{
   fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
   auth=app.auth();
   auth.onAuthStateChanged(u=>{
-    unsub?.();unsub=null;games=[];loaded=false;dbErr='';note('');
+    unsub?.();unsub=null;runsub?.();runsub=null;regale=[];games=[];loaded=false;dbErr='';note('');
+    rcol=u?fs.collection('spiele').doc(u.uid).collection('regale'):null;
+    if(u)runsub=rcol.onSnapshot(s=>{regale=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,name:String(x.name||'Regal').slice(0,40),color:WOODS[x.color]?x.color:'nuss',order:+x.order||0}}).sort((a,b)=>a.order-b.order);render()},()=>{});
     col=u?fs.collection('spiele').doc(u.uid).collection('games'):null;
     $('#login').hidden=!!u;$('#appv').hidden=!u;$('.hb').hidden=!u;
     if(!u){if(dlg.open)dlg.close();render();return}
