@@ -6304,8 +6304,16 @@ function viewBoard() {
   const amounts = prizeAmounts();
   const adm = S.admin;
   const top = Math.max(1, ...list.map(p => p.pts));
+  // Admin: Reihenfolge der Liste bleibt stehen, solange er auf dieser Seite Punkte vergibt (sonst springen die Zeilen beim Klicken)
+  let rowList = list;
+  if (adm) {
+    const ids = list.map(p => p.id);
+    if (!D.boardOrder) D.boardOrder = ids;
+    D.boardOrder = [...D.boardOrder.filter(id => ids.includes(id)), ...ids.filter(id => !D.boardOrder.includes(id))];
+    rowList = D.boardOrder.map(id => list.find(p => p.id === id));
+  }
   const banner = S.mode === 'local' ? `<div class="banner">Der Online-Speicher ist gerade nicht erreichbar. Alles, was du einträgst, bleibt nur in diesem Browser.</div>` : '';
-  const rows = list.length ? list.map(p => `
+  const rows = list.length ? rowList.map(p => `
       <div class="row r${p.rank}">
         <span class="rank">${p.rank}.</span>
         <span class="who">${entAvatar(p, 44)}<span class="who-txt"><span class="nm">${entName(p)}</span>${entSub(p)}<span class="xpbar" aria-hidden="true"><i style="width:${(Math.max(0, p.pts) / top * 100).toFixed(1)}%"></i></span></span></span>
@@ -22379,6 +22387,7 @@ function copyShareLink() {
 
 /* ---------- Events ---------- */
 function setTab(t) {
+  D.boardOrder = null; // Reihenfolge der Admin-Punkteliste wird beim Tab-Wechsel neu sortiert
   if (t === 'spiele' && S.room && !S.spectate) t = roomView();
   t = viewFor(t);
   document.body.classList.remove('navshow');
