@@ -42,10 +42,19 @@ service cloud.firestore {
     match /spiele/{uid}/games/{id} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'img', 'plat', 'owned', 'goal', 'next', 'got', 'total', 'rev', 'fazit', 'sales', 'cur', 'updated'])
+        && request.resource.data.keys().hasOnly(['name', 'img', 'plat', 'owned', 'goal', 'next', 'got', 'total', 'rev', 'fazit', 'sales', 'cur', 'updated', 'regal'])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
         && (request.resource.data.get('img', null) == null || (request.resource.data.img is string && request.resource.data.img.size() < 400000))
-        && request.resource.data.get('fazit', '') is string && request.resource.data.get('fazit', '').size() <= 1000;
+        && request.resource.data.get('fazit', '') is string && request.resource.data.get('fazit', '').size() <= 1000
+        && (request.resource.data.get('regal', null) == null || (request.resource.data.regal is string && request.resource.data.regal.size() <= 64));
+    }
+    // Eigene Regale der Spiele-App: Name, Farbe, Reihenfolge.
+    match /spiele/{uid}/regale/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'color', 'order', 'updated'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.color is string && request.resource.data.color.size() <= 20;
     }
 
     // Einladungslinks: ein Zufallscode zeigt 24 Stunden lang auf einen Raum. Danach ist er nicht mehr lesbar.
