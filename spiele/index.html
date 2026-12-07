@@ -173,6 +173,7 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
 .vcase .box{animation:pull .55s cubic-bezier(.2,.8,.2,1) both}
 #vw.flown .vcase .box{animation:none}#vw.wait .vcase .box{visibility:hidden}
 #vw.flown{animation:fadein .35s .45s both}#vw.flown::backdrop{animation:fadein .35s both}@keyframes fadein{from{opacity:0}}
+#vw.leaving{animation:fadeout .3s both}#vw.leaving::backdrop{animation:fadeout .45s .15s both}@keyframes fadeout{to{opacity:0}}
 #vw.flown .vinfo{animation:fadeup .35s .75s both}@keyframes fadeup{from{opacity:0;transform:translateY(10px)}}
 #fly{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;overflow:visible;pointer-events:none;perspective:1400px}
 .cube{position:absolute;transform-style:preserve-3d;will-change:transform}
@@ -268,7 +269,7 @@ const CASE={Steam:['pc','#171a21','#c7d5e0','Steam'],'Epic Games':['pc','#2a2a2a
 const tier=s=>s>=8?'hi':s>=5?'mid':'lo';
 function spineHtml(g){
   const[k,band,ink,short]=CASE[g.plat],s=score(g.rev),v=!g.owned&&verdict(g);
-  return `<button class="sp ${k}${g.owned?'':' neu'}" data-id="${esc(g.id)}" aria-label="${esc(g.name)} herausziehen" style="--band:${band};--bink:${ink}">`
+  return `<button class="sp ${k}${g.owned?'':' neu'}${g.id===outId?' out':''}" data-id="${esc(g.id)}" aria-label="${esc(g.name)} herausziehen" style="--band:${band};--bink:${ink}">`
     +(g.owned&&g.next?'<span class="bm" aria-hidden="true"></span>':'')
     +`<span class="spi"><span class="sb">${esc(short)}</span><span class="st">${esc(g.name)}</span>`
     +(s!=null?`<span class="sc ${tier(s)}">${fmt1(s)}</span>`:'')
@@ -320,28 +321,44 @@ function cubeHtml(g,to,D,s0){
     +`<div class="cf side" style="width:${D}px;left:${(W-D)/2}px;transform:rotateY(-90deg) translateZ(${W/2}px)"><span class="spi"><span class="sb" style="font-size:${13/s0}px">${esc(short)}</span><span class="st" style="font-size:${15/s0}px">${esc(g.name)}</span></span></div>`
     +`<div class="cf edge" style="width:${D}px;left:${(W-D)/2}px;transform:rotateY(90deg) translateZ(${W/2}px)"></div></div>`;
 }
-async function pullOut(el){
-  const g=games.find(x=>x.id===el.dataset.id);if(!g)return;
-  // Animationen laufen hier bewusst auch mit „Bewegung reduzieren“ (Wunsch des Nutzers); nur ohne Popover direkt öffnen.
-  if(!fly.showPopover)return showView(g,false);
-  const from=el.getBoundingClientRect();
-  el.classList.add('out');showView(g,true);
-  const to=$('#vw .vcase .box').getBoundingClientRect(),s0=from.height/to.height,D=from.width/s0;
+let flying=false,outId=null;
+// Hülle zwischen Regalplatz und Menü fliegen lassen; beim Zurückstellen läuft dieselbe Bewegung rückwärts.
+async function flight(g,from,to,back){
+  const s0=from.height/to.height,D=from.width/s0;
   const fx=from.left+from.width/2-(to.left+to.width/2),fy=from.top+from.height/2-(to.top+to.height/2);
   fly.innerHTML=cubeHtml(g,to,D,s0);try{fly.showPopover()}catch{}
-  const a=fly.firstElementChild.animate([
+  flying=true;
+  await fly.firstElementChild.animate([
     {transform:`translate3d(${fx}px,${fy}px,0) scale(${s0}) rotateY(90deg)`},
     {transform:`translate3d(${fx}px,${fy-from.height*.4}px,80px) scale(${s0*1.12}) rotateY(90deg)`,offset:.3},
     {transform:'translate3d(0,0,0) scale(1) rotateY(360deg)'}
-  ],{duration:1300,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
-  await a.finished.catch(()=>{});
+  ],{duration:1300,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards',direction:back?'reverse':'normal'}).finished.catch(()=>{});
+  flying=false;
+}
+async function pullOut(el){
+  const g=games.find(x=>x.id===el.dataset.id);if(!g||flying)return;
+  // Animationen laufen hier bewusst auch mit „Bewegung reduzieren“ (Wunsch des Nutzers); nur ohne Popover direkt öffnen.
+  if(!fly.showPopover)return showView(g,false);
+  const from=el.getBoundingClientRect();
+  outId=g.id;el.classList.add('out');showView(g,true);
+  await flight(g,from,$('#vw .vcase .box').getBoundingClientRect(),false);
   vw.classList.remove('wait');try{fly.hidePopover()}catch{}fly.innerHTML='';
 }
+async function putBack(){
+  if(flying)return;
+  const sp=document.querySelector('.sp.out'),box=$('#vw .vcase .box'),g=sp&&games.find(x=>x.id===sp.dataset.id);
+  if(!fly.showPopover||!g||!box)return vw.close();
+  const to=box.getBoundingClientRect();
+  vw.classList.add('wait','leaving');
+  await flight(g,sp.getBoundingClientRect(),to,true);
+  vw.close();
+}
 vw.addEventListener('close',()=>{
-  vw.classList.remove('wait','flown');try{fly.hidePopover()}catch{}fly.innerHTML='';
+  vw.classList.remove('wait','flown','leaving');try{fly.hidePopover()}catch{}fly.innerHTML='';outId=null;
   document.querySelectorAll('.sp.out').forEach(x=>x.classList.remove('out'));
 });
-vw.addEventListener('click',e=>{if(e.target===vw)vw.close()});
+vw.addEventListener('click',e=>{if(e.target===vw)putBack()});
+vw.addEventListener('cancel',e=>{e.preventDefault();putBack()});
 function render(){
   const owned=games.filter(g=>g.owned),done=owned.filter(g=>ach(g)==='done').length,own=view==='own';
   $('#stats').innerHTML=!col?'Melde dich an, um deine Spiele zu sehen.':loaded?`<b>${owned.length}</b> ${owned.length===1?'Spiel':'Spiele'} · <b>${done}</b> auf 100 % · <b>${games.length-owned.length}</b> auf der Wunschliste`:'Lädt …';
@@ -423,7 +440,7 @@ function openGame(id){
 document.addEventListener('click',e=>{
   const ci=e.target.closest('[data-ci]');if(ci)return csPick(+ci.dataset.ci);
   const ed=e.target.closest('[data-edit]');if(ed){vw.close();return openGame(ed.dataset.edit)}
-  if(e.target.closest('[data-back]'))return vw.close();
+  if(e.target.closest('[data-back]'))return putBack();
   const c=e.target.closest('.sp[data-id]');if(c)return pullOut(c);
   const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render();return}
   const v=e.target.closest('[data-v]');if(v){view=v.dataset.v;filt='all';render()}
