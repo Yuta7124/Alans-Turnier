@@ -215,7 +215,21 @@ h2.h .count{font-family:var(--pixel);font-size:10px;color:var(--muted);text-tran
 .stage.big .pos1 .pod-block{height:220px}
 .stage.big .pos2 .pod-block{height:165px}
 .stage.big .pos3 .pod-block{height:124px}
+/* Spieler-Ansicht: Handy = Punktestand oben, darunter Treppchen. PC = links Punktestand + Platz 4 …, rechts Treppchen;
+   auf breiten Bildschirmen klebt die linke Spalte ganz links am Bildschirmrand. */
 .hero.hs.hs-solo{grid-template-columns:minmax(0,1fr);justify-items:center}
+.hs-side{justify-self:start;display:flex;flex-direction:column;gap:14px;min-width:0}
+.hs-places{background:var(--panel);padding:12px 12px 8px;box-shadow:0 0 0 2px var(--edge),0 6px 0 3px var(--shadow)}
+.hs-places-h{display:block;font-family:var(--display);font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 4px 8px}
+.hs-places ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.hs-places li{display:flex;align-items:center;gap:10px;padding:7px 4px;border-top:2px dashed rgba(255,255,255,.07)}
+.hs-places li:first-child{border-top:0}
+.hs-places li.me{background:rgba(255,207,63,.12);box-shadow:inset 3px 0 0 var(--coin)}
+.hp-r{font-family:var(--pixel);font-size:15px;color:var(--muted);min-width:30px;text-align:right}
+.hp-n{font-family:var(--display);font-weight:700;font-size:17px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media (max-width:860px){.hs-places{display:none}}
+@media (min-width:861px){.hero.hs.hs-solo{grid-template-columns:minmax(0,4fr) minmax(0,8fr);justify-items:stretch;align-items:start}.hs-side{justify-self:stretch;position:sticky;top:12px}.hs-me{align-self:flex-start}}
+@media (min-width:1720px){.hero.hs.hs-solo{grid-template-columns:minmax(0,1fr);justify-items:center}.hs-side{position:fixed;left:24px;top:150px;width:300px;max-height:calc(100vh - 170px);overflow:auto;z-index:5}}
 .hero.hs.hs-solo .stage.big{width:min(820px,100%);position:static;order:0}
 .hs-me{justify-self:start;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;background:var(--panel);box-shadow:0 0 0 3px var(--coin),0 6px 0 3px var(--shadow)}
 .hs-me small{display:block;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
@@ -6061,6 +6075,12 @@ function myScoreHTML(list) {
   if (!e) return '';
   return `<div class="hs-me">${entAvatar(e, 40)}<span><small>${e.isTeam ? `Dein Team · ${entName(e)}` : 'Dein Punktestand'}</small><b>${e.pts} ${ptsWord(e.pts)}</b></span></div>`;
 }
+// Spieler am PC: links unter dem eigenen Punktestand Platz 4, 5, 6 … (nur Name, keine Punkte der anderen)
+function placesHTML(list) {
+  if (list.length <= 3) return '';
+  const me = myPid();
+  return `<div class="hs-places"><span class="hs-places-h">Weitere Plätze</span><ol>${list.slice(3).map(e => `<li class="${(e.isTeam ? e.members.some(p => p.id === me) : e.id === me) ? 'me' : ''}"><span class="hp-r">${e.rank}.</span>${entAvatar(e, 34)}<span class="hp-n">${entName(e)}</span></li>`).join('')}</ol></div>`;
+}
 function podRestHTML(list, amounts) {
   const n = Math.max(list.length, amounts.length);
   if (n <= 3) return '';
@@ -6298,7 +6318,7 @@ function viewBoard() {
   return `${banner}
   ${adm && D.teamOpen ? teamCardHTML() : ''}
   <section class="hero hs ${adm ? '' : 'hs-solo'}">
-    ${adm ? '' : myScoreHTML(list)}
+    ${adm ? '' : `<div class="hs-side">${myScoreHTML(list)}${placesHTML(list)}</div>`}
     ${adm ? `<div class="hs-list">
       <div class="sec-head"><h2 class="h">Punkte <span class="count">${list.length} ${teamMode() ? (list.length === 1 ? 'Team' : 'Teams') : 'Spieler'}</span></h2></div>
       <div class="board ${adm ? 'is-admin' : ''}">${rows}</div>
