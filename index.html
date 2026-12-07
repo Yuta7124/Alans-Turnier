@@ -2679,23 +2679,6 @@ body.is-xmas .sh-floaty{display:none}
 .rc-pick .pick-big span{font-size:76px}
 .rc-pick .pick-big b{font-size:30px;hyphens:manual;overflow-wrap:anywhere;word-break:normal}
 @media (max-width:560px){.rc-pick{grid-template-columns:minmax(0,1fr);gap:14px;width:100%}.room-choose{padding:22px 12px}.pick-big{margin:4px 6px;padding:18px 12px}.pick-big b{font-size:clamp(20px,7vw,28px)}.pick-big span{font-size:42px}.rc-pick .pick-big span{font-size:60px}.rc-pick .pick-big{min-height:175px}.rc-pick .pick-big b{font-size:clamp(24px,8vw,32px)}.pick-big small{font-size:13px}}
-/* Spiele-Regal: die Spiele stehen wie Hüllen im Regal (10 bis 15 pro Reihe), Klick zieht die Hülle heraus und öffnet das Spiel */
-.room-choose .rc-pick{--sh:236px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-start;gap:26px 5px;width:min(1080px,100%);box-sizing:border-box;padding:18px 18px 26px;
-  background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 4%,transparent 96%,rgba(0,0,0,.55)),repeating-linear-gradient(180deg,transparent 0 var(--sh),#7a4e2e var(--sh) calc(var(--sh) + 10px),#3d2516 calc(var(--sh) + 10px) calc(var(--sh) + 26px)),linear-gradient(180deg,#2a1a10,#1c110a);
-  background-position:0 0,0 var(--pt),0 0;--pt:18px;
-  box-shadow:inset 0 0 0 10px #4a2e1b,inset 0 0 0 12px #2a180d,0 10px 0 3px var(--shadow);border-radius:6px}
-.room-choose .rc-pick .pick-big{position:relative;flex:0 0 auto;width:58px;height:var(--sh);min-height:0;margin:0;padding:0;gap:0;justify-content:flex-start;align-items:center;overflow:hidden;border-radius:4px 4px 2px 2px;
-  background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.18) 18%,rgba(255,255,255,.04) 40%,rgba(0,0,0,.18) 80%,rgba(0,0,0,.5)),var(--tc);
-  box-shadow:0 0 0 1px rgba(0,0,0,.6),0 4px 6px rgba(0,0,0,.55);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;transform-origin:bottom center}
-.room-choose .rc-pick .pick-big::before{content:'';position:absolute;left:0;right:0;top:0;height:62px;background:linear-gradient(180deg,#1f3f9e,#16307d);box-shadow:inset 0 -2px 0 rgba(255,255,255,.25)}
-.room-choose .rc-pick .pick-big::after{content:'';position:absolute;left:6px;right:6px;bottom:8px;height:3px;background:rgba(255,255,255,.35);border-radius:2px}
-.room-choose .rc-pick .pick-big span{position:relative;z-index:1;font-size:28px;line-height:1;margin:14px 0 10px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
-.room-choose .rc-pick .pick-big b{position:relative;z-index:1;writing-mode:vertical-rl;font-size:17px;line-height:1.05;max-height:calc(var(--sh) - 92px);overflow:hidden;color:#fff;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.7);letter-spacing:.03em;overflow-wrap:normal;hyphens:none}
-.room-choose .rc-pick .pick-big small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.room-choose .rc-pick .pick-big:hover,.room-choose .rc-pick .pick-big:focus-visible{transform:translateY(-14px);background-color:var(--tc);box-shadow:0 0 0 2px #fff,0 0 18px var(--tc),0 10px 14px rgba(0,0,0,.6);filter:brightness(1.12)}
-.room-choose .rc-pick .pick-big.open{animation:shelfOpen .42s ease-in forwards;z-index:2}
-@keyframes shelfOpen{0%{transform:translateY(-14px)}45%{transform:translateY(-40px) scale(1.08)}100%{transform:translateY(-40px) perspective(500px) rotateY(-80deg) scale(1.2);filter:brightness(1.4)}}
-@media (max-width:560px){.room-choose .rc-pick{--sh:196px;gap:26px 4px;padding:18px 12px 26px}.room-choose .rc-pick .pick-big{width:40px}.room-choose .rc-pick .pick-big b{font-size:12.5px}.room-choose .rc-pick .pick-big span{font-size:22px;margin:11px 0 8px}.room-choose .rc-pick .pick-big::before{height:50px}}
 
 /* Wortwahl-Fenster */
 #dpick-root:empty{display:none}
@@ -8749,12 +8732,7 @@ const roomActions = {
     else roomLeave(r);
   },
   // Battle Royale ist noch in Arbeit: vorerst nur für den Admin auswählbar
-  'room-kind': b => {
-    if (b.dataset.v === 'br' && !S.admin) return;
-    // im Spiele-Regal wird die Hülle erst kurz herausgezogen und aufgeklappt, dann startet die Auswahl
-    if (b.closest('.rc-pick') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { if (b.classList.contains('open')) return; b.classList.add('open'); setTimeout(() => roomKind(b.dataset.v, b.dataset.m), 420); return; }
-    roomKind(b.dataset.v, b.dataset.m);
-  },
+  'room-kind': b => { if (b.dataset.v === 'br' && !S.admin) return; roomKind(b.dataset.v, b.dataset.m); },
   'room-kick': b => roomKick(b.dataset.pid),
   'room-take': () => roomTake(),
   'room-host': b => {
