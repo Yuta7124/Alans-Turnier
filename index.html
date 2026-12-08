@@ -3268,6 +3268,9 @@ html[data-design="neon"] .sh-text{font-size:clamp(14px,1.9vw,21px)}
 .mb-c{position:relative;place-self:center;width:80%;aspect-ratio:1;border-radius:50%;background:#fffdf5;border:2px solid #2b1d10;box-shadow:inset 0 3px 4px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.6)}
 .mb-c.start,.mb-c.goal,.mb-c.home{background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--mc) 55%,#fff),var(--mc) 70%)}
 .mb-c.start::after{content:"A";position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:clamp(7px,1.5vw,13px);color:#2b1d10;font-family:system-ui,sans-serif}
+/* Zielfelder: volle Farbe, farbiger Ring und Zielscheibe in der Mitte, damit man sie sofort erkennt (auch bei Weiß) */
+.mb-c.goal{background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--mc) 80%,#fff),var(--mc) 65%);border-color:color-mix(in srgb,var(--mc) 45%,#2b1d10);box-shadow:0 0 0 3px color-mix(in srgb,var(--mc) 70%,transparent),inset 0 3px 4px rgba(0,0,0,.25)}
+.mb-c.goal::after{content:"";position:absolute;inset:27%;border-radius:50%;border:2px solid rgba(43,29,16,.5)}
 .mb-c.dim,.mb-hz.dim{filter:saturate(.2);opacity:.5}
 .mb-mid{grid-area:6/6;place-self:center;width:92%;aspect-ratio:1;border-radius:14%;display:grid;place-items:center;
   background:conic-gradient(from -45deg,var(--c1) 0 25%,var(--c2) 0 50%,var(--c3) 0 75%,var(--c0) 0);border:2px solid #2b1d10;box-shadow:inset 0 3px 5px rgba(0,0,0,.3)}
@@ -5352,7 +5355,9 @@ function totalPrize(st = S.settings) { return st.mode === 'eur' ? prizeAmounts(s
 function standings() {
   const tot = {};
   for (const e of S.points) tot[e.playerId] = (tot[e.playerId] || 0) + e.delta;
-  const list = entList().map(p => ({...p, pts: tot[p.id] || 0}))
+  // Nur wer sich fürs Turnier angemeldet hat (Check-in) oder schon Turnierpunkte hat
+  const inT = new Set([...tourIn(), ...S.points.map(e => e.playerId)]);
+  const list = entList().filter(p => inT.has(p.id) || (p.isTeam && p.members.some(m => inT.has(m.id)))).map(p => ({...p, pts: tot[p.id] || 0}))
     .sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name, 'de'));
   let rank = 0;
   list.forEach((p, i) => { if (i === 0 || p.pts !== list[i - 1].pts) rank = i + 1; p.rank = rank; });
@@ -6331,6 +6336,7 @@ function viewBoard() {
         ${adm ? `<span class="pm"><button class="btn plus minus" type="button" data-act="pt-minus1" data-pid="${esc(p.id)}" aria-label="1 Punkt weg von ${esc(p.name)}" ${p.pts > 0 ? '' : 'disabled'}>−</button><button class="btn plus" type="button" data-act="pt-plus1" data-pid="${esc(p.id)}" aria-label="+1 Punkt für ${esc(p.name)}">+</button></span>` : ''}
       </div>`).join('')
     : teamMode() ? `<div class="empty-box"><strong>Noch keine Teams</strong><span>${adm ? 'Tippe auf „Teams einteilen“ und los die Teams aus.' : 'Der Spielleiter stellt die Teams gleich zusammen.'}</span>${adm ? `<button class="btn btn-gold" type="button" data-act="teams-edit">👥 Teams einteilen</button>` : ''}</div>`
+    : S.players.length ? `<div class="empty-box"><strong>Noch keiner angemeldet</strong><span>Hier stehen nur Spieler, die sich beim Turnier mit „Ich bin dabei“ angemeldet haben oder schon Turnierpunkte haben.</span></div>`
     : `<div class="empty-box"><strong>Noch keine Spieler</strong><span>${adm ? 'Leg zuerst die Spieler mit Namen und Foto an.' : 'Der Spielleiter trägt die Spieler gleich ein.'}</span>${adm ? `<button class="btn btn-gold" type="button" data-act="tab" data-tab="spieler">Spieler hinzufügen</button>` : ''}</div>`;
   return `${banner}
   ${adm && D.teamOpen ? teamCardHTML() : ''}
@@ -8268,7 +8274,7 @@ const TOUR_RULES = {
   ch:['Gewonnen = 10 Punkte, unentschieden = 5, verloren = 1.'],
   cn:['Jedes Wort, das dein Team findet = 1 Punkt für jeden im Team.', 'Das Siegerteam bekommt 5 Punkte extra.'],
   slf:['Deine Punkte im Spiel geteilt durch 10.', 'Beispiel: 230 Punkte = 23 Turnierpunkte.'],
-  sv:['Jedes Schiff, das du versenkst = 2 Punkte.', 'Wer am Ende als Letzter noch Schiffe hat, bekommt 5 Punkte extra.'],
+  sv:['Wer zuerst keine Schiffe mehr hat, bekommt 1 Punkt. Jeder, der danach untergeht, bekommt 1 Punkt mehr.', 'Beispiel mit 5 Spielern: Erster raus = 1 Punkt, Zweiter raus = 2, … der Sieger = 5 Punkte.'],
   fl:['Je 5 Ringe = 1 Turnierpunkt.', 'Dazu für den Platz: 1. Platz 5 Punkte extra, 2. Platz 3, 3. Platz 1.', 'Beispiel: 60 Ringe als Erster = 12 + 5 = 17 Turnierpunkte.', 'Tipp: Die Tunnel an den Abzweigungen bringen 3 Ringe statt 1.', 'Bots fliegen mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   lz:['Es zählt dein Platz: Wer am höchsten gekommen ist, wird 1. (10 Punkte), dann 7, 5, 3, 2 und 1 Punkt.', 'Bots klettern mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   sn:['Es zählt dein Platz: Die längste Schlange wird 1. (10 Punkte), dann 7, 5, 3, 2 und 1 Punkt.', 'Wer keinen einzigen Apfel gefressen hat, bekommt keine Punkte.'],
@@ -8303,7 +8309,7 @@ function tourRows(kind, M) {
     case 'sn': return snRank(M).map(r => ({id:r.id, pts:snTourPts(r)}));
     case 'br': return brRank(M).filter(r => !r.bot).map(r => ({id:r.id, pts:brTourPts(r)}));
     case 'ss': { const rows = ssRank(M); return rows.map(r => ({id:r.id, pts:ssTourPts(M, r, rows)})); }
-    case 'sv': return M.win ? M.players.map(id => ({id, pts:svSunkBy(M, id) * 2 + (id === M.win ? 5 : 0)})) : null;
+    case 'sv': return M.win ? svTourPts(M) : null;
   }
   return null;
 }
@@ -18087,9 +18093,11 @@ function svStart(again) {
 }
 const svSunkBy = (M, id) => Object.values(M.sk).filter(v => v === id).length;
 function svRank(M) { const rest = M.players.filter(p => p !== M.win && !M.ko.includes(p)); return [M.win, ...rest, ...[...M.ko].reverse().filter(p => p !== M.win)].filter(Boolean); }
+/* Turnier: wer zuerst untergeht = 1 Punkt, jeder danach 1 mehr, Sieger = Anzahl Spieler */
+function svTourPts(M) { const r = svRank(M); return r.map((id, i) => ({id, pts:r.length - i})); }
 function svTransfer() {
   const M = S.sv; if (!ctl() || !M || M.status !== 'finished' || M.transferred || !M.win) return;
-  if (M.tour) M.players.forEach(id => tourPay(`tg_sv_${M.id}_${id}`, id, svSunkBy(M, id) * 2 + (id === M.win ? 5 : 0), 'Schiffe versenken · Turnier'));
+  if (M.tour) svTourPts(M).forEach(r => tourPay(`tg_sv_${M.id}_${r.id}`, r.id, r.pts, 'Schiffe versenken · Turnier'));
   lobbyAward({'uno.transferred':true}, M.players.map(id => ({playerId:id, delta:id === M.win ? 3 : 1})));
 }
 /* Aufstellen: Entwurf D.svPl {id, ships, sel} */
