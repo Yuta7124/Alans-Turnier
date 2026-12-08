@@ -9572,7 +9572,7 @@ function kFxRun() {
 const MAD_MAX = 8, MAD_N = 4;
 const MAD_HEX = ['#ffcf3f', '#4ff08f', '#ff4f6d', '#39d6f2', '#ff7fc3', '#c493ff', '#ff9f5a', '#f2f2f7'];
 const MAD_CNAME = ['Gelb', 'Grün', 'Rot', 'Blau', 'Pink', 'Lila', 'Orange', 'Weiß'];
-const MAD_DEF_CFG = {time:30, quick:false, must:false, big:false, figs:4};
+const MAD_DEF_CFG = {time:30, quick:false, must:false, big:false};
 // Große Karte: 8 Arme mit je 6 Feldern pro Spieler (48 in der Runde, damit eine Partie nicht ewig dauert).
 // s.n = Anzahl Arme (4 oder 8); die Runde hat s.n * madSeg(s) Felder.
 const madArms = s => s && s.n === 8 ? 8 : 4;
@@ -9607,16 +9607,14 @@ const ml = {n:0, pend:null, seenSeq:0, seqAt:0, hTurnKey:'', hTurnAt:0, warnSeq:
 
 function madNormCfg(c) {
   c = c && typeof c === 'object' ? c : {};
-  return {time:K_TIMES.some(t => t[0] === Number(c.time)) ? Number(c.time) : 30, quick:c.quick === true, must:c.must === true, big:c.big === true, figs:[2, 3, 4].includes(Number(c.figs)) ? Number(c.figs) : 4};
+  return {time:K_TIMES.some(t => t[0] === Number(c.time)) ? Number(c.time) : 30, quick:c.quick === true, must:c.must === true, big:c.big === true};
 }
 function madNew(players, cfg, now = Date.now()) {
   const n = cfg.big ? 8 : 4;
   // Farben/Arme möglichst gleichmäßig verteilt (zu zweit gegenüber)
   const cols = players.map((_, i) => Math.round(i * n / players.length) % n);
   const col = {}, pos = {};
-  // Weniger Figuren (kürzere Partie): die übrigen stehen von Anfang an ganz hinten im Ziel
-  const T = n * (n === 8 ? 6 : 10), pre = 4 - (cfg.figs || 4);
-  players.forEach((p, i) => { col[p] = cols[i]; pos[p] = [cfg.quick ? 0 : -1, -1, -1, -1].map((r, k) => k >= 4 - pre ? T + k : r); });
+  players.forEach((p, i) => { col[p] = cols[i]; pos[p] = [cfg.quick ? 0 : -1, -1, -1, -1]; });
   return {n, order:players.slice(), col, pos, turn:0, die:0, rolled:false, tries:0, seq:1, turnAt:now, log:[], win:'', done:{}};
 }
 function madNormState(s) {
@@ -9897,8 +9895,6 @@ function madSetupHTML() {
     <p class="muted">Der Brettspiel-Klassiker für 2 bis 4, auf der großen Karte für bis zu 8: Würfeln, rauskommen, Gegner rauswerfen und als Erster alle Figuren ins Ziel bringen.</p>
     <div class="md-fan" aria-hidden="true">${[6, 3, 5].map((d, i) => madDieHTML(d, 'fan' + i)).join('')}</div>
     <span class="lbl">Karte</span><div class="chips"><button class="chip" type="button" data-act="mad-big" data-v="0" aria-pressed="${!c.big}">Normal · bis 4 Spieler</button><button class="chip" type="button" data-act="mad-big" data-v="1" aria-pressed="${c.big}">🌟 Groß · bis 8 Spieler</button></div>
-    <span class="lbl">Figuren pro Spieler</span><div class="chips">${[4, 3, 2].map(v => chip('figs', v, `${v} Figuren`)).join('')}</div>
-    <small class="muted">Weniger Figuren = kürzere Partie. Die übrigen stehen dann schon im Ziel.${c.big ? ' Zu acht dauert es mit 4 Figuren sehr lange, mit 3 oder 2 deutlich kürzer.' : ''}</small>
     <span class="lbl">Zeit pro Zug</span><div class="chips">${K_TIMES.map(([v, l]) => chip('time', v, l)).join('')}</div>
     <span class="lbl">Hausregeln</span>
     <div class="k-opts">
@@ -10095,7 +10091,7 @@ function madMount() {
 }
 const madActions = {
   'mad-cfg': b => { const c = madNormCfg(D.mcfg || MAD_DEF_CFG); c[b.dataset.k] = Number(b.dataset.v); D.mcfg = c; render(); },
-  'mad-big': b => { const c = madNormCfg(D.mcfg || MAD_DEF_CFG); c.big = b.dataset.v === '1'; if (c.big && c.figs === 4) c.figs = 3; D.mcfg = c; render(); },
+  'mad-big': b => { const c = madNormCfg(D.mcfg || MAD_DEF_CFG); c.big = b.dataset.v === '1'; D.mcfg = c; render(); },
   'mad-start': () => madStart(),
   'mad-roll': () => { if (madMyTurn() && !S.mad.s.rolled) madSend('roll'); },
   'mad-move': b => { if (madMyTurn() && S.mad.s.rolled) madSend('move', {i:Number(b.dataset.i)}); },

@@ -121,7 +121,6 @@ Ganz oben in **Optionen** gibt es die Karte **„🏆 Turnier“** mit vier Stuf
 ## Uncle Grandpa ärgere dich
 
 **Große Karte für bis zu 8 Spieler** (Host wählt „🌟 Groß · bis 8 Spieler“, `cfg.big`, im Spielstand `s.n = 8`): Sternbrett mit 8 Armen in 8 Farben (Gelb, Grün, Rot, Blau, Pink, Lila, Orange, Weiß), 6 Felder pro Spieler (48 in der Runde, `MAD8`, `madSeg`, `madT`), Ziel mit 4 Feldern vom eigenen Arm zur Mitte. Geht auch zu dritt oder viert; die Farben werden gleichmäßig verteilt. Regeln wie sonst.
-**Figuren pro Spieler** (4, 3 oder 2, `cfg.figs`): Bei weniger Figuren stehen die übrigen schon ganz hinten im Ziel. Beim Wechsel auf die große Karte ist 3 vorausgewählt, weil eine Partie zu acht mit 4 Figuren sehr lange dauert (in Bot-Tests etwa 7-mal so viele Züge wie normal zu viert; mit 3 Figuren etwa 3-mal, mit 2 etwa 1,5-mal).
 
 Brettspiel für 2 bis 4 Spieler in den Spiele-Räumen (Regeln wie beim bekannten Klassiker: mit 6 raus, nach 6 nochmal, Startfeld räumen, rauswerfen, exakt ins Ziel). Host-Einstellungen: Zeit pro Zug, Schnellstart, Schlagzwang. Bots spielen mit (leicht, mittel, schwer). Platz 1 bis 3 bekommen 3, 2 und 1 Punkt im Raum-Highscore. Der Spielstand liegt im Raum-Feld `uno` mit `g:'mad'`, deshalb braucht es keine neuen Firebase-Regeln.
 
