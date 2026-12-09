@@ -7893,14 +7893,9 @@ function gDraw(now) {
   const G = S.golf, c = gl.ctx; if (!G || !c) return;
   const H = gHole(G.holes[G.hi]), w = gl.w, h = gl.h, t = (now - gl.t0) / 1000;
   const V = gl.V = gView(w, h, gl.cx, gl.cy);
-  // Heller Himmel mit ziehenden Wolken (Golf-It-Stil): die Bahn schwebt wie eine Insel
-  const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#4fa8f0'); bg.addColorStop(.6, '#8fd0ff'); bg.addColorStop(1, '#d6f0ff');
+  const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#1b0f3d'); bg.addColorStop(1, '#0b0620');
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
-  c.fillStyle = 'rgba(255,255,255,.85)';
-  for (const [sx, sy, a] of G_STARS.slice(0, 9)) {
-    const cx = ((sx * w * 1.4 + now / 1000 * (8 + a * 10)) % (w + 260)) - 130, cy = sy * h * .85, r = 18 + a * 26;
-    for (const [ox, oy, rx, ry] of [[0, 0, 1.6, .7], [-1, .2, 1, .55], [1.1, .15, 1.1, .55]]) { c.beginPath(); c.ellipse(cx + ox * r, cy + oy * r, rx * r, ry * r, 0, 0, 6.283); c.fill(); }
-  }
+  for (const [sx, sy, a] of G_STARS) { c.fillStyle = `rgba(255,255,255,${(a * (0.6 + 0.4 * Math.sin(now / 900 + sx * 20))).toFixed(2)})`; c.fillRect(sx * w, sy * h * 0.9, 2, 2); }
   // Boden
   c.save();
   if (gPath(c, V, H.f, 0)) { c.fillStyle = '#43b84f'; c.fill(); c.clip(); }
@@ -8114,7 +8109,7 @@ function gMiniMap(c, H, G, w, h, now) {
   const [x0, y0, x1, y1] = H.box, mh = Math.min(h * 0.45, 200), sc = mh / (y1 - y0 + 40), mw = (x1 - x0 + 40) * sc;
   const ox = w - mw - 10 - (x0 - 20) * sc, oy = 10 - (y0 - 20) * sc, M = (x, y) => [ox + x * sc, oy + y * sc];
   c.save();
-  c.fillStyle = 'rgba(20,60,110,.55)'; c.fillRect(w - mw - 14, 6, mw + 8, mh + 8);
+  c.fillStyle = 'rgba(11,6,32,.72)'; c.fillRect(w - mw - 14, 6, mw + 8, mh + 8);
   const poly = (pts, col) => { c.beginPath(); pts.forEach((p, i) => { const q = M(p[0], p[1]); if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.closePath(); c.fillStyle = col; c.fill(); };
   poly(H.f, '#43b84f');
   (H.sa || []).forEach(r => poly(gR(...r), '#f0d590')); (H.wa || []).forEach(r => poly(gR(...r), '#2b9be8')); (H.bl || []).forEach(r => poly(gR(...r), '#9aa3b5'));
