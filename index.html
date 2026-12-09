@@ -11088,6 +11088,8 @@ function snTurn(d) {
   const last = sng.q.length ? sng.q[sng.q.length - 1] : st.d;
   if (d === last || d === SN_OPP[last] || sng.q.length >= 3) return;
   sng.q.push(d); ensureAudio();
+  // nicht auf das nächste Bild warten: gleich rechnen und zeichnen
+  if (sng.last) snFrame(performance.now());
 }
 function snSync(force) {
   const M = S.sn, me = myPid(), st = sng.st; if (!M || !snIn() || !st) return;
@@ -11111,17 +11113,17 @@ function snView(M, id, dt) {
   if (q.dead && V.st.t >= k && !V.st.dead) { V.st.dead = true; V.st.dk = k; }
   return V.st;
 }
-function snLoop(t) {
-  sng.raf = requestAnimationFrame(snLoop);
+function snLoop(t) { sng.raf = requestAnimationFrame(snLoop); snFrame(t); }
+function snFrame(t) {
   const M = S.sn; if (!M || S.tab !== 'sn') { sng.last = 0; return; }
-  const dt = Math.min(250, t - (sng.last || t)); sng.last = t;
+  const dt = Math.max(0, Math.min(250, t - (sng.last || t))); sng.last = Math.max(t, sng.last || 0);
   if (M.status === 'running' && snIn()) {
     if (sng.gid !== M.id) snNewGame(M);
     const now = Date.now(), st = sng.st, ms = snMs(M), over = M.cfg.time && now > M.startAt + M.cfg.time * 1000;
     if (!roomPaused() && now >= M.startAt && !over && !st.dead && !document.hidden) {
       sng.acc += dt; let n = 0;
-      // Lenken fühlt sich sofort an: liegt eine Richtung bereit und ist schon gut ein Drittel des Schritts um, geht der Schritt gleich los
-      while ((sng.acc >= ms || (sng.q.length && sng.acc >= ms * .35)) && n++ < 4 && !st.dead) {
+      // Lenken fühlt sich sofort an: liegt eine Richtung bereit und ist schon etwas vom Schritt um, geht der Schritt gleich los
+      while ((sng.acc >= ms || (sng.q.length && sng.acc >= ms * .15)) && n++ < 4 && !st.dead) {
         sng.acc = Math.max(0, sng.acc - ms);
         while (sng.q.length) { const d = sng.q.shift(); if (d !== st.d && d !== SN_OPP[st.d]) { sng.mv.push([st.t + 1, d]); break; } }
         const ate = st.ate; snStep(st, sng.mv);
