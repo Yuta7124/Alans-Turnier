@@ -540,7 +540,8 @@ body.is-bday::before{content:"";position:fixed;inset:0;pointer-events:none;z-ind
 .k-opps{display:flex;gap:10px;flex:none;overflow-x:auto;padding:5px 4px 7px;justify-content:safe center;scrollbar-width:none}
 .k-opps::-webkit-scrollbar{display:none}
 .k-opp{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;background:rgba(11,8,23,.78);box-shadow:0 0 0 2px var(--edge);flex:none;transition:box-shadow .2s}
-.k-opp.kturn{box-shadow:0 0 0 3px #ffcf3f,0 0 18px rgba(255,207,63,.45)}
+.k-opp.kturn{box-shadow:0 0 0 3px #ffcf3f,0 0 22px rgba(255,207,63,.6);background:rgba(255,207,63,.16);transform:scale(1.06);position:relative}
+.k-opp.kturn::after{content:"AM ZUG";position:absolute;top:-9px;right:8px;padding:1px 7px;border-radius:8px;background:#ffcf3f;color:#2b1d10;font:900 10px/1.5 var(--pixel,system-ui);letter-spacing:.06em}
 .k-opp-av{position:relative;flex:none}
 .k-turn-dot{position:absolute;right:-5px;top:-5px;width:12px;height:12px;background:#ffcf3f;box-shadow:0 0 0 2px #07050f;animation:kPulse .8s steps(2) infinite}
 .k-opp-info{display:flex;flex-direction:column;min-width:0}
@@ -2034,6 +2035,22 @@ body.is-nye header{box-shadow:inset 0 -3px 0 #ffcf3f}
 .sv-wrap{max-width:1100px;margin:0 auto}
 .sv-mode-badge{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:99px;background:rgba(63,140,255,.18);box-shadow:inset 0 0 0 1px rgba(63,140,255,.5)}
 .chip.off{opacity:.55}
+/* Wer ist dran? Gemeinsame Anzeige für Rundenspiele (Kartenwahn, Schiffe versenken):
+   eigener Zug = goldener, pulsierender Balken + goldener Leuchtrahmen um den ganzen Bildschirm; sonst Balken in der Farbe des Spielers */
+.turnbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding:10px 18px;border-radius:16px;font-weight:800;font-size:17px;line-height:1.25;text-align:center;
+  background:color-mix(in srgb,var(--tc,#8a7fb5) 24%,rgba(11,8,23,.9));box-shadow:0 0 0 2px var(--tc,#8a7fb5),0 0 18px color-mix(in srgb,var(--tc,#8a7fb5) 35%,transparent);color:#fff}
+.turnbar b{color:#fff}
+.turnbar .tb-ic{font-size:22px}
+.turnbar small{font-weight:600;font-size:13px;opacity:.85;flex-basis:100%}
+.turnbar.me{--tc:#ffcf3f;background:linear-gradient(90deg,#ffd75e,#ffb52e);color:#2b1d10;font-size:19px;animation:tbPulse 1s ease-in-out infinite alternate}
+.turnbar.me b{color:#2b1d10;font-family:var(--display);font-size:22px;letter-spacing:.02em}
+.turnbar.me small{opacity:1}
+.turnbar.wait{--tc:#ff8a3d}
+.turnbar.done{--tc:#4ff08f}
+@keyframes tbPulse{from{box-shadow:0 0 0 3px #ffcf3f,0 0 8px rgba(255,207,63,.4);transform:scale(1)}to{box-shadow:0 0 0 4px #fff3c4,0 0 34px rgba(255,207,63,.95);transform:scale(1.03)}}
+#turn-edge{position:fixed;inset:0;pointer-events:none;z-index:60;box-shadow:inset 0 0 0 5px #ffcf3f,inset 0 0 70px rgba(255,207,63,.5);animation:tbEdge 1s ease-in-out infinite alternate}
+@keyframes tbEdge{from{opacity:.45}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.turnbar.me,#turn-edge{animation:none}}
 .sv-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;padding:10px 14px;margin-bottom:10px;border-radius:14px;background:rgba(255,255,255,.05)}
 .sv-top.mine{background:linear-gradient(90deg,rgba(63,140,255,.3),rgba(57,214,242,.2));box-shadow:0 0 0 2px #39d6f2}
 .sv-turn{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800}
@@ -2058,7 +2075,8 @@ body.is-nye header{box-shadow:inset 0 -3px 0 #ffcf3f}
 .sv-side ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .sv-side li>div{box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border-radius:12px;background:rgba(255,255,255,.05);cursor:default}
 .sv-side .sv-pick{cursor:pointer}.sv-side .sv-pick:hover{background:rgba(255,255,255,.1)}
-.sv-side li.svs-turn>*{box-shadow:inset 0 0 0 2px #39d6f2;background:rgba(57,214,242,.12)}
+.sv-side li.svs-turn>*{box-shadow:inset 0 0 0 3px #ffcf3f;background:rgba(255,207,63,.16)}
+.sv-side li.svs-turn em{color:#ffcf3f;font-weight:900}
 .sv-side li.svs-sel>*{box-shadow:inset 0 0 0 2px #ffcf3f;background:rgba(255,207,63,.14)}
 .sv-side li.svs-ko{opacity:.5}.sv-side li.svs-me b{color:#4ff08f}
 .sv-sn{display:flex;flex-direction:column;min-width:0;line-height:1.2}.sv-sn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sv-sn small{color:var(--muted)}.sv-sn em{font-style:normal;font-size:12px;color:#39d6f2}
@@ -5751,6 +5769,7 @@ function render() {
   try { pzSync(); } catch (e) {}
   renderHeader();
   const m = $('#main');
+  D.turnTab = '';
   let html;
   if (S.mode === 'loading' || (S.mode === 'db' && !S.loaded)) html = `<div class="loading">${COIN(48, 'spin')}<p>Lade Turnier …</p></div>`;
   else if (S.mode === 'setup') html = setupHTML();
@@ -5802,6 +5821,8 @@ function render() {
   renderGatebar();
   renderGate();
   document.body.classList.toggle('ingame', inGame());
+  { const on = !!D.turnTab && D.turnTab === S.tab && !roomPaused(); let ed = document.getElementById('turn-edge');
+    if (on && !ed) { ed = document.createElement('div'); ed.id = 'turn-edge'; ed.setAttribute('aria-hidden', 'true'); document.body.appendChild(ed); } else if (!on && ed) ed.remove(); }
   if (!inGame()) document.body.classList.remove('navshow');
   renderPick();
   tick();
@@ -9263,6 +9284,12 @@ function kRulesHTML(open) {
       <li><b>Sieg:</b> Wer zuerst keine Karte mehr hat, gewinnt. Die anderen werden nach den Punkten auf der Hand sortiert (Zahl = Wert, Aktion = 20, Farbwahl = 50).</li>
     </ul></details>`;
 }
+/* Balken „Wer ist dran?“ (siehe .turnbar): pid = wer dran ist, mine = ich, sub = kurze Erklärung */
+function turnBarHTML(pid, mine, sub = '', cls = '') {
+  if (mine) return `<div class="turnbar me ${cls}" role="status"><span class="tb-ic" aria-hidden="true">🎯</span><b>DU BIST DRAN!</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const p = ghost(pid);
+  return `<div class="turnbar ${cls}" role="status" style="--tc:${esc(p.color || '#8a7fb5')}">${avatar(p, 26)}<span><b>${esc(p.name)}</b> ist dran</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+}
 function kOppsHTML(U, many) {
   const s = U.s, me = myPid(), i0 = s.order.indexOf(me);
   const seats = i0 >= 0 ? s.order.slice(i0 + 1).concat(s.order.slice(0, i0)) : s.order.slice();
@@ -9279,6 +9306,7 @@ function kOppsHTML(U, many) {
 function kPlayHTML(U) {
   const s = U.s, me = myPid(), inG = kIn(), mine = kMyTurn(), host = ctl();
   const tp = kTurnPid(s), top = kTop(s), pend = kl.pend;
+  if (inG && mine) D.turnTab = S.tab;
   let hand = inG ? kSort(s.hands[me] || []) : [];
   if (pend && pend.a === 'play' && pend.c) { const i = hand.indexOf(pend.c); if (i >= 0) hand.splice(i, 1); }
   const playable = mine && !pend ? kPlayable(s, U.cfg, me) : [];
@@ -9326,7 +9354,7 @@ function kPlayHTML(U) {
     </div>
     <div class="k-side">
       <div class="k-colorbadge" style="--cc:${K_HEX[s.color]}"><i></i>${K_CNAME[s.color]}</div>
-      <div class="k-status ${mine ? 'mine' : ''}">${status}</div>
+      ${inG ? `<div class="k-status">${mine ? turnBarHTML(me, true, status.replace(/<b>Du bist dran!<\/b>\s*/, '')) : turnBarHTML(tp, false, '⏳ Warte, bis du dran bist.')}</div>` : `<div class="k-status">${status}</div>`}
       <div class="k-log" aria-live="polite">${s.log.slice(-2).reverse().map((e, i) => `<span class="${i ? 'old' : ''}">${kLogText(e)}</span>`).join('')}</div>
       ${inG ? `<div class="k-actions">${callBtn}${acts}</div>` : ''}
     </div>
@@ -17968,10 +17996,15 @@ function svTicker(html, d = 0) {
 function svWarTopHTML(M, me, myTurn) {
   const fin = M.status === 'finished'; if (fin) return '';
   const sh = svShooters(M), nd = sh.filter(p => svDone(M, p)).length, isT = M.ph.tgt === me, out = M.ko.includes(me);
-  const txt = isT ? '🛡️ Alle schießen auf dich!' : myTurn ? `🎯 Feuer frei auf ${avatar(ghost(M.ph.tgt), 24)} <b>${esc(ghost(M.ph.tgt).name)}</b>!`
-    : out ? `👀 Ziel: <b>${esc(ghost(M.ph.tgt).name)}</b>` : svDone(M, me) ? `✓ Geschossen · warte auf die anderen` : `🎯 Ziel: <b>${esc(ghost(M.ph.tgt).name)}</b>`;
+  const tn = esc(ghost(M.ph.tgt).name), open = sh.filter(p => !svDone(M, p)).map(p => esc(ghost(p).name)).join(', ');
+  const bar = (cls, ic, main, sub) => `<div class="turnbar ${cls}" role="status"><span class="tb-ic" aria-hidden="true">${ic}</span><span>${main}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const txt = isT ? bar('wait', '🛡️', '<b>Alle schießen auf dich!</b>', 'Du bist diese Runde das Ziel und musst nur warten.')
+    : myTurn ? turnBarHTML(me, true, `Schieß auf ${avatar(ghost(M.ph.tgt), 20)} <b>${tn}</b>`)
+    : out ? bar('', '👀', `Ziel: <b>${tn}</b>`, open ? `Es fehlen noch: ${open}` : '')
+    : svDone(M, me) ? bar('done', '✓', '<b>Du hast geschossen</b>', open ? `Warte auf: ${open}` : 'Gleich geht es weiter.')
+    : bar('', '🎯', `Ziel: <b>${tn}</b>`, '');
   const row = sh.map(p => `<span class="sv-who ${svDone(M, p) ? 'ok' : 'wait'}" title="${esc(ghost(p).name)}: ${svDone(M, p) ? 'hat geschossen' : 'zielt noch'}">${avatar(ghost(p), 22)}<i>${svDone(M, p) ? '✓' : '⏳'}</i></span>`).join('');
-  return `<div class="sv-top ${myTurn ? 'mine' : ''} ${isT ? 'under' : ''}"><span class="sv-turn">${txt}</span><span class="sv-cnt"><span class="sv-whos">${row}</span>${nd} von ${sh.length} haben geschossen</span>${svTimeHTML(M)}
+  return `<div class="sv-top">${txt}<span class="sv-cnt"><span class="sv-whos">${row}</span>${nd} von ${sh.length} haben geschossen</span>${svTimeHTML(M)}
     ${ctl() ? `<button class="btn btn-sm btn-ghost" type="button" data-act="sv-end">Beenden</button>` : ''}</div>`;
 }
 function svWarInfoHTML(M, me) {
@@ -18420,9 +18453,11 @@ function svPlayHTML(M) {
     tgt = D.svVo && D.svVo.p && opp.includes(D.svVo.p) ? D.svVo.p : M.ph.tgt && M.ph.tgt !== me ? M.ph.tgt : opp.includes(D.svTgt) ? D.svTgt : opp.find(p => !M.ko.includes(p)) || opp[0];
     myTurn = !fin && mine && !paused && !M.ko.includes(me) && M.ph.tgt !== me && !svDone(M, me);
   } else {
+    myTurn = false;
     if (!opp.includes(D.svTgt) || (!fin && M.ko.includes(D.svTgt) && opp.some(p => !M.ko.includes(p)))) D.svTgt = opp.find(p => !M.ko.includes(p)) || opp[0];
     tgt = D.svTgt; myTurn = !fin && M.turn === me && !paused && !M.ko.includes(me);
   }
+  if (myTurn) D.turnTab = S.tab;
   D.svTgt = tgt;
   const known = svl.seenGame === M.id;
   if (!known) { svl.seenGame = M.id; svl.seen = new Set(); svl.q = []; svl.ann = []; svl.hold = null; svl.pend = null; }
@@ -18434,7 +18469,7 @@ function svPlayHTML(M) {
   const can = myTurn && view === 'tgt' && (!war || tgt === M.ph.tgt);
   if (!can || !SV_PW[D.svPw]) { D.svPw = ''; D.svAim = -1; }
   const aim = D.svPw && D.svAim >= 0 ? new Set(D.svPw === 'air' ? svLineOf(D.svAim, D.svDir) : svBox(D.svAim)) : null;
-  const top = war ? svWarTopHTML(M, me, myTurn) : fin ? '' : `<div class="sv-top ${myTurn ? 'mine' : ''}"><span class="sv-turn">${M.turn === me ? '🎯 Du bist dran!' : `${avatar(ghost(M.turn), 24)} <b>${esc(ghost(M.turn).name)}</b> ist dran`}</span>${svTimeHTML(M)}
+  const top = war ? svWarTopHTML(M, me, myTurn) : fin ? '' : `<div class="sv-top">${turnBarHTML(M.turn, M.turn === me && mine, M.turn === me && mine ? 'Wähle ein Feld beim Gegner und schieß.' : mine ? '⏳ Warte, bis du dran bist.' : '')}${svTimeHTML(M)}
     ${ctl() ? `<button class="btn btn-sm btn-ghost" type="button" data-act="sv-end">Beenden</button>` : ''}</div>`;
   let main;
   if (mine) {
