@@ -11495,7 +11495,7 @@ function ssPlan(M, obs = ssObs(M)) {
     if (m === 'lr') { a = Math.min(a, Math.max(0, 6.5 - Math.abs(x))); if (a < .6) m = 'st'; }
     if (m !== 'pk') x = Math.max(-6.5, Math.min(6.5, x));
     const life = Math.max(1.7, (5.4 - lv * .75 - pr * 1.2) * (.8 + R() * .4)) * (m === 'pop' ? .75 : m === 'pk' ? 1.25 : 1);
-    const sp = (.8 + R() * .9) * (.65 + lv * .25 + pr * .5);
+    const sp = (.8 + R() * .9) * (.65 + lv * .25 + pr * .5) * .9; // .9 = etwas gemächlicher (Wunsch: ein kleines Tickchen langsamer)
     out.push({id:id++, t0:t, life, lane, x, y, z, m, a, sp, ph:R() * 6.283, side});
     t += life / (2 + lv * .9 + pr * 2) * (.75 + R() * .5);
   }
