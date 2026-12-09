@@ -7631,7 +7631,7 @@ function gValid(H, x, y) {
 /* Ein kleiner Zeitschritt. Gibt 'sink', 'pit', 'water' oder '' zurück. b: {x,y,vx,vy,still} */
 function gStep(b, H, t, dt) {
   let fr = 90, k = 0.9;
-  if ((H.sa || []).some(r => gIn(b.x, b.y, r))) { fr = 300; k = 2; }
+  if ((H.sa || []).some(r => gIn(b.x, b.y, r))) { fr = 315; k = 2.1; } // 5 % stärker bremsen (Wunsch)
   for (const s of H.sl || []) if (gIn(b.x, b.y, s)) { b.vx += s[4] * dt * 1.6; b.vy += s[5] * dt * 1.6; } // 1.6 = Hänge/Beschleuniger stärker (Wunsch)
   // Auf einer Drehscheibe bremst der Ball gegenüber der Scheibe und wird mitgenommen
   let svx = 0, svy = 0, onT = false;
