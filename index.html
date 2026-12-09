@@ -7655,7 +7655,8 @@ function gStep(b, H, t, dt) {
   sp = Math.hypot(b.vx, b.vy);
   if (sp > 1700) { b.vx *= 1700 / sp; b.vy *= 1700 / sp; sp = 1700; }
   const dc = Math.hypot(b.x - H.cup[0], b.y - H.cup[1]);
-  if ((dc < G_CUP - 2 && sp < G_SINK_V) || (dc < G_CUP + 3 && sp < 130)) return 'sink';
+  // Trefferzone = das sichtbare schwarze Loch: Mitte über dem Loch und nicht zu schnell; genau mittig darf er schneller sein, langsam reicht schon der Rand
+  if ((dc < G_CUP && sp < G_SINK_V) || (dc < G_CUP * .5 && sp < 900) || (dc < G_CUP + 2 && sp < 160)) return 'sink';
   if ((H.ho || []).some(p => gInPit(b.x, b.y, p))) return 'pit';
   if ((H.wa || []).some(r => gIn(b.x, b.y, r))) return 'water';
   if (sp < 7 && !onT) { b.still = (b.still || 0) + dt; if (b.still > 0.15) { b.vx = 0; b.vy = 0; } } else b.still = 0;
