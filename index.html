@@ -2051,6 +2051,8 @@ body.is-nye header{box-shadow:inset 0 -3px 0 #ffcf3f}
 #turn-edge{position:fixed;inset:0;pointer-events:none;z-index:60;box-shadow:inset 0 0 0 5px #ffcf3f,inset 0 0 70px rgba(255,207,63,.5);animation:tbEdge 1s ease-in-out infinite alternate}
 @keyframes tbEdge{from{opacity:.45}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.turnbar.me,#turn-edge{animation:none}}
+.g-holes.pickable li{cursor:pointer}.g-holes.pickable li:hover{outline:2px solid #ffcf3f;outline-offset:-2px}.g-holes.pickable li[aria-pressed="true"]{outline:2px solid #ffcf3f;outline-offset:-2px;background:rgba(255,207,63,.18)}
+.g-admpick{margin:8px 0 4px;padding:8px 12px;border-radius:12px;background:rgba(255,207,63,.1);box-shadow:inset 0 0 0 1px rgba(255,207,63,.4);font-size:14px}
 .sv-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;padding:10px 14px;margin-bottom:10px;border-radius:14px;background:rgba(255,255,255,.05)}
 .sv-top.mine{background:linear-gradient(90deg,rgba(63,140,255,.3),rgba(57,214,242,.2));box-shadow:0 0 0 2px #39d6f2}
 .sv-turn{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800}
@@ -8146,7 +8148,10 @@ function golfStart(set) {
   const L = lobby(), players = roomMembers(L);
   if (!players.length) { toast('Im Raum ist gerade niemand.'); return; }
   D.golfSet = set;
-  const G = {id:uid(), status:'running', set, holes:golfHoles(set), hi:0, players, sc:{}, pos:{}, holeAt:Date.now(), transferred:false, end:0};
+  // Admin: einzelne Bahnen zum Testen (D.golfPick)
+  const pk = set === 'pick' ? [...new Set(D.golfPick || [])].filter(i => GOLF_HOLES[i]).sort((a, b) => a - b) : [];
+  if (set === 'pick' && !pk.length) { toast('Wähle mindestens eine Bahn aus.'); return; }
+  const G = {id:uid(), status:'running', set, holes:set === 'pick' ? pk : golfHoles(set), hi:0, players, sc:{}, pos:{}, holeAt:Date.now(), transferred:false, end:0};
   S.lobbies[S.room] = {...L, golf:G}; S.golf = gNorm(G);
   roomWrite({golf:G}); golfOnSnap(); render();
 }
@@ -8168,14 +8173,16 @@ function golfSetupHTML() {
   if (!ctl()) return `<section class="section"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · ⛳ Golf</span><h2>Gleich geht's los</h2>
     <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Spiel gerade ein.` : 'Gerade ist niemand Host.'}</p>
     ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div></section>`;
-  const set = D.golfSet || 'all', pick = golfHoles(set === 'quick' ? 'all' : set), n = set === 'quick' ? 6 : pick.length;
+  if (D.golfSet === 'pick' && !S.admin) D.golfSet = 'all';
+  const set = D.golfSet || 'all', pick = set === 'pick' ? (D.golfPick || []) : golfHoles(set === 'quick' ? 'all' : set), n = set === 'quick' ? 6 : pick.length;
   return `<section class="section gsec"><div class="card g-setup">
     <span class="eyebrow">Du bist Host</span><h2 class="g-title">⛳ Minigolf</h2>
     <p class="muted">Alle spielen gleichzeitig auf dem eigenen Gerät. Zielen: vom Ball weg ziehen und loslassen. Wer eingelocht hat, wartet auf die anderen. Wenigste Schläge gewinnen.</p>
     <span class="lbl">Bahnen</span>
     <div class="g-sets">${GOLF_SETS.map(s => `<button class="g-set" type="button" data-act="golf-set" data-v="${s[0]}" aria-pressed="${set === s[0]}"><b>${s[1]}</b><small>${s[2]}</small></button>`).join('')}</div>
-    <ol class="g-holes">${GOLF_HOLES.map((hh, i) => `<li class="${set === 'quick' || pick.includes(i) ? 'on' : ''}"><span class="g-num">${i + 1}</span><span class="g-hn">${esc(hh.n)}</span><small>${Math.round((gHole(i).box[3] - gHole(i).box[1]) / 10)} m · Par ${hh.par}</small></li>`).join('')}</ol>
-    <button class="btn btn-gold btn-big" type="button" data-act="golf-start">Golf starten · ${n} Bahnen</button>
+    ${S.admin ? `<p class="g-admpick">🛠️ <b>Nur für dich als Admin:</b> Tippe einzelne Bahnen an, um nur diese zu spielen (z. B. zum Testen).${set === 'pick' ? ` <button class="link" type="button" data-act="golf-pick-clear">Auswahl löschen</button>` : ''}</p>` : ''}
+    <ol class="g-holes ${S.admin ? 'pickable' : ''}">${GOLF_HOLES.map((hh, i) => `<li class="${set === 'quick' || pick.includes(i) ? 'on' : ''}"${S.admin ? ` role="button" tabindex="0" data-act="golf-pick" data-i="${i}" aria-pressed="${set === 'pick' && pick.includes(i)}" title="Nur diese Bahnen spielen"` : ''}><span class="g-num">${i + 1}</span><span class="g-hn">${esc(hh.n)}</span><small>${Math.round((gHole(i).box[3] - gHole(i).box[1]) / 10)} m · Par ${hh.par}</small></li>`).join('')}</ol>
+    <button class="btn btn-gold btn-big" type="button" data-act="golf-start">Golf starten · ${n} ${n === 1 ? 'Bahn' : 'Bahnen'}</button>
     <p class="muted">Mitspieler im Raum: ${roomMembers(L).length}</p>
   </div></section>`;
 }
@@ -8234,6 +8241,9 @@ function golfEndHTML(G) {
 }
 const golfActions = {
   'golf-set': b => { D.golfSet = b.dataset.v; render(); },
+  'golf-pick': b => { if (!S.admin) return; const i = +b.dataset.i, cur = D.golfSet === 'pick' ? (D.golfPick || []) : [];
+    D.golfPick = cur.includes(i) ? cur.filter(x => x !== i) : [...cur, i].sort((a, b) => a - b); D.golfSet = D.golfPick.length ? 'pick' : 'all'; render(); },
+  'golf-pick-clear': () => { D.golfPick = []; D.golfSet = 'all'; render(); },
   'golf-start': () => golfStart(D.golfSet || 'all'),
   'golf-next': () => { gl.advAt = 0; golfAdvance(); },
   'golf-skip': () => confirmBox('Ohne Wartende weiter?', 'Wer diese Bahn noch nicht fertig hat, bekommt die höchste Schlagzahl (Par + 6).', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Weiter', cls:'btn-gold', fn:golfSkip}]),
