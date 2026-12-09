@@ -228,7 +228,7 @@ Weil die Firestore-Regeln kein eigenes Feld erlauben, hängt das Datum hinten an
 Vorschau für den Spielleiter: Optionen → Aussehen → 🎂 Geburtstage.
 
 ## Rauswurf bei Inaktivität
-Wer in einer Lobby eine bestimmte Zeit nichts tut (kein Tippen, Klicken, keine Taste), verlässt sie automatisch.
+Wer in einer Lobby eine bestimmte Zeit nichts tut (kein Tippen, Klicken, keine Taste), verlässt sie automatisch. Ausnahme: In der Admin-Lobby und in Turnier-Lobbys (`L.tour`) fliegt niemand raus.
 Eine Minute vorher kommt „Bist du noch da?“. Die Zeit (1–30 Minuten, Standard 30) stellt der Spielleiter unter
 Optionen → ⏱️ Rauswurf aus der Lobby ein (`meta/settings.afk`).
 

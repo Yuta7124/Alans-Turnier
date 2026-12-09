@@ -6487,7 +6487,7 @@ function splitNote() {
 function afkCardHTML() {
   const v = S.settings.afk || 30;
   return `<div class="card share-card afk-card"><h3>⏱️ Rauswurf aus der Lobby</h3>
-    <p class="m-text">Wer so lange in einer Lobby nichts macht (nicht tippt, klickt oder eine Taste drückt), fliegt automatisch raus. Eine Minute vorher kommt eine Warnung mit „Ich bin noch da“.</p>
+    <p class="m-text">Wer so lange in einer Lobby nichts macht (nicht tippt, klickt oder eine Taste drückt), fliegt automatisch raus. Eine Minute vorher kommt eine Warnung mit „Ich bin noch da“. In der Admin-Lobby und in Turnier-Lobbys fliegt niemand raus.</p>
     <div class="afk-row"><input type="range" min="1" max="30" step="1" value="${v}" data-afk aria-label="Minuten bis zum Rauswurf"><b class="afk-val">${v} Min.</b></div>
     <div class="chips">${[1, 5, 10, 15, 20, 30].map(m => `<button class="chip" type="button" data-act="afk-set" data-v="${m}" aria-pressed="${v === m}">${m} Min.</button>`).join('')}</div>
   </div>`;
@@ -24096,7 +24096,8 @@ function afkPing() { afkLast = Date.now(); if (afkWarned) { afkWarned = false; i
 ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => document.addEventListener(ev, afkPing, {passive:true, capture:true}));
 setInterval(() => {
   try { bdayAsk(); } catch (e) {}
-  if (!S.room) { afkLast = Date.now(); afkWarned = false; return; }
+  // Admin-Lobby und Turnier-Lobbys: kein Rauswurf
+  if (!S.room || S.room === ADM_ID || (lobby(S.room) || {}).tour) { afkLast = Date.now(); afkWarned = false; return; }
   const lim = (S.settings.afk || 30) * 60000, idle = Date.now() - afkLast;
   if (idle >= lim) {
     afkWarned = false; afkLast = Date.now();
