@@ -8746,7 +8746,7 @@ function viewRooms() {
   return `<section class="section">
     <div class="sec-head"><h2 class="h">Spiele</h2><span class="muted">Quiz, Malen, Golf, Kartenwahn, Uncle Grandpa ärgere dich, Blackjack, Dicktris, Tischtennis, Air-Hockey, Bowling, Schach und „Wer wird der nächste ApoRed?“ könnt ihr jederzeit spielen, auch ohne Spielleiter. Bis zu ${ROOM_MAX} Spieler pro Raum.</span></div>
     ${me ? '' : `<div class="card rooms-hint"><p class="m-text">Damit du mitspielen kannst, brauchst du einen eigenen Spieler. Den erstellst du unter <button class="link" type="button" data-act="tab" data-tab="spieler">Spieler</button>.</p></div>`}
-    <div class="rooms">${S.realAdmin ? roomCardHTML(ADM_ID) : ''}${tourLobbyVisible() ? roomCardHTML(TOUR_ID) : ''}${ROOMS.map(roomCardHTML).join('')}</div>
+    <div class="rooms">${S.admin ? roomCardHTML(ADM_ID) : ''}${tourLobbyVisible() ? roomCardHTML(TOUR_ID) : ''}${ROOMS.map(roomCardHTML).join('')}</div>
     <ol class="dhow rooms-how"><li><b>Beitreten:</b> Such dir einen Raum aus. Wer zuerst drin ist, wird <b>Host</b>.</li><li><b>Host:</b> wählt Quiz, Malen, Golf, Kartenwahn, Uncle Grandpa ärgere dich, Blackjack oder Dicktris, stellt alles ein und startet.</li><li><b>Privat:</b> Wollt ihr unter euch bleiben, stellt der Host den Raum auf privat und lädt seine Freunde ein. Andere können dann nicht beitreten.</li><li><b>Spielen:</b> Alle spielen auf dem eigenen Handy mit. Ist der Host weg, kann jemand anderes übernehmen.</li></ol>
   </section>`;
 }
@@ -20233,7 +20233,7 @@ const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kar
 /* Status wie bei Steam: im Spiel (in einem Raum mit laufendem Spiel), online oder offline */
 function spStatus(pid) {
   const now = Date.now();
-  for (const L of Object.values(S.lobbies || {})) if (L && L.kind && L.members && L.members[pid] && (L.id !== ADM_ID || S.realAdmin)) return {k:'game', t:`Im Spiel: ${GAME_KIND_NAME[L.kind] || 'Spiel'}`};
+  for (const L of Object.values(S.lobbies || {})) if (L && L.kind && L.members && L.members[pid] && (L.id !== ADM_ID || S.admin)) return {k:'game', t:`Im Spiel: ${GAME_KIND_NAME[L.kind] || 'Spiel'}`};
   if ((S.presence || []).some(x => x.pid === pid && now - x.ts < PRES_ALIVE) || (pid === myPid() && !document.hidden)) return {k:'on', t:'Online'};
   return {k:'off', t:'Offline'};
 }
