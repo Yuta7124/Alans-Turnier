@@ -5429,7 +5429,7 @@ function allQuestions() {
   const est = (id, cat, lvl, x) => ({id, cat, lvl, type:'est', q:x.q, unit:x.unit || '', min:x.min, max:x.max, ans:x.ans, tol:x.tol, year:!!x.year, step:x.step || estStep({min:x.min, max:x.max, a:x.ans, t:x.tol, y:x.year})});
   BANK.forEach((byLvl, c) => byLvl.forEach((qs, l) => qs.forEach((x, i) => {
     const id = `v3-${c}-${l}-${i}`;
-    if (x && x.e) out.push(est(id, c, l, {q:x.e, unit:x.u, min:x.min, max:x.max, ans:x.a, tol:x.t, year:!!x.y, step:estStep(x)}));
+    if (x && x.e) { const y = estSpread(x); out.push(est(id, c, l, {q:y.e, unit:y.u, min:y.min, max:y.max, ans:y.a, tol:y.t, year:!!y.y, step:estStep(y)})); }
     else out.push({id, cat:c, lvl:l, q:x[0], a:x[1].slice(), c:0, flag:x[2] || ''});
   })));
   S.questions.forEach(x => {
@@ -7347,6 +7347,21 @@ function flagSrc(code, w) { return /^[a-z]{2}(-[a-z]{3})?$/.test(code || '') ? `
 function flagHTML(code) {
   const s = flagSrc(code, 320); if (!s) return '';
   return `<div class="qflag"><img src="${s}" srcset="${flagSrc(code, 640)} 2x" alt="Flagge" referrerpolicy="no-referrer"></div>`;
+}
+/* Eingebaute Schätzfragen: Skala so legen, dass die richtige Antwort mal ganz links, mal ganz rechts, mal mittig liegt.
+   Fest pro Frage (aus dem Fragetext), damit alle Geräte dieselbe Skala haben. Die Skala wird nötigenfalls breiter,
+   damit „Regler ganz an den Rand“ nie automatisch innerhalb der erlaubten Abweichung landet. */
+function estSpread(x) {
+  const s0 = x.max - x.min; if (!(s0 > 0) || !(x.t > 0)) return x;
+  let h = 7; for (const ch of x.e) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const f = .1 + .8 * ((h % 997) / 996), g = 1.6 * x.t;
+  let span = Math.max(s0, g / f, g / (1 - f)), min = x.a - f * span;
+  if (!x.y && x.min >= 0 && min < 0) { min = 0; span = Math.max(x.a / f, x.a + g); }
+  if (x.y && min + span > 2030) { span = Math.max(s0, (2030 - x.a) / (1 - f)); min = 2030 - span; }
+  let u = Math.pow(10, Math.floor(Math.log10(span))) / 10; if (span / u >= 50) u *= 5;
+  const r = v => Math.round(Math.round(v / u) * u * 1e6) / 1e6;
+  const n = {...x, min:r(min), max:x.y ? Math.min(2030, r(min + span)) : r(min + span)};
+  return n.a - n.min > x.t && n.max - n.a > x.t ? n : x;
 }
 function estStep(x) {
   if (x.s) return x.s;
