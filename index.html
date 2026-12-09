@@ -11120,8 +11120,9 @@ function snLoop(t) {
     const now = Date.now(), st = sng.st, ms = snMs(M), over = M.cfg.time && now > M.startAt + M.cfg.time * 1000;
     if (!roomPaused() && now >= M.startAt && !over && !st.dead && !document.hidden) {
       sng.acc += dt; let n = 0;
-      while (sng.acc >= ms && n++ < 4 && !st.dead) {
-        sng.acc -= ms;
+      // Lenken fühlt sich sofort an: liegt eine Richtung bereit und ist schon gut ein Drittel des Schritts um, geht der Schritt gleich los
+      while ((sng.acc >= ms || (sng.q.length && sng.acc >= ms * .35)) && n++ < 4 && !st.dead) {
+        sng.acc = Math.max(0, sng.acc - ms);
         while (sng.q.length) { const d = sng.q.shift(); if (d !== st.d && d !== SN_OPP[st.d]) { sng.mv.push([st.t + 1, d]); break; } }
         const ate = st.ate; snStep(st, sng.mv);
         if (st.ate > ate) { sng.eatT = performance.now(); snSnd('eat'); }
@@ -11238,10 +11239,13 @@ document.addEventListener('keydown', e => {
 });
 (() => {
   let st = null;
-  document.addEventListener('pointerdown', e => { if (!e.target || e.target.id !== 'sn-cv') return; e.preventDefault(); st = {x:e.clientX, y:e.clientY, id:e.pointerId}; });
+  document.addEventListener('pointerdown', e => {
+    // Pfeilknöpfe schon beim Drücken auslösen (nicht erst beim Loslassen)
+    const k = e.target && e.target.closest && e.target.closest('[data-act="sn-dir"]'); if (k) { e.preventDefault(); snTurn(k.dataset.v); return; }
+    if (!e.target || e.target.id !== 'sn-cv') return; e.preventDefault(); st = {x:e.clientX, y:e.clientY, id:e.pointerId}; });
   document.addEventListener('pointermove', e => {
     if (!st || e.pointerId !== st.id) return;
-    const dx = e.clientX - st.x, dy = e.clientY - st.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
     snTurn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u')); st.x = e.clientX; st.y = e.clientY;
   });
   ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (st && e.pointerId === st.id) st = null; }));
