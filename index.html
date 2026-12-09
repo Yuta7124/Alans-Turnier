@@ -7499,12 +7499,13 @@ const GOLF_HOLES = [
   // Pendelblöcke: Blöcke fegen über die ganze Breite
   {n:'Pendelblöcke', par:4, c:[[300, 1700], [300, 60]], w:300, mv:[[150, 1350, 70, 36, 230, 0, 2.8, 0], [150, 1050, 70, 36, 230, 0, 2.4, 0.5], [150, 750, 70, 36, 230, 0, 2.6, 0.2], [150, 450, 70, 36, 230, 0, 2.2, 0.7]]},
   // Vulkan: erst durch den Engpass zwischen zwei Kratern, oben liegt das Loch auf dem Gipfel, rundherum rollt alles bergab
-  {n:'Vulkan', par:4, c:[[300, 1500], [300, 60]], w:380, ho:[[180, 900, 55], [420, 900, 55]],
-    sl:[[190, 170, 220, 140, 0, 220], [110, 60, 160, 310, -220, 0], [330, 60, 160, 310, 220, 0]], bu:[[300, 650, 22]]},
+  {n:'Vulkan', par:4, c:[[300, 1500], [300, 60]], w:380, ho:[[175, 1150, 70], [425, 1150, 70], [300, 800, 55], [478, 800, 40], [150, 380, 30], [450, 380, 30]],
+    sl:[[170, 170, 260, 150, 0, 320], [110, 60, 140, 290, -320, 0], [350, 60, 140, 290, 320, 0]]},
   // Labyrinth: Wände wechseln die Seite
-  {n:'Labyrinth', par:5, c:[[300, 1500], [300, 60]], w:500, bl:[[50, 1150, 290, 30], [260, 800, 290, 30], [50, 450, 290, 30]], bu:[[480, 980, 16], [120, 630, 16]]},
+  {n:'Labyrinth', par:6, c:[[300, 1600], [300, 60]], w:300, bl:[[150, 1250, 210, 30], [240, 970, 210, 30], [150, 690, 210, 30], [240, 410, 210, 30]],
+    bp:[[300, 1600], [405, 1300], [405, 1200], [195, 1020], [195, 920], [405, 740], [405, 640], [195, 460], [195, 360], [300, 60]]},
   // Insel: das Loch liegt auf einer Insel, vorne trennt ein Graben; über die Wege links oder rechts drumherum
-  {n:'Insel', par:5, c:[[300, 1500], [300, 60]], w:420, sp:[[300, 1050, 250, 1.0, 0]],
+  {n:'Insel', par:5, c:[[300, 1500], [300, 60]], w:420, sp:[[300, 1050, 330, 1.0, 0]], bl:[[90, 1035, 40, 30], [470, 1035, 40, 30]],
     ho:[[190, 330, 220, 50], [190, 170, 30, 160], [380, 170, 30, 160]]},
   // Achterbahn: Booster auf den Geraden schießen den Ball weiter, am Ende eine Mühle
   {n:'Achterbahn', par:5, c:[[150, 2100], [150, 1600], [450, 1450], [450, 950], [150, 800], [150, 300], [300, 200], [300, 60]], w:260,
@@ -19512,7 +19513,8 @@ function botKarten(L) {
 /* Golf: der Bot probiert Schläge mit derselben Physik aus und nimmt den besten, mit etwas Ungenauigkeit */
 const bg = {};
 function gBotLeft(H, hi, x, y) {
-  const c = GOLF_HOLES[hi].c, half = (GOLF_HOLES[hi].w || 300) / 2 + 25; let best = Infinity, inBest = Infinity, after = 0;
+  // bp = eigener Weg für Bots (z. B. durchs Labyrinth), sonst die Mittellinie
+  const c = GOLF_HOLES[hi].bp || GOLF_HOLES[hi].c, half = (GOLF_HOLES[hi].w || 300) / 2 + 25; let best = Infinity, inBest = Infinity, after = 0;
   const lens = c.slice(1).map((p, k) => Math.hypot(p[0] - c[k][0], p[1] - c[k][1]));
   for (let k = c.length - 2; k >= 0; k--) {
     const ax = c[k][0], ay = c[k][1], dx = c[k + 1][0] - ax, dy = c[k + 1][1] - ay, l2 = dx * dx + dy * dy || 1;
