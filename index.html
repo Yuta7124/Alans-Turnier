@@ -7491,60 +7491,64 @@ const GOLF_HOLES = [
   {n:'S-Kurve', par:5, c:[[150, 1250], [150, 900], [450, 900], [450, 470], [150, 470], [150, 60]], w:240,
     sa:[[270, 900, 140, 120], [30, 180, 240, 140]], sp:[[450, 690, 160, 0.9, 0]]},
   // Uhrwerk: drei Mühlen mit langen Flügeln, reine Timing-Bahn
-  {n:'Uhrwerk', par:4, c:[[300, 1450], [300, 60]], w:300, sp:[[300, 1080, 230, 0.9, 0], [300, 740, 230, -1.2, 0.5], [300, 400, 230, 1.0, 1.2]]},
-  {n:'Teiche', par:5, c:[[300, 1500], [300, 60]], w:340, wa:[[130, 1120, 190, 80], [280, 820, 190, 80], [130, 520, 190, 80]], bu:[[300, 300, 18]]},
+  {n:'Uhrwerk', par:4, c:[[300, 1450], [300, 60]], w:300, sp:[[300, 1080, 230, 0.9, 0], [300, 740, 230, -1.2, 0.5], [300, 400, 230, 1.0, 1.2]], bu:[[300, 250, 18], [230, 200, 16], [370, 200, 16]]},
+  {n:'Teiche', par:5, c:[[300, 1500], [300, 60]], w:340, wa:[[130, 1120, 190, 80], [280, 820, 190, 80], [130, 520, 190, 80], [280, 240, 190, 70]]},
   // Schiebetür: in jeder Wand ist die Lücke halb so breit wie der Weg, die Tür gibt abwechselnd links oder rechts frei
-  {n:'Schiebetür', par:4, c:[[300, 1500], [300, 60]], w:320, bl:[[140, 1150, 80, 30], [380, 1150, 80, 30], [140, 800, 80, 30], [380, 800, 80, 30], [140, 450, 80, 30], [380, 450, 80, 30]],
-    mv:[[220, 1150, 60, 30, 100, 0, 3.2, 0], [220, 800, 60, 30, 100, 0, 2.8, 0.5], [220, 450, 60, 30, 100, 0, 2.6, 0.25]]},
+  {n:'Schiebetür', par:5, c:[[300, 1500], [300, 60]], w:320, bl:[[140, 1150, 80, 30], [380, 1150, 80, 30], [140, 800, 80, 30], [380, 800, 80, 30], [140, 450, 80, 30], [380, 450, 80, 30], [140, 240, 80, 30], [380, 240, 80, 30]],
+    mv:[[220, 1150, 60, 30, 100, 0, 3.2, 0], [220, 800, 60, 30, 100, 0, 2.8, 0.5], [220, 450, 60, 30, 100, 0, 2.6, 0.25], [220, 240, 60, 30, 100, 0, 2.4, 0.7]]},
   // Pendelblöcke: Blöcke fegen über die ganze Breite
-  {n:'Pendelblöcke', par:4, c:[[300, 1700], [300, 60]], w:300, mv:[[150, 1350, 70, 36, 230, 0, 2.8, 0], [150, 1050, 70, 36, 230, 0, 2.4, 0.5], [150, 750, 70, 36, 230, 0, 2.6, 0.2], [150, 450, 70, 36, 230, 0, 2.2, 0.7]]},
+  {n:'Pendelblöcke', par:4, c:[[300, 1700], [300, 60]], w:300, mv:[[150, 1350, 70, 36, 230, 0, 2.8, 0], [150, 1050, 70, 36, 230, 0, 2.4, 0.5], [150, 750, 70, 36, 230, 0, 2.6, 0.2], [150, 450, 70, 36, 230, 0, 2.2, 0.7], [150, 250, 70, 36, 230, 0, 2.0, 0.3]]},
   // Vulkan: erst durch den Engpass zwischen zwei Kratern, oben liegt das Loch auf dem Gipfel, rundherum rollt alles bergab
   {n:'Vulkan', par:4, c:[[300, 1500], [300, 60]], w:380, ho:[[175, 1150, 70], [425, 1150, 70], [300, 800, 55], [478, 800, 40], [150, 380, 30], [450, 380, 30]],
     sl:[[170, 170, 260, 150, 0, 320], [110, 60, 140, 290, -320, 0], [350, 60, 140, 290, 320, 0]]},
   // Labyrinth: Wände wechseln die Seite
-  {n:'Labyrinth', par:6, c:[[300, 1600], [300, 60]], w:300, bl:[[150, 1250, 210, 30], [240, 970, 210, 30], [150, 690, 210, 30], [240, 410, 210, 30]],
-    bp:[[300, 1600], [405, 1300], [405, 1200], [195, 1020], [195, 920], [405, 740], [405, 640], [195, 460], [195, 360], [300, 60]]},
+  {n:'Labyrinth', par:6, c:[[300, 1600], [300, 60]], w:300, bl:[[150, 1250, 210, 30], [240, 970, 210, 30], [150, 690, 210, 30], [240, 410, 210, 30], [150, 240, 210, 30]],
+    bp:[[300, 1600], [405, 1300], [405, 1200], [195, 1020], [195, 920], [405, 740], [405, 640], [195, 460], [195, 360], [405, 290], [405, 200], [300, 60]]},
   // Insel: das Loch liegt auf einer Insel, vorne trennt ein Graben; über die Wege links oder rechts drumherum
   {n:'Insel', par:5, c:[[300, 1500], [300, 60]], w:420, sp:[[300, 1050, 330, 1.0, 0]], bl:[[90, 1035, 40, 30], [470, 1035, 40, 30]],
     ho:[[190, 330, 220, 50], [190, 170, 30, 160], [380, 170, 30, 160]]},
-  // Achterbahn: Booster auf den Geraden schießen den Ball weiter, am Ende eine Mühle
-  {n:'Achterbahn', par:5, c:[[150, 2100], [150, 1600], [450, 1450], [450, 950], [150, 800], [150, 300], [300, 200], [300, 60]], w:260,
-    sl:[[30, 1700, 240, 220, 0, -300], [330, 1050, 240, 260, 0, -300], [30, 420, 240, 260, 0, -300]], bu:[[450, 1380, 18], [150, 730, 18], [250, 240, 16], [350, 240, 16]]},
-  // Abgrund: Schluchten mit je einer Brücke, die Brücke wechselt die Seite und wird schmaler
-  {n:'Abgrund', par:7, c:[[300, 2300], [300, 60]], w:360,
-    ho:[[120, 1950, 130, 60], [350, 1950, 130, 60], [210, 1550, 270, 60], [120, 1150, 270, 60], [120, 750, 80, 60], [270, 750, 60, 60], [400, 750, 80, 60]]},
+  // Achterbahn: rauf (Hang bremst, genug Schwung nötig), runter (Booster schießt durch die Mühle in die Kurve), wieder rauf, oben ein Wächter vor dem Loch
+  {n:'Achterbahn', par:6, c:[[150, 2100], [150, 1650], [450, 1450], [450, 900], [150, 700], [150, 280], [300, 150], [300, 60]], w:250,
+    sl:[[25, 1720, 250, 300, 0, 280], [325, 950, 250, 420, 0, -340], [25, 330, 250, 300, 0, 280]],
+    sp:[[450, 1180, 180, 1.1, 0]], bu:[[540, 830, 20], [490, 790, 16]], mv:[[200, 215, 60, 30, 140, 0, 2.6, 0]]},
+  // Abgrund: Schluchten mit je einer Brücke, die Brücke wechselt die Seite und wird schmaler; vor dem Loch noch ein Krater-Feld
+  {n:'Abgrund', par:8, c:[[300, 2300], [300, 60]], w:360,
+    ho:[[120, 1950, 130, 60], [350, 1950, 130, 60], [210, 1550, 270, 60], [120, 1150, 270, 60], [120, 750, 80, 60], [270, 750, 60, 60], [400, 750, 80, 60],
+      [120, 450, 140, 60], [340, 450, 140, 60], [165, 250, 30], [435, 250, 30], [300, 300, 26]]},
   // Karussell: drei große Drehscheiben füllen die ganze Breite, man muss drüber
-  {n:'Karussell', par:7, c:[[300, 2200], [300, 60]], w:300, tt:[[300, 1800, 140, 0.9, 2, 0], [300, 1250, 140, -1.0, 3, 0], [300, 700, 140, 1.1, 2, 0.6]]},
+  {n:'Karussell', par:8, c:[[300, 2200], [300, 60]], w:300, tt:[[300, 1800, 140, 0.9, 2, 0], [300, 1250, 140, -1.0, 3, 0], [300, 700, 140, 1.1, 2, 0.6], [300, 340, 95, -0.8, 2, 0.3]]},
   // Schleuder: in jeder Kurve liegt eine Drehscheibe, die in Kurvenrichtung dreht und den Ball um die Ecke schleudert
-  {n:'Schleuder', par:6, c:[[150, 1900], [150, 1400], [450, 1400], [450, 800], [150, 800], [150, 60]], w:260,
-    tt:[[150, 1400, 100, 0.8, 2, 0], [450, 1400, 100, -0.8, 2, 0], [450, 800, 100, -0.8, 2, 0], [150, 800, 100, 0.8, 2, 0]]},
+  {n:'Schleuder', par:7, c:[[150, 1900], [150, 1400], [450, 1400], [450, 800], [150, 800], [150, 60]], w:260,
+    tt:[[150, 1400, 100, 0.8, 2, 0], [450, 1400, 100, -0.8, 2, 0], [450, 800, 100, -0.8, 2, 0], [150, 800, 100, 0.8, 2, 0]],
+    bu:[[95, 560, 18], [205, 440, 18], [95, 320, 18]], sa:[[30, 160, 240, 90]]},
   // Turbo: Booster schießen den Ball auf Schiebetüren zu, Timing ist alles
-  {n:'Turbo', par:6, c:[[300, 2300], [300, 60]], w:300,
+  {n:'Turbo', par:5, c:[[300, 2300], [300, 60]], w:300,
     sl:[[150, 1850, 300, 220, 0, -320], [150, 1150, 300, 220, 0, -320]],
     bl:[[150, 1650, 80, 30], [370, 1650, 80, 30], [150, 950, 80, 30], [370, 950, 80, 30]], mv:[[230, 1650, 70, 30, 70, 0, 2.4, 0], [230, 950, 70, 30, 70, 0, 2.0, 0.4]],
-    sp:[[300, 450, 220, 1.2, 0]]},
-  // Brücken: über den ersten Fluss eine breite und eine schmale Brücke, über den zweiten nur eine schmale mit Wächter davor
-  {n:'Brücken', par:6, c:[[300, 2100], [300, 60]], w:440,
-    ho:[[80, 1600, 60, 100], [260, 1600, 160, 100], [480, 1600, 40, 100], [80, 900, 190, 100], [330, 900, 190, 100]],
-    mv:[[100, 1080, 60, 30, 340, 0, 3.0, 0]], bu:[[300, 450, 20]]},
+    sp:[[300, 520, 220, 1.2, 0]], mv:[[150, 270, 60, 30, 240, 0, 2.4, 0.2]]},
+  // Brücken: erster Fluss breite oder schmale Brücke, zweiter Fluss eine schmale mit Wächter davor, dritter Fluss zwei schmale Brücken außen, vor dem Loch noch zwei Krater
+  {n:'Brücken', par:8, c:[[300, 2100], [300, 60]], w:440,
+    ho:[[80, 1600, 60, 100], [260, 1600, 160, 100], [480, 1600, 40, 100], [80, 1000, 190, 100], [330, 1000, 190, 100],
+      [80, 430, 60, 80], [200, 430, 200, 80], [460, 430, 60, 80], [205, 240, 28], [395, 240, 28]],
+    mv:[[100, 1180, 60, 30, 340, 0, 3.0, 0]]},
   // Zahnräder: Scheiben-Paare drehen gegeneinander und ziehen den Ball durch die Mitte, wenn man sie richtig trifft
   {n:'Zahnräder', par:6, c:[[300, 2100], [300, 60]], w:400,
-    tt:[[200, 1650, 100, -1.2, 2, 0], [400, 1650, 100, 1.2, 2, 0], [200, 1100, 100, -1.3, 2, 0.5], [400, 1100, 100, 1.3, 2, 0.5], [200, 550, 100, -1.4, 2, 0], [400, 550, 100, 1.4, 2, 0]]},
+    tt:[[200, 1650, 100, -1.2, 2, 0], [400, 1650, 100, 1.2, 2, 0], [200, 1100, 100, -1.3, 2, 0.5], [400, 1100, 100, 1.3, 2, 0.5], [200, 550, 100, -1.4, 2, 0], [400, 550, 100, 1.4, 2, 0]], sp:[[300, 320, 240, 1.0, 0]]},
   // Sternenfeld: versetzte Krater, man muss Slalom spielen
   {n:'Sternenfeld', par:5, c:[[300, 2300], [300, 60]], w:440,
-    ho:[[300, 1950, 42], [175, 1700, 38], [425, 1700, 38], [300, 1450, 42], [175, 1200, 38], [425, 1200, 38], [300, 950, 42], [175, 700, 38], [425, 700, 38], [300, 450, 42]]},
+    ho:[[300, 1950, 42], [175, 1700, 38], [425, 1700, 38], [300, 1450, 42], [175, 1200, 38], [425, 1200, 38], [300, 950, 42], [175, 700, 38], [425, 700, 38], [300, 450, 42], [190, 260, 36], [410, 260, 36]]},
   // Schlangengrube: enger Zickzack, auf jeder Geraden ein Slalom aus Bumpern
   {n:'Schlangengrube', par:7, c:[[150, 2500], [150, 2000], [450, 2000], [450, 1450], [150, 1450], [150, 900], [450, 900], [450, 60]], w:250,
-    bu:[[110, 2300, 18], [190, 2180, 18], [490, 1820, 18], [410, 1700, 18], [110, 1270, 18], [190, 1150, 18], [500, 720, 18], [400, 600, 18]]},
+    bu:[[110, 2300, 18], [190, 2180, 18], [490, 1820, 18], [410, 1700, 18], [110, 1270, 18], [190, 1150, 18], [500, 720, 18], [400, 600, 18], [500, 480, 18], [400, 360, 18], [500, 250, 16]]},
   // Sturm: Seitenwind schiebt abwechselnd nach links und rechts, am Rand warten Löcher; oben eine Mühle
   {n:'Sturm', par:5, c:[[300, 2300], [300, 60]], w:380,
-    sl:[[110, 1800, 380, 200, 300, 0], [110, 1350, 380, 200, -300, 0], [110, 900, 380, 200, 300, 0]],
-    ho:[[455, 1900, 28], [145, 1450, 28], [455, 1000, 28]], sp:[[300, 450, 240, 1.2, 0]]},
+    sl:[[110, 1800, 380, 200, 300, 0], [110, 1350, 380, 200, -300, 0], [110, 900, 380, 200, 300, 0], [110, 560, 380, 170, -300, 0]],
+    ho:[[455, 1900, 28], [145, 1450, 28], [455, 1000, 28], [145, 645, 28]], sp:[[300, 330, 240, 1.2, 0]]},
   // Finale: Mühle, Brücke, Zahnräder, Insel – alles einmal
   {n:'Finale', par:8, c:[[300, 2700], [300, 60]], w:400,
     sp:[[300, 2300, 220, 1.0, 0]],
     ho:[[100, 1900, 140, 70], [360, 1900, 140, 70], [190, 330, 220, 50], [190, 170, 30, 160], [380, 170, 30, 160]],
-    tt:[[200, 1300, 100, -1.2, 2, 0], [400, 1300, 100, 1.2, 2, 0]]}
+    tt:[[200, 1300, 100, -1.2, 2, 0], [400, 1300, 100, 1.2, 2, 0]], sl:[[100, 700, 400, 220, 0, 260]], bu:[[200, 560, 18], [400, 560, 18]]}
 ];
 const gIn = (x, y, r) => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3];
 function gInPoly(x, y, P) {
@@ -7887,7 +7891,7 @@ function gPrism(c, V, pts, h, col, edge) {
   c.fillStyle = gShade(col, 1.15); c.fill();
   if (edge) { c.strokeStyle = edge; c.lineWidth = 1.5; c.stroke(); }
 }
-function gBall(c, V, x, y, color, alpha, label, now) {
+function gBall(c, V, x, y, color, alpha, label, now, glow) {
   if (V.D(x, y, G_R) < G_NEAR + 10) return;
   const s = V.P(x, y, G_R), rr = Math.max(2, G_R * V.S(x, y, G_R));
   c.save(); c.globalAlpha = alpha;
@@ -7895,6 +7899,8 @@ function gBall(c, V, x, y, color, alpha, label, now) {
   const g = c.createRadialGradient(s[0] - rr * 0.35, s[1] - rr * 0.4, rr * 0.1, s[0], s[1], rr);
   g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, color); g.addColorStop(1, gShade(color.length === 7 ? color : '#dddddd', 0.55));
   c.beginPath(); c.arc(s[0], s[1], rr, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+  // Schussbereit: leichtes, pulsierendes Leuchten am Rand
+  if (glow) { const k = .55 + .45 * Math.sin(now / 260); c.shadowColor = 'rgba(255,215,90,.9)'; c.shadowBlur = 8 + 6 * k; c.strokeStyle = `rgba(255,225,120,${(.45 + .4 * k).toFixed(2)})`; c.lineWidth = 2; c.beginPath(); c.arc(s[0], s[1], rr + 1.5, 0, Math.PI * 2); c.stroke(); c.shadowBlur = 0; }
   if (label) { c.font = `600 ${Math.max(10, Math.round(rr * 1.2))}px ${cssFont('body')}`; c.textAlign = 'center'; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 3; c.strokeText(label, s[0], s[1] - rr - 6); c.fillText(label, s[0], s[1] - rr - 6); }
   c.restore();
 }
@@ -8004,7 +8010,7 @@ function gDraw(now) {
   const b = gl.ball;
   if (b && gPlaying() && (!gl.done || (gl.sinkAt && now - gl.sinkAt < 500))) {
     const sinkF = gl.sinkAt ? Math.max(0, 1 - (now - gl.sinkAt) / 500) : 1;
-    items.push({d:V.D(b.x, b.y, 0) - 0.03, fn:() => { if (sinkF < 1) { c.save(); c.globalAlpha = sinkF; } gBall(c, V, b.x, b.y, '#ffffff', 1, '', now); if (sinkF < 1) c.restore(); }});
+    items.push({d:V.D(b.x, b.y, 0) - 0.03, fn:() => { if (sinkF < 1) { c.save(); c.globalAlpha = sinkF; } gBall(c, V, b.x, b.y, '#ffffff', 1, '', now, gCanShoot()); if (sinkF < 1) c.restore(); }});
   }
   items.filter(it => it.d > G_NEAR - 400).sort((p, q) => q.d - p.d).forEach(it => it.fn());
   gMiniMap(c, H, G, w, h, now);
