@@ -7499,7 +7499,7 @@ const GOLF_HOLES = [
   // Pendelblöcke: Blöcke fegen über die ganze Breite
   {n:'Pendelblöcke', par:4, c:[[300, 1700], [300, 60]], w:300, mv:[[150, 1350, 70, 36, 230, 0, 2.8, 0], [150, 1050, 70, 36, 230, 0, 2.4, 0.5], [150, 750, 70, 36, 230, 0, 2.6, 0.2], [150, 450, 70, 36, 230, 0, 2.2, 0.7], [150, 250, 70, 36, 230, 0, 2.0, 0.3]]},
   // Vulkan: erst durch den Engpass zwischen zwei Kratern, oben liegt das Loch auf dem Gipfel, rundherum rollt alles bergab
-  {n:'Vulkan', par:4, c:[[300, 1500], [300, 60]], w:380, ho:[[175, 1150, 70], [425, 1150, 70], [300, 800, 55], [478, 800, 40], [150, 380, 30], [450, 380, 30]],
+  {n:'Vulkan', par:5, c:[[300, 1500], [300, 60]], w:380, ho:[[175, 1150, 70], [425, 1150, 70], [300, 800, 55], [478, 800, 40], [150, 380, 30], [450, 380, 30]],
     sl:[[170, 170, 260, 150, 0, 320], [110, 60, 140, 290, -320, 0], [350, 60, 140, 290, 320, 0]]},
   // Labyrinth: Wände wechseln die Seite
   {n:'Labyrinth', par:6, c:[[300, 1600], [300, 60]], w:300, bl:[[150, 1250, 210, 30], [240, 970, 210, 30], [150, 690, 210, 30], [240, 410, 210, 30], [150, 240, 210, 30]],
@@ -7545,7 +7545,7 @@ const GOLF_HOLES = [
     sl:[[110, 1800, 380, 200, 300, 0], [110, 1350, 380, 200, -300, 0], [110, 900, 380, 200, 300, 0], [110, 560, 380, 170, -300, 0]],
     ho:[[455, 1900, 28], [145, 1450, 28], [455, 1000, 28], [145, 645, 28]], sp:[[300, 330, 240, 1.2, 0]]},
   // Finale: Mühle, Brücke, Zahnräder, Insel – alles einmal
-  {n:'Finale', par:8, c:[[300, 2700], [300, 60]], w:400,
+  {n:'Finale', par:9, c:[[300, 2700], [300, 60]], w:400,
     sp:[[300, 2300, 220, 1.0, 0]],
     ho:[[100, 1900, 140, 70], [360, 1900, 140, 70], [190, 330, 220, 50], [190, 170, 30, 160], [380, 170, 30, 160]],
     tt:[[200, 1300, 100, -1.2, 2, 0], [400, 1300, 100, 1.2, 2, 0]], sl:[[100, 700, 400, 220, 0, 260]], bu:[[200, 560, 18], [400, 560, 18]]}
@@ -7625,7 +7625,7 @@ function gValid(H, x, y) {
 function gStep(b, H, t, dt) {
   let fr = 90, k = 0.9;
   if ((H.sa || []).some(r => gIn(b.x, b.y, r))) { fr = 300; k = 2; }
-  for (const s of H.sl || []) if (gIn(b.x, b.y, s)) { b.vx += s[4] * dt * 1.25; b.vy += s[5] * dt * 1.25; } // 1.25 = Hänge/Beschleuniger etwas stärker
+  for (const s of H.sl || []) if (gIn(b.x, b.y, s)) { b.vx += s[4] * dt * 1.6; b.vy += s[5] * dt * 1.6; } // 1.6 = Hänge/Beschleuniger stärker (Wunsch)
   // Auf einer Drehscheibe bremst der Ball gegenüber der Scheibe und wird mitgenommen
   let svx = 0, svy = 0, onT = false;
   for (const T of H.tt || []) if (Math.hypot(b.x - T[0], b.y - T[1]) < T[2]) { svx = -T[3] * (b.y - T[1]); svy = T[3] * (b.x - T[0]); onT = true; fr += 60; k += 1.5; break; }
