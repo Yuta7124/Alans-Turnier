@@ -18634,11 +18634,11 @@ function slfNorm(x) {
     at:+x.at || 0, stopAt:+x.stopAt || 0, stopBy:str(x.stopBy, 40), pr, x:xv, tour:x.tour === true, transferred:x.transferred === true, pz:x.pz && x.pz.at ? x.pz : null};
 }
 const slfFold = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-/* Bewertung einer Antwort: leer/falscher Anfangsbuchstabe = 0, abgelehnt (Mehrheit der anderen) = 0,
+/* Bewertung einer Antwort: leer/falscher Anfangsbuchstabe = 0, abgelehnt (alle anderen Spieler haben ✗ gedrückt) = 0,
    als Einziger in der Kategorie = 20, sonst einzigartig = 10, doppelt = 5 */
 function slfCell(M, r, ci, pid) {
   const letter = r === M.rd ? M.letter : M.letters[r] || '', a = (M.pr[pid] && M.pr[pid]['r' + r] || [])[ci] || '';
-  const others = M.players.length - 1, need = Math.max(1, Math.ceil(others / 2));
+  const need = slfNeed(M);
   const valid = id => { const v = (M.pr[id] && M.pr[id]['r' + r] || [])[ci] || '', f = slfFold(v);
     if (!f || f[0] !== slfFold(letter)) return false; const votes = (M.x[`${r}_${ci}_${id}`] || []).filter(p => p !== id); return votes.length < need; };
   const votes = (M.x[`${r}_${ci}_${pid}`] || []).filter(p => p !== pid);
@@ -18649,6 +18649,7 @@ function slfCell(M, r, ci, pid) {
   const pts = vs.length === 1 ? 20 : vs.filter(id => id !== pid && slfFold((M.pr[id]['r' + r] || [])[ci]) === mine).length ? 5 : 10;
   return {a, ok:true, pts, why:'', votes};
 }
+function slfNeed(M) { return Math.max(1, M.players.length - 1); }
 function slfRoundsDone(M) { return M.status === 'finished' || M.ph === 'check' ? M.rd + 1 : M.rd; }
 function slfTotals(M) {
   const t = {}; for (const id of M.players) { let s = 0; for (let r = 0; r < slfRoundsDone(M); r++) for (let ci = 0; ci < M.cats.length; ci++) s += slfCell(M, r, ci, id).pts; t[id] = s; }
@@ -18727,7 +18728,7 @@ function slfRulesHTML(open) {
   return `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird Stadt, Land, Fluss gespielt</summary><ul>
     <li><b>Buchstabe:</b> Jede Runde gibt es einen Buchstaben. Zu jeder Kategorie schreibst du ein Wort mit diesem Anfangsbuchstaben.</li>
     <li><b>Stopp:</b> Wer alles ausgefüllt hat, drückt <b>STOPP</b>. Dann ist die Runde für alle nach 3 Sekunden vorbei. Sonst endet sie, wenn die Zeit um ist.</li>
-    <li><b>Prüfen:</b> Danach seht ihr alle Antworten. Ist eine Antwort Quatsch, tippt auf ✗. Lehnt die Mehrheit sie ab, gibt es dafür 0 Punkte.</li>
+    <li><b>Prüfen:</b> Danach seht ihr alle Antworten. Ist eine Antwort Quatsch, tippt auf ✗. Drücken alle anderen Spieler ✗, ist sie rausgevotet und gibt 0 Punkte.</li>
     <li><b>Punkte:</b> Als Einziger in der Kategorie = 20, eigenes Wort = 10, gleiches Wort wie ein anderer = 5.</li></ul></details>`;
 }
 function slfSetupHTML() {
@@ -18763,13 +18764,13 @@ function slfPlayHTML(M) {
         ${stop ? '' : `<button class="btn btn-gold btn-big slf-stopbtn" type="button" data-act="slf-stop">✋ STOPP! Ich bin fertig</button><small class="muted">STOPP geht erst, wenn alle Felder ausgefüllt sind.</small>`}</div>` : '<p class="muted">Du schaust zu.</p>'}
     </section>`;
   }
-  const t = slfTotals(M), need = Math.max(1, Math.ceil((M.players.length - 1) / 2));
+  const t = slfTotals(M), need = slfNeed(M);
   return `<section class="section tsec slf-wrap">${head}
-    <div class="card slf-check"><h3>✅ Antworten prüfen</h3><p class="muted">Ist eine Antwort Quatsch? Tippe auf ✗. Ab ${need} ✗ zählt sie nicht.</p>
+    <div class="card slf-check"><h3>✅ Antworten prüfen</h3><p class="muted">Ist eine Antwort Quatsch? Tippe auf ✗. Erst wenn alle anderen ✗ drücken (${need} von ${need}), ist sie rausgevotet und gibt 0 Punkte.</p>
       <div class="slf-tablewrap"><table class="slf-table"><thead><tr><th>Spieler</th>${M.cats.map(c => `<th>${esc(c)}</th>`).join('')}<th>Runde</th></tr></thead><tbody>
       ${M.players.map(id => { let rs = 0; const cells = M.cats.map((c, ci) => { const x = slfCell(M, M.rd, ci, id), k = `${M.rd}_${ci}_${id}`, mine = x.votes.includes(me); rs += x.pts;
           return `<td class="${x.ok ? 'ok' : 'bad'}"><span class="slf-ans">${x.a ? esc(x.a) : '—'}</span><span class="slf-pts">${x.ok ? '+' + x.pts : x.why === 'abgelehnt' ? '✗ abgelehnt' : x.why === 'Buchstabe' ? 'falscher Buchstabe' : ''}</span>
-            ${x.a && id !== me && inGame && slfFold(x.a)[0] === slfFold(M.letter) ? `<button class="slf-x ${mine ? 'on' : ''}" type="button" data-act="slf-x" data-k="${k}" aria-pressed="${mine}" title="Zählt nicht">✗${x.votes.length ? ' ' + x.votes.length : ''}</button>` : ''}</td>`; }).join('');
+            ${x.a && id !== me && inGame && slfFold(x.a)[0] === slfFold(M.letter) ? `<button class="slf-x ${mine ? 'on' : ''}" type="button" data-act="slf-x" data-k="${k}" aria-pressed="${mine}" title="Rausvoten">✗${x.votes.length ? ` ${x.votes.length}/${need}` : ''}</button>` : ''}</td>`; }).join('');
         return `<tr class="${id === me ? 'me' : ''}"><th>${avatar(ghost(id), 24)} ${esc(ghost(id).name)}</th>${cells}<td class="slf-sum">+${rs}</td></tr>`; }).join('')}
       </tbody></table></div></div>
     <div class="card slf-score"><h3>🏆 Gesamt</h3><ol>${M.players.slice().sort((a, b) => t[b] - t[a]).map(id => `<li class="${id === me ? 'me' : ''}">${avatar(ghost(id), 24)}<b>${esc(ghost(id).name)}</b><span>${t[id]}</span></li>`).join('')}</ol>
