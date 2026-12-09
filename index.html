@@ -6343,7 +6343,7 @@ function viewBoard() {
   <section class="hero hs ${adm ? '' : 'hs-solo'}">
     ${adm ? '' : `<div class="hs-side">${myScoreHTML(list)}${placesHTML(list)}</div>`}
     ${adm ? `<div class="hs-list">
-      <div class="sec-head"><h2 class="h">Punkte <span class="count">${list.length} ${teamMode() ? (list.length === 1 ? 'Team' : 'Teams') : 'Spieler'}</span></h2></div>
+      <div class="sec-head"><h2 class="h">Punkte <span class="count">${list.length} ${teamMode() ? (list.length === 1 ? 'Team' : 'Teams') : 'Spieler'}</span></h2>${S.points.length ? '<button class="btn btn-sm danger" type="button" data-act="reset-points">🔄 Alle auf 0</button>' : ''}</div>
       <div class="board ${adm ? 'is-admin' : ''}">${rows}</div>
     </div>` : ''}
     <div class="stage big">
@@ -8512,6 +8512,7 @@ function pzUI(pz, g) {
     const who = ghost(pz.by).name, html = `<div class="pz-card"><span class="pz-ic" aria-hidden="true"><i></i><i></i></span><h2>Pause</h2>
       <p>${pz.auto ? `${esc(who)} hat die Seite kurz verlassen. Das Spiel wartet.` : `${esc(who)} hat das Spiel pausiert.`}</p>
       ${mine ? `<button class="btn btn-gold btn-big" type="button" data-act="pz-off">▶ Weiterspielen</button>` : '<p class="muted">Gleich geht es weiter. Jeder Mitspieler kann fortsetzen.</p>'}
+      ${ctl() ? '<button class="btn" type="button" data-act="pz-restart">🔄 Neu starten</button>' : ''}
       <button class="btn btn-sm btn-ghost" type="button" data-act="gmenu">☰ Menü</button></div>`;
     if (!lay) { lay = document.createElement('div'); lay.id = 'pz-layer'; lay.setAttribute('role', 'dialog'); lay.setAttribute('aria-label', 'Pause'); document.body.appendChild(lay); }
     if (lay.dataset.h !== html) { lay.innerHTML = html; lay.dataset.h = html; }
@@ -22492,6 +22493,10 @@ const actions = {
   'fs-toggle': () => fsToggle(),
   'lhs-open': () => openModal({type:'lhs'}),
   'lhs-reset': () => { const L = lobby(); if (!L || !S.admin) return; confirmBox(`Highscore von ${L.name} zurücksetzen?`, 'Alle Punkte in diesem Raum werden gelöscht. Der Turnier-Highscore bleibt.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Zurücksetzen', cls:'btn-gold', fn:() => roomWrite({hs:{}})}]); },
+  // Neu starten (Host): laufendes Spiel verwerfen, zurück zur Einstellungs-Seite dieses Spiels (Einstellungen bleiben), keine Punkte
+  'pz-restart': () => confirmBox('Spiel neu starten?', 'Der aktuelle Stand wird verworfen, dafür gibt es keine Punkte. Danach bist du wieder auf der Startseite des Spiels und kannst es mit denselben Einstellungen gleich neu starten.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Neu starten', cls:'btn-gold', fn:() => {
+    const L = lobby(), f = pzField(L); if (!ctl() || !f || !L[f]) return;
+    L[f] = null; roomWrite({[f]:null}); pzSync(); roomApply(); render(); toast('Spiel zurückgesetzt. Du kannst es jetzt neu starten.'); }}]),
   'pz-on': () => { ensureAudio(); ahUnlockQuiet(); pzSet(true); },
   'pz-off': () => { ensureAudio(); pzSet(false); if (S.tab === 'ah' && matchMedia('(pointer: fine)').matches && ahLockable()) ahLock(null); },
   'gmenu': () => {
@@ -22785,7 +22790,7 @@ const actions = {
     s.mode = m; render();
   },
   'set-suggest': () => { suggestSplit(); render(); },
-  'reset-points': () => confirmBox('Alle Punkte löschen?', `Die Rangliste startet wieder bei null. ${S.points.length} Einträge im Verlauf werden gelöscht.`, [
+  'reset-points': () => S.admin && confirmBox('Turnierpunkte auf 0 setzen?', `Alle Spieler stehen danach wieder bei 0 Punkten. ${S.points.length} Einträge im Verlauf werden gelöscht. Das lässt sich nicht rückgängig machen.`, [
       {label:'Abbrechen', cls:'btn-ghost'}, {label:'Alle Punkte löschen', cls:'btn-gold', fn:() => { ops.clearPoints(); toast('Alle Punkte gelöscht.'); }}]),
   'reset-quiz': () => confirmBox('Quiz zurücksetzen?', 'Ein laufendes oder beendetes Quiz wird verworfen. Bereits übernommene Punkte bleiben in der Rangliste.', [
       {label:'Abbrechen', cls:'btn-ghost'}, {label:'Zurücksetzen', cls:'btn-gold', fn:() => { quizDiscard(); toast('Quiz zurückgesetzt.'); }}]),
