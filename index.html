@@ -8217,7 +8217,9 @@ const golfActions = {
 /* ---------- Räume: Quiz, Malen und Golf jederzeit, ohne Spielleiter ---------- */
 const ROOMS = ['r1', 'r2', 'r3'];
 /* rt = eigene Turnier-Lobby: nur für Turnier-Spieler, immer privat, taucht nicht bei den normalen Räumen auf */
-const TOUR_ID = 'rt', ALL_ROOMS = [...ROOMS, TOUR_ID];
+const TOUR_ID = 'rt';
+/* ra = Admin-Lobby zum Testen: sehen und betreten kann sie nur der Admin (auch die Datenbank-Regeln lassen nur ihn schreiben) */
+const ADM_ID = 'ra', ALL_ROOMS = [...ROOMS, TOUR_ID, ADM_ID];
 const ROOM_MAX = 8;
 const DUO_KINDS = ['tt', 'ah', 'ch'];
 function roomMax(L) { return ROOM_MAX; }
@@ -8232,7 +8234,7 @@ function normLobby(id, x) {
   const host = x.host && typeof x.host === 'object' && x.host.dev ? {pid:str(x.host.pid, 40), dev:str(x.host.dev, 60)} : null;
   const inv = Object.fromEntries(Object.keys(x.inv && typeof x.inv === 'object' && !Array.isArray(x.inv) ? x.inv : {}).filter(k => k && k.length <= 40).slice(0, 40).map(k => [k, true]));
   const tour = id === 'rt' || x.name === TOUR_ROOM || x.tour === true;
-  return {id, name:tour ? '🏆 Turnier-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(x.kind) ? x.kind : '',
+  return {id, name:tour ? '🏆 Turnier-Lobby' : id === ADM_ID ? '🛠️ Admin-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(x.kind) ? x.kind : '',
     quiz:x.quiz && typeof x.quiz === 'object' ? x.quiz : null, draw:x.draw && typeof x.draw === 'object' ? x.draw : null, golf:x.golf && typeof x.golf === 'object' ? x.golf : null, uno:x.uno && typeof x.uno === 'object' ? x.uno : null,
     hs:Object.fromEntries(Object.entries(x.hs && typeof x.hs === 'object' && !Array.isArray(x.hs) ? x.hs : {}).filter(([pid, v]) => pid.length <= 40 && Number.isFinite(Number(v))).map(([pid, v]) => [pid, Math.round(Number(v))])),
     bots:Object.fromEntries(Object.entries(x.bots && typeof x.bots === 'object' && !Array.isArray(x.bots) ? x.bots : {}).filter(([id, b]) => id.startsWith('bot_') && id.length <= 40 && b && typeof b === 'object').slice(0, ROOM_MAX)
@@ -8655,6 +8657,7 @@ async function roomJoin(r) {
   if (S.mode !== 'db' || !db) return;
   const me = myPid();
   if (!me) { toast('Erstell zuerst deinen eigenen Spieler im Tab Spieler.'); setTab('spieler'); return; }
+  if (r === ADM_ID && !S.realAdmin) return;
   const L = lobby(r);
   if (L.members[me]) { roomSet(r); setTab('raum'); return; }
   if (roomPriv(L) && !L.inv[me]) { toast(`${L.name} ist privat. Nur eingeladene Spieler können beitreten.`); return; }
@@ -8730,7 +8733,7 @@ function roomCardHTML(r) {
   }
   if (S.admin && (Object.keys(L.members).length || L.kind || L.host)) btns += `<button class="link" type="button" data-act="room-reset" data-room="${r}">Zurücksetzen</button>`;
   return `<article class="card room-card ${mine || invd ? 'mine' : ''}" style="--sc:${sl[1]}">
-    <div class="rc-head"><b class="rc-name">${esc(L.name)}${priv ? '<span class="rc-priv">🔒 Privat</span>' : ''}</b><span class="rc-state">${st === 'running' ? '■ ' : ''}${sl[0]}</span></div>
+    <div class="rc-head"><b class="rc-name">${esc(L.name)}${r === ADM_ID ? '<span class="rc-priv">Nur für dich</span>' : priv ? '<span class="rc-priv">🔒 Privat</span>' : ''}</b><span class="rc-state">${st === 'running' ? '■ ' : ''}${sl[0]}</span></div>
     <div class="rc-game"><span class="rc-ico" aria-hidden="true">${kindTxt[0]}</span><span>${kindTxt[1]}</span><span class="rc-count">${n}/${roomMax(L)}</span></div>
     <div class="rc-slots">${slots}</div>
     ${invd ? `<p class="rc-inv">💌 Du bist eingeladen${hostP ? ` von <b>${esc(hostP.name)}</b>` : ''}!</p>` : ''}
@@ -8743,7 +8746,7 @@ function viewRooms() {
   return `<section class="section">
     <div class="sec-head"><h2 class="h">Spiele</h2><span class="muted">Quiz, Malen, Golf, Kartenwahn, Uncle Grandpa ärgere dich, Blackjack, Dicktris, Tischtennis, Air-Hockey, Bowling, Schach und „Wer wird der nächste ApoRed?“ könnt ihr jederzeit spielen, auch ohne Spielleiter. Bis zu ${ROOM_MAX} Spieler pro Raum.</span></div>
     ${me ? '' : `<div class="card rooms-hint"><p class="m-text">Damit du mitspielen kannst, brauchst du einen eigenen Spieler. Den erstellst du unter <button class="link" type="button" data-act="tab" data-tab="spieler">Spieler</button>.</p></div>`}
-    <div class="rooms">${tourLobbyVisible() ? roomCardHTML(TOUR_ID) : ''}${ROOMS.map(roomCardHTML).join('')}</div>
+    <div class="rooms">${S.realAdmin ? roomCardHTML(ADM_ID) : ''}${tourLobbyVisible() ? roomCardHTML(TOUR_ID) : ''}${ROOMS.map(roomCardHTML).join('')}</div>
     <ol class="dhow rooms-how"><li><b>Beitreten:</b> Such dir einen Raum aus. Wer zuerst drin ist, wird <b>Host</b>.</li><li><b>Host:</b> wählt Quiz, Malen, Golf, Kartenwahn, Uncle Grandpa ärgere dich, Blackjack oder Dicktris, stellt alles ein und startet.</li><li><b>Privat:</b> Wollt ihr unter euch bleiben, stellt der Host den Raum auf privat und lädt seine Freunde ein. Andere können dann nicht beitreten.</li><li><b>Spielen:</b> Alle spielen auf dem eigenen Handy mit. Ist der Host weg, kann jemand anderes übernehmen.</li></ol>
   </section>`;
 }
@@ -8805,7 +8808,7 @@ function roomBarHTML() {
       <span class="rb-acts">
         ${host && L.kind && st !== 'running' ? `<button class="btn btn-sm" type="button" data-act="room-kind" data-v="">Anderes Spiel</button>` : ''}
         ${host && st !== 'running' && mem.length < roomMax(L) ? `<button class="btn btn-sm" type="button" data-act="bot-open">🤖 Bot dazu</button>` : ''}
-        ${host && L.id !== TOUR_ID ? `<button class="btn btn-sm ${L.priv ? 'btn-gold' : ''}" type="button" data-act="room-priv" aria-pressed="${L.priv}">${L.priv ? '🔒 Privat' : '🔓 Öffentlich'}</button>` : ''}
+        ${host && L.id !== TOUR_ID && L.id !== ADM_ID ? `<button class="btn btn-sm ${L.priv ? 'btn-gold' : ''}" type="button" data-act="room-priv" aria-pressed="${L.priv}">${L.priv ? '🔒 Privat' : '🔓 Öffentlich'}</button>` : ''}
         ${host && L.priv ? `<button class="btn btn-sm" type="button" data-act="room-invite-open">💌 Einladen</button>` : ''}
         ${!host && (member || S.admin) && (hostStale(L) || S.admin) ? `<button class="btn btn-sm btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}
         <button class="btn btn-sm" type="button" data-act="rooms">Alle Räume</button>
@@ -8819,7 +8822,7 @@ const roomActions = {
   'rooms': () => { S.tab = 'spiele'; try { location.hash = 'spiele'; } catch (e) {} render(); window.scrollTo({top:0}); },
   'room-join': b => roomJoin(b.dataset.room),
   'room-open': b => { roomSet(b.dataset.room); setTab('raum'); },
-  'room-view': b => { if (myRoom()) return; const L = lobby(b.dataset.room); if (roomPriv(L) && !roomInvited(L) && !S.admin) return; roomSet(b.dataset.room, true); setTab('raum'); },
+  'room-view': b => { if (myRoom() || (b.dataset.room === ADM_ID && !S.realAdmin)) return; const L = lobby(b.dataset.room); if (roomPriv(L) && !roomInvited(L) && !S.admin) return; roomSet(b.dataset.room, true); setTab('raum'); },
   'room-unview': () => { roomSet(''); setTab('spiele'); },
   'room-leave': b => {
     const r = b.dataset.room || S.room, L = lobby(r);
@@ -20230,7 +20233,7 @@ const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kar
 /* Status wie bei Steam: im Spiel (in einem Raum mit laufendem Spiel), online oder offline */
 function spStatus(pid) {
   const now = Date.now();
-  for (const L of Object.values(S.lobbies || {})) if (L && L.kind && L.members && L.members[pid]) return {k:'game', t:`Im Spiel: ${GAME_KIND_NAME[L.kind] || 'Spiel'}`};
+  for (const L of Object.values(S.lobbies || {})) if (L && L.kind && L.members && L.members[pid] && (L.id !== ADM_ID || S.realAdmin)) return {k:'game', t:`Im Spiel: ${GAME_KIND_NAME[L.kind] || 'Spiel'}`};
   if ((S.presence || []).some(x => x.pid === pid && now - x.ts < PRES_ALIVE) || (pid === myPid() && !document.hidden)) return {k:'on', t:'Online'};
   return {k:'off', t:'Offline'};
 }
