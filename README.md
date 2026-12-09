@@ -295,6 +295,7 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 - Reihum schießen, immer abwechselnd (auch nach einem Treffer). 30 Sekunden pro Schuss, sonst schießt der Computer.
 - **Schiffe versenken Krieg** (Mehrspieler) läuft in Runden: Es wird ausgelost, wer zuerst beschossen wird, dann schießen alle anderen gleichzeitig je einmal auf diesen Spieler (ein Radar zählt auch als dieser Zug), danach ist der Nächste das Ziel. Keiner sieht die Schüsse der anderen, versenkte Schiffe sieht jeder, Power-ups werden angesagt (ohne Ergebnis). Jeder Spieler hat eine Farbe (das Brett des Gegners hat seine Farbe), das eigene Brett ist grün. Anzeige: Spielerliste am PC fest ganz links am Bildschirm (Brett mittig), das Ziel der Runde ist orange markiert („WIRD BESCHOSSEN“, Brett pulsiert), bei den anderen steht „✓ hat geschossen“ oder „⏳ zielt noch“, oben zusätzlich als Avatar-Reihe. Felder in `uno`: ph {n, tgt, at}, done {pid: Runde}, ev {pid: [Aktionen]}; Rundenwechsel, Ausscheiden und Sieg schreibt nur der Host.
 - 1 gegen 1: streng abwechselnd (kein Extraschuss nach Treffer), graue Bretter.
+- Turnier ohne Power-ups (`M.tour`): keine Radar/Bombe/Flugschiff-Leiste, keine ⭐-Punkte, Bots schießen nur normal.
 - Turnier: wer zuerst untergeht, bekommt 1 Punkt, jeder danach 1 mehr, der Sieger so viele wie Spieler (`svTourPts`).
 
 ## Sound-Länge

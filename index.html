@@ -17880,7 +17880,7 @@ const svTk = M => svWar(M) ? `${M.id}:ph${M.ph.n}:${M.status}` : `${M.id}:${M.tu
 function svBotDelay(p, n) { let h = 7; for (const ch of p + ':' + n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return 1500 + h % 5000; }
 function svWarAct(M, by, to) { return !!M && M.status === 'running' && !roomPaused() && to === M.ph.tgt && by !== to && M.players.includes(by) && !M.ko.includes(by) && !svDone(M, by); }
 function svFireWar(M, by, to, cells, kind, center) {
-  if (!svWarAct(M, by, to)) return false;
+  if (!svWarAct(M, by, to) || (M.tour && kind !== 'shot')) return false;
   const cost = kind === 'shot' ? 0 : SV_PW[kind].cost; if ((M.pt[by] || 0) < cost) return false;
   const mine = svMy(M, by, to), mset = new Set(mine), fresh = [...new Set(cells)].filter(c => c >= 0 && c < SV_N * SV_N && !mset.has(c));
   if (!fresh.length) return false;
@@ -17898,7 +17898,7 @@ function svFireWar(M, by, to, cells, kind, center) {
   svPut(nx, patch); return true;
 }
 function svRadarWar(M, by, to, c) {
-  if (!svWarAct(M, by, to) || (M.pt[by] || 0) < SV_PW.radar.cost) return false;
+  if (!svWarAct(M, by, to) || M.tour || (M.pt[by] || 0) < SV_PW.radar.cost) return false;
   const box = svBox(c), base = lobby().uno, old = ((base.rad || {})[by] || {})[to] || [], arr = [...new Set([...old, ...box])], pt = (M.pt[by] || 0) - SV_PW.radar.cost, now = Date.now();
   const ent = {by, to, c, r:'r', ko:false, k:'radar', n:box.filter(x => svShipOf(M, to, x) >= 0).length, sn:0, cs:box, pp:0, ph:M.ph.n, at:now};
   const list = [...svPhEv(M, by), ent].slice(-4);
@@ -17991,7 +17991,7 @@ function svWarInfoHTML(M, me) {
 /* Schießen (1 gegen 1): kind 'shot' (1 Feld), 'bomb' (3 × 3), 'air' (ganze Spalte/Reihe). Danach ist immer der andere dran. Normaler Schuss ins Wasser = 1 Punkt. */
 function svFire(M, by, to, cells, kind = 'shot', center = cells[0]) {
   if (svWar(M)) return svFireWar(M, by, to, cells, kind, center);
-  if (!svCanAct(M, by, to)) return false;
+  if (!svCanAct(M, by, to) || (M.tour && kind !== 'shot')) return false;
   const cost = kind === 'shot' ? 0 : SV_PW[kind].cost; if ((M.pt[by] || 0) < cost) return false;
   const mine = svMy(M, by, to), mset = new Set(mine), fresh = [...new Set(cells)].filter(c => c >= 0 && c < SV_N * SV_N && !mset.has(c));
   if (!fresh.length) return false;
@@ -18016,7 +18016,7 @@ function svShoot(M, by, to, c) { return svFire(M, by, to, [c], 'shot', c); }
 /* Radar: 3 × 3 absuchen (nur der Spieler selbst sieht das Ergebnis). Kein Schuss, du bist danach weiter dran. */
 function svRadar(M, by, to, c) {
   if (svWar(M)) return svRadarWar(M, by, to, c);
-  if (!svCanAct(M, by, to) || (M.pt[by] || 0) < SV_PW.radar.cost) return false;
+  if (!svCanAct(M, by, to) || M.tour || (M.pt[by] || 0) < SV_PW.radar.cost) return false;
   const box = svBox(c), base = lobby().uno, old = ((base.rad || {})[by] || {})[to] || [], arr = [...new Set([...old, ...box])], pt = (M.pt[by] || 0) - SV_PW.radar.cost, now = Date.now();
   const found = box.filter(x => svShipOf(M, to, x) >= 0).length;
   const last = {by, to, c, r:'r', ko:false, k:'radar', n:found, sn:0, cs:box, pp:0}, turn = svNext(M, by); // Radar ist der ganze Zug
@@ -18053,6 +18053,7 @@ function svBotMove(M, by, only) {
 /* Bots entscheiden selbst, ob sie ein Power-up nehmen: Radar zum Suchen, Bombe auf eine Spur, Flugschiff über eine volle Linie */
 function svBotPlan(M, by, only) {
   const mv = svBotMove(M, by, only); if (!mv) return null;
+  if (M.tour) return {k:'shot', t:mv.t, c:mv.c}; // Turnier: keine Power-ups
   const pt = M.pt[by] || 0, t = mv.t, mine = new Set(svMy(M, by, t)), rad = new Set((M.rad[by] || {})[t] || []), known = mv.p >= 2;
   const fresh = cells => cells.filter(c => !mine.has(c)).length;
   if (pt >= SV_PW.air.cost && Math.random() < (known ? .6 : .4)) {
@@ -18295,7 +18296,7 @@ const svActions = {
     if (D.svPw) { D.svAim = c; render(); return; }
     svShoot(M, myPid(), b.dataset.t, c);
   },
-  'sv-pw': b => { const M = S.sv, me = myPid(), k = b.dataset.v; if (!M || !SV_PW[k]) return;
+  'sv-pw': b => { const M = S.sv, me = myPid(), k = b.dataset.v; if (!M || M.tour || !SV_PW[k]) return;
     if (D.svPw === k) { D.svPw = ''; D.svAim = -1; render(); return; }
     if ((M.pt[me] || 0) < SV_PW[k].cost) { toast(`Dafür brauchst du ${SV_PW[k].cost} ⭐.`); return; }
     D.svPw = k; D.svAim = -1; if (k === 'air' && !D.svDir) D.svDir = 'col'; render(); },
@@ -18378,7 +18379,7 @@ function svLastHTML(M, me) {
   const many = L.k !== 'shot', what = L.k === 'bomb' ? '💣 Bombe' : '✈️ Flugschiff';
   const res = many ? (L.n ? `🔥 ${L.n} Treffer${L.sn ? `, 💥 ${L.sn} versenkt` : ''}!` : '🌊 alles Wasser')
     : ({m:'🌊 Wasser', h:'🔥 Treffer!', s:'💥 Treffer, versenkt!', a:'🔥 Treffer! (Das Schiff war schon versenkt.)'}[L.r] || '');
-  const plus = L.pp && L.by === me ? ` <span class="sv-plus">+${L.pp} ⭐</span>` : '';
+  const plus = L.pp && L.by === me && !M.tour ? ` <span class="sv-plus">+${L.pp} ⭐</span>` : '';
   if (L.by === me) return `<p class="sv-last ${L.r}">${many ? `Dein${L.k === 'bomb' ? 'e' : ''} ${what} auf ${tn}` : `Dein Schuss auf ${tn}`} (${svLbl(L.c)}): ${res}${plus}${ko}</p>`;
   if (L.to === me) return `<p class="sv-last ${L.r} me">🎯 ${bn} hat ${many ? `ein${L.k === 'bomb' ? 'e' : ''} ${what} auf dich losgeschickt` : 'auf dich geschossen'} (${svLbl(L.c)}): ${res}${ko}</p>`;
   return `<p class="sv-last ${L.r}">${bn} hat ${many ? `ein${L.k === 'bomb' ? 'e' : ''} ${what} auf ${tn} losgeschickt` : `auf ${tn} geschossen`}: ${res}${ko}</p>`;
@@ -18464,7 +18465,7 @@ function svPlayHTML(M) {
       title = `⚓ Deine Flotte <small>${M.ko.includes(me) ? '☠️ versenkt' : `🚢 ${svLeft(M, me)} übrig`}</small>${!fin && !war && M.turn !== me ? ` <span class="sv-watchout">· ${esc(ghost(M.turn).name)} ist dran</span>` : ''}${!fin && war && M.ph.tgt === me ? ' <span class="sv-watchout hot">· alle schießen auf dich</span>' : ''}`;
     }
     const sw = `<div class="sv-switch"><button class="chip" type="button" data-act="sv-view" data-v="tgt" aria-pressed="${view === 'tgt'}">🎯 ${war ? esc(ghost(tgt).name) : 'Gegner'}</button><button class="chip" type="button" data-act="sv-view" data-v="own" aria-pressed="${view === 'own'}">⚓ Meine Flotte</button><button class="chip sv-fleetbtn" type="button" data-act="sv-fleet" aria-pressed="${!!D.svFleet}">🚢 Gegner-Schiffe</button></div>`;
-    main = `<div class="sv-main"><div class="sv-head"><h3>${title}</h3>${sw}</div>${board}${view === 'tgt' && !fin && !M.ko.includes(me) && (!war || (tgt === M.ph.tgt && M.ph.tgt !== me)) ? svPowerHTML(M, me, can) : ''}</div>`;
+    main = `<div class="sv-main"><div class="sv-head"><h3>${title}</h3>${sw}</div>${board}${view === 'tgt' && !fin && !M.ko.includes(me) && (!war || (tgt === M.ph.tgt && M.ph.tgt !== me)) && !M.tour ? svPowerHTML(M, me, can) : ''}</div>`;
   } else {
     main = `<div class="sv-main"><div class="card sv-watch"><h3>👀 Du schaust zu</h3><p class="muted">Wohin geschossen wird, sehen nur die Spieler selbst. Links siehst du, wie viele Schiffe jeder noch hat.</p></div></div>`;
   }
