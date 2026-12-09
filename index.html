@@ -8457,6 +8457,9 @@ function roomSet(r, spectate = false) {
    die gespeicherten Zeitpunkte um die Pausenlänge nach hinten; jedes Gerät verschiebt seine eigenen Zähler genauso.
    Spielt man allein (nur Bots oder niemand sonst), pausiert das Spiel automatisch, wenn man die Seite verlässt. */
 const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno', fl:'uno', rc:'uno', lz:'uno', sn:'uno', br:'uno'};
+/* Neustart je Spiel: dieselbe Aktion wie „Nochmal“ bzw. „Start“ (Einstellungen vom laufenden Spiel bzw. vom Host-Gerät) */
+const PZ_RESTART = {quiz:'quiz-again', malen:'draw-again', golf:'golf-again', karten:'k-start', mad:'mad-start', bj:'bj-start', dt:'dt-start', ah:'ah-start', bw:'bw-start', ap:'ap-start', cn:'cn-again', slf:'slf-start', sv:'sv-again', ss:'ss-start', fl:'fl-start', rc:'rc-start', lz:'lz-start', sn:'sn-start', br:'br-start',
+  tt:() => ttStart(S.tt ? S.tt.p : null), ch:() => chStart(S.ch ? S.ch.p : null)};
 function pzField(L = lobby()) { return (L && PZ_FIELD[L.kind]) || ''; }
 function pzGame(L = lobby()) { const f = pzField(L), g = f && L[f]; return g && g.status === 'running' && (L.kind !== 'karten' || !g.g) ? g : null; }
 function roomPaused(L = lobby()) { const g = pzGame(L); return g && g.pz && g.pz.at ? g.pz : null; }
@@ -22493,10 +22496,11 @@ const actions = {
   'fs-toggle': () => fsToggle(),
   'lhs-open': () => openModal({type:'lhs'}),
   'lhs-reset': () => { const L = lobby(); if (!L || !S.admin) return; confirmBox(`Highscore von ${L.name} zurücksetzen?`, 'Alle Punkte in diesem Raum werden gelöscht. Der Turnier-Highscore bleibt.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Zurücksetzen', cls:'btn-gold', fn:() => roomWrite({hs:{}})}]); },
-  // Neu starten (Host): laufendes Spiel verwerfen, zurück zur Einstellungs-Seite dieses Spiels (Einstellungen bleiben), keine Punkte
-  'pz-restart': () => confirmBox('Spiel neu starten?', 'Der aktuelle Stand wird verworfen, dafür gibt es keine Punkte. Danach bist du wieder auf der Startseite des Spiels und kannst es mit denselben Einstellungen gleich neu starten.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Neu starten', cls:'btn-gold', fn:() => {
-    const L = lobby(), f = pzField(L); if (!ctl() || !f || !L[f]) return;
-    L[f] = null; roomWrite({[f]:null}); pzSync(); roomApply(); render(); toast('Spiel zurückgesetzt. Du kannst es jetzt neu starten.'); }}]),
+  // Neu starten (Host): laufendes Spiel verwerfen und mit denselben Spielern und Einstellungen sofort von vorn beginnen (Countdown usw.), keine Punkte
+  'pz-restart': () => confirmBox('Spiel neu starten?', 'Das Spiel beginnt sofort wieder von vorn, mit denselben Spielern und Einstellungen. Der aktuelle Stand wird verworfen, dafür gibt es keine Punkte.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Neu starten', cls:'btn-gold', fn:() => {
+    const L = lobby(), g = pzGame(L), r = PZ_RESTART[L && L.kind]; if (!ctl() || !g || !r) return;
+    const id = g.id, f = pzField(L); (typeof r === 'function' ? r : actions[r])(); pzSync(); render();
+    const n = (lobby() || {})[f]; toast(n && n.id && n.id !== id ? '🔄 Spiel neu gestartet.' : 'Neustart hat nicht geklappt.'); }}]),
   'pz-on': () => { ensureAudio(); ahUnlockQuiet(); pzSet(true); },
   'pz-off': () => { ensureAudio(); pzSet(false); if (S.tab === 'ah' && matchMedia('(pointer: fine)').matches && ahLockable()) ahLock(null); },
   'gmenu': () => {
