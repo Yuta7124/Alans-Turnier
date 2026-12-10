@@ -309,6 +309,19 @@ service cloud.firestore {
         allow delete: if vgOwner(resource.data.pid);
       }
 
+      // Lieblingssong im Profil (Dokument-ID = Spieler). Nur der Spieler selbst, wie bei den Spielen.
+      match /songs/{pid} {
+        allow read: if true;
+        allow create, update: if request.resource.data.keys().hasOnly(['pid', 'title', 'artist', 'img', 'ts'])
+          && request.resource.data.pid == pid
+          && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 80
+          && request.resource.data.artist is string && request.resource.data.artist.size() <= 80
+          && request.resource.data.img is string && request.resource.data.img.size() < 60000
+          && request.resource.data.ts is number
+          && vgOwner(pid);
+        allow delete: if vgOwner(pid);
+      }
+
       // Videogames: Screenshots, Clips und Clip-Links zu einem Spiel. Nur der Spieler selbst, wie oben.
       function vgGame(gid) { return /databases/$(database)/documents/rooms/$(room)/vg/$(gid); }
       match /vgm/{id} {

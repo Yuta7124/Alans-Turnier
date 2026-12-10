@@ -992,6 +992,7 @@ body.is-bday::before{content:"";position:fixed;inset:0;pointer-events:none;z-ind
 .sp-h{margin:0 0 14px;font-family:var(--display);font-size:20px;text-transform:uppercase;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .sp-fold{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:100%}.sp-fold:focus-visible{outline:2px solid var(--coin);outline-offset:4px}.sp-chev{margin-left:auto;transition:transform .2s}.sp-fold[aria-expanded="true"] .sp-chev{transform:rotate(180deg)}.sp-box .sp-h:has(.sp-fold[aria-expanded="false"]){margin-bottom:0}
 .sp-favpick{margin-left:auto;width:auto;max-width:min(220px,55%);font-size:13px;padding:6px 10px;text-transform:none;font-family:var(--body)}
+.sp-songbtn{margin-left:auto;text-transform:none;font-family:var(--body)}.song-row{display:flex;align-items:center;gap:16px}.song-cv{width:96px;height:96px;flex:none;object-fit:cover;display:grid;place-items:center;font-size:40px;background:var(--bg-2);box-shadow:0 0 0 3px var(--shadow),0 0 0 6px var(--edge)}.song-cv.form{width:120px;height:120px}.song-in{display:flex;flex-direction:column;gap:4px;min-width:0}.song-in b{font-family:var(--display);font-size:24px;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere}
 .sp-h small{font-family:var(--body);font-size:13px;color:var(--muted);text-transform:none;font-weight:700}
 .sp-fav{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;width:100%;border:0;padding:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .sp-fav .vg-cover.sp-favcv{box-shadow:0 0 0 3px var(--shadow),0 0 0 6px var(--edge);transition:transform .12s}
@@ -19720,6 +19721,7 @@ function vgEnsure() {
     S.vgErr = false; S.vg = sn.docs.map(d => normVg(d.id, d.data())).filter(g => g.title && g.pid);
     if (S.tab === 'spieler') render(); if (S.modal && /^vg/.test(S.modal.type)) renderModal();
   }, () => { S.vgErr = true; S.vg = S.vg || []; if (S.tab === 'spieler') render(); }));
+  unsubs.push(db.collection('songs').onSnapshot(sn => { S.songs = {}; sn.docs.forEach(d => { const x = d.data() || {}; if (x.title) S.songs[d.id] = {title:str(x.title, 80), artist:str(x.artist, 80), img:typeof x.img === 'string' && x.img.startsWith('data:image/') ? x.img : ''}; }); if (S.tab === 'spieler') render(); }, () => {}));
   // Beim Neu-Verbinden werden alle Abos beendet. Dann hier wieder neu anmelden.
   unsubs.push(() => { vgSub = false; S.vgErr = false; });
 }
@@ -19868,7 +19870,7 @@ async function vgCsRun(q) {
   const my = ++vgCs.seq; vgCs.q = q; vgCs.st = 'load'; vgCs.list = []; vgCsPaint();
   const api = (lang, term) => `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=8&gsrsearch=${encodeURIComponent(term)}&prop=pageimages&piprop=thumbnail&pithumbsize=480&pilicense=any`;
   const get = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
-  const [en, de] = await Promise.all([get(api('en', q + ' video game')), get(api('de', q + ' Computerspiel'))]);
+  const song = vgCs.kind === 'song', [en, de] = await Promise.all([get(api('en', q + (song ? ' song' : ' video game'))), get(api('de', q + (song ? ' Lied' : ' Computerspiel')))]);
   if (my !== vgCs.seq) return;
   if (!en && !de) { vgCs.st = 'err'; vgCsPaint(); return; }
   const words = q.toLowerCase().split(/\s+/).filter(Boolean), seen = new Set(), out = [];
@@ -19878,21 +19880,21 @@ async function vgCsRun(q) {
       const src = pg.thumbnail && pg.thumbnail.source, tk = String(pg.title || '').toLowerCase(); if (!src || seen.has(src) || seen.has(tk) || /\.svg/i.test(src)) return;
       seen.add(src); seen.add(tk);
       const t = String(pg.title || ''), hit = words.filter(w => t.toLowerCase().includes(w)).length;
-      out.push({title:t, src, score:hit * 10 - (pg.index || 0) + (/(video game|computerspiel|spiel\))/i.test(t) ? 3 : 0)});
+      out.push({title:t, src, score:hit * 10 - (pg.index || 0) + ((song ? /(song|lied|single)/i : /(video game|computerspiel|spiel\))/i).test(t) ? 3 : 0)});
     });
   }
   vgCs.list = out.sort((a, b) => b.score - a.score).slice(0, 8);
   vgCs.st = 'ok'; vgCsPaint();
 }
 async function vgCsPick(i) {
-  const r = vgCs.list[i], d = D.vgF; if (!r || !d) return;
+  const song = vgCs.kind === 'song', r = vgCs.list[i], d = song ? D.songF : D.vgF; if (!r || !d) return;
   const btn = document.querySelectorAll('.vg-csi')[i]; if (btn) btn.classList.add('busy');
   try {
     const blob = await fetch(r.src).then(x => { if (!x.ok) throw new Error('http'); return x.blob(); });
     if (btn) btn.classList.remove('busy');
-    const cut = await cropToBlob(blob, {title:'Cover zuschneiden', aspects:[['Cover (3:4)', 3 / 4]], max:900});
+    const cut = await cropToBlob(blob, {title:'Cover zuschneiden', aspects:song ? [['Quadrat', 1]] : [['Cover (3:4)', 3 / 4]], max:900});
     if (!cut) return;
-    d.img = await toVgCover(cut);
+    d.img = song ? await toSongCover(cut) : await toVgCover(cut);
     vgCs.q = ''; renderModal(); toast('Cover übernommen.');
   } catch (e) { if (btn) btn.classList.remove('busy'); toast('Das Bild ließ sich nicht laden. Nimm ein anderes.'); }
 }
@@ -19928,6 +19930,42 @@ function vgFormModal() {
       <div class="field"><label for="vg-note">Fazit (optional)</label><textarea class="input" id="vg-note" rows="3" maxlength="300" data-draft="vgF.note" placeholder="Was war super, was nicht?">${esc(d.note)}</textarea></div>
       <div class="m-foot"><button class="btn btn-ghost" type="button" data-act="modal-close">Abbrechen</button><button class="btn btn-gold" type="submit">${d.id ? 'Speichern' : 'Eintragen'}</button></div>
     </form>`;
+}
+/* ---------- Lieblingssong im Profil: songs/{Spieler} = {pid, title, artist, img, ts}, schreiben wie bei den Spielen nur der Spieler selbst ---------- */
+async function toSongCover(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const w0 = img.naturalWidth, h0 = img.naturalHeight, m = Math.min(w0, h0); if (!m) throw new Error('empty');
+    const c = document.createElement('canvas'); c.width = c.height = 240;
+    c.getContext('2d').drawImage(img, (w0 - m) / 2, (h0 - m) / 2, m, m, 0, 0, 240, 240);
+    for (const q of [.8, .65, .5]) { const d = c.toDataURL('image/jpeg', q); if (d.length < 58000) return d; }
+    throw new Error('big');
+  } finally { URL.revokeObjectURL(url); }
+}
+const songCoverHTML = (x, cls = '') => x.img ? `<img class="song-cv ${cls}" src="${x.img}" alt="">` : `<span class="song-cv ${cls}" aria-hidden="true">🎵</span>`;
+function songFormModal() {
+  const d = D.songF; if (!d) return '';
+  return `<div class="m-head"><h2 id="m-title">${d.had ? 'Lieblingssong ändern' : 'Lieblingssong eintragen'}</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div>
+    <form class="stack vg-form" data-form="song-save">
+      <div class="field"><label for="song-title">Song</label><input class="input" id="song-title" data-draft="songF.title" value="${esc(d.title)}" maxlength="80" placeholder="z. B. Bohemian Rhapsody" autocomplete="off" data-autofocus></div>
+      <div class="field"><label for="song-artist">Künstler</label><input class="input" id="song-artist" data-draft="songF.artist" value="${esc(d.artist)}" maxlength="80" placeholder="z. B. Queen" autocomplete="off"></div>
+      <div class="field vg-imgfield"><span class="lbl">Cover</span>
+        <div class="vg-imgrow">${songCoverHTML(d, 'form')}
+          <div class="vg-imgbtns"><label class="btn btn-sm" for="song-file">${d.img ? 'Anderes Bild' : 'Bild wählen'}</label><input type="file" id="song-file" accept="image/*" hidden>
+          <button class="btn btn-sm btn-gold" type="button" data-act="song-csearch">🔎 Cover online suchen</button>
+          ${d.img ? '<button class="btn btn-sm btn-ghost" type="button" data-act="song-noimg">Bild entfernen</button>' : ''}<small class="muted">Tipp Song und Künstler ein und such das Cover. Oder wähl ein eigenes Bild.</small></div></div>
+        <div class="vg-cs" id="vg-cs">${vgCs.kind === 'song' ? vgCsHTML() : ''}</div></div>
+      <div class="m-foot">${d.had ? '<button class="btn btn-ghost danger" type="button" data-act="song-del">Entfernen</button>' : ''}<button class="btn btn-gold" type="submit">Speichern</button></div>
+    </form>`;
+}
+async function songSave() {
+  const d = D.songF; if (!d || vgBusy) return;
+  const title = String(d.title || '').trim().slice(0, 80), artist = String(d.artist || '').trim().slice(0, 80);
+  if (!title) { toast('Gib den Namen vom Song ein.'); return; }
+  vgBusy = true;
+  try { await vgCommit(d.pid, b => b.set(db.collection('songs').doc(d.pid), {pid:d.pid, title, artist, img:d.img || '', ts:Date.now()})); D.songF = null; closeModal(); toast(`${title} ist dein Lieblingssong!`); }
+  catch (e) { vgErr(e); } finally { vgBusy = false; }
 }
 async function toVgCover(file) {
   const url = URL.createObjectURL(file);
@@ -20019,8 +20057,8 @@ const vgActions = {
   'sp-top': b => { D.spTopP = b.dataset.pid; render(); },
   'vg-show': b => { openModal({type:'vgshow', id:b.dataset.id, rd:b.dataset.rd === '1'}); },
   'vg-rd': () => { if (S.modal) { S.modal.rd = !S.modal.rd; renderModal(); } },
-  'vg-new': b => { vgCs.q = ''; vgCs.seq++; const p = playerById(b.dataset.pid); if (!vgCan(p)) { toast('Spiele eintragen kann nur der Spieler selbst.'); return; } D.vgF = vgBlank(p.id); openModal({type:'vgform'}); },
-  'vg-edit': b => { vgCs.q = ''; vgCs.seq++; const g = (S.vg || []).find(x => x.id === b.dataset.id); if (!g) return; D.vgF = {...g, plat:g.plat.slice(), gen:g.gen.slice(), md:g.md.slice(), rd:{...g.rd}, hrsp:g.hrsp, achU:g.achU ? String(g.achU) : '', achT:g.achT ? String(g.achT) : '', hrs:g.hrs ? String(g.hrs) : ''}; openModal({type:'vgform'}); },
+  'vg-new': b => { vgCs.q = ''; vgCs.seq++; vgCs.kind = 'game'; const p = playerById(b.dataset.pid); if (!vgCan(p)) { toast('Spiele eintragen kann nur der Spieler selbst.'); return; } D.vgF = vgBlank(p.id); openModal({type:'vgform'}); },
+  'vg-edit': b => { vgCs.q = ''; vgCs.seq++; vgCs.kind = 'game'; const g = (S.vg || []).find(x => x.id === b.dataset.id); if (!g) return; D.vgF = {...g, plat:g.plat.slice(), gen:g.gen.slice(), md:g.md.slice(), rd:{...g.rd}, hrsp:g.hrsp, achU:g.achU ? String(g.achU) : '', achT:g.achT ? String(g.achT) : '', hrs:g.hrs ? String(g.hrs) : ''}; openModal({type:'vgform'}); },
   'vg-del': b => {
     const g = (S.vg || []).find(x => x.id === b.dataset.id); if (!g) return;
     confirmBox('Spiel löschen?', `„${g.title}“ wird mit allen Screenshots und Clips aus dem Profil entfernt.`, [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Löschen', cls:'btn-gold', fn:async () => {
@@ -20040,7 +20078,11 @@ const vgActions = {
   'vgf-hrsp': () => { if (D.vgF) { D.vgF.hrsp = !D.vgF.hrsp; renderModal(); } },
   'vgf-noimg': () => { if (D.vgF) { D.vgF.img = ''; renderModal(); } },
   'vgf-csearch': () => { const d = D.vgF; if (!d) return; if (!String(d.title || '').trim()) { toast('Gib zuerst den Namen vom Spiel ein.'); return; } vgCsRun(d.title); },
-  'vgf-cpick': b => vgCsPick(Number(b.dataset.i))
+  'vgf-cpick': b => vgCsPick(Number(b.dataset.i)),
+  'song-edit': b => { const p = playerById(b.dataset.pid); if (!vgCan(p)) return; const x = (S.songs || {})[p.id]; vgCs.q = ''; vgCs.seq++; vgCs.kind = 'song'; D.songF = {pid:p.id, title:x ? x.title : '', artist:x ? x.artist : '', img:x ? x.img : '', had:!!x}; openModal({type:'songform'}); },
+  'song-noimg': () => { if (D.songF) { D.songF.img = ''; renderModal(); } },
+  'song-csearch': () => { const d = D.songF; if (!d) return; const q = `${String(d.title || '').trim()} ${String(d.artist || '').trim()}`.trim(); if (!q) { toast('Gib zuerst den Namen vom Song ein.'); return; } vgCs.kind = 'song'; vgCsRun(q); },
+  'song-del': () => { const d = D.songF; if (!d) return; confirmBox('Lieblingssong entfernen?', `„${d.title}“ steht dann nicht mehr in deinem Profil.`, [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Entfernen', cls:'btn-gold', fn:async () => { try { await vgCommit(d.pid, b => b.delete(db.collection('songs').doc(d.pid))); D.songF = null; closeModal(); toast('Lieblingssong entfernt.'); } catch (e) { vgErr(e); } }}]); }
 };
 /* ---------- Videogames ENDE ---------- */
 /* ---------- Videogames: Screenshots und Clips ----------
@@ -20483,6 +20525,8 @@ function spProfileHTML(p) {
               ${fav.note ? `<span class="sp-quote">„${esc(fav.note)}“</span>` : ''}
             </span>
           </button></div>` : ''}
+        ${(() => { const so = (S.songs || {})[p.id]; if (!so && !can) return ''; return `<div class="sp-box song-box"><h3 class="sp-h">Lieblingssong${can ? `<button class="btn btn-sm sp-songbtn" type="button" data-act="song-edit" data-pid="${esc(p.id)}">${so ? '✎ Ändern' : '+ Song eintragen'}</button>` : ''}</h3>
+          ${so ? `<div class="song-row">${songCoverHTML(so)}<span class="song-in"><b>${esc(so.title)}</b>${so.artist ? `<span class="muted">${esc(so.artist)}</span>` : ''}</span></div>` : '<p class="m-text">Noch kein Lieblingssong eingetragen.</p>'}</div>`; })()}
         ${shots ? `<div class="sp-box"><h3 class="sp-h">Screenshots <small>${shots}</small></h3>
           ${sh ? `<div class="sp-shots">${sh.map((m, i) => `<button type="button" data-act="sp-shot" data-pid="${esc(p.id)}" data-i="${i}" class="${i === 0 ? 'first' : ''}"><img src="${m.img}" alt="Screenshot" loading="lazy"></button>`).join('')}</div>` : '<p class="m-text">Lädt …</p>'}</div>` : ''}
         <div class="sp-box"><h3 class="sp-h"><button class="sp-fold" type="button" data-act="sp-list" aria-expanded="${!!D.spList}">Meine Liste ${st.hrs ? `<small>${vgHrs(st.hrs, st.hrsp)} Std. insgesamt</small>` : ''}<span class="sp-chev" aria-hidden="true">▾</span></button></h3>
@@ -22386,6 +22430,7 @@ function renderModal() {
   else if (m.type === 'roominv') inner = roomInviteModalHTML();
   else if (m.type === 'vgshow') inner = vgShowModal();
   else if (m.type === 'vgform') inner = vgFormModal();
+  else if (m.type === 'songform') inner = songFormModal();
   else if (m.type === 't10') inner = `<div class="m-head"><h2 id="m-title">🏅 Top 10 ordnen</h2><button class="x" type="button" data-act="modal-close" aria-label="Schließen">×</button></div>${t10HTML()}<div class="m-foot"><button class="btn btn-ghost" type="button" data-act="modal-close">Abbrechen</button><button class="btn btn-gold" type="button" data-act="t10-save">Speichern</button></div>`;
   else if (m.type === 'tkshow') inner = tkShowModal();
   else if (m.type === 'tknew') inner = tkNewModal();
@@ -22984,6 +23029,7 @@ document.addEventListener('change', async e => {
     if (t.id === 'vgm-shot') vgmShots(g, files); else vgmClipFile(g, files[0]);
     return;
   }
+  if (t.id === 'song-file') { const f = t.files && t.files[0]; t.value = ''; if (!f || !D.songF) return; try { const b = await cropToBlob(f, {title:'Cover zuschneiden', aspects:[['Quadrat', 1]], max:900}); if (!b) return; D.songF.img = await toSongCover(b); renderModal(); } catch (err) { toast('Das Bild ließ sich nicht öffnen. Versuch ein JPG oder PNG.'); } return; }
   if (t.id === 'vg-file') { const f = t.files && t.files[0]; t.value = ''; if (!f || !D.vgF) return; try { const b = await cropToBlob(f, {title:'Cover zuschneiden', aspects:[['Cover (3:4)', 3 / 4]], max:900}); if (!b) return; D.vgF.img = await toVgCover(b); renderModal(); } catch (err) { toast('Das Bild ließ sich nicht öffnen. Versuch ein JPG oder PNG.'); } return; }
   if (t.id === 'cer-file') { const f = t.files && t.files[0]; t.value = ''; if (f) cerSaveFile(f); return; }
   if (t.id === 'music-file') { const f = t.files && t.files[0]; t.value = ''; if (f) saveMusicFile(f); return; }
@@ -23108,6 +23154,8 @@ document.addEventListener('submit', e => {
     createGuestPlayer();
   } else if (f === 'vg-save') {
     vgSave();
+  } else if (f === 'song-save') {
+    songSave();
   } else if (f === 'vgm-link') {
     vgmLinkSubmit();
   } else if (f === 'tk-add') {
