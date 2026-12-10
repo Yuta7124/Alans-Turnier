@@ -991,7 +991,7 @@ body.is-bday::before{content:"";position:fixed;inset:0;pointer-events:none;z-ind
 .sp-box{background:var(--panel);padding:18px;box-shadow:0 -3px 0 0 var(--edge),0 3px 0 0 var(--edge),-3px 0 0 0 var(--edge),3px 0 0 0 var(--edge)}
 .sp-h{margin:0 0 14px;font-family:var(--display);font-size:20px;text-transform:uppercase;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .sp-fold{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:100%}.sp-fold:focus-visible{outline:2px solid var(--coin);outline-offset:4px}.sp-chev{margin-left:auto;transition:transform .2s}.sp-fold[aria-expanded="true"] .sp-chev{transform:rotate(180deg)}.sp-box .sp-h:has(.sp-fold[aria-expanded="false"]){margin-bottom:0}
-.sp-favpick{margin-left:auto;width:auto;max-width:min(220px,55%);font-size:13px;padding:6px 10px;text-transform:none;font-family:var(--body)}
+.fav-picks{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;margin-bottom:16px}.fav-pickrow .sp-actcv{width:44px;height:58px}.fav-pickrow{align-items:center}
 .sp-songbtn{margin-left:auto;text-transform:none;font-family:var(--body)}.song-row{display:flex;align-items:center;gap:16px}.song-cv{width:96px;height:96px;flex:none;object-fit:cover;display:grid;place-items:center;font-size:40px;background:var(--bg-2);box-shadow:0 0 0 3px var(--shadow),0 0 0 6px var(--edge)}.song-cv.form{width:120px;height:120px}.song-in{display:flex;flex-direction:column;gap:4px;min-width:0}.song-in b{font-family:var(--display);font-size:24px;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere}
 .sp-h small{font-family:var(--body);font-size:13px;color:var(--muted);text-transform:none;font-weight:700}
 .sp-fav{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;width:100%;border:0;padding:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
@@ -20053,7 +20053,7 @@ async function vgSave() {
 }
 const vgActions = {
   'sp-list': () => { D.spList = !D.spList; render(); },
-  'vg-open': b => { D.vgP = b.dataset.pid || ''; D.vgFilt = 'alle'; D.vgGen = ''; if (S.modal) closeModal(); if (S.tab !== 'spieler') setTab('spieler'); else { render(); window.scrollTo({top:0}); } },
+  'vg-open': b => { D.vgP = b.dataset.pid || ''; D.favPick = false; D.vgFilt = 'alle'; D.vgGen = ''; if (S.modal) closeModal(); if (S.tab !== 'spieler') setTab('spieler'); else { render(); window.scrollTo({top:0}); } },
   'sp-top': b => { D.spTopP = b.dataset.pid; render(); },
   'vg-show': b => { openModal({type:'vgshow', id:b.dataset.id, rd:b.dataset.rd === '1'}); },
   'vg-rd': () => { if (S.modal) { S.modal.rd = !S.modal.rd; renderModal(); } },
@@ -20079,6 +20079,8 @@ const vgActions = {
   'vgf-noimg': () => { if (D.vgF) { D.vgF.img = ''; renderModal(); } },
   'vgf-csearch': () => { const d = D.vgF; if (!d) return; if (!String(d.title || '').trim()) { toast('Gib zuerst den Namen vom Spiel ein.'); return; } vgCsRun(d.title); },
   'vgf-cpick': b => vgCsPick(Number(b.dataset.i)),
+  'fav-pick': () => { D.favPick = !D.favPick; D.spFq = ''; render(); if (D.favPick) setTimeout(() => { const el = document.getElementById('sp-fq'); if (el) el.focus(); }, 0); },
+  'fav-set': b => favSet(b.dataset.pid, b.dataset.id),
   'song-edit': b => { const p = playerById(b.dataset.pid); if (!vgCan(p)) return; const x = (S.songs || {})[p.id]; vgCs.q = ''; vgCs.seq++; vgCs.kind = 'song'; D.songF = {pid:p.id, title:x ? x.title : '', artist:x ? x.artist : '', img:x ? x.img : '', had:!!x}; openModal({type:'songform'}); },
   'song-noimg': () => { if (D.songF) { D.songF.img = ''; renderModal(); } },
   'song-csearch': () => { const d = D.songF; if (!d) return; const q = `${String(d.title || '').trim()} ${String(d.artist || '').trim()}`.trim(); if (!q) { toast('Gib zuerst den Namen vom Song ein.'); return; } vgCs.kind = 'song'; vgCsRun(q); },
@@ -20514,7 +20516,10 @@ function spProfileHTML(p) {
     ${editable || can || vgNoKey(p) ? `<div class="sp-acts">${editable ? `<button class="btn btn-sm" type="button" data-act="pbg-edit" data-pid="${esc(p.id)}">🖼️ Hintergrund</button>` : ''}${can ? `<button class="btn btn-sm btn-gold" type="button" data-act="vg-new" data-pid="${esc(p.id)}">+ Spiel eintragen</button>` : ''}${can && all.length ? `<button class="btn btn-sm" type="button" data-act="t10-open" data-pid="${esc(p.id)}">✎ Top 10 ordnen</button>` : ''}${vgNoKey(p) ? `<details class="uid-ask uid-mini" ${D.uidAsk === p.id ? 'open' : ''}><summary>🔑 Mit User-ID verbinden</summary>${uidLinkHTML(p.id)}</details>` : ''}</div>` : ''}
     <div class="sp-cols">
       <div class="sp-main">
-        ${fav ? `<div class="sp-box sp-favbox"><h3 class="sp-h">${fav.fav === 1 ? 'Lieblingsspiel' : 'Bestes Spiel'}${can && all.length > 1 ? `<select class="input sp-favpick" data-favpick="${esc(p.id)}" aria-label="Lieblingsspiel auswählen"><option value="">✎ Auswählen …</option>${all.slice().sort((a, b) => a.title.localeCompare(b.title, LOC)).map(g => `<option value="${esc(g.id)}">${esc(g.title)}</option>`).join('')}</select>` : ''}</h3>
+        ${fav ? `<div class="sp-box sp-favbox"><h3 class="sp-h">${fav.fav === 1 ? 'Lieblingsspiel' : 'Bestes Spiel'}${can && all.length > 1 ? `<button class="btn btn-sm sp-songbtn" type="button" data-act="fav-pick" aria-expanded="${!!D.favPick}">✎ Auswählen</button>` : ''}</h3>
+          ${can && D.favPick ? (() => { const fq = String(D.spFq || '').trim().toLowerCase(), hits = all.slice().sort((a, b) => a.title.localeCompare(b.title, LOC)).filter(g => !fq || g.title.toLowerCase().includes(fq));
+            return `<div class="sp-search"><input class="input" type="search" id="sp-fq" data-draft="spFq" value="${esc(D.spFq || '')}" placeholder="🔍 Spiel suchen …" autocomplete="off" aria-label="Lieblingsspiel suchen" data-autofocus></div>
+            <div class="fav-picks">${hits.length ? hits.map(g => `<button class="sp-act fav-pickrow" type="button" data-act="fav-set" data-pid="${esc(p.id)}" data-id="${esc(g.id)}">${vgCoverHTML(g, 'sp-actcv')}<span class="sp-actin"><b>${esc(g.title)}</b></span>${g.id === fav.id ? '<span class="muted">aktuell</span>' : ''}</button>`).join('') : `<p class="m-text">Kein Spiel heißt „${esc(D.spFq)}“.</p>`}</div>`; })() : ''}
           <button class="sp-fav" type="button" data-act="vg-show" data-id="${esc(fav.id)}">
             ${vgCoverHTML(fav, 'sp-favcv')}
             <span class="sp-favinfo"><b>${esc(fav.title)}</b>
@@ -20577,13 +20582,12 @@ document.addEventListener('change', e => {
   sl[i] = id; renderModal();
 });
 /* Lieblingsspiel direkt wählen: kommt auf Platz 1 der Top 10, die anderen rücken einen Platz nach unten */
-document.addEventListener('change', async e => {
-  const el = e.target; if (!el || !el.dataset || el.dataset.favpick == null || !el.value) return;
-  const pid = el.dataset.favpick, list = vgOf(pid), id = el.value, g = list.find(x => x.id === id); if (!g) return;
+async function favSet(pid, id) {
+  const list = vgOf(pid), g = list.find(x => x.id === id); if (!g) return;
   const order = [id, ...vgTop3(list, 10).filter(x => x.fav > 0 && x.id !== id).map(x => x.id)].slice(0, 10), want = {}; order.forEach((x, i) => { want[x] = i + 1; });
   const ch = list.filter(x => (want[x.id] || 0) !== (x.fav || 0));
-  try { if (ch.length) await vgCommit(pid, bt => ch.forEach(x => bt.update(db.collection('vg').doc(x.id), {fav:want[x.id] || 0}))); toast(`${g.title} ist jetzt dein Lieblingsspiel.`); } catch (err) { vgErr(err); }
-});
+  try { if (ch.length) await vgCommit(pid, bt => ch.forEach(x => bt.update(db.collection('vg').doc(x.id), {fav:want[x.id] || 0}))); D.favPick = false; D.spFq = ''; render(); toast(`${g.title} ist jetzt dein Lieblingsspiel.`); } catch (err) { vgErr(err); }
+}
 async function t10Save() {
   const t = D.t10; if (!t) return;
   const want = {}; t.slots.forEach((id, i) => { if (id) want[id] = i + 1; });
@@ -22996,7 +23000,7 @@ document.addEventListener('input', e => {
     if (t.id === 'nt-text') { ntSaveSoon(); ntCount(); }
     if (t.id === 'vg-title' && D.vgF && !D.vgF.img) { clearTimeout(vgCs.t); vgCs.t = setTimeout(() => { if (D.vgF && !D.vgF.img && document.getElementById('vg-cs')) vgCsRun(D.vgF.title); }, 900); }
     if (t.dataset.draft.startsWith('tkF.')) { tkDraftSave(); if (t.id === 'tk-title') { const c = $('#tk-tcnt'); if (c) c.textContent = t.value.length + '/100'; } }
-    if (t.id === 'tk-q' || t.id === 'sp-q' || t.id === 'sp-gq') render();
+    if (t.id === 'tk-q' || t.id === 'sp-q' || t.id === 'sp-gq' || t.id === 'sp-fq') render();
     if (t.dataset.live && live[t.dataset.live]) live[t.dataset.live](t);
   }
 });
