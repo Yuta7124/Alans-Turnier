@@ -991,6 +991,7 @@ body.is-bday::before{content:"";position:fixed;inset:0;pointer-events:none;z-ind
 .sp-box{background:var(--panel);padding:18px;box-shadow:0 -3px 0 0 var(--edge),0 3px 0 0 var(--edge),-3px 0 0 0 var(--edge),3px 0 0 0 var(--edge)}
 .sp-h{margin:0 0 14px;font-family:var(--display);font-size:20px;text-transform:uppercase;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .sp-fold{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:100%}.sp-fold:focus-visible{outline:2px solid var(--coin);outline-offset:4px}.sp-chev{margin-left:auto;transition:transform .2s}.sp-fold[aria-expanded="true"] .sp-chev{transform:rotate(180deg)}.sp-box .sp-h:has(.sp-fold[aria-expanded="false"]){margin-bottom:0}
+.sp-favpick{margin-left:auto;width:auto;max-width:min(220px,55%);font-size:13px;padding:6px 10px;text-transform:none;font-family:var(--body)}
 .sp-h small{font-family:var(--body);font-size:13px;color:var(--muted);text-transform:none;font-weight:700}
 .sp-fav{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;width:100%;border:0;padding:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .sp-fav .vg-cover.sp-favcv{box-shadow:0 0 0 3px var(--shadow),0 0 0 6px var(--edge);transition:transform .12s}
@@ -20471,7 +20472,7 @@ function spProfileHTML(p) {
     ${editable || can || vgNoKey(p) ? `<div class="sp-acts">${editable ? `<button class="btn btn-sm" type="button" data-act="pbg-edit" data-pid="${esc(p.id)}">🖼️ Hintergrund</button>` : ''}${can ? `<button class="btn btn-sm btn-gold" type="button" data-act="vg-new" data-pid="${esc(p.id)}">+ Spiel eintragen</button>` : ''}${can && all.length ? `<button class="btn btn-sm" type="button" data-act="t10-open" data-pid="${esc(p.id)}">✎ Top 10 ordnen</button>` : ''}${vgNoKey(p) ? `<details class="uid-ask uid-mini" ${D.uidAsk === p.id ? 'open' : ''}><summary>🔑 Mit User-ID verbinden</summary>${uidLinkHTML(p.id)}</details>` : ''}</div>` : ''}
     <div class="sp-cols">
       <div class="sp-main">
-        ${fav ? `<div class="sp-box sp-favbox"><h3 class="sp-h">${fav.fav === 1 ? 'Lieblingsspiel' : 'Bestes Spiel'}</h3>
+        ${fav ? `<div class="sp-box sp-favbox"><h3 class="sp-h">${fav.fav === 1 ? 'Lieblingsspiel' : 'Bestes Spiel'}${can && all.length > 1 ? `<select class="input sp-favpick" data-favpick="${esc(p.id)}" aria-label="Lieblingsspiel auswählen"><option value="">✎ Auswählen …</option>${all.slice().sort((a, b) => a.title.localeCompare(b.title, LOC)).map(g => `<option value="${esc(g.id)}">${esc(g.title)}</option>`).join('')}</select>` : ''}</h3>
           <button class="sp-fav" type="button" data-act="vg-show" data-id="${esc(fav.id)}">
             ${vgCoverHTML(fav, 'sp-favcv')}
             <span class="sp-favinfo"><b>${esc(fav.title)}</b>
@@ -20530,6 +20531,14 @@ document.addEventListener('change', e => {
   const i = Number(el.dataset.t10), id = el.value, sl = D.t10.slots, j = id ? sl.indexOf(id) : -1;
   if (j >= 0 && j !== i) sl[j] = sl[i];
   sl[i] = id; renderModal();
+});
+/* Lieblingsspiel direkt wählen: kommt auf Platz 1 der Top 10, die anderen rücken einen Platz nach unten */
+document.addEventListener('change', async e => {
+  const el = e.target; if (!el || !el.dataset || el.dataset.favpick == null || !el.value) return;
+  const pid = el.dataset.favpick, list = vgOf(pid), id = el.value, g = list.find(x => x.id === id); if (!g) return;
+  const order = [id, ...vgTop3(list, 10).filter(x => x.fav > 0 && x.id !== id).map(x => x.id)].slice(0, 10), want = {}; order.forEach((x, i) => { want[x] = i + 1; });
+  const ch = list.filter(x => (want[x.id] || 0) !== (x.fav || 0));
+  try { if (ch.length) await vgCommit(pid, bt => ch.forEach(x => bt.update(db.collection('vg').doc(x.id), {fav:want[x.id] || 0}))); toast(`${g.title} ist jetzt dein Lieblingsspiel.`); } catch (err) { vgErr(err); }
 });
 async function t10Save() {
   const t = D.t10; if (!t) return;
