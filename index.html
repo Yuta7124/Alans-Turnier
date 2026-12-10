@@ -3702,6 +3702,8 @@ body.icrop-open{overflow:hidden}
   .dt-stats b{font-size:13px}
 }
 .btn.plus.bump{animation:bjPop .35s}
+.trd-list{display:grid;gap:6px}.trd-li{display:flex;align-items:center;justify-content:space-between;gap:10px}.trd-li .stepper{display:flex;align-items:center;gap:8px}.trd-li .stepper b{min-width:1.5em;text-align:center}
+.tour-round{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 </style>
 </head>
 <body>
@@ -5146,7 +5148,8 @@ function normSettings(x) {
     cerCap: capNum(x.cerCap), // Siegerehrungs-Musik: nur die ersten X Sekunden
     wnotes: (Array.isArray(x.wnotes) ? x.wnotes : []).filter(n => n && typeof n.id === 'string').slice(0, 60).map(n => ({id:str(n.id, 40), t:str(n.t, 60), x:str(n.x, 2000)})), // Notizblock am Zufallsrad (nur Admin sieht ihn)
     cerMusic: /^https?:\/\//i.test(x.cerMusic || '') ? str(x.cerMusic, 400) : '', // Musik-Link für die Siegerehrung (YouTube oder MP3)
-    tgo: x.tgo && typeof x.tgo === 'object' && ['r1', 'r2', 'r3', 'rt'].includes(x.tgo.room) ? {id:str(x.tgo.id, 40), room:x.tgo.room, kind:str(x.tgo.kind, 8), at:Number(x.tgo.at) || 0, go:Number(x.tgo.go) || 0} : null
+    tgo: x.tgo && typeof x.tgo === 'object' && ['r1', 'r2', 'r3', 'rt'].includes(x.tgo.room) ? {id:str(x.tgo.id, 40), room:x.tgo.room, kind:str(x.tgo.kind, 8), at:Number(x.tgo.at) || 0, go:Number(x.tgo.go) || 0, rd:Number(x.tgo.rd) || 0, last:str(x.tgo.last, 40)} : null,
+    trd: Object.fromEntries(Object.entries(x.trd && typeof x.trd === 'object' ? x.trd : {}).filter(([k, v]) => /^[a-z]{1,8}$/.test(k) && v > 1).map(([k, v]) => [k, Math.min(10, Math.round(v))])) // Turnier: wie oft ein Spiel hintereinander gespielt wird
   };
 }
 const PUSH_ADM = 'darkime-fn-76170da9bcf0', PUSH_RE = /^darkime-[a-z0-9-]{6,40}$/;
@@ -5783,7 +5786,7 @@ function render() {
   if (groupOf(S.tab) === 'turnier' && tourLocked()) html = tourCheckin() && !D.tourPeek ? tourCheckinHTML() : tourPreviewHTML();
   else if (groupOf(S.tab) === 'turnier' && tourKey() && !tourCheckin() && (D.tourIntro || lsGet('turnier-intro', '') !== tourKey())) html = tourIntroHTML();
   else if (groupOf(S.tab) === 'turnier' && S.admin && D.tourEdit && !['live', 'today'].includes(tourState().k)) html = `<div class="tour-editbar"><span>✏️ Bearbeitungsmodus: Nur du siehst das so. Für die Spieler ist das Turnier noch gesperrt.</span><button class="btn btn-sm" type="button" data-act="tour-preview">Zur Vorschau</button></div>` + html;
-  try { const ti = tourRuleHTML(); if (ti) html = /<section[^>]*>/.test(html) ? html.replace(/<section[^>]*>/, m0 => m0 + ti) : ti + html; } catch (e) {}
+  try { const ti = tourRuleHTML() + tourRoundHTML(); if (ti) html = /<section[^>]*>/.test(html) ? html.replace(/<section[^>]*>/, m0 => m0 + ti) : ti + html; } catch (e) {}
   const oldStand = m.querySelector('.stand');
   const oldKey = oldStand ? oldStand.dataset.key : null;
   const before = standCapture(oldStand);
@@ -6581,6 +6584,9 @@ function viewSettings() {
         ${S.admin && (cerLocal.name || S.settings.cerMusic) ? capHTML('cer', S.settings.cerCap) : ''}</div>
       ${tourKey() ? `<div class="ts-run"><span><b>🟢 Das Turnier läuft gerade</b><small>${tourCheckin() ? `Check-in läuft · ${tourIn().length} angemeldet` : 'Gestartet, alle sind drin.'}</small></span>
         <div class="chips"><button class="btn btn-sm btn-gold" type="button" data-act="tour-stop">⏹ Turnier stoppen</button><button class="btn btn-sm" type="button" data-act="tour-restart">↺ Neu starten mit Check-in</button></div></div>` : ''}</div>
+    <div class="card share-card"><h3>🔁 Runden pro Spiel</h3>
+      <p class="m-text">Wie oft ein Spiel hintereinander gespielt wird, wenn das Zufallsrad es im Turnier zieht. Nach jeder Runde startet es automatisch neu, nach der letzten geht's zurück zum Rad.</p>
+      <div class="trd-list">${Object.keys(TOUR_RULES).map(k => { const n = tourRounds(k); return `<div class="trd-li"><span>${SRV_ICON[k] || ''} ${esc(GAME_KIND_NAME[k] || k)}</span><div class="stepper"><button class="btn step" type="button" data-act="trd" data-k="${k}" data-d="-1" ${n <= 1 ? 'disabled' : ''} aria-label="Eine Runde weniger">−</button><b>${n}</b><button class="btn step" type="button" data-act="trd" data-k="${k}" data-d="1" ${n >= 10 ? 'disabled' : ''} aria-label="Eine Runde mehr">+</button></div></div>`; }).join('')}</div></div>
     <div class="card share-card">
       <h3>Turnier-Passwort</h3>
       <p class="m-text">Aktuelles Passwort: <b class="pw-now">${esc(S.secret ? S.secret.password : '')}</b>. Gäste geben es einmal ein, ihr Gerät merkt es sich. Änderst du es, müssen alle das neue eingeben.</p>
@@ -8628,9 +8634,30 @@ function tgoMsgHTML(spinId, kind) {
   return t.go ? `<span class="wm-go">🏆 Ab in die Turnier-Lobby!</span>${inside ? '' : `<button class="btn btn-sm" type="button" data-act="tgo-join">Jetzt rein</button>`}`
     : '<span class="wm-go">🏆 Gleich geht\'s los: Der Admin schickt alle gleichzeitig in die Turnier-Lobby.</span>';
 }
+const tourRounds = k => S.settings.trd[k] || 1;
+/* Turnier: Ist ein Spiel fertig und sind noch Runden übrig, startet der Admin als Host es nach 12 s automatisch neu */
+function tourRepeatTick(t, now) {
+  if (!S.admin || !t || S.room !== t.room || !ctl()) return;
+  const L = lobby(), G = tourGame(t.kind); if (!L || !L.tour || L.kind !== t.kind || !G || G.status !== 'finished' || !G.id || t.last === G.id) return;
+  D.trdFin = D.trdFin || {}; D.trdFin[G.id] = D.trdFin[G.id] || now;
+  if (now - D.trdFin[G.id] < 12000) return;
+  const rd = (t.rd || 0) + 1, n = tourRounds(t.kind);
+  ops.saveSettings(normSettings({...S.settings, tgo:{...t, rd, last:G.id}}));
+  const r = PZ_RESTART[t.kind]; if (rd >= n || !r) return;
+  (typeof r === 'function' ? r : actions[r])(); render();
+  toast(`🔁 Runde ${rd + 1} von ${n} startet.`);
+}
+function tourRoundHTML() {
+  const L = lobby(), t = S.settings.tgo; if (!L || !L.tour || !t || t.room !== S.room || L.kind !== S.tab) return '';
+  const n = tourRounds(L.kind); if (n < 2) return '';
+  const G = tourGame(L.kind), fin = !!(G && G.status === 'finished'), cur = Math.min(n, fin && t.last === G.id ? t.rd : (t.rd || 0) + 1);
+  const more = !fin ? '' : cur < n ? 'Die nächste Runde startet gleich automatisch.' : `Alle ${n} Runden gespielt. Weiter geht's mit dem nächsten Spiel am Zufallsrad.`;
+  return `<div class="card tour-round"><b>🔁 Runde ${cur} von ${n}</b>${more ? `<small class="muted">${more}</small>` : ''}${fin && cur >= n && S.admin ? '<button class="btn btn-sm btn-gold" type="button" data-act="tab" data-tab="turnier">🎡 Zum Zufallsrad</button>' : ''}</div>`;
+}
 function tourLobbyTick() {
   if (S.mode !== 'db' || !db) return;
   const now = Date.now(), t = S.settings.tgo, w = S.wheel, sp = w && w.spin;
+  if (tourKey()) tourRepeatTick(t, now);
   // Admin: Server-Spiel gezogen → Lobby vorbereiten (die Spieler wechseln erst, wenn er auf „Alle rüber“ klickt)
   if (S.admin && tourKey() && sp && sp.winner && sp.winner.srv && !wheelSpinning() && (!t || t.id !== sp.id) && now - (sp.startedAt + sp.duration) < 30000 && D.tgoMade !== sp.id) {
     D.tgoMade = sp.id;
@@ -22800,6 +22827,7 @@ const actions = {
   'tgo-go': () => tourLobbyGo(),
   'tgo-join': () => { const t = S.settings.tgo; if (!t) return; D.tgoDone = t.id + ':' + t.go; roomJoin(t.room).then(() => { if (S.room === t.room) setTab(roomView()); }); },
   'pshow': b => { if (!S.admin) return; ops.saveSettings(normSettings({...S.settings, pshow:b.dataset.v})); toast('Gespeichert'); },
+  'trd': b => { if (!S.admin) return; const k = b.dataset.k, n = Math.min(10, Math.max(1, tourRounds(k) + Number(b.dataset.d))); ops.saveSettings(normSettings({...S.settings, trd:{...S.settings.trd, [k]:n}})); },
   'opt-sec': b => { D.optSec = b.dataset.s || ''; render(); scrollTo({top:0, behavior:'instant'}); },
   'bday-save': () => { const d = D.ep; if (!d) return; if (!d.bday) { toast(bdayMissingMsg(d)); return; } saveOwnPlayer(d); },
   'season-preview': b => { const v = b.dataset.v; D.seasonPreview = D.seasonPreview === v ? '' : v; render(); toast(D.seasonPreview === 'xmas' ? '🎄 Weihnachts-Look an (nur bei dir)' : D.seasonPreview === 'nye' ? '🎆 Silvester-Look an (nur bei dir)' : 'Vorschau aus'); },
