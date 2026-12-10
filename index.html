@@ -3702,7 +3702,7 @@ body.icrop-open{overflow:hidden}
   .dt-stats b{font-size:13px}
 }
 .btn.plus.bump{animation:bjPop .35s}
-.trd-list{display:grid;gap:4px;margin-bottom:12px}.trd-li{display:flex;align-items:center;justify-content:space-between;gap:10px}.trd-li .stepper{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;flex-shrink:0}.trd-li .step{min-width:36px;width:36px;height:36px;padding:0}.trd-li .stepper b{min-width:4.6em;text-align:center;white-space:nowrap}
+.wrd{white-space:nowrap;font-size:.78em;font-weight:700;padding:1px 7px;margin-left:6px;border-radius:999px;border:1px solid currentColor;opacity:.85}
 .tour-round{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 </style>
 </head>
@@ -6257,9 +6257,6 @@ function tourStatusFormHTML(cancel) {
     ${t.status === 'none' ? '<small class="muted">Im Turnier-Tab steht dann „Aktuell kein Turnier“. Highscore und Zufallsrad sind für Spieler gesperrt.</small>' : ''}
     ${t.status === 'soon' ? '<small class="muted">Im Turnier-Tab steht „Gleich geht’s los!“ und „Gleich live“, aber noch ohne Termin. Sobald du den Termin weißt, stell auf „Termin mit Countdown“.</small>' : ''}
     ${t.status === 'live' ? '<small class="muted">Alle können Highscore und Zufallsrad benutzen. Steht bis morgen früh so, außer du stellst es vorher um.</small>' : ''}
-    <span class="lbl">🔁 Wie oft wird jedes Spiel gespielt?</span>
-    <small class="muted">Zieht das Rad ein Spiel, wird es so oft hintereinander gespielt und startet dazwischen von allein neu. Wird sofort gespeichert.</small>
-    <div class="trd-list">${Object.keys(TOUR_RULES).map(k => { const n = tourRounds(k); return `<div class="trd-li"><span>${SRV_ICON[k] || ''} ${esc(GAME_KIND_NAME[k] || k)}</span><div class="stepper"><button class="btn step" type="button" data-act="trd" data-k="${k}" data-d="-1" ${n <= 1 ? 'disabled' : ''} aria-label="${esc(GAME_KIND_NAME[k] || k)}: eine Runde weniger">−</button><b>${n} ${n === 1 ? 'Runde' : 'Runden'}</b><button class="btn step" type="button" data-act="trd" data-k="${k}" data-d="1" ${n >= 10 ? 'disabled' : ''} aria-label="${esc(GAME_KIND_NAME[k] || k)}: eine Runde mehr">+</button></div></div>`; }).join('')}</div>
     <div class="ts-btns"><button class="btn btn-gold" type="submit">Speichern</button>${cancel ? '<button class="btn btn-ghost" type="button" data-act="ts-close">Abbrechen</button>' : ''}</div>
   </form>`;
 }
@@ -6882,7 +6879,7 @@ function viewWheel() {
           return `<div class="wheel-msg win"><span class="eyebrow">Als Nächstes wird gespielt</span><b class="wm-big">${it.srv ? SRV_ICON[it.srv] + ' ' : ''}${esc(w.spin.winner.label)}</b>${teamMode() ? `<span class="wm-mode">${itemMode(it) === 'team' ? `👥 Im Team (${fmtName()})` : '⚔️ Jeder gegen jeden'}</span>` : ''}${it.srv ? tgoMsgHTML(w.spin.id, it.srv) : ''}</div>`; })()
       : `<div class="wheel-msg"><span class="eyebrow">Zufallsrad</span><b class="wm-big">${w.items.length ? 'Bereit zum Drehen' : 'Noch leer'}</b></div>`;
   const cols = segColors(w.items.length);
-  const chips = w.items.length ? `<div class="witems">${w.items.map((it, i) => `<span class="wchip ${it.id === winnerId ? 'is-win' : ''}" style="--c:${cols[i]}"><i></i>${it.srv ? `<span class="wsrv-ic" title="Server-Spiel">${SRV_ICON[it.srv]}</span>` : ''}${esc(it.label)}${modeBadge(it, adm, spinning)}${adm ? `<button class="x" type="button" data-act="wheel-del" data-id="${esc(it.id)}" ${spinning ? 'disabled' : ''} aria-label="${esc(it.label)} aus dem Rad löschen">×</button>` : ''}</span>`).join('')}</div>`
+  const chips = w.items.length ? `<div class="witems">${w.items.map((it, i) => `<span class="wchip ${it.id === winnerId ? 'is-win' : ''}" style="--c:${cols[i]}"><i></i>${it.srv ? `<span class="wsrv-ic" title="Server-Spiel">${SRV_ICON[it.srv]}</span>` : ''}${esc(it.label)}${it.srv && tourRounds(it.srv) > 1 ? `<span class="wrd">${tourRounds(it.srv)} Runden</span>` : ''}${modeBadge(it, adm, spinning)}${adm ? `<button class="x" type="button" data-act="wheel-del" data-id="${esc(it.id)}" ${spinning ? 'disabled' : ''} aria-label="${esc(it.label)} aus dem Rad löschen">×</button>` : ''}</span>`).join('')}</div>`
     : `<p class="m-text">${adm ? 'Trag hier die Spiele ein, zum Beispiel Pummel Party oder Minecraft.' : 'Der Spielleiter trägt gleich die Spiele ein.'}</p>`;
   const order = hist.length ? `<ol class="worder">${hist.map((h, i) => `<li><span class="medal m${Math.min(i + 1, 4)}">${i + 1}</span><span>${esc(h.label)}</span></li>`).join('')}</ol>` : `<p class="m-text">Noch nichts ausgelost.</p>`;
   return `<section class="section">
@@ -22827,7 +22824,6 @@ const actions = {
   'tgo-go': () => tourLobbyGo(),
   'tgo-join': () => { const t = S.settings.tgo; if (!t) return; D.tgoDone = t.id + ':' + t.go; roomJoin(t.room).then(() => { if (S.room === t.room) setTab(roomView()); }); },
   'pshow': b => { if (!S.admin) return; ops.saveSettings(normSettings({...S.settings, pshow:b.dataset.v})); toast('Gespeichert'); },
-  'trd': b => { if (!S.admin) return; const k = b.dataset.k, n = Math.min(10, Math.max(1, tourRounds(k) + Number(b.dataset.d))); ops.saveSettings(normSettings({...S.settings, trd:{...S.settings.trd, [k]:n}})); },
   'opt-sec': b => { D.optSec = b.dataset.s || ''; render(); scrollTo({top:0, behavior:'instant'}); },
   'bday-save': () => { const d = D.ep; if (!d) return; if (!d.bday) { toast(bdayMissingMsg(d)); return; } saveOwnPlayer(d); },
   'season-preview': b => { const v = b.dataset.v; D.seasonPreview = D.seasonPreview === v ? '' : v; render(); toast(D.seasonPreview === 'xmas' ? '🎄 Weihnachts-Look an (nur bei dir)' : D.seasonPreview === 'nye' ? '🎆 Silvester-Look an (nur bei dir)' : 'Vorschau aus'); },
@@ -22925,8 +22921,13 @@ const actions = {
     if (!S.admin || wheelSpinning()) return; const k = b.dataset.k, w = clone(S.wheel);
     if (w.items.some(x => x.srv === k)) w.items = w.items.filter(x => x.srv !== k);
     else {
-      const same = w.items.find(x => x.label.toLowerCase() === GAME_KIND_NAME[k].toLowerCase());
-      if (same) same.srv = k; else { if (w.items.length >= 40) { toast('Mehr als 40 Spiele passen nicht ins Rad.'); return; } w.items.push({id:uid(), label:GAME_KIND_NAME[k], srv:k}); }
+      if (w.items.length >= 40 && !w.items.some(x => x.label.toLowerCase() === GAME_KIND_NAME[k].toLowerCase())) { toast('Mehr als 40 Spiele passen nicht ins Rad.'); return; }
+      const add = n => { const w2 = clone(S.wheel), same = w2.items.find(x => x.label.toLowerCase() === GAME_KIND_NAME[k].toLowerCase());
+        if (same) same.srv = k; else w2.items.push({id:uid(), label:GAME_KIND_NAME[k], srv:k});
+        ops.saveSettings(normSettings({...S.settings, trd:{...S.settings.trd, [k]:n}})); ops.saveWheel(w2); };
+      confirmBox('Wie viele Runden?', `${SRV_ICON[k] || ''} ${GAME_KIND_NAME[k]}: Wenn das Rad dieses Spiel zieht, wird es so oft hintereinander gespielt. Zwischen den Runden startet es von allein neu.`,
+        [1, 2, 3, 4, 5].map(n => ({label:n === 1 ? '1 Runde' : n + ' Runden', cls:n === tourRounds(k) ? 'btn-gold' : '', fn:() => add(n)})));
+      return;
     }
     ops.saveWheel(w);
   },

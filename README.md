@@ -170,7 +170,7 @@ Bei Tischtennis/Air-Hockey wählt der Host dort 2 Spieler aus, die anderen schau
 
 
 
-**Runden pro Spiel:** Unter Optionen → Turnier, im Formular mit dem Turnier-Status, stellt der Admin pro Spiel mit − und + ein, wie oft es hintereinander gespielt wird (1 bis 10, `settings.trd`, wird sofort gespeichert). Ist eine Runde in der Turnier-Lobby fertig, startet das Gerät des Admins (Host) das Spiel nach 12 Sekunden automatisch neu (`tourRepeatTick`, gezählt in `tgo.rd`/`tgo.last`). Oben im Spiel steht „Runde x von y“. Nach der letzten Runde geht es am Zufallsrad weiter. Turnierpunkte gibt es für jede Runde.
+**Runden pro Spiel:** Nimmt der Admin im Turnier-Tab ein Server-Spiel ins Zufallsrad, fragt die Seite „Wie viele Runden?“ (1 bis 5, `settings.trd`). Im Rad steht danach z. B. „3 Runden“ am Spiel. Zum Ändern das Spiel abwählen und neu hinzufügen. Ist eine Runde in der Turnier-Lobby fertig, startet das Gerät des Admins (Host) das Spiel nach 12 Sekunden automatisch neu (`tourRepeatTick`, gezählt in `tgo.rd`/`tgo.last`). Oben im Spiel steht „Runde x von y“. Nach der letzten Runde geht es am Zufallsrad weiter. Turnierpunkte gibt es für jede Runde.
 ## User-ID (Handy und PC)
 Jeder Spieler hat eine User-ID (16 Zeichen, z. B. `K7QD-M2XA-9PRT-HW4C`). Am Spieler steht nur ihr SHA-256 (`kh`), die ID selbst in
 `rooms/{raum}/pk/{spieler}` – lesen darf das nur der Admin. Wer etwas Geschütztes ändert (Profil, Videogames, Tickets), schreibt im selben
