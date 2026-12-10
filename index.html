@@ -3702,7 +3702,7 @@ body.icrop-open{overflow:hidden}
   .dt-stats b{font-size:13px}
 }
 .btn.plus.bump{animation:bjPop .35s}
-.trd-list{display:grid;gap:6px}.trd-li{display:flex;align-items:center;justify-content:space-between;gap:10px}.trd-li .stepper{display:flex;align-items:center;gap:8px}.trd-li .stepper b{min-width:1.5em;text-align:center}
+.wrd{white-space:nowrap;font:inherit;font-size:.78em;font-weight:700;padding:1px 7px;margin-left:6px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;opacity:.85;cursor:pointer}span.wrd{cursor:default}
 .tour-round{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 </style>
 </head>
@@ -6584,9 +6584,6 @@ function viewSettings() {
         ${S.admin && (cerLocal.name || S.settings.cerMusic) ? capHTML('cer', S.settings.cerCap) : ''}</div>
       ${tourKey() ? `<div class="ts-run"><span><b>🟢 Das Turnier läuft gerade</b><small>${tourCheckin() ? `Check-in läuft · ${tourIn().length} angemeldet` : 'Gestartet, alle sind drin.'}</small></span>
         <div class="chips"><button class="btn btn-sm btn-gold" type="button" data-act="tour-stop">⏹ Turnier stoppen</button><button class="btn btn-sm" type="button" data-act="tour-restart">↺ Neu starten mit Check-in</button></div></div>` : ''}</div>
-    <div class="card share-card"><h3>🔁 Runden pro Spiel</h3>
-      <p class="m-text">Wie oft ein Spiel hintereinander gespielt wird, wenn das Zufallsrad es im Turnier zieht. Nach jeder Runde startet es automatisch neu, nach der letzten geht's zurück zum Rad.</p>
-      <div class="trd-list">${Object.keys(TOUR_RULES).map(k => { const n = tourRounds(k); return `<div class="trd-li"><span>${SRV_ICON[k] || ''} ${esc(GAME_KIND_NAME[k] || k)}</span><div class="stepper"><button class="btn step" type="button" data-act="trd" data-k="${k}" data-d="-1" ${n <= 1 ? 'disabled' : ''} aria-label="Eine Runde weniger">−</button><b>${n}</b><button class="btn step" type="button" data-act="trd" data-k="${k}" data-d="1" ${n >= 10 ? 'disabled' : ''} aria-label="Eine Runde mehr">+</button></div></div>`; }).join('')}</div></div>
     <div class="card share-card">
       <h3>Turnier-Passwort</h3>
       <p class="m-text">Aktuelles Passwort: <b class="pw-now">${esc(S.secret ? S.secret.password : '')}</b>. Gäste geben es einmal ein, ihr Gerät merkt es sich. Änderst du es, müssen alle das neue eingeben.</p>
@@ -6882,7 +6879,7 @@ function viewWheel() {
           return `<div class="wheel-msg win"><span class="eyebrow">Als Nächstes wird gespielt</span><b class="wm-big">${it.srv ? SRV_ICON[it.srv] + ' ' : ''}${esc(w.spin.winner.label)}</b>${teamMode() ? `<span class="wm-mode">${itemMode(it) === 'team' ? `👥 Im Team (${fmtName()})` : '⚔️ Jeder gegen jeden'}</span>` : ''}${it.srv ? tgoMsgHTML(w.spin.id, it.srv) : ''}</div>`; })()
       : `<div class="wheel-msg"><span class="eyebrow">Zufallsrad</span><b class="wm-big">${w.items.length ? 'Bereit zum Drehen' : 'Noch leer'}</b></div>`;
   const cols = segColors(w.items.length);
-  const chips = w.items.length ? `<div class="witems">${w.items.map((it, i) => `<span class="wchip ${it.id === winnerId ? 'is-win' : ''}" style="--c:${cols[i]}"><i></i>${it.srv ? `<span class="wsrv-ic" title="Server-Spiel">${SRV_ICON[it.srv]}</span>` : ''}${esc(it.label)}${modeBadge(it, adm, spinning)}${adm ? `<button class="x" type="button" data-act="wheel-del" data-id="${esc(it.id)}" ${spinning ? 'disabled' : ''} aria-label="${esc(it.label)} aus dem Rad löschen">×</button>` : ''}</span>`).join('')}</div>`
+  const chips = w.items.length ? `<div class="witems">${w.items.map((it, i) => `<span class="wchip ${it.id === winnerId ? 'is-win' : ''}" style="--c:${cols[i]}"><i></i>${it.srv ? `<span class="wsrv-ic" title="Server-Spiel">${SRV_ICON[it.srv]}</span>` : ''}${esc(it.label)}${it.srv ? wheelRoundsHTML(it.srv, adm, spinning) : ''}${modeBadge(it, adm, spinning)}${adm ? `<button class="x" type="button" data-act="wheel-del" data-id="${esc(it.id)}" ${spinning ? 'disabled' : ''} aria-label="${esc(it.label)} aus dem Rad löschen">×</button>` : ''}</span>`).join('')}</div>`
     : `<p class="m-text">${adm ? 'Trag hier die Spiele ein, zum Beispiel Pummel Party oder Minecraft.' : 'Der Spielleiter trägt gleich die Spiele ein.'}</p>`;
   const order = hist.length ? `<ol class="worder">${hist.map((h, i) => `<li><span class="medal m${Math.min(i + 1, 4)}">${i + 1}</span><span>${esc(h.label)}</span></li>`).join('')}</ol>` : `<p class="m-text">Noch nichts ausgelost.</p>`;
   return `<section class="section">
@@ -8635,6 +8632,11 @@ function tgoMsgHTML(spinId, kind) {
     : '<span class="wm-go">🏆 Gleich geht\'s los: Der Admin schickt alle gleichzeitig in die Turnier-Lobby.</span>';
 }
 const tourRounds = k => S.settings.trd[k] || 1;
+function wheelRoundsHTML(k, adm, spinning) {
+  const n = tourRounds(k);
+  if (!adm) return n > 1 ? `<span class="wrd">🔁 ${n}×</span>` : '';
+  return `<button class="wrd" type="button" data-act="trd" data-k="${k}" ${spinning ? 'disabled' : ''} title="Wie oft hintereinander gespielt wird (tippen: 1 bis 5)" aria-label="${esc(GAME_KIND_NAME[k] || k)}: ${n} ${n === 1 ? 'Runde' : 'Runden'}, tippen zum Ändern">🔁 ${n}×</button>`;
+}
 /* Turnier: Ist ein Spiel fertig und sind noch Runden übrig, startet der Admin als Host es nach 12 s automatisch neu */
 function tourRepeatTick(t, now) {
   if (!S.admin || !t || S.room !== t.room || !ctl()) return;
@@ -22827,7 +22829,7 @@ const actions = {
   'tgo-go': () => tourLobbyGo(),
   'tgo-join': () => { const t = S.settings.tgo; if (!t) return; D.tgoDone = t.id + ':' + t.go; roomJoin(t.room).then(() => { if (S.room === t.room) setTab(roomView()); }); },
   'pshow': b => { if (!S.admin) return; ops.saveSettings(normSettings({...S.settings, pshow:b.dataset.v})); toast('Gespeichert'); },
-  'trd': b => { if (!S.admin) return; const k = b.dataset.k, n = Math.min(10, Math.max(1, tourRounds(k) + Number(b.dataset.d))); ops.saveSettings(normSettings({...S.settings, trd:{...S.settings.trd, [k]:n}})); },
+  'trd': b => { if (!S.admin) return; const k = b.dataset.k, n = tourRounds(k) % 5 + 1; ops.saveSettings(normSettings({...S.settings, trd:{...S.settings.trd, [k]:n}})); },
   'opt-sec': b => { D.optSec = b.dataset.s || ''; render(); scrollTo({top:0, behavior:'instant'}); },
   'bday-save': () => { const d = D.ep; if (!d) return; if (!d.bday) { toast(bdayMissingMsg(d)); return; } saveOwnPlayer(d); },
   'season-preview': b => { const v = b.dataset.v; D.seasonPreview = D.seasonPreview === v ? '' : v; render(); toast(D.seasonPreview === 'xmas' ? '🎄 Weihnachts-Look an (nur bei dir)' : D.seasonPreview === 'nye' ? '🎆 Silvester-Look an (nur bei dir)' : 'Vorschau aus'); },
