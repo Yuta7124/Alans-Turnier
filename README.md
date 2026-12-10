@@ -302,6 +302,11 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 - Turnier ohne Power-ups (`M.tour`): keine Radar/Bombe/Flugschiff-Leiste, keine ⭐-Punkte, Bots schießen nur normal.
 - Turnier: wer zuerst untergeht, bekommt 1 Punkt, jeder danach 1 mehr, der Sieger so viele wie Spieler (`svTourPts`).
 
+## Sound-Lautstärke
+
+- Bei jedem hochgeladenen Sound für alle (ApoRed-Musik, Sound bei richtiger und falscher Antwort, seltene Musik, Siegerehrungs-Musik) gibt es den Regler „🔊 Lautstärke für alle“ (0 bis 100 %). Gespeichert als `vol` im `media`-Dokument bzw. `settings.cerVol`.
+- Technik: `audCap(audio, cap, vol)` legt mit `audVol` eine Hülle um `audio.volume`, jede Lautstärke, die das Spiel setzt, wird mit `vol` malgenommen. Neue Sounds bekommen den Regler, wenn sie `audCap(…, vol)` und `capHTML(key, cap, vol)` nutzen.
+
 ## Sound-Länge
 
 - Bei jedem hochgeladenen Sound und jeder Musik gibt es das Feld „⏱️ Nur die ersten … Sekunden“ (leer = ganz): ApoRed-Musik und die beiden ApoRed-Sounds, seltene Musik (gespeichert als `cap` im jeweiligen `media`-Dokument, gilt für alle), Siegerehrungs-Musik (`settings.cerCap`, bei YouTube über `end=`) und Quiz-Musik (nur dieses Gerät).
