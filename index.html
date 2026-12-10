@@ -994,6 +994,7 @@ body.is-bday::before{content:"";position:fixed;inset:0;pointer-events:none;z-ind
 .sp-main,.sp-side{display:flex;flex-direction:column;gap:22px;min-width:0}
 .sp-box{background:var(--panel);padding:18px;box-shadow:0 -3px 0 0 var(--edge),0 3px 0 0 var(--edge),-3px 0 0 0 var(--edge),3px 0 0 0 var(--edge)}
 .sp-h{margin:0 0 14px;font-family:var(--display);font-size:20px;text-transform:uppercase;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sp-fold{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:100%}.sp-fold:focus-visible{outline:2px solid var(--coin);outline-offset:4px}.sp-chev{margin-left:auto;transition:transform .2s}.sp-fold[aria-expanded="true"] .sp-chev{transform:rotate(180deg)}.sp-box .sp-h:has(.sp-fold[aria-expanded="false"]){margin-bottom:0}
 .sp-h small{font-family:var(--body);font-size:13px;color:var(--muted);text-transform:none;font-weight:700}
 .sp-fav{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;width:100%;border:0;padding:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .sp-fav .vg-cover.sp-favcv{box-shadow:0 0 0 3px var(--shadow),0 0 0 6px var(--edge);transition:transform .12s}
@@ -20031,6 +20032,7 @@ async function vgSave() {
   finally { vgBusy = false; }
 }
 const vgActions = {
+  'sp-list': () => { D.spList = !D.spList; render(); },
   'vg-open': b => { D.vgP = b.dataset.pid || ''; D.vgFilt = 'alle'; D.vgGen = ''; if (S.modal) closeModal(); if (S.tab !== 'spieler') setTab('spieler'); else { render(); window.scrollTo({top:0}); } },
   'sp-top': b => { D.spTopP = b.dataset.pid; render(); },
   'vg-show': b => { openModal({type:'vgshow', id:b.dataset.id, rd:b.dataset.rd === '1'}); },
@@ -20511,8 +20513,8 @@ function spProfileHTML(p) {
           </button></div>` : ''}
         ${shots ? `<div class="sp-box"><h3 class="sp-h">Screenshots <small>${shots}</small></h3>
           ${sh ? `<div class="sp-shots">${sh.map((m, i) => `<button type="button" data-act="sp-shot" data-pid="${esc(p.id)}" data-i="${i}" class="${i === 0 ? 'first' : ''}"><img src="${m.img}" alt="Screenshot" loading="lazy"></button>`).join('')}</div>` : '<p class="m-text">Lädt …</p>'}</div>` : ''}
-        <div class="sp-box"><h3 class="sp-h">Kürzliche Aktivität ${st.hrs ? `<small>${vgHrs(st.hrs, st.hrsp)} Std. insgesamt</small>` : ''}</h3>
-          ${recent.length ? recent.map(g => `<button class="sp-act" type="button" data-act="vg-show" data-id="${esc(g.id)}">
+        <div class="sp-box"><h3 class="sp-h"><button class="sp-fold" type="button" data-act="sp-list" aria-expanded="${!!D.spList}">Meine Liste ${st.hrs ? `<small>${vgHrs(st.hrs, st.hrsp)} Std. insgesamt</small>` : ''}<span class="sp-chev" aria-hidden="true">▾</span></button></h3>
+          ${!D.spList ? '' : recent.length ? recent.map(g => `<button class="sp-act" type="button" data-act="vg-show" data-id="${esc(g.id)}">
             ${vgCoverHTML(g, 'sp-actcv')}
             <span class="sp-actin"><span class="sp-acttop"><b>${esc(g.title)}</b><small>${g.hrs ? `${vgHrs(g.hrs, g.hrsp)} Std. gespielt` : esc(VG_ST_SHORT[g.st])}</small></span>
               <span class="sp-actsub">${g.r >= 0 ? `<span class="sp-r" style="--c:${vgCol(g.r)}">${g.r}/10</span>` : ''}<span class="muted">${esc(new Date(Math.max(g.ts, g.up)).toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'}))}</span></span>
