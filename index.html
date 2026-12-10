@@ -5379,8 +5379,9 @@ function totalPrize(st = S.settings) { return st.mode === 'eur' ? prizeAmounts(s
 function standings() {
   const tot = {};
   for (const e of S.points) tot[e.playerId] = (tot[e.playerId] || 0) + e.delta;
-  // Nur wer sich fürs Turnier angemeldet hat (Check-in) oder schon Turnierpunkte hat
-  const inT = new Set([...tourIn(), ...S.points.map(e => e.playerId)]);
+  // Läuft ein Turnier: nur wer sich angemeldet hat (Check-in) oder seit dem Start Punkte bekam. Alte Punkte von früher zählen nicht.
+  const st = S.settings, from = !tourKey() ? -Infinity : st.status === 'live' ? st.liveAt : berlinToUtc(st.date, st.time || '00:00');
+  const inT = new Set([...tourIn(), ...S.points.filter(e => e.ts >= from).map(e => e.playerId)]);
   const list = entList().filter(p => inT.has(p.id) || (p.isTeam && p.members.some(m => inT.has(m.id)))).map(p => ({...p, pts: tot[p.id] || 0}))
     .sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name, 'de'));
   let rank = 0;
