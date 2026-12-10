@@ -302,6 +302,11 @@ Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CAT
 - Turnier ohne Power-ups (`M.tour`): keine Radar/Bombe/Flugschiff-Leiste, keine ⭐-Punkte, Bots schießen nur normal.
 - Turnier: wer zuerst untergeht, bekommt 1 Punkt, jeder danach 1 mehr, der Sieger so viele wie Spieler (`svTourPts`).
 
+## Turnier beenden
+
+- Admin-Knopf „🏆 Turnier beenden“ im Turnier-Tab (unter Highscore/Zufallsrad) und unter Optionen → Turnier (`tour-end`). Er hält die ersten 3 der Rangliste fest (`settings.cerTop`), startet die Siegerehrung für alle (`settings.cer`), setzt alle Turnierpunkte auf 0 (`ops.clearPoints`) und stellt das Turnier auf „Kein Turnier geplant“ (`tourShutdown`, wie Stoppen, nur mit Status `none`).
+- 6 Minuten nach dem Start der Siegerehrung (etwa 1 Minute Animation + 5 Minuten) kommt jeder, der noch im Turnier-Tab oder in der Turnier-Lobby ist, automatisch ins Main-Menü (einmal pro Siegerehrung, `cer-home`).
+
 ## Sound-Lautstärke
 
 - Bei jedem hochgeladenen Sound für alle (ApoRed-Musik, Sound bei richtiger und falscher Antwort, seltene Musik, Siegerehrungs-Musik) gibt es den Regler „🔊 Lautstärke für alle“ (0 bis 100 %). Gespeichert als `vol` im `media`-Dokument bzw. `settings.cerVol`.

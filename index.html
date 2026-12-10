@@ -2288,7 +2288,7 @@ button.sv-c:not(:disabled){cursor:pointer}
 .bgm-gm{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.12)}
 .wm-btns{
 display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
-.hub-admin{display:flex;justify-content:center;margin:8px 0 0}
+.hub-admin{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 0}
 .hub-stop{background:rgba(255,79,109,.14);color:#ff9fb2;box-shadow:inset 0 0 0 2px rgba(255,79,109,.45)}
 .hub-stop:hover{background:rgba(255,79,109,.25)}
 .ck-ok{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:99px;font-weight:800;font-size:18px;color:#0f2a1a;background:#4ff08f;box-shadow:0 0 0 4px rgba(79,240,143,.25),0 0 30px rgba(79,240,143,.35);animation:tiIn .5s both}
@@ -5144,6 +5144,7 @@ function normSettings(x) {
     afk: Math.min(30, Math.max(1, Math.round(Number(x.afk)) || 30)),
     pshow: ['places', 'total', 'both'].includes(x.pshow) ? x.pshow : 'places',
     cer: Number(x.cer) || 0, // Zeitpunkt, an dem der Spielleiter die Siegerehrung für alle gestartet hat
+    cerTop: Array.isArray(x.cerTop) ? x.cerTop.slice(0, 3).map(t => ({id:str(t && t.id, 60), pts:Number(t && t.pts) || 0, prize:Number(t && t.prize) || 0})) : [], // Treppchen beim Turnier-Ende festgehalten
     push: normPush(x.push), // Handy-Nachrichten (ntfy.sh): Thema vom Admin und von freigeschalteten Spielern
     cerCap: capNum(x.cerCap), // Siegerehrungs-Musik: nur die ersten X Sekunden
     cerVol: volNum(x.cerVol), // Siegerehrungs-Musik: Lautstärke in %
@@ -5625,9 +5626,21 @@ function cerCheck() {
   const at = S.settings && S.settings.cer; if (!at || cerOpenAt === at || Date.now() - at > 120000 || lsGet('cer-seen', '') === String(at)) return;
   cerOpenAt = at; setTimeout(() => cerShow(false, at), 0);
 }
+/* Nach dem Turnier-Ende (Siegerehrung mit festgehaltenem Treppchen): ~1 Min. Animation + 5 Min., dann alle, die noch im Turnier sind, ins Main-Menü */
+setInterval(() => {
+  const st = S.settings, at = st && st.cer, age = Date.now() - at;
+  if (!at || !st.cerTop.length || age < 6 * 60000 || age > 60 * 60000 || lsGet('cer-home', '') === String(at)) return;
+  lsSet('cer-home', String(at));
+  const inTour = groupOf(S.tab) === 'turnier' || (S.room && (S.room === TOUR_ID || (lobby() || {}).tour));
+  if (!inTour) return;
+  document.querySelectorAll('.cer').forEach(x => { if (x._stop) x._stop(); x.remove(); });
+  if (S.room && (S.room === TOUR_ID || (lobby() || {}).tour)) roomLeave(S.room);
+  setTab('start'); render(); toast('Das Turnier ist vorbei. Danke fürs Mitspielen!');
+}, 15000);
 function cerShow(preview, at = 0) {
   document.querySelectorAll('.cer').forEach(x => { if (x._stop) x._stop(); x.remove(); }); if (at) cerOpenAt = at;
-  const top = standings().slice(0, 3), demo = ['Spieler A', 'Spieler B', 'Spieler C'];
+  const st0 = S.settings, fixed = !preview && at && at === st0.cer && st0.cerTop.length ? st0.cerTop.map(t => { const e = entList().find(x => x.id === t.id); return e ? {...e, pts:t.pts, prize:t.prize} : null; }).filter(Boolean) : null;
+  const top = fixed || standings().slice(0, 3), demo = ['Spieler A', 'Spieler B', 'Spieler C'];
   while (top.length < 3) top.push({id:'demo' + top.length, name:demo[top.length], pts:0, prize:0, demo:true});
   const st = S.settings, card = (p, k) => `<div class="cer-slot s${k}" data-k="${k}"><div class="cer-card">${k === 1 ? '<div class="cer-crown">👑</div>' : ''}
       <div class="cer-av">${p.demo ? avatar({name:p.name}, 120) : entAvatar(p, 120)}</div><div class="cer-nm">${p.demo ? esc(p.name) : entName(p)}</div>
@@ -5686,7 +5699,7 @@ const cerActions = {
   'cer-file-del': async () => { try { await idbDo('readwrite', st => st.delete('cermusic')); } catch (e) {} cerLoadLocal(); },
   'cer-again': () => cerShow(true),
   'cer-preview': () => cerShow(true),
-  'cer-all': () => { if (!S.admin) return; confirmBox('Siegerehrung für alle zeigen?', 'Alle, die die Seite gerade offen haben, sehen jetzt groß erst Platz 3, dann Platz 2 und dann Platz 1 aus der Rangliste.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Jetzt zeigen', cls:'btn-gold', fn:() => { ops.saveSettings(normSettings({...S.settings, cer:Date.now()})); }}]); }
+  'cer-all': () => { if (!S.admin) return; confirmBox('Siegerehrung für alle zeigen?', 'Alle, die die Seite gerade offen haben, sehen jetzt groß erst Platz 3, dann Platz 2 und dann Platz 1 aus der Rangliste.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Jetzt zeigen', cls:'btn-gold', fn:() => { ops.saveSettings(normSettings({...S.settings, cer:Date.now(), cerTop:[]})); }}]); }
 };
 /* ---------- Level-System (Level 1 bis 100, auf dem Server in lvl/<Spieler>) ----------
    Je Spieler: {xp, pts, day, g, ts}. pts = Punkte für den Shop, day = letzter Tag mit Login-Bonus (deutsche Zeit),
@@ -5866,7 +5879,7 @@ function renderSubnav() {
     };
     const list = GROUPS[grp];
     h = `<div class="hub" style="--n:${list.length}" role="group" aria-label="Turnier">${list.map(([k, i, l]) => `<button class="hub-btn" type="button" data-act="tab" data-tab="${k}" aria-pressed="${S.tab === k}"><span class="hub-ico" aria-hidden="true">${i}</span><span class="hub-txt"><b>${l}</b>${sub(k)}</span></button>`).join('')}</div>`;
-    if (S.admin && tourKey()) h += `<div class="hub-admin"><button class="btn btn-sm hub-stop" type="button" data-act="tour-stop">⏹ Turnier stoppen</button></div>`;
+    if (S.admin && tourKey()) h += `<div class="hub-admin"><button class="btn btn-sm btn-gold" type="button" data-act="tour-end">🏆 Turnier beenden</button><button class="btn btn-sm hub-stop" type="button" data-act="tour-stop">⏹ Turnier stoppen</button></div>`;
   } else if (!hide && inRoom) {
     h = roomBarHTML();
     if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl' && S.tab !== 'rc' && S.tab !== 'lz' && S.tab !== 'sn' && S.tab !== 'br') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
@@ -6219,6 +6232,12 @@ function tourCheckinHTML() {
         <small class="muted ck-hint">Nur du siehst diese Knöpfe. Wer nicht angemeldet ist, kann trotzdem später mitmachen.</small>` : ''}
     </div>
   </div></section>`;
+}
+/* Turnier aus: Check-ins weg, Turnier-Lobby freigeben, Status setzen (stoppen = 'soon', beenden = 'none' plus Siegerehrung) */
+function tourShutdown(extra) {
+  tourClearCheckins(); D.tourEdit = false; D.tourIntro = false; D.ts = null;
+  const tg = S.settings.tgo; if (tg && tg.room === TOUR_ID) roomRef(TOUR_ID).set({name:TOUR_ROOM, members:{}, bots:{}, host:null, hostSeen:0, kind:'', quiz:null, draw:null, golf:null, uno:null, priv:true, inv:{}}).catch(() => {}); else if (tg && lobby(tg.room).tour) roomRef(tg.room).set({name:'', priv:false, inv:{}}, {merge:true}).catch(() => {});
+  ops.saveSettings(normSettings({...S.settings, date:'', time:'', liveAt:0, chk:'', tgo:null, ...extra}));
 }
 function tourClearCheckins() {
   const key = tourKey(); if (!key || !db) return;
@@ -6585,7 +6604,7 @@ function viewSettings() {
         <p class="muted">${cerLocal.name ? `Spielt: <b>${esc(cerLocal.name)}</b> (MP3 von diesem Gerät, nur hier zu hören). ` : S.settings.cerMusic ? `Spielt: ${ytId(S.settings.cerMusic) ? 'YouTube-Video' : 'MP3-Link'} auf allen Geräten. ` : 'Noch keine Musik: Es gibt nur kurze Klänge. '}Ein Link läuft auf allen Geräten, eine MP3 von diesem Gerät nur hier (z. B. auf dem Fernseher). Manche Handys spielen Ton erst, wenn man vorher auf die Seite getippt hat.</p>
         ${S.admin && (cerLocal.name || S.settings.cerMusic) ? capHTML('cer', S.settings.cerCap, S.settings.cerVol) : ''}</div>
       ${tourKey() ? `<div class="ts-run"><span><b>🟢 Das Turnier läuft gerade</b><small>${tourCheckin() ? `Check-in läuft · ${tourIn().length} angemeldet` : 'Gestartet, alle sind drin.'}</small></span>
-        <div class="chips"><button class="btn btn-sm btn-gold" type="button" data-act="tour-stop">⏹ Turnier stoppen</button><button class="btn btn-sm" type="button" data-act="tour-restart">↺ Neu starten mit Check-in</button></div></div>` : ''}</div>
+        <div class="chips"><button class="btn btn-sm btn-gold" type="button" data-act="tour-end">🏆 Turnier beenden + Siegerehrung</button><button class="btn btn-sm" type="button" data-act="tour-stop">⏹ Turnier stoppen</button><button class="btn btn-sm" type="button" data-act="tour-restart">↺ Neu starten mit Check-in</button></div></div>` : ''}</div>
     <div class="card share-card">
       <h3>Turnier-Passwort</h3>
       <p class="m-text">Aktuelles Passwort: <b class="pw-now">${esc(S.secret ? S.secret.password : '')}</b>. Gäste geben es einmal ein, ihr Gerät merkt es sich. Änderst du es, müssen alle das neue eingeben.</p>
@@ -22722,9 +22741,15 @@ const actions = {
   'tour-stop': () => {
     if (!S.admin) return;
     confirmBox('Turnier stoppen?', 'Alle sehen wieder den Wartebildschirm „Gleich geht’s los!“. Highscore und Punkte bleiben erhalten. Die Anmeldungen vom Check-in werden gelöscht.', [{label:'Abbrechen', cls:'btn-ghost'}, {label:'Stoppen', cls:'btn-gold', fn:() => {
-      tourClearCheckins(); D.tourEdit = false; D.tourIntro = false; D.ts = null;
-      const tg = S.settings.tgo; if (tg && tg.room === TOUR_ID) roomRef(TOUR_ID).set({name:TOUR_ROOM, members:{}, bots:{}, host:null, hostSeen:0, kind:'', quiz:null, draw:null, golf:null, uno:null, priv:true, inv:{}}).catch(() => {}); else if (tg && lobby(tg.room).tour) roomRef(tg.room).set({name:'', priv:false, inv:{}}, {merge:true}).catch(() => {});
-      ops.saveSettings(normSettings({...S.settings, status:'soon', date:'', time:'', liveAt:0, chk:'', tgo:null})); toast('Turnier gestoppt.');
+      tourShutdown({status:'soon'}); toast('Turnier gestoppt.');
+    }}]);
+  },
+  'tour-end': () => {
+    if (!S.admin) return;
+    confirmBox('Turnier beenden?', `Alle sehen jetzt die Siegerehrung: erst Platz 3, dann Platz 2, dann Platz 1. Danach werden alle Turnierpunkte auf 0 gesetzt (${S.points.length} Einträge, lässt sich nicht rückgängig machen), und im Turnier-Tab steht „Kein Turnier geplant“. Wer 5 Minuten nach der Siegerehrung noch im Turnier ist, landet automatisch im Main-Menü.`, [{label:'Abbrechen', cls:'btn-ghost'}, {label:'🏆 Beenden', cls:'btn-gold', fn:() => {
+      // Treppchen vorher festhalten: nach dem Beenden filtert die Rangliste nicht mehr auf die Angemeldeten
+      const top = standings().slice(0, 3).map(p => ({id:p.id, pts:p.pts, prize:p.prize || 0}));
+      tourShutdown({status:'none', cer:Date.now(), cerTop:top}); ops.clearPoints(); toast('Turnier beendet. Die Siegerehrung läuft, die Punkte stehen wieder auf 0.');
     }}]);
   },
   'tour-restart': () => {
