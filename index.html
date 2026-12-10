@@ -989,10 +989,6 @@ body.is-bday::before{content:"";position:fixed;inset:0;pointer-events:none;z-ind
 .sp-lvlbl{font-family:var(--display);font-size:24px;text-transform:uppercase}
 .sp-xp{display:flex;flex-direction:column;gap:6px}
 .sp-xp small{color:var(--muted);font-size:12px}
-.sp-feat{display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(255,207,63,.08);box-shadow:inset 3px 0 0 var(--coin)}
-.sp-feat>span{font-size:28px;line-height:1}
-.sp-feat b{display:block;font-size:14px}
-.sp-feat small{color:var(--muted);font-size:12px}
 .sp-btns{display:flex;flex-wrap:wrap;gap:8px}
 .sp-cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;margin:0 4px}
 .sp-main,.sp-side{display:flex;flex-direction:column;gap:22px;min-width:0}
@@ -1032,18 +1028,6 @@ body.is-bday::before{content:"";position:fixed;inset:0;pointer-events:none;z-ind
 .sp-favs{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:2px solid var(--edge)}
 .sp-favs span{display:flex;justify-content:space-between;gap:10px;font-size:14px}
 .sp-favs small{color:var(--muted)}
-.sp-badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.sp-badge{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;background:var(--bg-2);text-align:center;opacity:.32;filter:grayscale(1)}
-.sp-badge.got{opacity:1;filter:none;box-shadow:inset 0 -3px 0 var(--coin)}
-.sp-badge i{font-style:normal;font-size:24px;line-height:1}
-.sp-badge b{font-size:11px;line-height:1.15}
-.sp-badge small{display:none}
-.sp-friends{display:flex;flex-direction:column;gap:6px}
-.sp-friend{display:flex;align-items:center;gap:12px;width:100%;border:0;padding:8px 10px;background:var(--bg-2);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.sp-friend:hover{background:var(--panel-2)}
-.sp-fn{flex:1;min-width:0;display:flex;flex-direction:column}
-.sp-fn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sp-fn .sp-st{font-size:12px}
 .vg-foot{flex-wrap:wrap}
 .vg-foot [aria-pressed="true"]{color:var(--coin)}
 @media (max-width:1000px){.sp-hero-in{grid-template-columns:auto minmax(0,1fr)}.sp-lvbox{grid-column:1/-1}.sp-cols{grid-template-columns:minmax(0,1fr)}}
@@ -1059,7 +1043,6 @@ body.is-bday::before{content:"";position:fixed;inset:0;pointer-events:none;z-ind
   .sp-act{grid-template-columns:54px minmax(0,1fr);padding:10px}
   .sp-act .vg-cover.sp-actcv{width:54px;height:72px}
   .sp-acttop b{font-size:17px}
-  .sp-badges{grid-template-columns:repeat(4,minmax(0,1fr))}
   .sp-shots{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pgrid.sp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;grid-auto-rows:auto}
   .pgrid.sp-grid .pcard.add{grid-column:1/-1}
@@ -20375,7 +20358,7 @@ async function vgmLinkSubmit() {
 /* ---------- Videogames Medien ENDE ---------- */
 /* ---------- Spieler-Profile im Steam-Stil ----------
    Der Tab „Spieler“ zeigt alle Spieler. Ein Tipp auf einen Spieler öffnet sein Profil: Kopfbereich mit Level und Status,
-   Lieblingsspiel, Screenshots, kürzliche Aktivität, Spielebibliothek; daneben Abzeichen, Zahlen und die anderen Spieler. */
+   Lieblingsspiel, Screenshots, kürzliche Aktivität, Spielebibliothek; daneben Zahlen. */
 const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen', lz:'Ich habe die Lizenz nicht bezahlt', sn:'WARUM BIST DU SO GROß?!', br:'Battle Royale'};
 /* Status wie bei Steam: im Spiel (in einem Raum mit laufendem Spiel), online oder offline */
 function spStatus(pid) {
@@ -20387,29 +20370,6 @@ function spStatus(pid) {
 function spLevel(p, list) { return lvFromXp(lvOf(p.id).xp); } // Level kommt jetzt aus dem Level-System (Spiele, Siege, Login)
 const spLvCol = l => lvStatus(l).c;
 const spLvHTML = (l, cls = '') => `<span class="sp-lv ${cls}" style="--lc:${spLvCol(l)}" title="Level ${l} · ${lvStatus(l).n}-Status">${l}</span>`;
-function spBadges(p, list) {
-  const st = vgStats(list), shots = list.reduce((t, g) => t + g.ms, 0), clips = list.reduce((t, g) => t + g.mv, 0);
-  const plats = new Set(), gens = new Set(); list.forEach(g => { g.plat.forEach(x => plats.add(x)); g.gen.forEach(x => gens.add(x)); });
-  const critic = list.filter(g => Object.keys(g.rd).length >= 3).length, w = p.wins || 0;
-  return [
-    ['🎮', 'Erster Eintrag', 'Ein Spiel eingetragen', st.n >= 1],
-    ['📚', 'Sammler', '10 Spiele eingetragen', st.n >= 10],
-    ['🏛️', 'Archivar', '25 Spiele eingetragen', st.n >= 25],
-    ['✔', 'Durchspieler', '5 Spiele durchgespielt', st.done >= 5],
-    ['🏁', 'Vollender', '15 Spiele durchgespielt', st.done >= 15],
-    ['🏆', 'Komplettist', 'Ein Spiel mit allen Achievements', st.all >= 1],
-    ['💎', 'Platin-Jäger', '5 Spiele mit allen Achievements', st.all >= 5],
-    ['⏱', 'Dauerzocker', '100 Stunden gespielt', st.hrs >= 100],
-    ['🔥', 'Marathon', '1000 Stunden gespielt', st.hrs >= 1000],
-    ['📷', 'Fotograf', '10 Screenshots hochgeladen', shots >= 10],
-    ['🎬', 'Regisseur', '3 Clips geteilt', clips >= 3],
-    ['🧭', 'Plattform-Hopper', 'Auf 4 Plattformen gespielt', plats.size >= 4],
-    ['🎭', 'Allesspieler', '6 verschiedene Genres', gens.size >= 6],
-    ['📝', 'Kritiker', '5 Spiele mit Einzelwertungen', critic >= 5],
-    ['👑', 'Turniersieger', 'Ein Turnier gewonnen', w >= 1],
-    ['🥇', 'Champion', '3 Turniere gewonnen', w >= 3]
-  ].map(([i, n, d, got]) => ({i, n, d, got}));
-}
 const spSince = p => p.createdAt ? new Date(p.createdAt).toLocaleDateString(LOC, {month:'long', year:'numeric'}) : '';
 /* Top 10: Hat der Spieler selbst Plätze vergeben, gelten nur die (in seiner Reihenfolge).
    Sonst stehen da automatisch seine bestbewerteten Spiele. */
@@ -20488,7 +20448,7 @@ function viewPlayers() {
   if (p) return spProfileHTML(p);
   const me = playerById(myPid());
   return `<section class="section">
-    <div class="sec-head"><h2 class="h">Spieler <span class="count">${S.players.length} Spieler</span></h2><span class="muted">Tipp auf einen Spieler, um sein Profil mit Spielen, Abzeichen und Screenshots zu sehen.</span></div>
+    <div class="sec-head"><h2 class="h">Spieler <span class="count">${S.players.length} Spieler</span></h2><span class="muted">Tipp auf einen Spieler, um sein Profil mit Spielen und Screenshots zu sehen.</span></div>
     ${!me && S.mode === 'db' && S.players.some(x => x.kh) ? `<details class="card uid-ask"><summary>🔑 Du hast schon einen Spieler? Mit deiner User-ID verbinden</summary>${uidLinkHTML('')}</details>` : ''}
     ${S.players.length > 1 ? `<div class="sp-search"><input class="input" type="search" id="sp-q" data-draft="spQ" value="${esc(D.spQ || '')}" placeholder="🔍 Spieler suchen …" autocomplete="off" aria-label="Spieler suchen"></div>` : ''}
     <div class="sp-list">${spCardsHTML()}</div>
@@ -20501,7 +20461,7 @@ function viewPlayers() {
 function spProfileHTML(p) {
   const all = vgOf(p.id), st = vgStats(all), lv = spLevel(p, all), s = spStatus(p.id), can = vgCan(p);
   const editable = S.admin || !!ownEdit(p);
-  const fav = spFav(all), badges = spBadges(p, all), got = badges.filter(b => b.got);
+  const fav = spFav(all);
   const shots = all.reduce((t, g) => t + g.ms, 0), clips = all.reduce((t, g) => t + g.mv, 0);
   spShotsEnsure(p.id, shots);
   const plats = {}, gens = {}; all.forEach(g => { g.plat.forEach(x => { plats[x] = (plats[x] || 0) + 1; }); g.gen.forEach(x => { gens[x] = (gens[x] || 0) + 1; }); });
@@ -20515,8 +20475,6 @@ function spProfileHTML(p) {
   if (gf) lib = lib.filter(g => g.gen.includes(gf));
   lib.sort(so === 'top' ? (a, b) => b.r - a.r || b.ts - a.ts : so === 'az' ? (a, b) => a.title.localeCompare(b.title, 'de') : so === 'std' ? (a, b) => b.hrs - a.hrs || b.ts - a.ts : (a, b) => b.ts - a.ts);
   const genList = Object.entries(gens).sort((a, b) => b[1] - a[1]);
-  const others = S.players.filter(o => o.id !== p.id && !(typeof isBot === 'function' && isBot(o.id)))
-    .map(o => ({o, s:spStatus(o.id), l:spLevel(o, vgOf(o.id)).l})).sort((a, b) => ({game:0, on:1, off:2})[a.s.k] - ({game:0, on:1, off:2})[b.s.k] || b.l - a.l);
   const sh = spShots[p.id] && spShots[p.id].list;
   const pct = g => g.ach === 'all' ? 100 : g.ach === 'some' && g.achT ? Math.min(100, Math.round(g.achU / g.achT * 100)) : -1;
   const stat = (n, l) => `<div class="sp-stat"><b>${n}</b><span>${l}</span></div>`;
@@ -20573,19 +20531,12 @@ function spProfileHTML(p) {
       <aside class="sp-side">
         <div class="sp-box sp-lvside">
           ${lvBoxHTML(p.id, p.id === myPid())}
-          ${got.length ? `<div class="sp-feat" title="${esc(got[got.length - 1].d)}"><span>${got[got.length - 1].i}</span><div><b>${esc(got[got.length - 1].n)}</b><small>${esc(got[got.length - 1].d)}</small></div></div>` : ''}
           ${editable ? `<div class="sp-btns"><button class="btn btn-sm" type="button" data-act="edit-player" data-pid="${esc(p.id)}">Profil bearbeiten</button></div>` : ''}
         </div>
         <div class="sp-box sp-nums">
           ${stat(st.n, st.n === 1 ? 'Spiel' : 'Spiele')}${stat(st.done, 'Durchgespielt')}${stat(st.all, 'Auf 100 %')}${stat(st.avg >= 0 ? vgNum(st.avg) : '–', 'Ø Bewertung')}${stat(shots, 'Screenshots')}${stat(clips, 'Clips')}${stat(vgHrs(st.hrs, st.hrsp), 'Stunden')}${stat(p.wins || 0, p.wins === 1 ? 'Turniersieg' : 'Turniersiege')}
           ${favPlat || favGen ? `<div class="sp-favs">${favPlat ? `<span><small>Lieblingsplattform</small><b>${esc(vgLbl(VG_PLAT, favPlat[0]))}</b></span>` : ''}${favGen ? `<span><small>Lieblingsgenre</small><b>${esc(vgLbl(VG_GEN, favGen[0]))}</b></span>` : ''}</div>` : ''}
         </div>
-        <div class="sp-box"><h3 class="sp-h">Abzeichen <small>${got.length} von ${badges.length}</small></h3>
-          <div class="sp-badges">${badges.map(b => `<span class="sp-badge ${b.got ? 'got' : ''}" title="${esc(b.n)}: ${esc(b.d)}"><i>${b.i}</i><b>${esc(b.n)}</b><small>${esc(b.d)}</small></span>`).join('')}</div>
-        </div>
-        ${others.length ? `<div class="sp-box"><h3 class="sp-h">Mitspieler <small>${others.length}</small></h3>
-          <div class="sp-friends">${others.map(({o, s: os, l}) => `<button class="sp-friend" type="button" data-act="vg-open" data-pid="${esc(o.id)}"><span class="sp-avw sm">${avatar(o, 40)}<i class="sp-dot ${os.k}" aria-hidden="true"></i></span><span class="sp-fn"><b>${esc(o.name)}</b><small class="sp-st ${os.k}">${esc(os.t)}</small></span>${spLvHTML(l, 'sm')}</button>`).join('')}</div>
-        </div>` : ''}
       </aside>
     </div>
   </section>`;
@@ -20664,7 +20615,7 @@ const TK_SUB = {
   golf:['Ball schießen', 'Kamera', 'Hindernisse', 'Wasser / Loch im Boden', 'Drehscheibe', 'Zuschauen', 'Countdown', 'Punkte'],
   karten:['Karte legen', 'Karte ziehen', 'Farbwahl', 'Letzte Karte', '+2 / +4', 'Timer', 'Animation', 'Ende / Punkte'],
   bots:['Bot hinzufügen', 'Bot spielt komisch', 'Bot hängt', 'Schwierigkeit'],
-  profile:['Profilbild', 'Name / Spruch', 'Level / Abzeichen', 'Online-Status', 'Top 10', 'Profil bearbeiten'],
+  profile:['Profilbild', 'Name / Spruch', 'Level', 'Online-Status', 'Top 10', 'Profil bearbeiten'],
   games:['Spiel eintragen', 'Bewertung', 'Screenshots', 'Clips', 'Achievements', 'Spielzeit', 'Genre / FSK'],
   support:['Ticket schreiben', 'Antworten', 'Stimmen'],
   musik:['Musik spielt nicht', 'Lautstärke', 'Eigene Musik', 'Event-Musik', 'Soundeffekte'],
