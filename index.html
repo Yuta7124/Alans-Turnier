@@ -874,10 +874,6 @@ body.is-bday::before{content:"";position:fixed;inset:0;pointer-events:none;z-ind
   .vg-scale{gap:3px}
   .vg-scale button{font-size:11px;min-height:36px}
   .vg-scale.sm button{font-size:9px;min-height:30px}
-  .vg-filters{gap:8px}
-  .vg-filters .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;padding:4px 2px}
-  .vg-filters .chips::-webkit-scrollbar{display:none}
-  .vg-filters .chip,.vg-filters .lbl{flex:none}
 }
 .vg-fsk{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 4px;background:var(--fb);color:var(--fc);font-family:var(--body);font-weight:800;font-size:14px;line-height:1;border-radius:4px;box-shadow:0 0 0 2px rgba(0,0,0,.55)}
 .vg-fsk.on-cv{position:absolute;left:8px;top:8px}
@@ -19822,21 +19818,6 @@ function vgAchText(g) {
   return '';
 }
 function vgStBadge(g) { const s = VG_ST.find(x => x[0] === g.st); return `<span class="vg-st" style="--c:${s[3]}">${s[2]} ${esc(VG_ST_SHORT[g.st])}</span>`; }
-function vgCardHTML(g, showBy) {
-  const by = showBy ? ghost(g.pid) : null, ach = vgAchText(g);
-  return `<article class="vg-card ${g.ach === 'all' ? 'is-100' : ''}">
-    <button class="vg-hit" type="button" data-act="vg-show" data-id="${esc(g.id)}" aria-label="${esc(g.title)} ansehen">
-      <span class="vg-cv">${vgCoverHTML(g)}${vgStBadge(g)}${vgFskHTML(g.fsk, 'on-cv')}</span>
-      <span class="vg-body"><b class="vg-title">${esc(g.title)}</b>
-        ${g.gen.length || g.md.length ? `<span class="vg-gens">${g.md.map(p => `<span class="vg-mdi" title="${esc(vgLbl(VG_MODE, p))}">${VG_MODE.find(l => l[0] === p)[2]}</span>`).join('')}${vgGenHTML(g, 2)}${g.gen.length > 2 ? `<span class="vg-gen more">+${g.gen.length - 2}</span>` : ''}</span>` : ''}
-        ${g.plat.length ? `<span class="vg-plats">${vgPlatHTML(g)}</span>` : ''}
-        ${ach ? `<span class="vg-ach">${esc(ach)}</span>` : ''}
-        ${g.ms || g.mv ? `<span class="vg-mc">${g.ms ? `📷 ${g.ms}` : ''}${g.ms && g.mv ? ' · ' : ''}${g.mv ? `🎬 ${g.mv}` : ''}</span>` : ''}
-        ${by ? `<span class="vg-by">${avatar(by, 20)}${esc(by.name)}</span>` : ''}</span>
-    </button>
-    ${g.r >= 0 ? `<button class="vg-score" type="button" data-act="vg-show" data-id="${esc(g.id)}" data-rd="1" style="--c:${vgCol(g.r)}" aria-label="Bewertung ${g.r} von 10, Einzelwertungen ansehen"><b>${g.r}</b><small>/10</small></button>` : ''}
-  </article>`;
-}
 /* Detailansicht eines Eintrags */
 function vgShowModal() {
   const g = (S.vg || []).find(x => x.id === S.modal.id);
@@ -20037,9 +20018,6 @@ const vgActions = {
   'sp-top': b => { D.spTopP = b.dataset.pid; render(); },
   'vg-show': b => { openModal({type:'vgshow', id:b.dataset.id, rd:b.dataset.rd === '1'}); },
   'vg-rd': () => { if (S.modal) { S.modal.rd = !S.modal.rd; renderModal(); } },
-  'vg-filt': b => { D.vgFilt = b.dataset.v; render(); },
-  'vg-sort': b => { D.vgSort = b.dataset.v; render(); },
-  'vg-gen': b => { D.vgGen = b.dataset.v; render(); },
   'vg-new': b => { vgCs.q = ''; vgCs.seq++; const p = playerById(b.dataset.pid); if (!vgCan(p)) { toast('Spiele eintragen kann nur der Spieler selbst.'); return; } D.vgF = vgBlank(p.id); openModal({type:'vgform'}); },
   'vg-edit': b => { vgCs.q = ''; vgCs.seq++; const g = (S.vg || []).find(x => x.id === b.dataset.id); if (!g) return; D.vgF = {...g, plat:g.plat.slice(), gen:g.gen.slice(), md:g.md.slice(), rd:{...g.rd}, hrsp:g.hrsp, achU:g.achU ? String(g.achU) : '', achT:g.achT ? String(g.achT) : '', hrs:g.hrs ? String(g.hrs) : ''}; openModal({type:'vgform'}); },
   'vg-del': b => {
@@ -20468,15 +20446,8 @@ function spProfileHTML(p) {
   spShotsEnsure(p.id, shots);
   const plats = {}, gens = {}; all.forEach(g => { g.plat.forEach(x => { plats[x] = (plats[x] || 0) + 1; }); g.gen.forEach(x => { gens[x] = (gens[x] || 0) + 1; }); });
   const favPlat = Object.entries(plats).sort((a, b) => b[1] - a[1])[0], favGen = Object.entries(gens).sort((a, b) => b[1] - a[1])[0];
-  const recent = all.slice().sort((a, b) => Math.max(b.ts, b.up) - Math.max(a.ts, a.up)).slice(0, 3);
-  // Bibliothek mit Filtern
-  const f = D.vgFilt || 'alle', so = D.vgSort || 'neu', gf = D.vgGen || '';
-  let lib = all.slice();
-  const cnt = k => all.filter(g => g.st === k).length;
-  if (f !== 'alle') lib = lib.filter(g => g.st === f);
-  if (gf) lib = lib.filter(g => g.gen.includes(gf));
-  lib.sort(so === 'top' ? (a, b) => b.r - a.r || b.ts - a.ts : so === 'az' ? (a, b) => a.title.localeCompare(b.title, 'de') : so === 'std' ? (a, b) => b.hrs - a.hrs || b.ts - a.ts : (a, b) => b.ts - a.ts);
-  const genList = Object.entries(gens).sort((a, b) => b[1] - a[1]);
+  const gq = String(D.spGq || '').trim().toLowerCase(); // Meine Liste: alle Spiele, neueste zuerst, mit Suche
+  const recent = all.slice().sort((a, b) => Math.max(b.ts, b.up) - Math.max(a.ts, a.up)).filter(g => !gq || g.title.toLowerCase().includes(gq));
   const sh = spShots[p.id] && spShots[p.id].list;
   const pct = g => g.ach === 'all' ? 100 : g.ach === 'some' && g.achT ? Math.min(100, Math.round(g.achU / g.achT * 100)) : -1;
   const stat = (n, l) => `<div class="sp-stat"><b>${n}</b><span>${l}</span></div>`;
@@ -20514,21 +20485,14 @@ function spProfileHTML(p) {
         ${shots ? `<div class="sp-box"><h3 class="sp-h">Screenshots <small>${shots}</small></h3>
           ${sh ? `<div class="sp-shots">${sh.map((m, i) => `<button type="button" data-act="sp-shot" data-pid="${esc(p.id)}" data-i="${i}" class="${i === 0 ? 'first' : ''}"><img src="${m.img}" alt="Screenshot" loading="lazy"></button>`).join('')}</div>` : '<p class="m-text">Lädt …</p>'}</div>` : ''}
         <div class="sp-box"><h3 class="sp-h"><button class="sp-fold" type="button" data-act="sp-list" aria-expanded="${!!D.spList}">Meine Liste ${st.hrs ? `<small>${vgHrs(st.hrs, st.hrsp)} Std. insgesamt</small>` : ''}<span class="sp-chev" aria-hidden="true">▾</span></button></h3>
-          ${!D.spList ? '' : recent.length ? recent.map(g => `<button class="sp-act" type="button" data-act="vg-show" data-id="${esc(g.id)}">
+          ${D.spList && all.length > 1 ? `<div class="sp-search"><input class="input" type="search" id="sp-gq" data-draft="spGq" value="${esc(D.spGq || '')}" placeholder="🔍 Spiel suchen …" autocomplete="off" aria-label="Spiele in der Liste suchen"></div>` : ''}
+          ${!D.spList ? '' : gq && !recent.length ? `<p class="m-text">Kein Spiel heißt „${esc(D.spGq)}“.</p>` : recent.length ? recent.map(g => `<button class="sp-act" type="button" data-act="vg-show" data-id="${esc(g.id)}">
             ${vgCoverHTML(g, 'sp-actcv')}
             <span class="sp-actin"><span class="sp-acttop"><b>${esc(g.title)}</b><small>${g.hrs ? `${vgHrs(g.hrs, g.hrsp)} Std. gespielt` : esc(VG_ST_SHORT[g.st])}</small></span>
               <span class="sp-actsub">${g.r >= 0 ? `<span class="sp-r" style="--c:${vgCol(g.r)}">${g.r}/10</span>` : ''}<span class="muted">${esc(new Date(Math.max(g.ts, g.up)).toLocaleDateString(LOC, {day:'numeric', month:'short', year:'numeric'}))}</span></span>
               ${pct(g) >= 0 ? `<span class="sp-achline"><span>${esc(vgAchText(g))}</span><span class="vg-bt"><i style="width:${pct(g)}%;--c:${g.ach === 'all' ? 'var(--coin)' : 'var(--xp)'}"></i></span></span>` : ''}
             </span></button>`).join('') : `<p class="m-text">${can ? 'Trag dein erstes Spiel ein, dann steht es hier.' : 'Noch keine Spiele eingetragen.'}</p>${can ? `<button class="btn btn-gold" type="button" data-act="vg-new" data-pid="${esc(p.id)}">+ Spiel eintragen</button>` : ''}`}
         </div>
-        ${all.length ? `<div class="sp-box"><h3 class="sp-h">Spiele <small>${all.length}</small></h3>
-          <div class="gfilters vg-filters">
-            <div class="chips" role="group" aria-label="Nach Status filtern">${[['alle', 'Alle', st.n], ...VG_ST.map(x => [x[0], VG_ST_SHORT[x[0]], cnt(x[0])])].filter(x => x[0] === 'alle' || x[2] > 0 || f === x[0]).map(x => `<button class="chip" type="button" data-act="vg-filt" data-v="${x[0]}" aria-pressed="${f === x[0]}">${esc(x[1])} <small>${x[2]}</small></button>`).join('')}</div>
-            ${genList.length ? `<div class="chips" role="group" aria-label="Nach Genre filtern"><span class="lbl">Genre</span><button class="chip" type="button" data-act="vg-gen" data-v="" aria-pressed="${!gf}">Alle</button>${genList.map(([k, n]) => `<button class="chip" type="button" data-act="vg-gen" data-v="${k}" aria-pressed="${gf === k}">${esc(vgLbl(VG_GEN, k))} <small>${n}</small></button>`).join('')}</div>` : ''}
-            <div class="chips" role="group" aria-label="Sortieren"><span class="lbl">Sortieren</span>${[['neu', 'Neueste'], ['top', 'Beste Bewertung'], ['std', 'Spielzeit'], ['az', 'A–Z']].map(x => `<button class="chip" type="button" data-act="vg-sort" data-v="${x[0]}" aria-pressed="${so === x[0]}">${x[1]}</button>`).join('')}</div>
-          </div>
-          ${lib.length ? `<div class="vg-grid">${lib.map(g => vgCardHTML(g, false)).join('')}</div>` : '<div class="empty-box"><strong>Kein Spiel mit diesem Filter</strong></div>'}
-        </div>` : ''}
       </div>
       <aside class="sp-side">
         <div class="sp-box sp-lvside">
@@ -22978,7 +22942,7 @@ document.addEventListener('input', e => {
     if (t.id === 'nt-text') { ntSaveSoon(); ntCount(); }
     if (t.id === 'vg-title' && D.vgF && !D.vgF.img) { clearTimeout(vgCs.t); vgCs.t = setTimeout(() => { if (D.vgF && !D.vgF.img && document.getElementById('vg-cs')) vgCsRun(D.vgF.title); }, 900); }
     if (t.dataset.draft.startsWith('tkF.')) { tkDraftSave(); if (t.id === 'tk-title') { const c = $('#tk-tcnt'); if (c) c.textContent = t.value.length + '/100'; } }
-    if (t.id === 'tk-q' || t.id === 'sp-q') render();
+    if (t.id === 'tk-q' || t.id === 'sp-q' || t.id === 'sp-gq') render();
     if (t.dataset.live && live[t.dataset.live]) live[t.dataset.live](t);
   }
 });
