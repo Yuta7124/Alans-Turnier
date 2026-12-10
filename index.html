@@ -20517,9 +20517,9 @@ function spProfileHTML(p) {
     <div class="sp-cols">
       <div class="sp-main">
         ${fav ? `<div class="sp-box sp-favbox"><h3 class="sp-h">${fav.fav === 1 ? 'Lieblingsspiel' : 'Bestes Spiel'}${can && all.length > 1 ? `<button class="btn btn-sm sp-songbtn" type="button" data-act="fav-pick" aria-expanded="${!!D.favPick}">✎ Auswählen</button>` : ''}</h3>
-          ${can && D.favPick ? (() => { const fq = String(D.spFq || '').trim().toLowerCase(), hits = all.slice().sort((a, b) => a.title.localeCompare(b.title, LOC)).filter(g => !fq || g.title.toLowerCase().includes(fq));
+          ${can && D.favPick ? (() => { const fq = String(D.spFq || '').trim().toLowerCase(), hits = all.slice().sort((a, b) => a.title.localeCompare(b.title, LOC)).filter(g => g.id !== fav.id && g.title.toLowerCase().includes(fq));
             return `<div class="sp-search"><input class="input" type="search" id="sp-fq" data-draft="spFq" value="${esc(D.spFq || '')}" placeholder="🔍 Spiel suchen …" autocomplete="off" aria-label="Lieblingsspiel suchen" data-autofocus></div>
-            <div class="fav-picks">${hits.length ? hits.map(g => `<button class="sp-act fav-pickrow" type="button" data-act="fav-set" data-pid="${esc(p.id)}" data-id="${esc(g.id)}">${vgCoverHTML(g, 'sp-actcv')}<span class="sp-actin"><b>${esc(g.title)}</b></span>${g.id === fav.id ? '<span class="muted">aktuell</span>' : ''}</button>`).join('') : `<p class="m-text">Kein Spiel heißt „${esc(D.spFq)}“.</p>`}</div>`; })() : ''}
+            <div class="fav-picks">${!fq ? '' : hits.length ? hits.map(g => `<button class="sp-act fav-pickrow" type="button" data-act="fav-set" data-pid="${esc(p.id)}" data-id="${esc(g.id)}">${vgCoverHTML(g, 'sp-actcv')}<span class="sp-actin"><b>${esc(g.title)}</b></span></button>`).join('') : `<p class="m-text">Kein Spiel heißt „${esc(D.spFq)}“.</p>`}</div>`; })() : ''}
           <button class="sp-fav" type="button" data-act="vg-show" data-id="${esc(fav.id)}">
             ${vgCoverHTML(fav, 'sp-favcv')}
             <span class="sp-favinfo"><b>${esc(fav.title)}</b>
