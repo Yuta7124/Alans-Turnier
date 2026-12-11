@@ -994,6 +994,7 @@ body.is-bday::before{content:"";position:fixed;inset:0;pointer-events:none;z-ind
 .fav-picks{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;margin-bottom:16px}.fav-pickrow .sp-actcv{width:44px;height:58px}.fav-pickrow{align-items:center}
 .sp-songbtn{margin-left:auto;text-transform:none;font-family:var(--body)}.song-row{display:flex;align-items:center;gap:16px}.song-cv{width:96px;height:96px;flex:none;object-fit:cover;display:grid;place-items:center;font-size:40px;background:var(--bg-2);box-shadow:0 0 0 3px var(--shadow),0 0 0 6px var(--edge)}.song-cv.form{width:120px;height:120px}.song-in{display:flex;flex-direction:column;gap:4px;min-width:0}.song-in b{font-family:var(--display);font-size:24px;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere}
 h2.h.sp-vhead{display:flex;align-items:center;gap:12px 32px;flex-wrap:wrap}.sp-vbtn{font-family:var(--body);text-transform:none}
+.lv-day{display:block;margin-top:8px;color:var(--muted)}
 .sp-h small{font-family:var(--body);font-size:13px;color:var(--muted);text-transform:none;font-weight:700}
 .sp-fav{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;width:100%;border:0;padding:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .sp-fav .vg-cover.sp-favcv{box-shadow:0 0 0 3px var(--shadow),0 0 0 6px var(--edge);transition:transform .12s}
@@ -5729,7 +5730,7 @@ function lvWinners(kind, M, rows) {
 }
 /* Prüft Login-Bonus und das gerade beendete Spiel im eigenen Raum; schreibt höchstens eine Gutschrift auf einmal */
 function lvTick() {
-  if (lvBusy || (S.lvlFail || 0) >= 3 || S.mode !== 'db' || !S.loaded || !S.lvlReady) return;
+  if (lvBusy || lvNoKey || (S.lvlFail || 0) >= 3 || S.mode !== 'db' || !S.loaded || !S.lvlReady) return;
   const me = myPid(), p = playerById(me); if (!p || isBot(me) || !vgCan(p)) return;
   const cur = lvOf(me), today = lvToday();
   if (cur.day !== today) { lvAward(me, LV_DAY[0], LV_DAY[1], null, today, '📅 Täglicher Bonus'); return; }
@@ -5759,6 +5760,7 @@ function lvBoxHTML(pid, mine) {
   return `<div class="lv-box"><div class="sp-lvrow"><span class="sp-lvlbl">Level</span>${spLvHTML(lv.l, 'big')}<span class="lv-st" style="--lc:${lvStatus(lv.l).c}">${lvStatus(lv.l).i} ${lvStatus(lv.l).n}${lv.max ? '' : '-Status'}</span></div>
     <div class="sp-xp"><span class="vg-bt"><i style="width:${Math.round(lv.into / lv.span * 100)}%;--c:${spLvCol(lv.l)}"></i></span><small>${lv.max ? `${v.xp.toLocaleString('de-DE')} XP · Höchstes Level!` : `${v.xp.toLocaleString('de-DE')} XP · noch ${(lv.next - v.xp).toLocaleString('de-DE')} bis Level ${lv.l + 1}`}</small></div>
     <div class="lv-pts">⭐ <b>${v.pts.toLocaleString('de-DE')}</b> Punkte für den Shop</div>
+    ${mine ? `<small class="lv-day">${v.day === lvToday() ? '✅ Täglicher Bonus für heute abgeholt. Morgen gibt es wieder +50 XP.' : lvNoKey || !vgCan(playerById(pid)) ? '⚠️ Der tägliche Bonus geht auf diesem Gerät nicht, weil dein Spieler hier nicht mit deiner User-ID verbunden ist.' : (S.lvlFail || 0) >= 3 ? `⚠️ Der tägliche Bonus ließ sich nicht speichern (${esc(S.lvlErr || 'Fehler')}). Lade die Seite neu.` : '⏳ Täglicher Bonus wird gleich gutgeschrieben …'}</small>` : ''}
     ${mine ? `<details class="lv-how"><summary>So bekommst du XP</summary><ul><li>Spiel bis zum Ende gespielt: +10 XP, +1 Punkt</li><li>Spiel gewonnen: +100 XP, +10 Punkte dazu</li><li>Jeden Tag einloggen: +50 XP, +5 Punkte</li><li>Level 1 bis 100, alle 10 Level ein neuer Status: ${LV_ST.map(x => x[0]).join(' → ')}</li></ul></details>${lvNoKey ? '<p class="muted">⚠ Auf diesem Gerät fehlt deine User-ID, deshalb wird gerade nichts gespeichert. Gib sie unter „Spieler“ ein.</p>' : ''}` : ''}</div>`;
 }
 function render() {
