@@ -993,6 +993,7 @@ body.is-bday::before{content:"";position:fixed;inset:0;pointer-events:none;z-ind
 .sp-fold{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:100%}.sp-fold:focus-visible{outline:2px solid var(--coin);outline-offset:4px}.sp-chev{margin-left:auto;transition:transform .2s}.sp-fold[aria-expanded="true"] .sp-chev{transform:rotate(180deg)}.sp-box .sp-h:has(.sp-fold[aria-expanded="false"]){margin-bottom:0}
 .fav-picks{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;margin-bottom:16px}.fav-pickrow .sp-actcv{width:44px;height:58px}.fav-pickrow{align-items:center}
 .sp-songbtn{margin-left:auto;text-transform:none;font-family:var(--body)}.song-row{display:flex;align-items:center;gap:16px}.song-cv{width:96px;height:96px;flex:none;object-fit:cover;display:grid;place-items:center;font-size:40px;background:var(--bg-2);box-shadow:0 0 0 3px var(--shadow),0 0 0 6px var(--edge)}.song-cv.form{width:120px;height:120px}.song-in{display:flex;flex-direction:column;gap:4px;min-width:0}.song-in b{font-family:var(--display);font-size:24px;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere}
+.sp-vhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.sp-vbtn{font-family:var(--body);text-transform:none}
 .sp-h small{font-family:var(--body);font-size:13px;color:var(--muted);text-transform:none;font-weight:700}
 .sp-fav{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;width:100%;border:0;padding:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .sp-fav .vg-cover.sp-favcv{box-shadow:0 0 0 3px var(--shadow),0 0 0 6px var(--edge);transition:transform .12s}
@@ -20079,6 +20080,7 @@ const vgActions = {
   'vgf-noimg': () => { if (D.vgF) { D.vgF.img = ''; renderModal(); } },
   'vgf-csearch': () => { const d = D.vgF; if (!d) return; if (!String(d.title || '').trim()) { toast('Gib zuerst den Namen vom Spiel ein.'); return; } vgCsRun(d.title); },
   'vgf-cpick': b => vgCsPick(Number(b.dataset.i)),
+  'sp-view': () => { D.spView = D.spView === 'top' ? '' : 'top'; render(); },
   'fav-pick': () => { D.favPick = !D.favPick; D.spFq = ''; render(); if (D.favPick) setTimeout(() => { const el = document.getElementById('sp-fq'); if (el) el.focus(); }, 0); },
   'fav-set': b => favSet(b.dataset.pid, b.dataset.id),
   'song-edit': b => { const p = playerById(b.dataset.pid); if (!vgCan(p)) return; const x = (S.songs || {})[p.id]; vgCs.q = ''; vgCs.seq++; vgCs.kind = 'song'; D.songF = {pid:p.id, title:x ? x.title : '', artist:x ? x.artist : '', img:x ? x.img : '', had:!!x}; openModal({type:'songform'}); },
@@ -20460,8 +20462,7 @@ function spCommunityHTML() {
   const owners = S.players.filter(p => all.some(g => g.pid === p.id) && (!q || p.name.toLowerCase().includes(q)))
     .sort((a, b) => (b.id === me) - (a.id === me) || a.createdAt - b.createdAt);
   if (!owners.length) return '';
-  return `<h3 class="vg-h3">🏅 Top 10 Spiele</h3>
-    <div class="t10-all">${owners.map(p => { const top = vgTop3(vgOf(p.id), 10);
+  return `<div class="t10-all">${owners.map(p => { const top = vgTop3(vgOf(p.id), 10);
       return `<div class="t10-card ${p.id === me ? 'is-me' : ''}">
         <div class="t10-head"><button class="t10-who" type="button" data-act="vg-open" data-pid="${esc(p.id)}">${avatar(p, 36)}<b>${esc(p.name)}</b></button>${vgCan(p) ? `<button class="btn btn-sm btn-ghost" type="button" data-act="t10-open" data-pid="${esc(p.id)}">✎ Ordnen</button>` : ''}</div>
         <ol class="t10-ol">${top.map((g, i) => `<li><button type="button" data-act="vg-show" data-id="${esc(g.id)}"><span class="vg-rank">${i + 1}</span>${vgCoverHTML(g, 'rt')}<span class="t10-tt"><b>${esc(g.title)}</b><small>${g.r >= 0 ? `⭐ ${g.r}/10` : 'Noch nicht bewertet'}</small></span></button></li>`).join('')}</ol>
@@ -20471,14 +20472,13 @@ function viewPlayers() {
   if (S.mode === 'db') vgEnsure();
   const p = D.vgP && playerById(D.vgP);
   if (p) return spProfileHTML(p);
-  const me = playerById(myPid());
+  const me = playerById(myPid()), top = D.spView === 'top';
   return `<section class="section">
-    <div class="sec-head"><h2 class="h">Spieler <span class="count">${S.players.length} Spieler</span></h2><span class="muted">Tipp auf einen Spieler, um sein Profil mit Spielen und Screenshots zu sehen.</span></div>
+    <div class="sec-head"><h2 class="h sp-vhead">${top ? 'Top Spiele' : 'Spieler'} <button class="btn btn-sm sp-vbtn" type="button" data-act="sp-view">${top ? '👥 Spieler' : '🏅 Top Spiele'}</button></h2><span class="muted">${top ? 'Die Top 10 Spiele jedes Spielers. Tipp auf ein Spiel für mehr.' : 'Tipp auf einen Spieler, um sein Profil mit Spielen und Screenshots zu sehen.'}</span></div>
     ${!me && S.mode === 'db' && S.players.some(x => x.kh) ? `<details class="card uid-ask"><summary>🔑 Du hast schon einen Spieler? Mit deiner User-ID verbinden</summary>${uidLinkHTML('')}</details>` : ''}
     ${S.players.length > 1 ? `<div class="sp-search"><input class="input" type="search" id="sp-q" data-draft="spQ" value="${esc(D.spQ || '')}" placeholder="🔍 Spieler suchen …" autocomplete="off" aria-label="Spieler suchen"></div>` : ''}
-    <div class="sp-list">${spCardsHTML()}</div>
-    ${!S.players.length ? '<div class="empty-box"><strong>Noch keine Spieler</strong></div>' : ''}
-    ${S.mode === 'db' && S.vg ? spCommunityHTML() : ''}
+    ${top ? (S.mode === 'db' && S.vg && spCommunityHTML()) || '<div class="empty-box"><strong>Noch keine Top Spiele</strong><span>Sobald jemand Spiele einträgt, stehen sie hier.</span></div>' : `<div class="sp-list">${spCardsHTML()}</div>
+    ${!S.players.length ? '<div class="empty-box"><strong>Noch keine Spieler</strong></div>' : ''}`}
   </section>`;
 }
 
