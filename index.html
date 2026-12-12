@@ -3688,6 +3688,29 @@ body.icrop-open{overflow:hidden}
 .btn.plus.bump{animation:bjPop .35s}
 .wrd{white-space:nowrap;font-size:.78em;font-weight:700;padding:1px 7px;margin-left:6px;border-radius:999px;border:1px solid currentColor;opacity:.85}
 .tour-round{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.kn-table{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px 28px;margin:14px 0 18px}
+.kn-dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.kn-die{all:unset;display:inline-grid;place-items:center;border-radius:14px;padding:6px;transition:transform .15s,box-shadow .15s;cursor:default}
+button.kn-die{cursor:pointer}button.kn-die:hover{transform:translateY(-3px)}button.kn-die:focus-visible{outline:3px solid var(--coin);outline-offset:2px}
+.kn-die.held{box-shadow:0 0 0 3px var(--coin),0 0 18px rgba(255,207,63,.5);transform:translateY(-6px)}
+.kn-die.idle{opacity:.45}
+.kn-die .md-die{--ds:62px}.kn-die .md-die.rolling{animation:mdWobble .5s ease-in-out}
+.kn-ctl{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:220px;text-align:center}
+.kn-roll small{opacity:.75;margin-left:6px}.kn-rolls{font-weight:700;color:var(--muted)}
+.kn-sheetwrap{overflow-x:auto;margin-top:6px;-webkit-overflow-scrolling:touch}
+.kn-sheet{width:100%;border-collapse:separate;border-spacing:0;min-width:320px;font-size:15px}
+.kn-sheet th,.kn-sheet td{padding:7px 10px;border-bottom:1px solid var(--edge);text-align:center;white-space:nowrap}
+.kn-sheet tbody th{text-align:left;font-weight:700;position:sticky;left:0;background:var(--bg-2);z-index:1}
+.kn-sheet tbody th small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+.kn-sheet thead th{font-size:13px;vertical-align:bottom}.kn-sheet thead th span{display:block;max-width:90px;overflow:hidden;text-overflow:ellipsis;margin:4px auto 0}
+.kn-sheet thead th.kn-on{color:var(--coin)}.kn-sheet thead th.kn-on .av{box-shadow:0 0 0 3px var(--coin)}
+.kn-sheet td.kn-zero{color:var(--muted)}.kn-sheet td.kn-maybe{color:var(--muted);font-style:italic;opacity:.7}
+.kn-sum th,.kn-sum td{background:rgba(255,255,255,.04);font-weight:700}.kn-sum td small{opacity:.6;font-weight:400}
+.kn-total th,.kn-total td{font-size:18px;color:var(--coin)}
+.kn-pick{font:inherit;font-weight:800;min-width:44px;min-height:36px;border-radius:10px;border:2px solid var(--coin);background:rgba(255,207,63,.14);color:var(--coin);cursor:pointer}
+.kn-pick:hover{background:var(--coin);color:#1a1020}.kn-pick.zero{border-color:var(--edge);background:transparent;color:var(--muted)}
+.kn-pick:focus-visible{outline:3px solid var(--coin);outline-offset:2px}
+@media (max-width:560px){.kn-die .md-die{--ds:50px}.kn-dice{gap:6px}.kn-sheet{font-size:13px}.kn-sheet th,.kn-sheet td{padding:6px 6px}}
 </style>
 </head>
 <body>
@@ -4729,7 +4752,7 @@ function normTicker(x) {
   };
 }
 const COLORS = ['#f5b83d', '#3fd49c', '#ff8080', '#6ea8ff', '#c493ff', '#ff9f5a', '#5fdde3', '#f58fb8'];
-const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢', ss:'🎯', fl:'✈️', rc:'🏎️', lz:'🧗', sn:'🐍', br:'🪂'};
+const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', kn:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢', ss:'🎯', fl:'✈️', rc:'🏎️', lz:'🧗', sn:'🐍', br:'🪂'};
 const FMTS = [[1, 'Alle gegen alle', '⚔️'], [2, 'Duos', '👥'], [3, 'Trios', '👥'], [4, 'Squads', '👥']];
 const TEAM_COLS = ['#ffcf3f', '#39d6f2', '#ff4f6d', '#4ff08f', '#c493ff', '#ff9f5a', '#6ea8ff', '#f58fb8'];
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -4753,7 +4776,7 @@ function groupPick(g) {
   return GROUPS[g].some(x => x[0] === last) ? last : GROUPS[g][0][0];
 }
 /* Ansichten: "Spiele" ist der Ober-Tab für Quiz und Malen */
-const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br', 'support', 'einstellungen'];
+const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br', 'support', 'einstellungen'];
 const HUB = ['quiz', 'malen'];
 const viewOk = t => VIEWS.includes(t);
 /* Im Turnier entscheidet nur der Spielleiter, ob alle den Highscore oder das Zufallsrad sehen (settings.tview) */
@@ -4768,7 +4791,7 @@ function viewFor(t) {
   if (t === 'vg') return 'spieler';
   if (t === 'liste') t = 'rad'; // Spieleliste gibt es im Turnier nicht mehr
   if (!S.admin && (t === 'turnier' || t === 'rangliste' || t === 'rad')) return S.settings.tview;
-  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss' || t === 'fl' || t === 'rc' || t === 'lz' || t === 'sn' || t === 'br') return S.room ? roomView() : 'spiele';
+  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'kn' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss' || t === 'fl' || t === 'rc' || t === 'lz' || t === 'sn' || t === 'br') return S.room ? roomView() : 'spiele';
   return GROUPS[t] ? groupPick(t) : viewOk(t) ? t : 'start';
 }
 
@@ -5716,6 +5739,7 @@ function lvWinners(kind, M, rows) {
       case 'cn': return M.win >= 0 ? M.teams[M.win] : [];
       case 'karten': return [kRank(M.s)[0].id];
       case 'mad': return [madRank(M.s)[0].id];
+      case 'kn': return [knRank(M.s)[0].id];
       case 'fl': return [flRank(M)[0].id];
       case 'rc': return [rcRank(M)[0].id];
       case 'lz': return [lzRank(M)[0].id];
@@ -5782,7 +5806,7 @@ function render() {
   else if (S.mode === 'lock') html = lockHTML();
   else if (blocked()) html = `<div style="min-height:70vh"></div>`;
   else if (S.tab === 'spiele-pick') html = `<div class="loading">${COIN(48, 'spin')}</div>`;
-  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, fl:viewFl, rc:viewRc, lz:viewLz, sn:viewSn, br:viewBr, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
+  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, kn:viewKn, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, fl:viewFl, rc:viewRc, lz:viewLz, sn:viewSn, br:viewBr, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
   if (groupOf(S.tab) === 'turnier' && tourLocked()) html = tourCheckin() && !D.tourPeek ? tourCheckinHTML() : tourPreviewHTML();
   else if (groupOf(S.tab) === 'turnier' && tourKey() && !tourCheckin() && (D.tourIntro || lsGet('turnier-intro', '') !== tourKey())) html = tourIntroHTML();
   else if (groupOf(S.tab) === 'turnier' && S.admin && D.tourEdit && !['live', 'today'].includes(tourState().k)) html = `<div class="tour-editbar"><span>✏️ Bearbeitungsmodus: Nur du siehst das so. Für die Spieler ist das Turnier noch gesperrt.</span><button class="btn btn-sm" type="button" data-act="tour-preview">Zur Vorschau</button></div>` + html;
@@ -5839,7 +5863,7 @@ function render() {
 function tabsHidden() { return S.mode === 'loading' || S.mode === 'setup' || S.mode === 'lock' || S.mode === 'firstrun' || (S.mode === 'db' && !S.loaded) || blocked(); }
 function inGame() {
   if (tabsHidden() || S.mode !== 'db') return false;
-  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running') || (S.tab === 'fl' && !!S.fl && S.fl.status === 'running') || (S.tab === 'rc' && !!S.rc && S.rc.status === 'running') || (S.tab === 'lz' && !!S.lz && S.lz.status === 'running') || (S.tab === 'sn' && !!S.sn && S.sn.status === 'running') || (S.tab === 'br' && !!S.br && S.br.status === 'running');
+  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'kn' && !!S.kn && S.kn.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running') || (S.tab === 'fl' && !!S.fl && S.fl.status === 'running') || (S.tab === 'rc' && !!S.rc && S.rc.status === 'running') || (S.tab === 'lz' && !!S.lz && S.lz.status === 'running') || (S.tab === 'sn' && !!S.sn && S.sn.status === 'running') || (S.tab === 'br' && !!S.br && S.br.status === 'running');
 }
 const isTouch = () => { try { return matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } };
 const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -5867,7 +5891,7 @@ function renderSubnav() {
     if (S.admin && tourKey()) h += `<div class="hub-admin"><button class="btn btn-sm btn-gold" type="button" data-act="tour-end">🏆 Turnier beenden</button><button class="btn btn-sm hub-stop" type="button" data-act="tour-stop">⏹ Turnier stoppen</button></div>`;
   } else if (!hide && inRoom) {
     h = roomBarHTML();
-    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl' && S.tab !== 'rc' && S.tab !== 'lz' && S.tab !== 'sn' && S.tab !== 'br') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
+    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'kn' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl' && S.tab !== 'rc' && S.tab !== 'lz' && S.tab !== 'sn' && S.tab !== 'br') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
   }
   el.setAttribute('aria-label', tx(inRoom ? 'Raum' : 'Turnier'));
   el.classList.toggle('wide', (!!grp || inRoom) && $('#main').classList.contains('wide'));
@@ -6780,7 +6804,7 @@ function wheelFollow() {
   else if (sp.id === wheelSeenSpin) return;
   wheelSeenSpin = sp.id;
   if (!wheelSpinning(w) || S.tab === 'rad') return;
-  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.fl && S.fl.status === 'running') || (S.rc && S.rc.status === 'running') || (S.lz && S.lz.status === 'running') || (S.sn && S.sn.status === 'running') || (S.br && S.br.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
+  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.kn && S.kn.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.fl && S.fl.status === 'running') || (S.rc && S.rc.status === 'running') || (S.lz && S.lz.status === 'running') || (S.sn && S.sn.status === 'running') || (S.br && S.br.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
   if (busy) { toast('🎡 Das Zufallsrad dreht sich! Schau im Turnier vorbei.'); return; }
   if (S.modal) closeModal();
   setTab('rad');
@@ -8312,7 +8336,7 @@ function normLobby(id, x) {
   const host = x.host && typeof x.host === 'object' && x.host.dev ? {pid:str(x.host.pid, 40), dev:str(x.host.dev, 60)} : null;
   const inv = Object.fromEntries(Object.keys(x.inv && typeof x.inv === 'object' && !Array.isArray(x.inv) ? x.inv : {}).filter(k => k && k.length <= 40).slice(0, 40).map(k => [k, true]));
   const tour = id === 'rt' || x.name === TOUR_ROOM || x.tour === true;
-  return {id, name:tour ? '🏆 Turnier-Lobby' : id === ADM_ID ? '🛠️ Admin-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(x.kind) ? x.kind : '',
+  return {id, name:tour ? '🏆 Turnier-Lobby' : id === ADM_ID ? '🛠️ Admin-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(x.kind) ? x.kind : '',
     quiz:x.quiz && typeof x.quiz === 'object' ? x.quiz : null, draw:x.draw && typeof x.draw === 'object' ? x.draw : null, golf:x.golf && typeof x.golf === 'object' ? x.golf : null, uno:x.uno && typeof x.uno === 'object' ? x.uno : null,
     hs:Object.fromEntries(Object.entries(x.hs && typeof x.hs === 'object' && !Array.isArray(x.hs) ? x.hs : {}).filter(([pid, v]) => pid.length <= 40 && Number.isFinite(Number(v))).map(([pid, v]) => [pid, Math.round(Number(v))])),
     bots:Object.fromEntries(Object.entries(x.bots && typeof x.bots === 'object' && !Array.isArray(x.bots) ? x.bots : {}).filter(([id, b]) => id.startsWith('bot_') && id.length <= 40 && b && typeof b === 'object').slice(0, ROOM_MAX)
@@ -8346,6 +8370,7 @@ const TOUR_RULES = {
   golf:['Je weniger Schläge pro Bahn, desto mehr Punkte.', '1 Schlag = 5 Punkte, 2 Schläge = 4, 3 = 3, 4 = 2, 5 = 1, mehr = 0.'],
   karten:['Es zählt dein Platz am Ende.', '1. Platz = 10 Punkte, 2. Platz = 6, 3. Platz = 3, alle anderen = 1.'],
   mad:['Es zählt dein Platz am Ende.', '1. Platz = 10 Punkte, 2. Platz = 6, 3. Platz = 3, alle anderen = 1.'],
+  kn:['Es zählt dein Platz am Ende (nach Kniffel-Punkten).', '1. Platz = 10 Punkte, 2. Platz = 6, 3. Platz = 3, alle anderen = 1.'],
   bj:['Je mehr Chips du am Ende hast, desto mehr Punkte.', 'Gleich viele Chips wie am Anfang = 5 Punkte. Doppelt so viele = 10. Alles verloren = 0.'],
   dt:['Jede Reihe, die du wegräumst = 1 Punkt.'],
   tt:['Jeder Punkt, den du im Spiel machst = 1 Punkt.', 'Wer gewinnt, bekommt 5 Punkte extra.'],
@@ -8363,7 +8388,7 @@ const TOUR_RULES = {
   ss:['Je 5 Punkte am Schießstand = 1 Turnierpunkt.', 'Wer am Ende die meisten Punkte hat, bekommt 3 Turnierpunkte extra.', 'Beispiel: 60 Punkte geschossen = 12 Turnierpunkte, als Sieger 15.']
 };
 const tourRuleList = k => `<ul class="tour-rule-list">${(TOUR_RULES[k] || []).map(t => `<li>${t}</li>`).join('')}</ul>`;
-function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss, fl:S.fl, rc:S.rc, lz:S.lz, sn:S.sn, br:S.br})[kind] || null; }
+function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, kn:S.kn, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss, fl:S.fl, rc:S.rc, lz:S.lz, sn:S.sn, br:S.br})[kind] || null; }
 /* Turnierpunkte eines Spiels: [{id, pts}] (bei Quiz auch während des Spiels), sonst null */
 function tourRows(kind, M) {
   if (!M) return null;
@@ -8376,6 +8401,7 @@ function tourRows(kind, M) {
     case 'golf': { const end = M.end || 0; return M.players.map(id => { let pts = 0; for (let j = 0; j < end; j++) { const n = gScore(M, id, j); if (n) pts += Math.max(0, 6 - n); } return {id, pts}; }); }
     case 'karten': return M.s.win ? place(kRank(M.s)) : null;
     case 'mad': return M.s.win ? place(madRank(M.s)) : null;
+    case 'kn': return M.s.win ? place(knRank(M.s)) : null;
     case 'bj': return M.s.order.map(id => ({id, pts:Math.max(0, Math.round(M.s.pl[id].chips / M.cfg.start * 5))}));
     case 'dt': return dtRank(M).map(r => ({id:r.id, pts:Math.round(r.ln || 0)}));
     case 'tt': case 'ah': return M.win < 0 ? null : M.p.map((id, i) => ({id, pts:M.sc[i] + (M.win === i ? 5 : 0)}));
@@ -8499,19 +8525,19 @@ function roomInviteModalHTML() {
 function hostStale(L) { return !L || !L.host || Date.now() - (L.hostSeen || 0) > HOST_STALE_MS; }
 function roomState(L) {
   if (!L) return 'free';
-  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : L.kind === 'fl' ? (L.uno && L.uno.g === 'fl' ? L.uno : null) : L.kind === 'rc' ? (L.uno && L.uno.g === 'rc' ? L.uno : null) : L.kind === 'lz' ? (L.uno && L.uno.g === 'lz' ? L.uno : null) : L.kind === 'sn' ? (L.uno && L.uno.g === 'sn' ? L.uno : null) : L.kind === 'br' ? (L.uno && L.uno.g === 'br' ? L.uno : null) : null;
+  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'kn' ? (L.uno && L.uno.g === 'kn' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : L.kind === 'fl' ? (L.uno && L.uno.g === 'fl' ? L.uno : null) : L.kind === 'rc' ? (L.uno && L.uno.g === 'rc' ? L.uno : null) : L.kind === 'lz' ? (L.uno && L.uno.g === 'lz' ? L.uno : null) : L.kind === 'sn' ? (L.uno && L.uno.g === 'sn' ? L.uno : null) : L.kind === 'br' ? (L.uno && L.uno.g === 'br' ? L.uno : null) : null;
   if (g && (g.status === 'running' || g.status === 'place')) return 'running';
   if (g && g.status === 'finished') return 'finished';
   return roomMembers(L).length ? 'waiting' : 'free';
 }
-function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : L.kind === 'fl' ? 'fl' : L.kind === 'rc' ? 'rc' : L.kind === 'lz' ? 'lz' : L.kind === 'sn' ? 'sn' : L.kind === 'br' ? 'br' : 'raum'; }
-const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'];
+function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'kn' ? 'kn' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : L.kind === 'fl' ? 'fl' : L.kind === 'rc' ? 'rc' : L.kind === 'lz' ? 'lz' : L.kind === 'sn' ? 'sn' : L.kind === 'br' ? 'br' : 'raum'; }
+const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'];
 const FV = () => window.firebase && firebase.firestore && firebase.firestore.FieldValue;
 function roomRef(r = S.room) { return db.collection('lobbies').doc(r); }
 function roomSet(r, spectate = false) {
   if (S.room === r && S.spectate === spectate) return;
   S.room = r; S.spectate = !!(r && spectate);
-  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; S.fl = null; S.rc = null; S.lz = null; S.sn = null; S.br = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
+  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.kn = null; knl.pend = null; knl.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; S.fl = null; S.rc = null; S.lz = null; S.sn = null; S.br = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
   roomApply();
 }
 /* ---------- Pause für alle Raum-Spiele ----------
@@ -8519,9 +8545,9 @@ function roomSet(r, spectate = false) {
    Während der Pause laufen keine Zeiten, Host-Abläufe und Bots. Beim Weiterspielen schiebt der, der „Weiter“ drückt,
    die gespeicherten Zeitpunkte um die Pausenlänge nach hinten; jedes Gerät verschiebt seine eigenen Zähler genauso.
    Spielt man allein (nur Bots oder niemand sonst), pausiert das Spiel automatisch, wenn man die Seite verlässt. */
-const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno', fl:'uno', rc:'uno', lz:'uno', sn:'uno', br:'uno'};
+const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', kn:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno', fl:'uno', rc:'uno', lz:'uno', sn:'uno', br:'uno'};
 /* Neustart je Spiel: dieselbe Aktion wie „Nochmal“ bzw. „Start“ (Einstellungen vom laufenden Spiel bzw. vom Host-Gerät) */
-const PZ_RESTART = {quiz:'quiz-again', malen:'draw-again', golf:'golf-again', karten:'k-start', mad:'mad-start', bj:'bj-start', dt:'dt-start', ah:'ah-start', bw:'bw-start', ap:'ap-start', cn:'cn-again', slf:'slf-start', sv:'sv-again', ss:'ss-start', fl:'fl-start', rc:'rc-start', lz:'lz-start', sn:'sn-start', br:'br-start',
+const PZ_RESTART = {quiz:'quiz-again', malen:'draw-again', golf:'golf-again', karten:'k-start', mad:'mad-start', kn:'kn-start', bj:'bj-start', dt:'dt-start', ah:'ah-start', bw:'bw-start', ap:'ap-start', cn:'cn-again', slf:'slf-start', sv:'sv-again', ss:'ss-start', fl:'fl-start', rc:'rc-start', lz:'lz-start', sn:'sn-start', br:'br-start',
   tt:() => ttStart(S.tt ? S.tt.p : null), ch:() => chStart(S.ch ? S.ch.p : null)};
 function pzField(L = lobby()) { return (L && PZ_FIELD[L.kind]) || ''; }
 function pzGame(L = lobby()) { const f = pzField(L), g = f && L[f]; return g && g.status === 'running' && (L.kind !== 'karten' || !g.g) ? g : null; }
@@ -8540,7 +8566,7 @@ function pzSet(on, auto = false) {
   const d = Math.max(0, Date.now() - g.pz.at), patch = {[f + '.pz']:null}, sh = (k, v) => { if (Number(v) > 0) patch[f + '.' + k] = Number(v) + d; };
   if (L.kind === 'quiz') { sh('startedAt', g.startedAt); sh('pickAt', g.pickAt); sh('revealedAt', g.revealedAt); }
   else if (L.kind === 'malen') sh('phaseAt', g.phaseAt);
-  else if (L.kind === 'karten' || L.kind === 'mad') { sh('s.turnAt', g.s && g.s.turnAt); if (L.kind === 'karten' && g.s && g.s.unc) for (const [pid, v] of Object.entries(g.s.unc)) sh('s.unc.' + pid, v); }
+  else if (L.kind === 'karten' || L.kind === 'mad' || L.kind === 'kn') { sh('s.turnAt', g.s && g.s.turnAt); if (L.kind === 'karten' && g.s && g.s.unc) for (const [pid, v] of Object.entries(g.s.unc)) sh('s.unc.' + pid, v); }
   else if (L.kind === 'bj') sh('s.at', g.s && g.s.at);
   else if (L.kind === 'bw') sh('s.turnAt', g.s && g.s.turnAt);
   else if (L.kind === 'ch') sh('at', g.at);
@@ -8556,9 +8582,9 @@ function pzSet(on, auto = false) {
 }
 let pzLoc = 0, pzLocKey = '';
 function pzShiftLocal(d) {
-  for (const [o, ks] of [[kl, ['seqAt', 'hTurnAt', 'uncAt']], [ml, ['seqAt', 'hTurnAt']], [bjl, ['seqAt', 'hAt', 'dAt']], [gl, ['advAt']], [tl, ['bStart', 'serveAt', 'ptAt', 'mineAt']], [al, ['simT', 'mineAt', 'glAt', 'idleAt']]])
+  for (const [o, ks] of [[kl, ['seqAt', 'hTurnAt', 'uncAt']], [ml, ['seqAt', 'hTurnAt']], [knl, ['turnAt', 'hTurnAt']], [bjl, ['seqAt', 'hAt', 'dAt']], [gl, ['advAt']], [tl, ['bStart', 'serveAt', 'ptAt', 'mineAt']], [al, ['simT', 'mineAt', 'glAt', 'idleAt']]])
     for (const k of ks) if (o && Number(o[k]) > 0) o[k] += d;
-  for (const o of [bk, bq, bmad, bbj]) if (o && o.at) o.at += d;
+  for (const o of [bk, bq, bmad, bbj, bkn]) if (o && o.at) o.at += d;
   for (const m of [bm, bg]) for (const b of Object.values(m)) if (b && typeof b === 'object') { if (b.hitAt) b.hitAt += d; if (b.nextAt) b.nextAt += d; }
 }
 function pzSync() {
@@ -8701,6 +8727,8 @@ function roomApply() {
   kOnSnap();
   S.mad = L && L.kind === 'mad' && L.uno ? madNorm(L.uno) : null;
   madOnSnap();
+  S.kn = L && L.kind === 'kn' && L.uno ? knNorm(L.uno) : null;
+  knOnSnap();
   S.bj = L && L.kind === 'bj' && L.uno ? bjNorm(L.uno) : null;
   bjOnSnap();
   S.dt = L && L.kind === 'dt' && L.uno ? dtNorm(L.uno) : null;
@@ -8824,7 +8852,7 @@ const ROOM_STATE = {free:['Frei', '#4ff08f'], waiting:['Wartet', '#ffcf3f'], run
 function roomCardHTML(r) {
   const L = lobby(r), mem = roomMembers(L), n = mem.length, me = myPid(), mine = !!(me && L.members[me]);
   const st = roomState(L), sl = ROOM_STATE[st];
-  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Flugrennen'] : L.kind === 'rc' ? ['🏎️', 'Autorennen'] : L.kind === 'lz' ? ['🧗', 'Lizenz-Klettern'] : L.kind === 'sn' ? ['🐍', SN_NAME] : L.kind === 'br' ? ['🪂', BR_NAME] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
+  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'kn' ? ['🎲', 'Kniffel'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Flugrennen'] : L.kind === 'rc' ? ['🏎️', 'Autorennen'] : L.kind === 'lz' ? ['🧗', 'Lizenz-Klettern'] : L.kind === 'sn' ? ['🐍', SN_NAME] : L.kind === 'br' ? ['🪂', BR_NAME] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
   const hostP = L.host && playerById(L.host.pid);
   const slots = Array.from({length:roomMax(L)}, (_, i) => mem[i] ? `<span class="rc-slot" title="${esc(ghost(mem[i]).name)}">${avatar(ghost(mem[i]), 34)}</span>` : '<span class="rc-slot empty"></span>').join('');
   const priv = roomPriv(L), invd = !mine && priv && !!(me && L.inv[me]);
@@ -8847,7 +8875,7 @@ function roomCardHTML(r) {
 function viewRooms() {
   const me = myPid();
   return `<section class="section">
-    <div class="sec-head"><h2 class="h">Spiele</h2><span class="muted">Quiz, Malen, Golf, Kartenwahn, Uncle Grandpa ärgere dich, Blackjack, Dicktris, Tischtennis, Air-Hockey, Bowling, Schach und „Wer wird der nächste ApoRed?“ könnt ihr jederzeit spielen, auch ohne Spielleiter. Bis zu ${ROOM_MAX} Spieler pro Raum.</span></div>
+    <div class="sec-head"><h2 class="h">Spiele</h2><span class="muted">Quiz, Malen, Golf, Kartenwahn, Uncle Grandpa ärgere dich, Kniffel, Blackjack, Dicktris, Tischtennis, Air-Hockey, Bowling, Schach und „Wer wird der nächste ApoRed?“ könnt ihr jederzeit spielen, auch ohne Spielleiter. Bis zu ${ROOM_MAX} Spieler pro Raum.</span></div>
     ${me ? '' : `<div class="card rooms-hint"><p class="m-text">Damit du mitspielen kannst, brauchst du einen eigenen Spieler. Den erstellst du unter <button class="link" type="button" data-act="tab" data-tab="spieler">Spieler</button>.</p></div>`}
     <div class="rooms">${S.admin ? roomCardHTML(ADM_ID) : ''}${tourLobbyVisible() ? roomCardHTML(TOUR_ID) : ''}${ROOMS.map(roomCardHTML).join('')}</div>
     <ol class="dhow rooms-how"><li><b>Beitreten:</b> Such dir einen Raum aus. Wer zuerst drin ist, wird <b>Host</b>.</li><li><b>Host:</b> wählt Quiz, Malen, Golf, Kartenwahn, Uncle Grandpa ärgere dich, Blackjack oder Dicktris, stellt alles ein und startet.</li><li><b>Privat:</b> Wollt ihr unter euch bleiben, stellt der Host den Raum auf privat und lädt seine Freunde ein. Andere können dann nicht beitreten.</li><li><b>Spielen:</b> Alle spielen auf dem eigenen Handy mit. Ist der Host weg, kann jemand anderes übernehmen.</li></ol>
@@ -8873,6 +8901,7 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="malen" style="--tc:#ff7fc3"><span aria-hidden="true">🎨</span><b>Malen</b><small>Einer malt, alle anderen raten. Wie skribbl.io.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="golf" style="--tc:#4ff08f"><span aria-hidden="true">⛳</span><b>Golf</b><small>Minigolf in 3D mit 30 Bahnen, von kurz und leicht bis extrem. Alle spielen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="mad" style="--tc:#ff9f5a"><span aria-hidden="true">🎲</span><b>Uncle Grandpa ärgere dich</b><small>Das Brettspiel für 2 bis 8: Würfeln, mit einer 6 rauskommen, Gegner rauswerfen und alle Figuren ins Ziel bringen.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="kn" style="--tc:#f2f2f7"><span aria-hidden="true">🎲</span><b>Kniffel</b><small>Der Würfelklassiker für 1 bis 8: bis zu 3-mal würfeln, Würfel halten und die 13 Felder füllen. Auch mit Bots.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="karten" style="--tc:#ffcf3f"><span aria-hidden="true">🃏</span><b>Karten&shy;wahn</b><small>Das Ablegespiel für 2 bis 8: Farbe oder Zahl ablegen, +2, +4, Aussetzen, Richtungswechsel.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="bj" style="--tc:#2ecc71"><span aria-hidden="true">🂡</span><b>Blackjack</b><small>Alle gegen die Bank: Komm näher an 21 als die Bank. Mit Chips, Verdoppeln und Teilen. Auch allein spielbar.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="dt" style="--tc:#39d6f2"><span aria-hidden="true">🧱</span><b>Dicktris</b><small>Fallende Blöcke: Reihen voll machen, im Battle-Modus Müllzeilen an die anderen schicken. Alle spielen gleichzeitig.</small></button>
@@ -8901,7 +8930,7 @@ function roomBarHTML() {
   const L = lobby(); if (!L) return '';
   const mem = roomMembers(L), me = myPid(), member = !!(me && L.members[me]), host = ctl();
   const st = roomState(L);
-  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Flugrennen' : L.kind === 'rc' ? '🏎️ Autorennen' : L.kind === 'lz' ? '🧗 Lizenz-Klettern' : L.kind === 'sn' ? '🐍 ' + SN_NAME : L.kind === 'br' ? '🪂 ' + BR_NAME : 'Spiel wird gewählt';
+  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'kn' ? '🎲 Kniffel' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Flugrennen' : L.kind === 'rc' ? '🏎️ Autorennen' : L.kind === 'lz' ? '🧗 Lizenz-Klettern' : L.kind === 'sn' ? '🐍 ' + SN_NAME : L.kind === 'br' ? '🪂 ' + BR_NAME : 'Spiel wird gewählt';
   const chips = mem.map(pid => { const p = ghost(pid), isHost = L.host && L.host.pid === pid, bot = isBot(pid);
     return `<span class="rb-mem ${pid === me ? 'me' : ''} ${bot ? 'bot' : ''}">${avatar(p, 26)}<span>${esc(p.name)}</span>${bot ? `<small class="rb-lvl">${botLvlName(p.lvl)}</small>` : ''}${isHost ? '<i title="Host" aria-label="Host">👑</i>' : ''}${(host || S.admin) && !bot && !isHost && pid !== me ? `<button class="rb-crown" type="button" data-act="room-host" data-pid="${esc(pid)}" aria-label="${esc(p.name)} zum Host machen" title="Zum Host machen">👑<b>+</b></button>` : ''}${(host || S.admin) && pid !== me ? `<button class="x" type="button" data-act="room-kick" data-pid="${esc(pid)}" aria-label="${esc(p.name)} aus dem Raum werfen" title="Rauswerfen">×</button>` : ''}</span>`; }).join('');
   return `<div class="roombar">
@@ -10252,6 +10281,306 @@ function botMad(L) {
 }
 
 /* ---------- Uncle Grandpa ärgere dich ENDE ---------- */
+
+/* ---------- Kniffel: Würfelspiel für 2 bis 8 im Raum ----------
+   Gespeichert im Raum-Feld uno (mit g:'kn'), wie Uncle Grandpa, damit keine neuen Firebase-Regeln nötig sind.
+   M = {g:'kn', id, status, cfg:{time}, players, s, r, transferred, early}. s schreibt nur das Host-Gerät,
+   alle anderen schreiben ihren Wunsch in uno.r.<Spieler> = {n, a, h, c}; der Host prüft ihn mit knApply.
+   s = {order, turn, dice[5], held[5], rolls (0 bis 3), sheet:{Spieler:{Feld:Punkte}}, seq, log, win, done}. */
+const KN_MAX = 8, KN_DEF_CFG = {time:60};
+const KN_TIMES = [[30, '30 s'], [60, '60 s'], [90, '90 s'], [0, 'Ohne']];
+const KN_UP = [['1', 'Einser'], ['2', 'Zweier'], ['3', 'Dreier'], ['4', 'Vierer'], ['5', 'Fünfer'], ['6', 'Sechser']];
+const KN_LOW = [['3k', 'Dreierpasch', 'Summe aller Augen'], ['4k', 'Viererpasch', 'Summe aller Augen'], ['fh', 'Full House', '25 Punkte'], ['ss', 'Kleine Straße', '30 Punkte'], ['ls', 'Große Straße', '40 Punkte'], ['kn', 'Kniffel', '50 Punkte'], ['ch', 'Chance', 'Summe aller Augen']];
+const KN_CATS = [...KN_UP, ...KN_LOW].map(c => c[0]);
+const knl = {n:0, pend:null, seenSeq:0, turnKey:'', turnAt:0, hTurnKey:'', hTurnAt:0, warn:'', wasMine:false, held:null, heldKey:'', rollAnim:0};
+function knScore(d, c) {
+  const cnt = [0, 0, 0, 0, 0, 0, 0]; d.forEach(v => cnt[v]++); const sum = d.reduce((a, b) => a + b, 0), mx = Math.max(...cnt);
+  const run = n => { for (let a = 1; a + n - 1 <= 6; a++) { let ok = true; for (let k = a; k < a + n; k++) if (!cnt[k]) ok = false; if (ok) return true; } return false; };
+  if (/^[1-6]$/.test(c)) return Number(c) * cnt[Number(c)];
+  return {'3k':mx >= 3 ? sum : 0, '4k':mx >= 4 ? sum : 0, fh:cnt.includes(3) && cnt.includes(2) ? 25 : 0, ss:run(4) ? 30 : 0, ls:run(5) ? 40 : 0, kn:mx === 5 ? 50 : 0, ch:sum}[c] || 0;
+}
+function knSums(sh) {
+  const up = KN_UP.reduce((t, [c]) => t + (sh[c] || 0), 0), bonus = up >= 63 ? 35 : 0, low = KN_LOW.reduce((t, [c]) => t + (sh[c] || 0), 0);
+  return {up, bonus, low, total:up + bonus + low};
+}
+const knFull = sh => KN_CATS.every(c => sh[c] != null);
+function knNormState(s) {
+  if (!s || typeof s !== 'object' || !Array.isArray(s.order)) return null;
+  const order = s.order.filter(p => typeof p === 'string').slice(0, KN_MAX); if (!order.length) return null;
+  const num = (v, d = 0) => Number.isFinite(+v) ? +v : d;
+  const sheet = {}; for (const p of order) { const x = s.sheet && s.sheet[p] && typeof s.sheet[p] === 'object' ? s.sheet[p] : {}; sheet[p] = {}; for (const c of KN_CATS) if (x[c] != null && Number.isFinite(+x[c])) sheet[p][c] = Math.max(0, Math.round(+x[c])); }
+  const dice = Array.isArray(s.dice) && s.dice.length === 5 ? s.dice.map(v => Math.max(1, Math.min(6, Math.round(num(v, 1))))) : [1, 2, 3, 4, 5];
+  return {order, turn:Math.max(0, Math.min(order.length - 1, Math.round(num(s.turn)))), dice, held:Array.isArray(s.held) && s.held.length === 5 ? s.held.map(v => v === true) : [false, false, false, false, false],
+    rolls:Math.max(0, Math.min(3, Math.round(num(s.rolls)))), sheet, seq:Math.round(num(s.seq, 1)), turnAt:num(s.turnAt),
+    log:Array.isArray(s.log) ? s.log.filter(e => e && typeof e === 'object').slice(-10) : [], win:typeof s.win === 'string' ? s.win : '',
+    done:s.done && typeof s.done === 'object' && !Array.isArray(s.done) ? s.done : {}};
+}
+function knNorm(x) {
+  if (!x || typeof x !== 'object' || x.g !== 'kn' || !['running', 'finished'].includes(x.status)) return null;
+  const s = knNormState(x.s); if (!s) return null;
+  const r = {}; for (const [p, q] of Object.entries(x.r && typeof x.r === 'object' ? x.r : {})) if (q && typeof q === 'object' && Number(q.n) > 0) r[p] = q;
+  const t = Number(x.cfg && x.cfg.time);
+  return {g:'kn', id:str(x.id, 40), status:x.status, cfg:{time:KN_TIMES.some(k => k[0] === t) ? t : KN_DEF_CFG.time}, players:Array.isArray(x.players) ? x.players.filter(p => typeof p === 'string').slice(0, KN_MAX) : s.order.slice(),
+    s, r, transferred:x.transferred === true, early:x.early === true};
+}
+const knTurnPid = s => s.order[s.turn];
+function knRank(s) {
+  return s.order.map(id => ({id, total:knSums(s.sheet[id] || {}).total})).sort((a, b) => b.total - a.total)
+    .map((r, i, a) => ({...r, rank:a.findIndex(x => x.total === r.total) + 1, win:r.id === s.win}));
+}
+function knIn() { const M = S.kn, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.s.order.includes(me) && L && L.members[me] && !S.spectate); }
+function knMyTurn() { const M = S.kn; return knIn() && knTurnPid(M.s) === myPid() && !M.s.win; }
+const knRoll = () => 1 + Math.floor(Math.random() * 6);
+/* Regeln: prüft einen Wunsch und gibt den neuen Stand zurück (oder null) */
+function knApply(s0, pid, req) {
+  if (!s0 || s0.win) return null;
+  const s = clone(s0), tp = knTurnPid(s), mine = pid === tp, a = req && req.a;
+  const next = () => {
+    s.rolls = 0; s.held = [false, false, false, false, false];
+    if (s.order.every(p => knFull(s.sheet[p] || {}))) { s.win = knRank(s)[0].id; return; }
+    let k = s.turn; for (let i = 0; i < s.order.length; i++) { k = (k + 1) % s.order.length; if (!knFull(s.sheet[s.order[k]] || {})) break; }
+    s.turn = k; s.turnAt = Date.now();
+  };
+  const score = c => { const v = knScore(s.dice, c); s.sheet[pid][c] = v; s.log.push({p:pid, c, v}); s.log = s.log.slice(-10); next(); };
+  if (a === 'leave') {
+    const i = s.order.indexOf(pid); if (i < 0) return null;
+    s.order.splice(i, 1); delete s.sheet[pid];
+    if (!s.order.length) return null;
+    if (i < s.turn) s.turn--; else if (i === s.turn) { s.turn = s.turn % s.order.length; s.rolls = 0; s.held = [false, false, false, false, false]; s.turnAt = Date.now(); }
+    if (s.order.length < 2 || s.order.every(p => knFull(s.sheet[p] || {}))) s.win = knRank(s)[0].id;
+    s.seq++; return s;
+  }
+  if (!mine) return null;
+  if (a === 'roll') {
+    if (s.rolls >= 3) return null;
+    const h = s.rolls ? String(req.h || '').padEnd(5, '0').slice(0, 5).split('').map(x => x === '1') : [false, false, false, false, false];
+    s.held = h; s.dice = s.dice.map((v, i) => h[i] ? v : knRoll()); s.rolls++;
+  } else if (a === 'score') {
+    const c = String(req.c || ''); if (!s.rolls || !KN_CATS.includes(c) || s.sheet[pid][c] != null) return null;
+    score(c);
+  } else if (a === 'timeout') {
+    if (!s.rolls) { s.dice = s.dice.map(knRoll); s.rolls = 1; }
+    score(knBestCat(s.dice, s.sheet[pid]));
+  } else return null;
+  s.seq++; return s;
+}
+/* Bestes freies Feld für diese Würfel (für Bots und wenn die Zeit abläuft) */
+function knBestCat(d, sh) {
+  const open = KN_CATS.filter(c => sh[c] == null);
+  const val = c => { const v = knScore(d, c); if (/^[1-6]$/.test(c)) return v + (v >= Number(c) * 3 ? 12 : -4); return c === 'ch' ? v - 18 : c === '3k' || c === '4k' ? v - 6 : v; };
+  const best = open.slice().sort((a, b) => val(b) - val(a))[0];
+  if (knScore(d, best) > 0 || open.length === 1) return best;
+  return ['1', 'kn', '2', 'ls', '4k', 'ss', '3', 'fh', '3k', '4', '5', '6', 'ch'].find(c => open.includes(c)) || best;
+}
+
+/* ----- Senden und Host ----- */
+function knSend(a, extra = {}) {
+  const M = S.kn, me = myPid(); if (!M || !knIn() || knl.pend) return;
+  const req = {a, ...extra};
+  ensureAudio();
+  if (ctl()) { if (!knHostApply([[me, req]])) toast('Das geht gerade nicht.'); return; }
+  knl.n = Math.max(knl.n, Number(M.r[me] && M.r[me].n) || 0, Number(M.s.done[me]) || 0) + 1;
+  knl.pend = {a, seq:M.s.seq, t:Date.now()};
+  roomWrite({['uno.r.' + me]:{n:knl.n, ...req, ts:Date.now()}});
+  render();
+}
+function knHostApply(list) {
+  const M = S.kn; if (!M || M.status !== 'running' || !ctl()) return false;
+  let s = M.s, changed = false, okAny = false;
+  for (const [pid, req] of list) {
+    const s2 = knApply(s, pid, req);
+    if (s2) { s = s2; okAny = true; changed = true; }
+    if (req.n) { if (!s2) { s = clone(s); s.seq++; } s.done[pid] = req.n; changed = true; }
+  }
+  if (!changed) return false;
+  const patch = {'uno.s':s};
+  if (s.win) patch['uno.status'] = 'finished';
+  M.s = s; if (patch['uno.status']) M.status = 'finished';
+  roomWrite(patch);
+  knOnState(); render();
+  return okAny;
+}
+function knHostTick() {
+  const M = S.kn, L = lobby();
+  if (!M || M.status !== 'running' || !ctl() || !L) return;
+  const list = [];
+  for (const [pid, rq] of Object.entries(M.r)) if (Number(rq.n) > (Number(M.s.done[pid]) || 0)) list.push([pid, {...rq, n:Number(rq.n)}]);
+  for (const pid of M.s.order) if (!L.members[pid] || !playerById(pid)) list.push([pid, {a:'leave'}]);
+  const tp = knTurnPid(M.s), key = M.s.turn + ':' + tp + ':' + Object.keys(M.s.sheet[tp] || {}).length;
+  if (key !== knl.hTurnKey) { knl.hTurnKey = key; knl.hTurnAt = Date.now(); }
+  if (M.cfg.time && tp && !isBot(tp) && Date.now() - knl.hTurnAt > M.cfg.time * 1000 + 1500 && !list.some(x => x[0] === tp)) list.push([tp, {a:'timeout'}]);
+  if (list.length) knHostApply(list);
+}
+function knOnSnap() {
+  const M = S.kn;
+  if (!M) { knl.pend = null; return; }
+  knOnState();
+  if (ctl() && M.status === 'running') knHostTick();
+}
+function knOnState() {
+  const M = S.kn; if (!M) return;
+  const s = M.s, tp = knTurnPid(s), key = s.turn + ':' + tp + ':' + Object.keys(s.sheet[tp] || {}).length;
+  if (s.seq !== knl.seenSeq) { if (knl.seenSeq && s.rolls) knl.rollAnim = Date.now(); knl.seenSeq = s.seq; }
+  if (key !== knl.turnKey) { knl.turnKey = key; knl.turnAt = Date.now(); }
+  if (knl.pend && (s.seq > knl.pend.seq || Date.now() - knl.pend.t > 6000)) {
+    if (s.seq <= knl.pend.seq) toast('Keine Antwort vom Host. Prüf die Verbindung.');
+    knl.pend = null;
+  }
+  // Gehaltene Würfel merkt sich jeder selbst bis zum nächsten Wurf; nach dem Wurf gilt wieder, was der Host gespeichert hat
+  const hk = s.seq + ':' + s.rolls; if (knl.heldKey !== hk) { knl.heldKey = hk; knl.held = s.held.slice(); }
+  const mine = knMyTurn();
+  if (mine && !knl.wasMine) { try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {} }
+  knl.wasMine = mine;
+}
+function knStart() {
+  if (!ctl()) return;
+  if (S.kn && S.kn.status === 'finished' && !S.kn.transferred) knTransfer();
+  const t = Number((D.kncfg || KN_DEF_CFG).time), cfg = {time:KN_TIMES.some(k => k[0] === t) ? t : KN_DEF_CFG.time};
+  const L = lobby(), players = roomMembers(L).slice(0, KN_MAX);
+  if (players.length < 1) { toast('Im Raum ist niemand.'); return; }
+  const s = {order:players, turn:0, dice:[1, 2, 3, 4, 5], held:[false, false, false, false, false], rolls:0, sheet:Object.fromEntries(players.map(p => [p, {}])), seq:1, turnAt:Date.now(), log:[], win:'', done:{}};
+  const M = {g:'kn', id:uid(), status:'running', cfg, players, s, r:{}, transferred:false, early:false};
+  knl.pend = null; knl.n = 0;
+  S.lobbies[S.room] = {...L, uno:M}; S.kn = knNorm(M);
+  roomWrite({uno:M}); knOnState(); render();
+}
+function knTransfer() {
+  const M = S.kn; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
+  const entries = M.s.win && M.s.order.length > 1 ? knRank(M.s).filter(r => r.rank <= 3 && playerById(r.id)).map(r => ({playerId:r.id, delta:K_PLACE_PTS[r.rank - 1]})) : [];
+  lobbyAward({'uno.transferred':true}, entries);
+}
+function knTimerTick() {
+  const M = S.kn; if (!M || M.status !== 'running') return;
+  const el = document.querySelector('[data-kntimer]'); if (!el) return;
+  const T = Number(el.dataset.kntimer), left = Math.max(0, T - Math.floor((Date.now() - knl.turnAt) / 1000));
+  el.querySelector('i').style.width = (left / T * 100).toFixed(1) + '%';
+  el.querySelector('span').textContent = left;
+  el.classList.toggle('low', left <= 5);
+  if (knMyTurn() && left <= 5 && left > 0 && knl.warn !== knl.turnKey + ':' + left) { knl.warn = knl.turnKey + ':' + left; tone(880, .05, 'square', .03); }
+}
+
+/* ----- Bots: halten die häufigste Augenzahl (oder eine Straße) und nehmen dann das beste Feld ----- */
+const bkn = {key:'', at:0, think:0};
+function botKnHold(d, sh, lvl) {
+  const cnt = [0, 0, 0, 0, 0, 0, 0]; d.forEach(v => cnt[v]++);
+  const has = (a, n) => { for (let k = a; k < a + n; k++) if (!cnt[k]) return false; return true; };
+  if (lvl !== 'e' && (sh.ls == null || sh.ss == null)) for (const a of [2, 1, 3]) if (a + 3 <= 6 && has(a, 4)) { const want = new Set([a, a + 1, a + 2, a + 3]); return d.map(v => want.has(v) ? (want.delete(v), true) : false); }
+  let f = 6; for (let v = 6; v >= 1; v--) if (cnt[v] > cnt[f]) f = v;
+  if (lvl === 'e' && Math.random() < .35) f = d[Math.floor(Math.random() * 5)];
+  return d.map(v => v === f);
+}
+function botKn() {
+  const M = S.kn; if (!M || M.status !== 'running' || M.s.win) return;
+  const s = M.s, tp = knTurnPid(s), now = Date.now(); if (!isBot(tp)) return;
+  const key = s.seq + ':' + tp;
+  if (bkn.key !== key) { bkn.key = key; bkn.at = now; bkn.think = botR(900, 1700); return; }
+  if (now - bkn.at < bkn.think) return;
+  bkn.at = now + 60000;
+  const sh = s.sheet[tp] || {}, lvl = botLvl(tp);
+  if (!s.rolls) { knHostApply([[tp, {a:'roll'}]]); return; }
+  const best = knBestCat(s.dice, sh), good = ['kn', 'ls'].includes(best) && knScore(s.dice, best) > 0 || (best === 'fh' && knScore(s.dice, 'fh') > 0) || (best === 'ss' && sh.ls != null && knScore(s.dice, 'ss') > 0);
+  if (s.rolls < 3 && !good) { knHostApply([[tp, {a:'roll', h:botKnHold(s.dice, sh, lvl).map(x => x ? '1' : '0').join('')}]]); return; }
+  knHostApply([[tp, {a:'score', c:best}]]);
+}
+
+/* ----- Zeichnen ----- */
+function knRulesHTML(open) {
+  return `<details class="card k-rules" ${open ? '' : 'open'}><summary>So wird gespielt</summary>
+    <ul>
+      <li><b>Zug:</b> Du würfelst mit 5 Würfeln bis zu 3-mal. Tipp Würfel an, um sie zu halten. Danach trägst du das Ergebnis in ein freies Feld ein.</li>
+      <li><b>Oben:</b> Einser bis Sechser zählen nur die passenden Augen. Hast du oben mindestens 63 Punkte, gibt es 35 Bonus.</li>
+      <li><b>Unten:</b> Dreierpasch und Viererpasch (Summe aller Augen), Full House (25), Kleine Straße mit 4 in Folge (30), Große Straße mit 5 in Folge (40), Kniffel mit 5 gleichen (50) und Chance (Summe).</li>
+      <li><b>Streichen:</b> Passt nichts, musst du trotzdem ein Feld wählen. Es zählt dann 0.</li>
+      <li><b>Ende:</b> Nach 13 Runden ist jedes Feld voll. Wer die meisten Punkte hat, gewinnt.</li>
+      <li><b>Zeit:</b> Läuft die Zeit ab, trägt das Spiel automatisch das beste freie Feld ein.</li>
+    </ul></details>`;
+}
+function knSetupHTML() {
+  const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
+  if (!ctl()) return `<section class="section msec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🎲 Kniffel</span><h2>Gleich geht's los</h2>
+    <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Spiel gerade ein.` : 'Gerade ist niemand Host.'}</p>
+    ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>
+    ${knRulesHTML(false)}</section>`;
+  const c = D.kncfg || KN_DEF_CFG, n = roomMembers(L).length;
+  return `<section class="section msec"><div class="card k-setup">
+    <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🎲 Kniffel</h2>
+    <p class="muted">Der Würfelklassiker für 1 bis 8: Bis zu 3-mal würfeln, Würfel halten und die 13 Felder auf dem Block füllen. Die meisten Punkte gewinnen.</p>
+    <div class="md-fan" aria-hidden="true">${[5, 5, 5].map((d, i) => madDieHTML(d, 'fan' + i)).join('')}</div>
+    <span class="lbl">Zeit pro Zug</span><div class="chips">${KN_TIMES.map(([v, l]) => `<button class="chip" type="button" data-act="kn-cfg" data-v="${v}" aria-pressed="${c.time === v}">${l}</button>`).join('')}</div>
+    <button class="btn btn-gold btn-big" type="button" data-act="kn-start" ${n < 1 ? 'disabled' : ''}>Spiel starten · ${Math.min(n, KN_MAX)} ${Math.min(n, KN_MAX) === 1 ? 'Spieler' : 'Spieler'}</button>
+    ${n === 1 ? '<p class="muted">Allein geht es auch. Mit Bots oder Freunden macht es mehr Spaß.</p>' : n > KN_MAX ? `<p class="muted">Es spielen höchstens ${KN_MAX}. Die anderen schauen zu.</p>` : ''}
+  </div>${knRulesHTML(true)}</section>`;
+}
+function knSheetHTML(M, canScore) {
+  const s = M.s, me = myPid(), tp = knTurnPid(s);
+  const head = s.order.map(pid => `<th class="${pid === tp ? 'kn-on' : ''}" scope="col">${avatar(ghost(pid), 26)}<span>${esc(ghost(pid).name)}${pid === me ? ' <small>(du)</small>' : ''}</span></th>`).join('');
+  const cell = (pid, c) => {
+    const v = (s.sheet[pid] || {})[c];
+    if (v != null) return `<td class="${v ? '' : 'kn-zero'}">${v}</td>`;
+    if (canScore && pid === me) { const p = knScore(s.dice, c); return `<td><button class="kn-pick ${p ? '' : 'zero'}" type="button" data-act="kn-score" data-c="${c}" aria-label="${p} Punkte eintragen">${p}</button></td>`; }
+    if (pid === tp && s.rolls && !s.win) return `<td class="kn-maybe">${knScore(s.dice, c) || ''}</td>`;
+    return '<td></td>';
+  };
+  const row = ([c, name, hint]) => `<tr><th scope="row">${name}${hint ? `<small>${hint}</small>` : ''}</th>${s.order.map(pid => cell(pid, c)).join('')}</tr>`;
+  const sum = (label, f, cls = '') => `<tr class="kn-sum ${cls}"><th scope="row">${label}</th>${s.order.map(pid => `<td>${f(knSums(s.sheet[pid] || {}))}</td>`).join('')}</tr>`;
+  return `<div class="kn-sheetwrap"><table class="kn-sheet"><thead><tr><th scope="col"></th>${head}</tr></thead><tbody>
+    ${KN_UP.map(([c, n]) => row([c, n])).join('')}
+    ${sum('Oben', x => `${x.up}<small>/63</small>`)}${sum('Bonus', x => x.bonus ? '+35' : '')}
+    ${KN_LOW.map(row).join('')}
+    ${sum('Gesamt', x => x.total, 'kn-total')}
+  </tbody></table></div>`;
+}
+function knPlayHTML(M) {
+  const s = M.s, me = myPid(), inG = knIn(), mine = knMyTurn(), host = ctl(), tp = knTurnPid(s);
+  const busy = !!knl.pend, held = mine && knl.held ? knl.held : s.held, canHold = mine && !busy && s.rolls > 0 && s.rolls < 3;
+  const canRoll = mine && !busy && s.rolls < 3, canScore = mine && !busy && s.rolls > 0;
+  const left = M.cfg.time ? Math.max(0, M.cfg.time - Math.floor((Date.now() - knl.turnAt) / 1000)) : 0;
+  const status = !inG ? '👀 Du schaust zu'
+    : mine ? (!s.rolls ? '<b>Du bist dran!</b> Würfel!' : s.rolls < 3 ? '<b>Halte Würfel</b> durch Antippen und würfel nochmal, oder trag unten ein Feld ein.' : '<b>Trag dein Ergebnis ein:</b> Tipp unten auf ein freies Feld.')
+    : `${kName(tp)} ist dran …`;
+  const anim = Date.now() - knl.rollAnim < 600;
+  const dice = s.dice.map((d, i) => canHold ? `<button class="kn-die ${held[i] ? 'held' : ''}" type="button" data-act="kn-hold" data-i="${i}" aria-pressed="${held[i]}" aria-label="Würfel ${d}${held[i] ? ', gehalten' : ''}">${madDieHTML(d, anim && !held[i] ? 'rolling' : '')}</button>` : `<span class="kn-die ${s.rolls && held[i] ? 'held' : ''} ${s.rolls ? '' : 'idle'}">${madDieHTML(d, anim && !s.held[i] ? 'rolling' : '')}</span>`).join('');
+  const last = s.log[s.log.length - 1], lastTxt = last ? `${kName(last.p)}: ${esc([...KN_UP, ...KN_LOW].find(c => c[0] === last.c)[1])} · ${last.v} ${last.v === 1 ? 'Punkt' : 'Punkte'}` : '';
+  return `<section class="section msec mplay kn-play ${mine ? 'mine' : ''}">
+    <div class="k-top">
+      <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
+      <div class="k-head"><b>🎲 Kniffel</b><small>${esc((lobby() || {}).name || '')} · Runde ${Math.min(13, Math.min(...s.order.map(p => Object.keys(s.sheet[p] || {}).length)) + 1)} von 13</small></div>
+      ${M.cfg.time ? `<div class="k-timer ${mine ? 'mine' : ''}" data-kntimer="${M.cfg.time}" aria-label="Zeit für den Zug"><i style="width:${(left / M.cfg.time * 100).toFixed(1)}%"></i><span>${left}</span></div>` : ''}
+      ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="kn-end">Beenden</button>` : ''}
+    </div>
+    <div class="kn-table">
+      <div class="kn-dice">${dice}</div>
+      <div class="kn-ctl">
+        ${canRoll ? `<button class="btn btn-gold btn-big kn-roll" type="button" data-act="kn-roll">🎲 Würfeln <small>${s.rolls}/3</small></button>` : `<span class="kn-rolls">${s.rolls}/3 gewürfelt</span>`}
+        <div class="k-status ${mine ? 'mine' : ''}">${status}</div>
+        ${lastTxt ? `<div class="k-log" aria-live="polite"><span>${lastTxt}</span></div>` : ''}
+      </div>
+    </div>
+    ${knSheetHTML(M, canScore)}
+  </section>`;
+}
+function knEndHTML(M) {
+  const s = M.s, rows = knRank(s), host = ctl(), wp = s.win && ghost(s.win);
+  const list = rows.map(r => `<li class="${r.rank === 1 ? 'win' : ''}"><b>${r.rank}.</b>${avatar(ghost(r.id), 34)}<span>${esc(ghost(r.id).name)}</span><small>${r.total} Punkte</small></li>`).join('');
+  return `<section class="section msec"><div class="card k-end">
+    <span class="eyebrow">🎲 Kniffel</span>
+    ${wp ? `<div class="k-winner">${avatar(wp, 72)}<h2>${esc(wp.name)} gewinnt!</h2></div>` : `<h2>Spiel beendet</h2>`}
+    <ol class="k-rank">${list}</ol>
+    ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="kn-start">Nochmal spielen</button><button class="btn" type="button" data-act="kn-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}
+  </div>${knSheetHTML(M, false)}${lobbyHsHTML()}</section>`;
+}
+function viewKn() { const M = S.kn; if (!M) return knSetupHTML(); return M.status === 'finished' ? knEndHTML(M) : knPlayHTML(M); }
+const knActions = {
+  'kn-cfg': b => { D.kncfg = {time:Number(b.dataset.v)}; render(); },
+  'kn-start': () => knStart(),
+  'kn-roll': () => { if (!knMyTurn() || S.kn.s.rolls >= 3) return; const h = (knl.held || S.kn.s.held).map(x => x ? '1' : '0').join(''); if (S.kn.s.rolls && h === '11111') { toast('Du hältst alle Würfel. Trag ein Feld ein.'); return; } knSend('roll', {h}); },
+  'kn-hold': b => { if (!knMyTurn() || !S.kn.s.rolls || S.kn.s.rolls >= 3) return; const i = Number(b.dataset.i); knl.held = (knl.held || S.kn.s.held).slice(); knl.held[i] = !knl.held[i]; render(); },
+  'kn-score': b => { if (knMyTurn() && S.kn.s.rolls) knSend('score', {c:b.dataset.c}); },
+  'kn-end': () => confirmBox('Spiel beenden?', 'Die Runde wird ohne Sieger abgebrochen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl() || !S.kn) return; roomWrite({'uno.status':'finished', 'uno.early':true, 'uno.transferred':true}); }}]),
+  'kn-setup': () => { if (!ctl()) return; if (S.kn && S.kn.status === 'finished' && !S.kn.transferred) knTransfer(); S.kn = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); },
+};
+/* ---------- Kniffel ENDE ---------- */
+
 
 /* ---------- Blackjack: Raum-Spiel gegen die Bank, 1 bis 8 Spieler ----------
    Gespeichert im Raum-Feld uno (mit g:'bj'), wie Uncle Grandpa, damit keine neuen Firebase-Regeln nötig sind.
@@ -19503,6 +19832,7 @@ function botTick() {
   try {
     if (L.kind === 'karten') botKarten(L);
     else if (L.kind === 'mad') botMad(L);
+    else if (L.kind === 'kn') botKn();
     else if (L.kind === 'bj') botBj(L);
     else if (L.kind === 'golf') botGolf(L);
     else if (L.kind === 'quiz') botQuiz(L);
@@ -20388,7 +20718,7 @@ async function vgmLinkSubmit() {
 /* ---------- Spieler-Profile im Steam-Stil ----------
    Der Tab „Spieler“ zeigt alle Spieler. Ein Tipp auf einen Spieler öffnet sein Profil: Kopfbereich mit Level und Status,
    Lieblingsspiel, Screenshots, kürzliche Aktivität, Spielebibliothek; daneben Zahlen. */
-const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen', lz:'Ich habe die Lizenz nicht bezahlt', sn:'WARUM BIST DU SO GROß?!', br:'Battle Royale'};
+const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', kn:'Kniffel', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen', lz:'Ich habe die Lizenz nicht bezahlt', sn:'WARUM BIST DU SO GROß?!', br:'Battle Royale'};
 /* Status wie bei Steam: im Spiel (in einem Raum mit laufendem Spiel), online oder offline */
 function spStatus(pid) {
   const now = Date.now();
@@ -20628,7 +20958,7 @@ const TK_TYPES = [
 ];
 const TK_AREAS = [
   ['menu', 'Main-Menü', '🏠'], ['turnier', 'Turnier', '🏆'], ['raeume', 'Spiele-Räume', '🚪'], ['quiz', 'Quiz', '❔'], ['malen', 'Malen', '🎨'],
-  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Flugrennen', '✈️'], ['rc', 'Autorennen', '🏎️'], ['lz', 'Ich habe die Lizenz nicht bezahlt', '🧗'], ['sn', 'WARUM BIST DU SO GROß?!', '🐍'], ['br', 'Battle Royale', '🪂'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
+  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['kn', 'Kniffel', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Flugrennen', '✈️'], ['rc', 'Autorennen', '🏎️'], ['lz', 'Ich habe die Lizenz nicht bezahlt', '🧗'], ['sn', 'WARUM BIST DU SO GROß?!', '🐍'], ['br', 'Battle Royale', '🪂'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
   ['shop', 'Shop', '🛒'], ['support', 'Support', '🛟'], ['musik', 'Musik und Sound', '🎵'], ['optionen', 'Optionen', '⚙️'], ['login', 'Login und Einladungen', '🔑'], ['handy', 'Handy-Ansicht', '📱'], ['other', 'Sonstiges', '🧩']
 ];
 const TK_SUB = {
@@ -20701,7 +21031,7 @@ function tkContext() {
   const t = S.tab, L = typeof lobby === 'function' ? lobby() : null, me = myPid();
   const map = {start:'menu', turnier:'turnier', rangliste:'turnier', rad:'turnier', liste:'turnier', spiele:'raeume', raum:'raeume', spieler:'profile', einstellungen:'optionen'};
   let area = map[t] || '', hole = 0, sub = '';
-  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(t)) area = t;
+  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(t)) area = t;
   if (t === 'spieler' && D.vgP) area = 'games';
   if (area === 'golf' && S.golf && S.golf.status === 'running') { const p = S.golf.pos && S.golf.pos[me]; hole = (Array.isArray(p) ? p[3] : S.golf.hi) + 1 || 0; }
   if (area === 'turnier') sub = {rangliste:'Rangliste', rad:'Glücksrad', liste:'Spieleliste'}[t] || '';
@@ -22301,6 +22631,8 @@ function tick() {
     kTimerTick();
     madHostTick();
     madTimerTick();
+    knHostTick();
+    knTimerTick();
     bjHostTick();
     bjTimerTick();
     dtHostTick();
@@ -22971,7 +23303,7 @@ const actions = {
   'quiz-again': () => { const base = clone(S.quiz); withPending(() => quizStart(base)); },
   'quiz-new': () => withPending(() => quizDiscard())
 };
-Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, bjActions, dtActions, ssActions, flActions, rcActions, lzActions, snActions, brActions, cerActions, ttActions, ahActions, bwActions);
+Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, knActions, bjActions, dtActions, ssActions, flActions, rcActions, lzActions, snActions, brActions, cerActions, ttActions, ahActions, bwActions);
 document.addEventListener('click', e => {
   if (bgm.open && !(e.target.closest && e.target.closest('#bgm-root'))) { bgm.open = false; renderBgm(); }
   if (e.target.classList && e.target.classList.contains('scrim')) { if (!(S.modal && S.modal.type === 'bday-ask')) closeModal(); return; }
@@ -25186,7 +25518,7 @@ function boot() {
   if (!S.deco) S.deco = normDeco(null);
   renderBgm();
   const h = (location.hash || '').slice(1);
-  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(h) ? 'spiele-pick' : viewFor(h);
+  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(h) ? 'spiele-pick' : viewFor(h);
   const fc = CFG && CFG.firebase;
   if (!fc || !fc.apiKey || /HIER_EINTRAGEN/.test(fc.apiKey) || /DEIN-PROJEKT/.test(fc.projectId || '') || !window.firebase) {
     S.mode = 'setup'; S.loaded = true;

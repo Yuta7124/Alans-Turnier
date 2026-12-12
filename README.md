@@ -126,6 +126,12 @@ Ganz oben in **Optionen** gibt es die Karte **„🏆 Turnier“** mit vier Stuf
 
 „Wartebildschirm ansehen“ zeigt dem Spielleiter den Bildschirm so, wie ihn die Spieler sehen. Die Laufschrift-Meldung „Heute im Studio“ gibt es nicht mehr.
 
+## Kniffel
+
+Raum-Spiel für 1 bis 8 Spieler (auch mit Bots), unter „Für mehrere Spieler“. Jeder Zug: bis zu 3-mal würfeln, Würfel durch Antippen halten, dann ein freies Feld auf dem Block eintragen. 13 Felder: Einser bis Sechser (ab 63 oben +35 Bonus), Dreierpasch, Viererpasch, Full House 25, Kleine Straße 30, Große Straße 40, Kniffel 50, Chance. Zeit pro Zug 30/60/90 s oder ohne, läuft sie ab, wird das beste freie Feld eingetragen.
+
+Technik wie Uncle Grandpa: gespeichert im Raum-Feld `uno` mit `g:'kn'`, nur das Host-Gerät schreibt den Stand (`knApply`), die anderen schicken Wünsche in `uno.r`. Gehaltene Würfel bleiben bis zum Wurf auf dem eigenen Gerät und gehen mit dem Wurf mit (`h`). Bots halten die häufigste Augenzahl oder eine Straße und nehmen das beste Feld (`knBestCat`). Highscore: Platz 1 bis 3 bekommen 3/2/1 Punkte, im Turnier 10/6/3/1.
+
 ## Uncle Grandpa ärgere dich
 
 **Große Karte für bis zu 8 Spieler** (Host wählt „🌟 Groß · bis 8 Spieler“, `cfg.big`, im Spielstand `s.n = 8`): Sternbrett mit 8 Armen in 8 Farben (Gelb, Grün, Rot, Blau, Pink, Lila, Orange, Weiß), 6 Felder pro Spieler (48 in der Runde, `MAD8`, `madSeg`, `madT`), Ziel mit 4 Feldern vom eigenen Arm zur Mitte. Geht auch zu dritt oder viert; die Farben werden gleichmäßig verteilt. Regeln wie sonst.
