@@ -514,6 +514,12 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Schubsen (F / Knopf 👊, 1,5 s Pause): trifft den nächsten echten Spieler im Umkreis von 2,3 m. Der Schubser schreibt `ps = {to, at, x, z}` in seinen eigenen Stand, das Gerät des Getroffenen wendet den Stoß einmal an (10,5 m/s weg, 5,5 m/s hoch, kurz kaum Kontrolle). Bots kann man nicht schubsen.
 - Jedes Gerät schreibt nur seinen Stand `uno.p.{id}` = `{x, y, z, yw, b, fin, ft, sx, ps, ts}` (alle 0,7 s).
 
+### Autorennen wie Mario Kart (Dezember 2026)
+- Strecken halb so lang (ca. 3–4 km statt 6–8 km) und deutlich breiter (Grand Prix und Regenbogen `hw` 8,5, Alpen 7). Hügel flacher.
+- Item-Boxen: 3 Reihen zu je 4 bunten Würfeln pro Runde (`T.boxes`), kommen nach 2,5 s wieder. Durchfahren gibt nach kurzem Würfeln 🍄 Turbo-Pilz, 🍌 Banane oder 🟢 Panzer (`rcItemRoll`; wer hinten liegt, bekommt öfter den Pilz). Benutzen mit Leertaste/E oder dem 🎁-Knopf am Handy (`rcUse`).
+- Bananen und Panzer liegen im Raum unter `uno.it.<id>` (`rcNorm` liest `it`). Panzer fliegen 3,5 s geradeaus (70 m/s) und verschwinden neben der Strecke. Jedes Gerät prüft nur das eigene Auto (`rcItemsStep`): Treffer = 1,3 s Schleudern, Item wird gelöscht. Bots benutzen keine Items und werden nicht getroffen.
+- Turbo-Felder (orange) jetzt auf allen Karten, Mini-Turbo beim Drift in zwei Stufen: blaue Funken ab 0,8 s, orange ab 1,8 s.
+
 ### Autorennen: Grafik (Dezember 2026)
 - Autos (`rcCarMesh`): feinere Karosserie mit ausgestellten Kotflügeln, Glaskanzel, Fahrerhelm, Hutzen, Türfugen, Startnummer-Feld, Schweller, Auspuff, Heckflügel. Lack mit Glanz und Himmelsspiegelung (Shader-Modus `uTex 11`), Scheinwerfer und Rücklichter leuchten (eigenes Mesh). Räder (`rcWheelMesh`): runder, Felge mit 5 Speichen.
 - Strecke: Kisten bekommen je nach Farbe Holz-, Metall- oder Putz-Oberfläche (`route` in `rcScene`). Berge rundherum als Höhenfeld mit Wald, Fels und Schnee (`rcMountains`, in den Alpen höher). Wolken. Sichtweite 9 km.

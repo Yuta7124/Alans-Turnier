@@ -3734,6 +3734,7 @@ button.kn-die{cursor:pointer}button.kn-die:hover{transform:translateY(-3px)}butt
 .slf-wk.g{color:#8ab4f8;font-family:Arial,sans-serif}.slf-wk:focus-visible{outline:2px solid var(--coin);outline-offset:2px}
 .slf-wklegend .slf-wk{height:20px;min-width:20px;font-size:11px}
 .kn-pick.off{display:inline-grid;place-items:center;border-color:var(--edge);background:transparent;color:var(--muted);cursor:default;opacity:.5}
+.fl-boost.rc-item{right:80px;background:rgba(240,170,30,.9)}
 </style>
 </head>
 <body>
@@ -13610,9 +13611,9 @@ const RC_BOT = {e:{v:46, a:18}, m:{v:52, a:26}, h:{v:57, a:34}}; // Bots: Höchs
 /* Drei Karten, jede fährt sich anders. hw = halbe Fahrbahn, bar = Leitplanke (0 = keine, man kann runterfallen), pts/rad = Anzahl und Abstand
    der Streckenpunkte, pin = Haarnadeln [mind., zusätzlich, Zug nach innen, Streuung], kmin = engster Kurvenradius, hills = Höhe, grip = Haftung */
 const RC_MAPS = {
-  gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Schnell, lange Geraden für Windschatten.', hw:5, bar:13, pts:[26, 6], rad:[620, 240], pin:[2, 2, .55, .15], kmin:24, hills:1, grip:12},
-  at:{n:'Alpen', i:'🏔️', d:'Schmale Bergstraße in Österreich: Serpentinen, steil bergauf und bergab, Leitplanke direkt neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:4.2, bar:8, pts:[24, 6], rad:[520, 260], pin:[4, 2, .45, .15], kmin:17, hills:2.6, grip:11},
-  rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig, mit Turbo-Feldern.', hw:5.5, bar:0, pts:[22, 6], rad:[560, 300], pin:[3, 1, .5, .15], kmin:22, hills:2, grip:6.5}
+  gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Breite Fahrbahn, kurze Runde, Item-Boxen und Turbo-Felder.', hw:8.5, bar:17, pts:[16, 4], rad:[330, 130], pin:[2, 1, .55, .15], kmin:24, hills:.6, grip:12},
+  at:{n:'Alpen', i:'🏔️', d:'Bergstraße in Österreich: Serpentinen, bergauf und bergab, Leitplanke neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:7, bar:11, pts:[16, 4], rad:[290, 140], pin:[3, 1, .45, .15], kmin:18, hills:1.6, grip:11},
+  rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig, mit Turbo-Feldern.', hw:8.5, bar:0, pts:[15, 4], rad:[310, 160], pin:[2, 1, .5, .15], kmin:22, hills:1.2, grip:6.5}
 };
 const RC_TOUR = [10, 7, 5, 3, 2, 1], RC_SLIPV = 39, RC_SLIPL = 20; // Windschatten ab 39 m/s (140 km/h), voll ab 45 m/s; Zone bis 20 m hinter dem Auto
 function rcNormCfg(c) { const l = Math.round(Number(c && c.laps)), m = c && c.map; return {laps:RC_LAPS.includes(l) ? l : 3, map:RC_MAPS[m] ? m : 'gp'}; }
@@ -13621,7 +13622,9 @@ function rcNorm(x) {
   const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX);
   const p = {}, n = v => Number(v) || 0;
   for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {pg:n(q.pg), fin:q.fin === true, ft:Math.max(0, n(q.ft)), bl:Math.max(0, n(q.bl)), x:n(q.x), z:n(q.z), yw:n(q.yw), vd:Number.isFinite(+q.vd) ? +q.vd : n(q.yw), v:n(q.v), ts:n(q.ts)}; }
-  return {g:'rc', id:str(x.id, 40), status:x.status, cfg:rcNormCfg(x.cfg), players, startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
+  // Items auf der Strecke: Bananen (k:'b') liegen, Panzer (k:'s') fliegen geradeaus; null = weg
+  const it = {}; for (const [k, v] of Object.entries(x.it && typeof x.it === 'object' ? x.it : {})) if (v && (v.k === 'b' || v.k === 's')) it[k] = {k:v.k, x:n(v.x), z:n(v.z), yw:n(v.yw), by:str(v.by, 40), ts:n(v.ts)};
+  return {g:'rc', id:str(x.id, 40), status:x.status, cfg:rcNormCfg(x.cfg), players, startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, it, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
 }
 const rcIn = () => { const M = S.rc, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
 const rcLimit = M => (M.cfg.laps * rcTrackOf(M).L / 18 + 60) * 1000;
@@ -13638,7 +13641,7 @@ function rcTry(seed, force, map = 'gp') {
   for (let i = 0; i < n; i++) { const a = (i + (R() - .5) * .5) / n * 6.2832, r = Mp.rad[0] + R() * Mp.rad[1]; C.push([Math.cos(a) * r * sx, Math.sin(a) * r]); } // Runde etwa doppelt so lang wie früher
   // Ein paar starke, enge Kurven: 2 bis 3 Punkte weit nach innen ziehen (gibt eine Haarnadel mit zwei engen Ecken)
   { const hn = Mp.pin[0] + Math.floor(R() * Mp.pin[1]), o0 = Math.floor(R() * n); for (let h = 0; h < hn; h++) { const i = (o0 + Math.floor(h * n / hn)) % n, f = Mp.pin[2] + R() * Mp.pin[3]; C[i] = [C[i][0] * f, C[i][1] * f]; } }
-  if (force) C.splice(0, C.length, ...Array.from({length:8}, (_, i) => [Math.cos(i / 8 * 6.2832) * 760, Math.sin(i / 8 * 6.2832) * 520]));
+  if (force) C.splice(0, C.length, ...Array.from({length:8}, (_, i) => [Math.cos(i / 8 * 6.2832) * 420, Math.sin(i / 8 * 6.2832) * 290]));
   // Catmull-Rom (geschlossen), fein abgetastet, dann in gleichen Abständen neu verteilt
   const F = [];
   for (let i = 0; i < C.length; i++) {
@@ -13662,7 +13665,7 @@ function rcTry(seed, force, map = 'gp') {
   for (let i = 0; i < N; i += 2) { let sm = 0; for (let d = -70; d <= 30; d++) sm += Math.abs(P[(i + d + N) % N].ks); if (sm < bs) { bs = sm; best = i; } }
   const Q = P.slice(best).concat(P.slice(0, best)); Q.forEach((q, i) => { q.s = i * ds; });
   // Bergauf und bergab: Summe von Wellen, die über eine Runde aufgehen (bis etwa ±30 m, Steigung höchstens etwa 7 %)
-  const hp = [R() * 6.28, R() * 6.28, R() * 6.28, R() * 6.28], hk = [[1, 12], [2, 8], [3, 5], [5, 3]];
+  const hp = [R() * 6.28, R() * 6.28, R() * 6.28, R() * 6.28], hk = [[1, 7], [2, 5], [3, 3], [5, 2]]; // kürzere Runde: flachere Wellen
   Q.forEach(q => { q.y = Mp.hills * hk.reduce((acc, [kk, A], j2) => acc + A * Math.sin(kk * 6.2832 * q.s / tot + hp[j2]), 0); });
   Q.forEach((q, i) => { q.g = (Q[(i + 1) % N].y - Q[(i - 1 + N) % N].y) / (2 * ds); });
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, cx = 0, cz = 0;
@@ -13671,8 +13674,11 @@ function rcTry(seed, force, map = 'gp') {
   const ins = Math.sign((cx - Q[0].x) * Q[0].nx + (cz - Q[0].z) * Q[0].nz) || 1;
   // Regenbogen: Leitplanken nur in engen Kurven, Turbo-Felder alle 350 m (nicht am Start)
   const rail = Q.map(q => Math.abs(q.ks) > 1 / 120), pads = [];
-  if (map === 'rb') for (let s2 = 250; s2 < tot - 150; s2 += 350) { const i = Math.round(s2 / ds) % N; if (!rail[i]) pads.push({s:i * ds, lat:(pads.length % 3 - 1) * 2}); }
-  return {P:Q, N, ds, L:tot, x0, x1, z0, z1, cx, cz, ins, seed, map, hw:Mp.hw, bar:Mp.bar, grip:Mp.grip, rail, pads};
+  // Turbo-Felder auf allen Karten (alle ca. 300 m, nur wo es nicht stark kurvt), Item-Boxen in 3 Reihen pro Runde quer über die Fahrbahn
+  for (let s2 = 200; s2 < tot - 120; s2 += 300) { let i = Math.round(s2 / ds) % N; for (let k2 = 0; k2 < 40 && (rail[i] || Math.abs(Q[i].ks) > 1 / 90); k2++) i = (i + 2) % N; pads.push({s:i * ds, lat:(pads.length % 3 - 1) * Math.min(3, Mp.hw * .35)}); }
+  const boxes = [];
+  for (const f of [.27, .58, .86]) { const i = Math.round(f * tot / ds) % N; for (const l of [-.62, -.21, .21, .62]) boxes.push({id:boxes.length, s:i * ds, lat:l * Mp.hw}); }
+  return {P:Q, N, ds, L:tot, x0, x1, z0, z1, cx, cz, ins, seed, map, hw:Mp.hw, bar:Mp.bar, grip:Mp.grip, rail, pads, boxes};
 }
 /* Nächster Punkt der Mittellinie (lokale Suche um den letzten Index): Index, Abstand seitlich (lat, + = links) und Strecke s */
 function rcNear(T, x, z, i0, w = 40) {
@@ -14035,7 +14041,7 @@ const rcc = {padAt:0, fall:false, fy:0, slip:0, y:0, slope:0, vd:0, drift:0, dri
 function rcReset(M) {
   const T = rcTrackOf(M), q = M.p[myPid()], g = rcGrid(M, myPid()), p = rcAt(T, g.pg, g.lat);
   if (rcc.meshes && rcc.T !== T) { const ms = rcc.meshes; for (const x of Object.values(ms.scene).flat()) flFree(rcc.G, x); rcc.meshes = null; } // alte Strecke freigeben
-  Object.assign(rcc, {padAt:0, fall:false, slip:0, slope:0, drift:0, driftT:0, smoke:[], sPrev:undefined, gid:M.id, T, x:p.x, y:p.y, z:p.z, yw:p.yw, vd:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
+  Object.assign(rcc, {item:'', rollAt:0, boxGone:{}, spinT:0, spinA:0, itSeen:{}, itMine:{}, itHit:{}, padAt:0, fall:false, slip:0, slope:0, drift:0, driftT:0, smoke:[], sPrev:undefined, gid:M.id, T, x:p.x, y:p.y, z:p.z, yw:p.yw, vd:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
   if (q && q.ts) { const r = rcNear(T, q.x, q.z, 0, T.N); Object.assign(rcc, {x:q.x, z:q.z, yw:q.yw, vd:q.yw, pg:q.pg, li:r.i, done:Math.max(0, Math.floor(q.pg / T.L)), bl:q.bl, fin:q.fin, ft:q.ft}); }
   if (!q) setTimeout(() => rcSync(true), 0);
 }
@@ -14081,10 +14087,54 @@ function rcEngine(on, v, gas, drift = 0) {
     } else if (rcc.eng) { const e = rcc.eng; rcc.eng = null; e.g.gain.setTargetAtTime(0, actx.currentTime, .1); e.sg.gain.setTargetAtTime(0, actx.currentTime, .05); setTimeout(() => { try { for (const x of [e.o, e.o2, e.o3, e.lfo, e.ns]) x.stop(); } catch (_) {} }, 500); }
   } catch (e) {}
 }
+/* ----- Items wie bei Mario Kart: Item-Box durchfahren gibt nach kurzem Würfeln 🍄 Turbo-Pilz, 🍌 Banane oder 🟢 Panzer.
+   Wer weiter hinten liegt, bekommt öfter den Pilz. Bananen und Panzer stehen im Raum (uno.it), jedes Gerät prüft nur sein eigenes Auto. ----- */
+const RC_IT = {m:['🍄', 'Turbo-Pilz'], b:['🍌', 'Banane'], s:['🟢', 'Panzer']}, RC_SHELL_V = 70, RC_SHELL_T = 3.5;
+function rcItemRoll(M) {
+  const rows = rcRank(M), i = rows.findIndex(r => r.id === myPid()), f = rows.length > 1 ? Math.max(0, i) / (rows.length - 1) : .5, r = Math.random();
+  return r < .15 + .45 * f ? 'm' : r < .5 + .3 * f ? 's' : 'b';
+}
+function rcUse() {
+  const M = S.rc; if (!M || !rcIn() || !rcc.item || rcc.rollAt || rcc.fin || rcc.wait > 0 || rcT(M) < 0) return;
+  const k = rcc.item; rcc.item = '';
+  if (k === 'm') { rcc.padAt = performance.now(); rcc.v = Math.max(rcc.v, RC_VMAX + 14); rcSnd('go'); rcMsg('🍄 Turbo!'); return; }
+  const id = myPid() + '_' + Date.now().toString(36), sd = k === 'b' ? -3.2 : 3.4;
+  const v = {k, x:Math.round((rcc.x + Math.sin(rcc.yw) * sd) * 10) / 10, z:Math.round((rcc.z + Math.cos(rcc.yw) * sd) * 10) / 10, yw:Math.round(rcc.yw * 100) / 100, by:myPid(), ts:Date.now()};
+  M.it[id] = v; rcc.itSeen[id] = performance.now(); roomWrite({['uno.it.' + id]:v}); rcSnd('red');
+}
+/* Wo ist ein Item gerade? Panzer fliegen ab dem Moment, in dem dieses Gerät sie zuerst sah, geradeaus und verschwinden neben der Strecke. */
+function rcItemPos(T, id, q) {
+  const now = performance.now(); if (rcc.itSeen[id] == null) rcc.itSeen[id] = now;
+  if (q.k === 'b') return {x:q.x, z:q.z, live:true};
+  const age = (now - rcc.itSeen[id]) / 1000, x = q.x + Math.sin(q.yw) * RC_SHELL_V * age, z = q.z + Math.cos(q.yw) * RC_SHELL_V * age;
+  if (age > RC_SHELL_T) return {x, z, live:false};
+  const nn = rcNear(T, x, z, rcc.itLi && rcc.itLi[id] || 0, rcc.itLi && rcc.itLi[id] != null ? 40 : T.N); (rcc.itLi = rcc.itLi || {})[id] = nn.i;
+  return {x, z, y:nn.y, live:Math.abs(nn.lat) < (T.bar ? T.bar - .5 : T.hw + 1)};
+}
+function rcItemsStep(M, T, n2) {
+  const now = performance.now();
+  // Item-Boxen (kommen nach 2,5 s wieder)
+  for (const b of T.boxes) { if ((rcc.boxGone[b.id] || 0) > now) continue; let d2 = n2.s - b.s; if (d2 < -T.L / 2) d2 += T.L; if (d2 > T.L / 2) d2 -= T.L;
+    if (Math.abs(d2) < 1.8 && Math.abs(n2.lat - b.lat) < 1.8) { rcc.boxGone[b.id] = now + 2500; if (!rcc.item && !rcc.rollAt) { rcc.rollAt = now; tone(1200, .05, 'square', .04); } } }
+  if (rcc.rollAt && now - rcc.rollAt > 900) { rcc.rollAt = 0; rcc.item = rcItemRoll(M); rcMsg(`${RC_IT[rcc.item][0]} ${RC_IT[rcc.item][1]}! ${isTouch() ? 'Knopf drücken' : 'Leertaste oder E'}`); rcSnd('lap'); }
+  // Eigene Panzer nach dem Flug aus dem Raum löschen, damit sich nichts ansammelt
+  for (const [id, q] of Object.entries(M.it)) if (q.k === 's' && q.by === myPid() && !rcc.itMine[id] && rcc.itSeen[id] != null && (now - rcc.itSeen[id]) / 1000 > RC_SHELL_T + 1) { rcc.itMine[id] = 1; roomWrite({['uno.it.' + id]:null}); }
+  // Getroffen? Banane: nicht die eigene in der ersten Sekunde. Panzer: nicht der eigene in den ersten 0,6 s.
+  if (rcc.spinT > 0 || rcc.wait > 0) return;
+  for (const [id, q] of Object.entries(M.it)) {
+    if (rcc.itHit[id]) continue; const p = rcItemPos(T, id, q); if (!p.live) continue;
+    const age = (now - rcc.itSeen[id]) / 1000; if (q.by === myPid() && age < (q.k === 'b' ? 1 : .6)) continue;
+    if (Math.hypot(p.x - rcc.x, p.z - rcc.z) < (q.k === 'b' ? 1.7 : 2)) {
+      rcc.itHit[id] = 1; rcc.spinT = 1.3; rcc.drift = 0; rcc.v *= .35; rcSnd('bump'); rcMsg(q.k === 'b' ? '🍌 Ausgerutscht!' : '🟢 Getroffen!');
+      delete M.it[id]; roomWrite({['uno.it.' + id]:null}); break;
+    }
+  }
+}
 function rcStep(M, dt, t) {
   const T = rcc.T, k = rcc.keys, tch = isTouch();
   let st = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0) + rcc.jx; st = Math.max(-1, Math.min(1, st));
   let gas = !!(k.ArrowUp || k.KeyW) || (tch && rcc.jy > -.35), brake = !!(k.ArrowDown || k.KeyS) || rcc.jy < -.35;
+  if (rcc.spinT > 0) { rcc.spinT -= dt; rcc.spinA += dt * 14; st = 0; gas = false; rcc.v *= Math.exp(-dt * 2.5); if (rcc.spinT <= 0) rcc.spinA = 0; }
   if (rcc.fin) { // nach dem Ziel fährt der Wagen langsam allein weiter
     const p = rcAt(T, rcc.pg + 25, 0); let d = Math.atan2(p.x - rcc.x, p.z - rcc.z) - rcc.yw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283;
     st = Math.max(-1, Math.min(1, -d * 3)); gas = rcc.v < 20; brake = rcc.v > 24;
@@ -14107,7 +14157,7 @@ function rcStep(M, dt, t) {
      Loslassen einen kleinen Schub (Drift-Boost). */
   const av = Math.abs(rcc.v), dIn = !!(k.ShiftLeft || k.ShiftRight || rcc.dBtn) && av > 14 && !off && Math.abs(st) > .2 && !rcc.fin && rcc.v > 0;
   if (dIn) { rcc.drift = Math.min(1, rcc.drift + dt * 4); rcc.driftT += dt; }
-  else { if (rcc.driftT > 1 && rcc.drift > .5) { rcc.v += Math.min(6, rcc.driftT * 2.5); rcMsg('🌀 Drift-Boost!'); rcSnd('lap'); } rcc.driftT = 0; rcc.drift = Math.max(0, rcc.drift - dt * 3); }
+  else { if (rcc.driftT > .8 && rcc.drift > .5) { const big = rcc.driftT > 1.8; rcc.v += big ? 9 : 5; rcc.padAt = performance.now() - (big ? 700 : 1100); rcMsg(big ? '🟠 Super-Mini-Turbo!' : '🔵 Mini-Turbo!'); rcSnd('lap'); } rcc.driftT = 0; rcc.drift = Math.max(0, rcc.drift - dt * 3); }
   // Lenken wirkt erst mit Tempo und wird bei hohem Tempo weniger. +x liegt links im Bild: rechts lenken = Kurswinkel kleiner.
   const wr = st * 1.75 * (1 + .6 * rcc.drift) * Math.min(1, av / 9) * (1 - .5 * Math.min(1, av / RC_VMAX)) * (rcc.v < 0 ? -1 : 1) * (off ? .8 : 1);
   rcc.yw -= wr * dt; rcc.steer += (st - rcc.steer) * Math.min(1, dt * 8);
@@ -14118,7 +14168,7 @@ function rcStep(M, dt, t) {
   rcc.x += Math.sin(rcc.vd) * rcc.v * dt; rcc.z += Math.cos(rcc.vd) * rcc.v * dt; rcc.spin += rcc.v * dt / .36;
   rcc.pitch += (Math.max(-.05, Math.min(.05, (rcc.v - v0) / dt * .0025)) - rcc.pitch) * Math.min(1, dt * 6); rcc.roll += (-st * Math.min(1, av / 40) * .05 - rcc.roll) * Math.min(1, dt * 6);
   // Reifenqualm beim Driften (hinter den Hinterrädern)
-  if (rcc.drift > .3 && av > 10 && Math.random() < .6) for (const sx of [-.9, .9]) rcc.smoke.push({x:rcc.x - Math.sin(rcc.yw) * 1.5 + Math.cos(rcc.yw) * sx, y:rcc.y + .3, z:rcc.z - Math.cos(rcc.yw) * 1.5 - Math.sin(rcc.yw) * sx, t:performance.now()});
+  if (rcc.drift > .3 && av > 10 && Math.random() < .6) for (const sx of [-.9, .9]) rcc.smoke.push({x:rcc.x - Math.sin(rcc.yw) * 1.5 + Math.cos(rcc.yw) * sx, y:rcc.y + .3, z:rcc.z - Math.cos(rcc.yw) * 1.5 - Math.sin(rcc.yw) * sx, t:performance.now(), c:rcc.driftT > 1.8 ? [1, .55, .1] : rcc.driftT > .8 ? [.3, .7, 1] : null});
   if (rcc.smoke.length > 90) rcc.smoke.splice(0, rcc.smoke.length - 90);
   // Leitplanke: zurückschieben, an der Wand entlang ablenken, kostet Tempo
   const n = rcNear(T, rcc.x, rcc.z, n0.i), lim = T.bar ? T.bar - 1.3 : T.hw + .4;
@@ -14147,7 +14197,8 @@ function rcStep(M, dt, t) {
   // Strecke zählen (vorwärts +, rückwärts -), Runden und Bestzeit
   const n2 = rcNear(T, rcc.x, rcc.z, n.i); let dd = n2.s - (rcc.sPrev ?? n2.s); rcc.y = n2.y; if (dd > T.L / 2) dd -= T.L; if (dd < -T.L / 2) dd += T.L;
   rcc.sPrev = n2.s; rcc.li = n2.i; if (!rcc.fin) rcc.pg += dd;
-  // Turbo-Felder (Regenbogen): drüberfahren gibt kurz viel Tempo
+  rcItemsStep(M, T, n2);
+  // Turbo-Felder: drüberfahren gibt kurz viel Tempo
   for (const pd of T.pads) { let d2 = n2.s - pd.s; if (d2 < -T.L / 2) d2 += T.L; if (d2 >= 0 && d2 < 5 && Math.abs(n2.lat - pd.lat) < 2.3 && performance.now() - rcc.padAt > 800) { rcc.padAt = performance.now(); rcc.v = Math.max(rcc.v, RC_VMAX + 10); rcSnd('go'); } }
   const q2 = T.P[n2.i];
   if (!rcc.fin && rcc.v > 4 && Math.sin(rcc.yw) * q2.tx + Math.cos(rcc.yw) * q2.tz < -.4 && performance.now() - rcc.wrongAt > 2500) { rcc.wrongAt = performance.now(); rcMsg('⚠ Falsche Richtung!'); }
@@ -14219,14 +14270,22 @@ function rcRender(M, t, dt) {
   };
   const ghosts = rcGhosts(M, t, dt), me = myPid();
   for (const g of ghosts) { const sp = (rcc.gh[g.id] && rcc.gh[g.id].spin || 0) + (g.v || 0) * dt / .36; if (rcc.gh[g.id]) rcc.gh[g.id].spin = sp; drawCar(g.id, g.x, g.y || 0, g.z, g.yw, g.v, g.st || 0, g.pt || 0, 0, sp); }
-  if (rcIn() && (rcc.wait <= 0 || rcc.fall)) drawCar(me, rcc.x, rcc.y, rcc.z, rcc.yw, rcc.v, rcc.steer, rcc.pitch + (rcc.slope || 0), rcc.roll, rcc.spin);
+  if (rcIn() && (rcc.wait <= 0 || rcc.fall)) drawCar(me, rcc.x, rcc.y, rcc.z, rcc.yw + (rcc.spinA || 0), rcc.v, rcc.steer, rcc.pitch + (rcc.slope || 0), rcc.roll, rcc.spin);
+  // Item-Boxen (bunte, drehende Würfel), Turbo-Felder (außer Regenbogen, der hat eigene), Bananen und Panzer
+  { const hue = h => [.5 + .5 * Math.sin(h), .5 + .5 * Math.sin(h + 2.1), .5 + .5 * Math.sin(h + 4.2)];
+    for (const b of T.boxes) { if ((rcc.boxGone[b.id] || 0) > now) continue; const p = rcAt(T, b.s, b.lat), a = now / 600 + b.id;
+      flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, p.y + 1.3 + Math.sin(now / 300 + b.id) * .15, p.z, a, .6, .3), [1.3, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 1]), hue(now / 400 + b.id), 1, 1); }
+    if (T.map !== 'rb') for (const pd of T.pads) for (let k = 0; k < 3; k++) { const c = rcAt(T, pd.s + k * 1.8, pd.lat); flDraw(G, ms.unit, FLM.mul(FLM.model(c.x, c.y + .06, c.z, c.yw), [3.4, 0, 0, 0, 0, .06, 0, 0, 0, 0, 1.1, 0, 0, 0, 0, 1]), (Math.floor(now / 150) + k) % 3 ? [1, .55, .1] : [1, .95, .3], 1, 1); }
+    for (const [id, q] of Object.entries(M.it)) { const p = rcItemPos(T, id, q); if (!p.live) continue; const y = p.y != null ? p.y : rcNear(T, p.x, p.z, 0, T.N).y;
+      if (q.k === 'b') { flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, y + .35, p.z, q.yw + .5), [.5, 0, 0, 0, 0, .7, 0, 0, 0, 0, .5, 0, 0, 0, 0, 1]), [1, .88, .15], 1, 1); flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, y + .2, p.z, q.yw), [1.1, 0, 0, 0, 0, .25, 0, 0, 0, 0, .35, 0, 0, 0, 0, 1]), [.95, .8, .1], 1, 1); }
+      else { flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, y + .45, p.z, now / 120), [1, 0, 0, 0, 0, .6, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), [.2, .85, .3], 1, 1); flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, y + .2, p.z, now / 120), [1.25, 0, 0, 0, 0, .2, 0, 0, 0, 0, 1.25, 0, 0, 0, 0, 1]), [1, 1, .95], 1, 1); } } }
   // Schatten unter den Wagen
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
   const shadow = (x, y, z, yw, pt) => { const Mm = FLM.model(x, y + .1, z, yw, pt); for (let i = 0; i < 3; i++) { Mm[i] *= 1.25; Mm[8 + i] *= 2.6; } flDraw(G, ms.disk, Mm, [1, 1, 1], 1, .3); };
   for (const g of ghosts) shadow(g.x, g.y || 0, g.z, g.yw, g.pt || 0); if (rcIn()) shadow(rcc.x, rcc.y, rcc.z, rcc.yw, rcc.slope || 0);
   // Reifenqualm (wird größer, steigt auf und verblasst)
   rcc.smoke = rcc.smoke.filter(p2 => now - p2.t < 1200);
-  for (const p2 of rcc.smoke) { const a = (now - p2.t) / 1200, sz = .5 + a * 2.4; flDraw(G, ms.unit, [sz, 0, 0, 0, 0, sz * .8, 0, 0, 0, 0, sz, 0, p2.x, p2.y + a * 1.3, p2.z, 1], [.9, .9, .92], .7, .45 * (1 - a)); }
+  for (const p2 of rcc.smoke) { const a = (now - p2.t) / 1200, sz = p2.c ? .35 * (1 - a) + .1 : .5 + a * 2.4; flDraw(G, ms.unit, [sz, 0, 0, 0, 0, sz * .8, 0, 0, 0, 0, sz, 0, p2.x, p2.y + a * 1.3, p2.z, 1], p2.c || [.9, .9, .92], p2.c ? 1 : .7, (p2.c ? .9 : .45) * (1 - a)); }
   // Windschatten sichtbar: ab 140 km/h ziehen hinter jedem anderen Auto links und rechts weiße Luftlinien (so lang wie die Windschatten-Zone)
   const ph = now / 1000;
   for (const g of ghosts) { const f = Math.max(0, Math.min(1, ((g.v || 0) - RC_SLIPV) / 6)); if (f <= 0) continue;
@@ -14277,7 +14336,7 @@ function rcHud(M, t) {
     box(0, H * .3, W, H * .32); const r = Math.min(W / 16, H * .07);
     for (let i = 0; i < 5; i++) { const x = W / 2 + (i - 2) * r * 2.6, on = lt === 'g' || (typeof lt === 'number' && i < lt); c.fillStyle = '#111'; c.beginPath(); c.arc(x, H * .42, r * 1.15, 0, 6.283); c.fill(); c.fillStyle = lt === 'g' ? '#3dff6a' : on ? '#ff2a2a' : '#3a1414'; c.beginPath(); c.arc(x, H * .42, r, 0, 6.283); c.fill(); }
     c.textAlign = 'center'; c.font = `700 ${fs}px ${cssFont('body')}`; c.fillStyle = '#fff';
-    c.fillText(lt === 'g' ? 'LOS!' : rcIn() ? (isTouch() ? 'Gas geht von selbst · Finger ziehen = lenken · unten = bremsen · 🌀 = Drift' : 'W = Gas · S = Bremse · A/D = lenken · Shift = Drift · R = zurücksetzen') : '👀 Du schaust zu', W / 2, H * .55);
+    c.fillText(lt === 'g' ? 'LOS!' : rcIn() ? (isTouch() ? 'Gas geht von selbst · Finger ziehen = lenken · unten = bremsen · 🌀 = Drift · 🎁 = Item' : 'W = Gas · S = Bremse · A/D = lenken · Shift = Drift · Leertaste = Item · R = zurücksetzen') : '👀 Du schaust zu', W / 2, H * .55);
   }
   else if (rcc.fin && rcIn()) big('🏁 Ziel!', `${rcTime(rcc.ft)} · Platz ${my ? my.rank : '?'}`);
   else if (t >= rcLimit(M) / 1000 && rcIn()) big('Zeit!', '');
@@ -14320,6 +14379,7 @@ document.addEventListener('keydown', e => {
   if (S.tab !== 'rc' || !rcIn() || e.target.closest('input,textarea,select,[contenteditable]')) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight'].includes(e.code)) { rcc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
   if (e.code === 'KeyR' && !e.repeat) rcResetMe();
+  if ((e.code === 'Space' || e.code === 'KeyE') && !e.repeat) { e.preventDefault(); rcUse(); }
 });
 document.addEventListener('keyup', e => { rcc.keys[e.code] = false; });
 window.addEventListener('blur', () => { rcc.keys = {}; rcc.dBtn = false; });
@@ -14375,7 +14435,7 @@ function rcPlayHTML(M) {
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
     <div class="ss-wrap">
-      <div class="ss-stage fl-stage" id="rc-stage">${inG && isTouch() ? '<button class="fl-reset" type="button" data-act="rc-reset" title="Zurück auf die Strecke">↺ Reset</button><button class="fl-boost rc-drift" type="button" aria-label="Drift">🌀<small>Drift</small></button>' : ''}</div>
+      <div class="ss-stage fl-stage" id="rc-stage">${inG && isTouch() ? '<button class="fl-reset" type="button" data-act="rc-reset" title="Zurück auf die Strecke">↺ Reset</button><button class="fl-boost rc-drift" type="button" aria-label="Drift">🌀<small>Drift</small></button><button class="fl-boost rc-item" type="button" data-act="rc-use" aria-label="Item benutzen">🎁<small>Item</small></button>' : ''}</div>
       <div id="rc-side">${rcSideHTML(M)}</div>
     </div>
   </section>`;
@@ -20625,6 +20685,7 @@ const vgActions = {
   'vgf-csearch': () => { const d = D.vgF; if (!d) return; if (!String(d.title || '').trim()) { toast('Gib zuerst den Namen vom Spiel ein.'); return; } vgCsRun(d.title); },
   'vgf-cpick': b => vgCsPick(Number(b.dataset.i)),
   'sp-view': () => { D.spView = D.spView === 'top' ? '' : 'top'; render(); },
+  'rc-use': () => rcUse(),
   'fav-pick': () => { D.favPick = !D.favPick; D.spFq = ''; render(); if (D.favPick) setTimeout(() => { const el = document.getElementById('sp-fq'); if (el) el.focus(); }, 0); },
   'fav-set': b => favSet(b.dataset.pid, b.dataset.id),
   'song-edit': b => { const p = playerById(b.dataset.pid); if (!vgCan(p)) return; const x = (S.songs || {})[p.id]; vgCs.q = ''; vgCs.seq++; vgCs.kind = 'song'; D.songF = {pid:p.id, title:x ? x.title : '', artist:x ? x.artist : '', img:x ? x.img : '', had:!!x}; openModal({type:'songform'}); },
