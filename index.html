@@ -12645,14 +12645,19 @@ function flCourse(M) {
   // Es gibt nur noch die schwere Strecke (frühere Einstellungen werden ignoriert)
   const R = rngFrom(M.seed || 1), n = FL_LENS.l[0];
   const a1 = 80 + R() * 30, f1 = 135 + R() * 40, p1 = R() * 6.28, a2 = 22 + R() * 12, f2 = 75 + R() * 20, p2 = R() * 6.28, p3 = R() * 6.28;
-  const W0 = 27, c0 = a1 * Math.sin(p1) + a2 * Math.sin(p2), gap = 75, rr = 5.5; // Ringe kleiner (vorher 7,5 m), damit man genauer zielen muss
-  const xb = z => a1 * Math.sin(z / f1 + p1) + a2 * Math.sin(z / f2 + p2) - c0;
+  // Dritte, kurze Welle: scharfe Links-rechts-Kurven (Kurvenradius bis ca. 55 m, Lenken schafft 48 m)
+  const a3 = 30 + R() * 12, f3 = 48 + R() * 10, p4 = R() * 6.28;
+  // Höhenprofil: Der ganze Canyon (Boden, Wände, Ringe, Deko) geht in langen Wellen bis gut 30 m hoch und runter, am Start flach
+  const e1 = 16 + R() * 6, g1 = 260 + R() * 80, q1 = R() * 6.28, e2 = 7 + R() * 4, g2 = 120 + R() * 40, q2 = R() * 6.28;
+  const el = z => { const k = Math.min(1, Math.max(0, (z - 60) / 200)); return (e1 * Math.sin(z / g1 + q1) + e2 * Math.sin(z / g2 + q2)) * k * k * (3 - 2 * k); };
+  const W0 = 27, c0 = a1 * Math.sin(p1) + a2 * Math.sin(p2) + a3 * Math.sin(p4), gap = 75, rr = 5.5; // Ringe kleiner (vorher 7,5 m), damit man genauer zielen muss
+  const xb = z => a1 * Math.sin(z / f1 + p1) + a2 * Math.sin(z / f2 + p2) + a3 * Math.sin(z / f3 + p4) - c0;
   // Canyon-Mitte als Tabelle (1 m Schritte), wird nach dem Plan gebaut: rund um jede Abzweigung läuft der Canyon gerade
   let XT = null; const XZ0 = -400;
   const xc = z => { if (!XT) return xb(z); const i = z - XZ0, k = Math.max(0, Math.min(XT.length - 2, Math.floor(i))); return XT[k] + (XT[k + 1] - XT[k]) * (i - k); };
   const map = (M.cfg && M.cfg.map) || 'cy', rim = map === 'al' ? z => 100 + 22 * Math.sin(z / 97 + p1 * 2) : z => 70 + 14 * Math.sin(z / 97 + p1 * 2);
   // Höhle: Decke etwa 64–80 m hoch, zu den Wänden hin tiefer (trifft die Wand)
-  const ceil = map === 'hl' ? (x, z) => { const d = Math.abs(x - xc(z)), w = hw(z); return 72 + 6 * Math.sin(z / 83 + p2) + 3 * Math.sin(x * .05 + z * .031) - Math.max(0, d - (w - 6)) * 1.15; } : null;
+  const ceil = map === 'hl' ? (x, z) => { const d = Math.abs(x - xc(z)), w = hw(z); return el(z) + 72 + 6 * Math.sin(z / 83 + p2) + 3 * Math.sin(x * .05 + z * .031) - Math.max(0, d - (w - 6)) * 1.15; } : null;
   /* Abzweigung (alle 15 Ringe): Ein Felsrücken teilt den Canyon. Auf der Seite side ist der enge Weg mit 3 Ringen,
      auf der anderen Seite ein breiter Weg mit 1 Ring. Der Canyon ist dort 22 m breiter; Rücken und Verbreiterung laufen an den Enden weich aus. */
   const forks = [];
@@ -12676,7 +12681,7 @@ function flCourse(M) {
   plan.sort((a, b) => a.z - b.z);
   /* Gerade Strecke von 60 m vor bis 60 m nach jeder Abzweigung. Übergang über 250 m in der Steigung (nicht in der Lage),
      so bleiben die Kurven davor und danach nicht enger als sonst im Canyon. */
-  { const WB = 250, xbd = q => a1 / f1 * Math.cos(q / f1 + p1) + a2 / f2 * Math.cos(q / f2 + p2);
+  { const WB = 250, xbd = q => a1 / f1 * Math.cos(q / f1 + p1) + a2 / f2 * Math.cos(q / f2 + p2) + a3 / f3 * Math.cos(q / f3 + p4);
     const zone = forks.map(f => { const a = f.z0 - 60, b = f.z1 + 60; return {a, b, s:(xb(b + WB) - xb(a - WB)) / (b - a + 2 * WB)}; });
     const slope = q => { for (const Z of zone) { const t = q < Z.a ? (q - Z.a + WB) / WB : q > Z.b ? (Z.b + WB - q) / WB : 1; if (t > 0) { const w = t >= 1 ? 1 : t * t * (3 - 2 * t); return xbd(q) * (1 - w) + Z.s * w; } } return xbd(q); };
     const T = new Float64Array(Math.ceil(z + 1500 - XZ0)); T[0] = xb(XZ0);
@@ -12695,11 +12700,14 @@ function flCourse(M) {
     const z = q.z, w = hw(z);
     if (q.fork != null) {
       const f = forks[q.fork];
-      return q.br === 'h' ? {x:xc(z) + f.side * (w - 6), y:12 + R() * 3, z, r:4, fork:q.fork, br:'h'} : {x:xc(z) - f.side * 23, y:12 + R() * 14, z, r:7, fork:q.fork, br:'e'};
+      return q.br === 'h' ? {x:xc(z) + f.side * (w - 6), y:el(z) + 12 + R() * 3, z, r:4, fork:q.fork, br:'h'} : {x:xc(z) - f.side * 23, y:el(z) + 12 + R() * 14, z, r:7, fork:q.fork, br:'e'};
     }
     /* Doppelring: beide Ringe auf derselben Ebene quer zum Canyon (pz/px = Ebenenpunkt), damit die Reihenfolge beim Durchfliegen egal ist */
-    if (q.pair != null) { const lo = q.pair % 2 ? -1 : 1, zz = q.ps > 0 ? z - 1 : z, yw = Math.atan2(xc(zz + 5) - xc(zz - 5), 10), o = q.ps * .62 * hw(zz);
-      return {x:xc(zz) + Math.cos(yw) * o, y:q.ps === lo ? 9 + R() * 8 : 32 + R() * 12, z:zz - Math.sin(yw) * o, r:rr, yaw:yw, px:xc(zz), pz:zz, pair:q.pair, ...(q.ps > 0 ? {br:'x'} : {})}; }
+    if (q.pair != null) { const lo = q.pair % 2 ? -1 : 1, zz = q.ps > 0 ? z - 1 : z, yw = Math.atan2(xc(zz + 5) - xc(zz - 5), 10);
+      // In engen Kurven rutscht der seitliche Ring sonst in die Wand: so weit nach innen, dass er über dem Canyonboden hängt
+      let fo = .62; while (fo > .3) { const ox = xc(zz) + Math.cos(yw) * q.ps * fo * hw(zz), oz = zz - Math.sin(yw) * q.ps * fo * hw(zz); if (Math.abs(ox - xc(oz)) < hw(oz) - rr - 4) break; fo -= .04; }
+      const o = q.ps * fo * hw(zz);
+      return {x:xc(zz) + Math.cos(yw) * o, y:el(zz) + (q.ps === lo ? 9 + R() * 8 : 32 + R() * 12), z:zz - Math.sin(yw) * o, r:rr, yaw:yw, px:xc(zz), pz:zz, pair:q.pair, ...(q.ps > 0 ? {br:'x'} : {})}; }
     let off = (k % 2 ? 1 : -1) * (.3 + R() * .4) * w, y = 8 + R() * 40, r = rr;
     if (tunK.has(k) || tunK.has(k - 1)) { off = (R() - .5) * .3 * w; y = 12 + R() * 4; }
     // Ring direkt vor und nach einer Abzweigung mittig, damit man links oder rechts am Felsrücken vorbei kann
@@ -12707,10 +12715,10 @@ function flCourse(M) {
     if (tunK.has(k + 1) || wagK.has(k + 1)) { off = (R() - .5) * .3 * w; y = wagK.has(k + 1) ? 9 + R() * 3 : 13 + R() * 4; }
     if (wagK.has(k)) { off = (R() - .5) * .3 * w; r = 3.6; }
     const x = xc(z) + off;
-    if (wagK.has(k)) y = flH({xc, hw, rim}, x, z) + 6.8;
+    if (wagK.has(k)) y = flH({xc, hw, rim, el}, x, z) + 6.8; else y += el(z);
     return {x, y, z, r};
   });
-  const start = {x:xc(-40), y:25, z:-40};
+  const start = {x:xc(-40), y:25 + el(-40), z:-40};
   // Zwei Wege: e = immer der breite Weg, h = immer der enge Weg. Kurs (yaw) der Ringe aus den Nachbarn auf ihrem Weg.
   const routeIdx = br => rings.map((g, i) => i).filter(i => !rings[i].br || rings[i].br === br);
   const routes = ['e', 'h'].map(br => ({br, idx:routeIdx(br)}));
@@ -12722,17 +12730,17 @@ function flCourse(M) {
     let rt = [f[2], 0, -f[0]]; const rl = Math.hypot(...rt); rt = rt.map(v => v / rl);
     const up = [rt[1] * f[2] - rt[2] * f[1], rt[2] * f[0] - rt[0] * f[2], rt[0] * f[1] - rt[1] * f[0]];
     const a = [A.x + f[0] * 8, A.y + f[1] * 8, A.z + f[2] * 8], mz = (A.z + B.z) / 2;
-    return {a, f, rt, up, L:L - 16, R:10, S:hw(mz) + 26, top:rim(mz) - (A.y + B.y) / 2};
+    return {a, f, rt, up, L:L - 16, R:10, S:hw(mz) + 26, top:rim(mz) + el(mz) - (A.y + B.y) / 2};
   });
   /* Enger Weg: gerader Tunnel durch einen Berg (Röhre 4,2 m, Trefferradius 2,8 m). Die Röhre steigt an (1. Ring 6 m tiefer, 3. Ring 6 m höher als der mittlere),
      der Eingang liegt nur 16 m vor dem 1. Ring und tief unten: Man muss früh sinken und genau einfliegen. Ausgang 30 m nach dem 3. Ring. Ringe 2,6 m. */
   const htun = forks.map(f => {
-    const [P, A, B] = rings.filter(g => g.fork === f.id && g.br === 'h'); A.y = Math.max(16, A.y); P.y = A.y - 6; B.y = A.y + 6; P.r = A.r = B.r = 2.6;
+    const [P, A, B] = rings.filter(g => g.fork === f.id && g.br === 'h'); A.y = Math.max(el(A.z) + 16, A.y); P.y = A.y - 6; B.y = A.y + 6; P.r = A.r = B.r = 2.6;
     const d = [B.x - P.x, B.y - P.y, B.z - P.z], D = Math.hypot(...d), fv = d.map(v => v / D); P.yaw = A.yaw = B.yaw = Math.atan2(fv[0], fv[2]);
     let rt = [fv[2], 0, -fv[0]]; const rl = Math.hypot(...rt); rt = rt.map(v => v / rl);
     const up = [fv[1] * rt[2] - fv[2] * rt[1], fv[2] * rt[0] - fv[0] * rt[2], fv[0] * rt[1] - fv[1] * rt[0]]; // zeigt nach oben (für die Decke ly < top)
     const a = [P.x - fv[0] * 16, P.y - fv[1] * 16, P.z - fv[2] * 16], L = D + 46;
-    return {a, f:fv, rt, up, L, R:4.2, S:11, top:Math.max(rim(A.z) + 4, B.y + 10) - a[1], warn:true};
+    return {a, f:fv, rt, up, L, R:4.2, S:11, top:Math.max(rim(A.z) + el(A.z) + 4, B.y + 10) - a[1], warn:true};
   });
   tunnels.push(...htun);
   const wagons = [...wagK].map(k => { const g = rings[k]; return {x:g.x, z:g.z, yaw:g.yaw, y0:g.y - 6.8}; });
@@ -12747,7 +12755,7 @@ function flCourse(M) {
       let x = xc(z) + (R() - .5) * 1.6 * w;
       if (Math.abs(x - lx) < r + 11) x = lx + (x >= lx ? 1 : -1) * (r + 11 + R() * 6);
       if (Math.abs(x - xc(z)) > w - r) continue;
-      pillars.push({x, z, r, h:map === 'hl' ? 110 : 45 + R() * 45});
+      pillars.push({x, z, r, b:el(z) - 8, h:el(z) + (map === 'hl' ? 110 : 45 + R() * 45)});
     }
   }
   const zEnd = rings[n - 1].z + 200, finZ = rings[n - 1].z + FL_FIN, finish = {z:finZ, x:xc(finZ), y:rings[n - 1].y, w:Math.max(14, Math.min(hw(finZ) - 3, 30))};
@@ -12767,7 +12775,7 @@ function flCourse(M) {
     }
     Object.assign(rt, {path, ringS, len:s, lastS:ringS.get(rt.idx[rt.idx.length - 1])});
   }
-  return {map, ceil, xc, hw, rim, rings, pillars, tunnels, htun, wagons, forks, forkAt, isle, routes, zEnd, finish, path:routes[0].path, pathLen:routes[0].len, start};
+  return {map, ceil, xc, hw, rim, el, rings, pillars, tunnels, htun, wagons, forks, forkAt, isle, routes, zEnd, finish, path:routes[0].path, pathLen:routes[0].len, start};
 }
 
 /* Lokale Koordinaten in einem Tunnel: lx seitlich, ly hoch, lz entlang der Röhre */
@@ -12783,6 +12791,7 @@ function flH(C, x, z) {
   else { const t = Math.min(1, (d - w) / 16), sm = t * t * (3 - 2 * t); h = 1.5 + sm * H + Math.sin(z * .03 + x * .02) * 3 * sm; if (d > w + 50) h += C.map === 'al' ? 45 * Math.abs(Math.sin(x * .009) * Math.sin(z * .008)) + 15 : 9 * Math.sin(x * .013) * Math.sin(z * .011) + 6; }
   const I = C.isle && C.isle(z);
   if (I) { const di = Math.abs(x - I.c); if (di < I.iw + 6) { const t = Math.min(1, (I.iw + 6 - di) / 6), sm = t * t * (3 - 2 * t); h = Math.max(h, 1.5 + sm * H * I.kr + Math.sin(z * .05 + x * .03) * 2 * sm); } }
+  if (C.el) h += C.el(z); // Höhenprofil der Strecke
   // Berg über dem Tunnel (auf der Seite des engen Wegs, oben flach), die Röhre selbst wird ausgehöhlt (vom Felsblock verdeckt)
   if (I && C.htun) for (const T of C.htun) { const [lx, , lz] = flTunLocal(T, x, T.a[1], z); if (lz < -80 || lz > T.L + 2) continue;
     if (lz > 1.5 && lz < T.L - 1.5 && (Math.abs(lx) < T.S + 4 || Math.sign(x - I.c) === I.side)) h = Math.max(h, T.a[1] + T.top - .3);
@@ -12986,9 +12995,9 @@ function flChunk(G, C, ci) {
   for (let r = r0; r < rN; r++) {
     const z = z0 + r * dz, xc = C.xc(z);
     for (let c = 0; c < cols; c++) {
-      const x = xc + (c - (cols - 1) / 2) * du, h = flH(C, x, z);
+      const x = xc + (c - (cols - 1) / 2) * du, hA = flH(C, x, z), h = hA - (C.el ? C.el(z) : 0);
       const nx = flH(C, x - 1, z) - flH(C, x + 1, z), nz = flH(C, x, z - 1) - flH(C, x, z + 1), l = Math.hypot(nx, 2, nz);
-      pos.push(x, h, z); nor.push(nx / l, 2 / l, nz / l);
+      pos.push(x, hA, z); nor.push(nx / l, 2 / l, nz / l);
       const ny = 2 / l, sb = (h + z * .015 + Math.sin(x * .05) * 1.5) / 4.5, i0 = ((Math.floor(sb) % 6) + 6) % 6, f = sb - Math.floor(sb), e = f > .82 ? (f - .82) / .18 : 0;
       const rock = strata[i0].map((v, i) => (v + (strata[(i0 + 1) % 6][i] - v) * e) * (.7 + .3 * Math.min(1, h / 28)));
       const d = Math.abs(x - xc), bank = d < flRiver(z) + 7;
@@ -13001,7 +13010,7 @@ function flChunk(G, C, ci) {
   const zA = z0 + r0 * dz, zB = z0 + (rN - 1) * dz;
   // Wasser: Band entlang der Canyonmitte
   const wp = [], wn = [], wc = [], wi = [];
-  for (let z = zA, i = 0; z <= zB; z += 8, i++) { const xc = C.xc(z), rw = flRiver(z) + 1.5; wp.push(xc - rw, 1.05, z, xc + rw, 1.05, z); wn.push(0, 1, 0, 0, 1, 0); wc.push(...flPal.water, ...flPal.water); if (i) { const a = (i - 1) * 2; wi.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+  for (let z = zA, i = 0; z <= zB; z += 8, i++) { const xc = C.xc(z), rw = flRiver(z) + 1.5, wy = 1.05 + (C.el ? C.el(z) : 0); wp.push(xc - rw, wy, z, xc + rw, wy, z); wn.push(0, 1, 0, 0, 1, 0); wc.push(...flPal.water, ...flPal.water); if (i) { const a = (i - 1) * 2; wi.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
   // Höhlendecke: gleiches Gitter, Normalen nach unten
   let cm = null;
   if (C.ceil) { const cp = [], cn = [], cc2 = [];
@@ -13312,7 +13321,7 @@ function flStep(M, dt, t) {
   flc.pt += sy * 1.35 * dt; if (!sy) flc.pt *= Math.max(0, 1 - dt * .9); flc.pt = Math.max(-.75, Math.min(.75, flc.pt));
   const px = flc.x, py = flc.y, pz = flc.z, cp = Math.cos(flc.pt);
   flc.x += Math.sin(flc.yw) * cp * flc.v * dt; flc.y += Math.sin(flc.pt) * flc.v * dt; flc.z += Math.cos(flc.yw) * cp * flc.v * dt;
-  const ceil = C.rim(flc.z) + 22; if (flc.y > ceil) { flc.y = ceil; flc.pt = Math.min(flc.pt, 0); }
+  const ceil = C.rim(flc.z) + (C.el ? C.el(flc.z) : 0) + 22; if (flc.y > ceil) { flc.y = ceil; flc.pt = Math.min(flc.pt, 0); }
   if (flc.fin) return;
   // Ring: Wer seine Ebene kreuzt, ist an ihm vorbei. Durch die Mitte = gesammelt, daneben = verpasst (es geht einfach weiter).
   // Schleife: In Abzweigungen liegen Ringe beider Wege dicht hintereinander, in einem Schritt kann man mehrere Ebenen kreuzen
@@ -13408,7 +13417,7 @@ function flRender(M, t, dt) {
   C.tunnels.forEach((T, i) => { if (T.a[2] < cz + 1350 && T.a[2] + T.L > cz - 200) flDraw(G, ms.tun[i], [T.rt[0], T.rt[1], T.rt[2], 0, T.up[0], T.up[1], T.up[2], 0, T.f[0], T.f[1], T.f[2], 0, T.a[0], T.a[1], T.a[2], 1]); });
   TX(2); for (const W of C.wagons) if (W.z < cz + 1350 && W.z > cz - 200) flDraw(G, ms.wag, FLM.model(W.x, W.y0, W.z, W.yaw));
   if (C.finish.z < cz + 1500 && C.finish.z > cz - 300) { if (!ms.fin) ms.fin = flFinishMesh(G, C); TX(0); flDraw(G, ms.fin, I, [1, 1, 1], .25); }
-  TX(1); for (const p of C.pillars) if (p.z > flc.z - 200 && p.z < flc.z + 1300) flDraw(G, ms.pil, [p.r, 0, 0, 0, 0, p.h, 0, 0, 0, 0, p.r, 0, p.x, 0, p.z, 1]);
+  TX(1); for (const p of C.pillars) if (p.z > flc.z - 200 && p.z < flc.z + 1300) flDraw(G, ms.pil, [p.r, 0, 0, 0, 0, p.h - (p.b || 0), 0, 0, 0, 0, p.r, 0, p.x, p.b || 0, p.z, 1]);
   const ghosts = flGhosts(M, t, dt), me = myPid();
   // Flugzeug plus Propeller (dreht sich um die Nase, ca. 3 Umdrehungen pro Sekunde sichtbar)
   const air = (id, P, A = 1) => { flDraw(G, plane(flCol(M, id)), P, [1, 1, 1], 0, A); flDraw(G, ms.prop, FLM.mul(P, FLM.model(0, .02, 3.62, 0, 0, now / 1000 * 19 + id.length)), [1, 1, 1], 0, A); };
