@@ -12650,7 +12650,7 @@ function flCourse(M) {
   // Höhenprofil: Der ganze Canyon (Boden, Wände, Ringe, Deko) geht in langen Wellen bis gut 30 m hoch und runter, am Start flach
   const e1 = 16 + R() * 6, g1 = 260 + R() * 80, q1 = R() * 6.28, e2 = 7 + R() * 4, g2 = 120 + R() * 40, q2 = R() * 6.28;
   const el = z => { const k = Math.min(1, Math.max(0, (z - 60) / 200)); return (e1 * Math.sin(z / g1 + q1) + e2 * Math.sin(z / g2 + q2)) * k * k * (3 - 2 * k); };
-  const W0 = 27, c0 = a1 * Math.sin(p1) + a2 * Math.sin(p2) + a3 * Math.sin(p4), gap = 75, rr = 5.5; // Ringe kleiner (vorher 7,5 m), damit man genauer zielen muss
+  const W0 = 27, c0 = a1 * Math.sin(p1) + a2 * Math.sin(p2) + a3 * Math.sin(p4), gap = 72.75, rr = 5.5; // Ringabstand 3 % kürzer als früher (75 m); Ringe kleiner (vorher 7,5 m), damit man genauer zielen muss
   const xb = z => a1 * Math.sin(z / f1 + p1) + a2 * Math.sin(z / f2 + p2) + a3 * Math.sin(z / f3 + p4) - c0;
   // Canyon-Mitte als Tabelle (1 m Schritte), wird nach dem Plan gebaut: rund um jede Abzweigung läuft der Canyon gerade
   let XT = null; const XZ0 = -400;
