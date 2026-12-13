@@ -515,7 +515,8 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Jedes Gerät schreibt nur seinen Stand `uno.p.{id}` = `{x, y, z, yw, b, fin, ft, sx, ps, ts}` (alle 0,7 s).
 
 ### Autorennen wie Mario Kart (Dezember 2026)
-- Strecken halb so lang (ca. 3–4 km statt 6–8 km) und deutlich breiter (Grand Prix und Regenbogen `hw` 8,5, Alpen 7). Hügel flacher.
+- Strecken etwa halb so lang wie früher (ca. 3,2–4,5 km statt 6–8 km) und deutlich breiter (Grand Prix und Regenbogen `hw` 8,9, Alpen 7,35). Hügel flacher.
+- Item-Knopf am Handy reagiert auf `pointerdown` (nicht `click`), damit man gleichzeitig lenken und ein Item benutzen kann.
 - Item-Boxen: 3 Reihen zu je 4 bunten Würfeln pro Runde (`T.boxes`), kommen nach 2,5 s wieder. Durchfahren gibt nach kurzem Würfeln 🍄 Turbo-Pilz, 🍌 Banane oder 🟢 Panzer (`rcItemRoll`; wer hinten liegt, bekommt öfter den Pilz). Man kann 2 Items gleichzeitig tragen (`rcc.items`); das Item-Feld oben Mitte zeigt beide, das gelb umrandete wird zuerst benutzt. Benutzen mit Leertaste/E oder dem 🎁-Knopf am Handy (`rcUse`).
 - Bananen und Panzer liegen im Raum unter `uno.it.<id>` (`rcNorm` liest `it`). Panzer fliegen 3,5 s geradeaus (70 m/s) und verschwinden neben der Strecke. Jedes Gerät prüft nur das eigene Auto (`rcItemsStep`): Treffer = 1,3 s Schleudern, Item wird gelöscht. Bots benutzen keine Items und werden nicht getroffen.
 - Keine Turbo-Felder mehr (auch nicht im Regenbogen); Tempo-Schub gibt es nur noch über den 🍄 Pilz und den Mini-Turbo beim Drift (blaue Funken ab 0,8 s, orange ab 1,8 s).

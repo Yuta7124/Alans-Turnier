@@ -13611,9 +13611,9 @@ const RC_BOT = {e:{v:46, a:18}, m:{v:52, a:26}, h:{v:57, a:34}}; // Bots: Höchs
 /* Drei Karten, jede fährt sich anders. hw = halbe Fahrbahn, bar = Leitplanke (0 = keine, man kann runterfallen), pts/rad = Anzahl und Abstand
    der Streckenpunkte, pin = Haarnadeln [mind., zusätzlich, Zug nach innen, Streuung], kmin = engster Kurvenradius, hills = Höhe, grip = Haftung */
 const RC_MAPS = {
-  gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Breite Fahrbahn, kurze Runde, Item-Boxen und Turbo-Felder.', hw:8.5, bar:17, pts:[16, 4], rad:[330, 130], pin:[2, 1, .55, .15], kmin:24, hills:.6, grip:12},
-  at:{n:'Alpen', i:'🏔️', d:'Bergstraße in Österreich: Serpentinen, bergauf und bergab, Leitplanke neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:7, bar:11, pts:[16, 4], rad:[290, 140], pin:[3, 1, .45, .15], kmin:18, hills:1.6, grip:11},
-  rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig.', hw:8.5, bar:0, pts:[15, 4], rad:[310, 160], pin:[2, 1, .5, .15], kmin:22, hills:1.2, grip:6.5}
+  gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Breite Fahrbahn, kurze Runde, Item-Boxen und Turbo-Felder.', hw:8.9, bar:17, pts:[16, 4], rad:[363, 143], pin:[2, 1, .55, .15], kmin:24, hills:.6, grip:12},
+  at:{n:'Alpen', i:'🏔️', d:'Bergstraße in Österreich: Serpentinen, bergauf und bergab, Leitplanke neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:7.35, bar:11, pts:[16, 4], rad:[319, 154], pin:[3, 1, .45, .15], kmin:18, hills:1.6, grip:11},
+  rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig.', hw:8.9, bar:0, pts:[15, 4], rad:[341, 176], pin:[2, 1, .5, .15], kmin:22, hills:1.2, grip:6.5}
 };
 const RC_TOUR = [10, 7, 5, 3, 2, 1], RC_SLIPV = 39, RC_SLIPL = 20; // Windschatten ab 39 m/s (140 km/h), voll ab 45 m/s; Zone bis 20 m hinter dem Auto
 function rcNormCfg(c) { const l = Math.round(Number(c && c.laps)), m = c && c.map; return {laps:RC_LAPS.includes(l) ? l : 3, map:RC_MAPS[m] ? m : 'gp'}; }
@@ -13641,7 +13641,7 @@ function rcTry(seed, force, map = 'gp') {
   for (let i = 0; i < n; i++) { const a = (i + (R() - .5) * .5) / n * 6.2832, r = Mp.rad[0] + R() * Mp.rad[1]; C.push([Math.cos(a) * r * sx, Math.sin(a) * r]); } // Runde etwa doppelt so lang wie früher
   // Ein paar starke, enge Kurven: 2 bis 3 Punkte weit nach innen ziehen (gibt eine Haarnadel mit zwei engen Ecken)
   { const hn = Mp.pin[0] + Math.floor(R() * Mp.pin[1]), o0 = Math.floor(R() * n); for (let h = 0; h < hn; h++) { const i = (o0 + Math.floor(h * n / hn)) % n, f = Mp.pin[2] + R() * Mp.pin[3]; C[i] = [C[i][0] * f, C[i][1] * f]; } }
-  if (force) C.splice(0, C.length, ...Array.from({length:8}, (_, i) => [Math.cos(i / 8 * 6.2832) * 420, Math.sin(i / 8 * 6.2832) * 290]));
+  if (force) C.splice(0, C.length, ...Array.from({length:8}, (_, i) => [Math.cos(i / 8 * 6.2832) * 462, Math.sin(i / 8 * 6.2832) * 319]));
   // Catmull-Rom (geschlossen), fein abgetastet, dann in gleichen Abständen neu verteilt
   const F = [];
   for (let i = 0; i < C.length; i++) {
@@ -14433,7 +14433,7 @@ function rcPlayHTML(M) {
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
     <div class="ss-wrap">
-      <div class="ss-stage fl-stage" id="rc-stage">${inG && isTouch() ? '<button class="fl-reset" type="button" data-act="rc-reset" title="Zurück auf die Strecke">↺ Reset</button><button class="fl-boost rc-drift" type="button" aria-label="Drift">🌀<small>Drift</small></button><button class="fl-boost rc-item" type="button" data-act="rc-use" aria-label="Item benutzen">🎁<small>Item</small></button>' : ''}</div>
+      <div class="ss-stage fl-stage" id="rc-stage">${inG && isTouch() ? '<button class="fl-reset" type="button" data-act="rc-reset" title="Zurück auf die Strecke">↺ Reset</button><button class="fl-boost rc-drift" type="button" aria-label="Drift">🌀<small>Drift</small></button><button class="fl-boost rc-item" type="button" aria-label="Item benutzen">🎁<small>Item</small></button>' : ''}</div>
       <div id="rc-side">${rcSideHTML(M)}</div>
     </div>
   </section>`;
@@ -14458,6 +14458,9 @@ function rcMount() {
   if (rcc.cv.parentNode !== stage) { stage.prepend(rcc.hud); stage.prepend(rcc.cv); }
   const db = stage.querySelector('.rc-drift');
   if (db && !db.dataset.on) { db.dataset.on = 1; const on = v => e => { e.preventDefault(); rcc.dBtn = v; }; db.addEventListener('pointerdown', on(true)); db.addEventListener('pointerup', on(false)); db.addEventListener('pointercancel', on(false)); db.addEventListener('pointerleave', on(false)); }
+  // Item per pointerdown statt click: click kommt am Handy nicht, solange ein anderer Finger lenkt
+  const ib = stage.querySelector('.rc-item');
+  if (ib && !ib.dataset.on) { ib.dataset.on = 1; ib.addEventListener('pointerdown', e => { e.preventDefault(); rcUse(); }); }
   if (!rcc.raf) rcc.raf = requestAnimationFrame(rcLoop);
   if (Date.now() < M.startAt && rcc.preT !== M.id) { rcc.preT = M.id; setTimeout(() => { if (S.tab === 'rc') render(); }, M.startAt - Date.now() + 80); }
 }
@@ -20683,7 +20686,6 @@ const vgActions = {
   'vgf-csearch': () => { const d = D.vgF; if (!d) return; if (!String(d.title || '').trim()) { toast('Gib zuerst den Namen vom Spiel ein.'); return; } vgCsRun(d.title); },
   'vgf-cpick': b => vgCsPick(Number(b.dataset.i)),
   'sp-view': () => { D.spView = D.spView === 'top' ? '' : 'top'; render(); },
-  'rc-use': () => rcUse(),
   'fav-pick': () => { D.favPick = !D.favPick; D.spFq = ''; render(); if (D.favPick) setTimeout(() => { const el = document.getElementById('sp-fq'); if (el) el.focus(); }, 0); },
   'fav-set': b => favSet(b.dataset.pid, b.dataset.id),
   'song-edit': b => { const p = playerById(b.dataset.pid); if (!vgCan(p)) return; const x = (S.songs || {})[p.id]; vgCs.q = ''; vgCs.seq++; vgCs.kind = 'song'; D.songF = {pid:p.id, title:x ? x.title : '', artist:x ? x.artist : '', img:x ? x.img : '', had:!!x}; openModal({type:'songform'}); },
