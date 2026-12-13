@@ -17763,7 +17763,7 @@ function apNorm(x) {
       // pk: was gerade angetippt (l = eingeloggt, ok = aufgelöst 1/0, sonst -1), damit Ausgeschiedene live mitschauen können
       pk:r.pk && typeof r.pk === 'object' && Number.isInteger(r.pk.i) && r.pk.i >= 0 && r.pk.i < 4 ? {lv:Math.max(0, +r.pk.lv || 0), i:r.pk.i, l:r.pk.l ? 1 : 0, ok:r.pk.ok === 0 || r.pk.ok === 1 ? r.pk.ok : -1, t:+r.pk.t || 0} : null};
   }
-  return {g:'ap', id:str(x.id, 40), status:x.status, players, qs, tl:[0, 30, 60].includes(+x.tl) ? +x.tl : 0, pr, tour:x.tour === true, transferred:x.transferred === true, pz:x.pz && x.pz.at ? x.pz : null};
+  return {g:'ap', id:str(x.id, 40), status:x.status, players, qs, tl:[0, 30, 60].includes(+x.tl) ? +x.tl : 0, pr, tour:x.tour === true, lives:x.lives === true || x.tour === true, transferred:x.transferred === true, pz:x.pz && x.pz.at ? x.pz : null};
 }
 function apMe(M) { const me = myPid(), L = lobby(); return M && me && !S.spectate && L && L.members[me] && M.players.includes(me) ? me : ''; }
 /* Frage einer Stufe: Text, Antworten (gemischt, für alle gleich) und Index der richtigen */
@@ -17778,7 +17778,7 @@ function apQ(M, lv) {
 const AP_LIVES = 2;
 function apPts(r) { return r.st === 'won' ? AP_N : r.st === 'out' ? r.lv + 1 : r.lv; }
 function apMissed(M, r) {
-  if (!M.tour) return {...r, st:'out'};
+  if (!M.lives && !M.tour) return {...r, st:'out'}; // normal: ein Fehler = raus, außer der Host hat 2 Leben eingestellt
   const mx = (r.mx || 0) + 1; if (mx > AP_LIVES) return {...r, mx, st:'out'};
   const n = r.lv + 1; return {...r, mx, lv:n, st:n >= AP_N ? 'won' : 'play', at:Date.now()};
 }
@@ -17852,7 +17852,7 @@ function apStart() {
   apSeenSet([...seen, ...qs]);
   const tl = [0, 30, 60].includes(D.apTl) ? D.apTl : 0, now = Date.now() + 1500;
   const pr = Object.fromEntries(players.map(p => [p, {lv:0, st:'play', at:now, jf:-1, jp:-1, jt:-1, mx:0}]));
-  const M = {g:'ap', id, status:'running', players, qs, tl, pr, tour:!!(L && L.tour), transferred:false};
+  const M = {g:'ap', id, status:'running', players, qs, tl, pr, tour:!!(L && L.tour), lives:!!(L && L.tour) || D.apLives === true, transferred:false};
   S.lobbies[S.room] = {...L, uno:M}; S.ap = apNorm(M); roomWrite({uno:M}); render();
 }
 function apTransfer() {
@@ -17901,6 +17901,7 @@ function apLogic() {
 /* ----- Aktionen ----- */
 const apActions = {
   'ap-tl': b => { D.apTl = Number(b.dataset.v); render(); },
+  'ap-lives': b => { D.apLives = b.dataset.v === '1'; render(); },
   'ap-start': () => apStart(),
   'ap-again': () => apStart(),
   'ap-watch': b => { apl.watch = b.dataset.id; render(); },
@@ -17978,6 +17979,8 @@ function apSetupHTML() {
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big ap-title">💰 ${AP_NAME}</h2>
     <p class="muted">Alle im Raum spielen gleichzeitig dieselben 30 Fragen. Jeder sieht nur seine eigenen Fragen, von den anderen nur den Stand.</p>
     <span class="lbl">Es spielen mit (${mem.length})</span><div class="chips">${mem.map(id => `<span class="chip pchip" aria-pressed="true">${avatar(ghost(id), 26)}${esc(ghost(id).name)}${isBot(id) ? ` <small>${botLvlName(botLvl(id))}</small>` : ''}</span>`).join('')}</div>
+    <span class="lbl">Leben</span><div class="chips"><button class="chip" type="button" data-act="ap-lives" data-v="0" aria-pressed="${D.apLives !== true}">Normal · 1 Fehler = raus</button><button class="chip" type="button" data-act="ap-lives" data-v="1" aria-pressed="${D.apLives === true}">❤️❤️ 2 Leben wie im Turnier</button></div>
+    ${D.apLives === true ? '<small class="muted">Bei den ersten 2 Fehlern ist nur ein Leben weg und es geht mit der nächsten Frage weiter. Erst der 3. Fehler wirft raus.</small>' : ''}
     <span class="lbl">Zeit pro Frage</span><div class="chips">${AP_TL.map(([v, l]) => `<button class="chip" type="button" data-act="ap-tl" data-v="${v}" aria-pressed="${tl === v}">${l}</button>`).join('')}</div>
     <button class="btn btn-gold btn-big" type="button" data-act="ap-start" ${mem.some(id => !isBot(id)) ? '' : 'disabled'}>Runde starten</button>
   </div>${apRulesHTML(true)}</section>`;
@@ -18033,7 +18036,7 @@ function apPlayHTML(M) {
     const aud = r.jp === lv ? apAudience(M, lv) : null, ph = r.jt === lv && r.jtc >= 0 ? apPhone(M, lv, r.jtc) : null, phPick = r.jt === lv && r.jtc < 0 ? apPhonePair(M, lv) : null, apo = phPick && apBotHere(M, lv), paused = roomPaused();
     const left = M.tl ? Math.max(0, M.tl * 1000 - ((paused ? paused.at : r.jw || Date.now()) - r.at)) : 0;
     main = `<div class="card ap-q">
-      <div class="ap-qtop"><span class="ap-stage">Frage ${lv + 1} von ${AP_N} · <span class="ap-tier t${apTier(lv)}">${AP_TIERS[apTier(lv)]}</span></span>${M.tour ? `<b class="ap-for">${lv + 1} ${lv ? 'Punkte' : 'Punkt'}</b>${apHearts(r)}` : `<b class="ap-for">um ${apEur(AP_LADDER[lv])}</b>`}${q.cat ? `<small class="muted">${esc(q.cat)}</small>` : ''}</div>
+      <div class="ap-qtop"><span class="ap-stage">Frage ${lv + 1} von ${AP_N} · <span class="ap-tier t${apTier(lv)}">${AP_TIERS[apTier(lv)]}</span></span>${M.tour ? `<b class="ap-for">${lv + 1} ${lv ? 'Punkte' : 'Punkt'}</b>${apHearts(r)}` : `<b class="ap-for">um ${apEur(AP_LADDER[lv])}</b>${M.lives ? apHearts(r) : ''}`}${q.cat ? `<small class="muted">${esc(q.cat)}</small>` : ''}</div>
       ${M.tl ? `<div class="ap-time"><i id="ap-tbar" style="width:${left / (M.tl * 10)}%"></i><span id="ap-tsec">${Math.ceil(left / 1000)} s</span></div>` : ''}
       <div class="ap-mid">
       <p class="ap-text">${esc(q.t)}</p>
