@@ -3713,7 +3713,7 @@ button.kn-die{cursor:pointer}button.kn-die:hover{transform:translateY(-3px)}butt
 @media (max-width:560px){.kn-die .md-die{--ds:50px}.kn-dice{gap:6px}.kn-sheet{font-size:13px}.kn-sheet th,.kn-sheet td{padding:6px 6px}}
 .kn-roll[data-kncup]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 
-.kn-board{position:relative;width:min(100%,560px);aspect-ratio:5/3;border-radius:26px;background:radial-gradient(ellipse at 50% 38%,#24804f 0%,#125a35 60%,#0b3d24 100%);border:10px solid #7a4321;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 10px 30px rgba(0,0,0,.45),0 0 0 3px #3a1d0c,0 14px 30px rgba(0,0,0,.45)}
+.kn-board{--f1:#24804f;--f2:#125a35;--f3:#0b3d24;position:relative;width:min(100%,560px);aspect-ratio:5/3;border-radius:26px;background:radial-gradient(ellipse at 50% 38%,var(--f1) 0%,var(--f2) 60%,var(--f3) 100%);border:10px solid #7a4321;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 10px 30px rgba(0,0,0,.45),0 0 0 3px #3a1d0c,0 14px 30px rgba(0,0,0,.45)}
 .kn-board .kn-die{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%) rotate(var(--r));padding:4px;transition:transform .2s,box-shadow .2s}
 .kn-board button.kn-die:hover{transform:translate(-50%,-50%) rotate(var(--r)) scale(1.06)}
 .kn-board .kn-die.held{transform:translate(-50%,-50%) rotate(var(--r)) scale(1.08);box-shadow:0 0 0 3px var(--coin),0 0 20px rgba(255,207,63,.65)}
@@ -3725,6 +3725,8 @@ button.kn-die{cursor:pointer}button.kn-die:hover{transform:translateY(-3px)}butt
 .kn-cupfx .kn-rat{position:absolute;left:50%;top:24px;width:0;height:0}
 .kn-cupfx .kn-rat i{position:absolute;width:16px;height:16px;margin:-8px;border-radius:4px;background:#fff;box-shadow:inset -2px -2px 0 rgba(0,0,0,.18);opacity:0}
 .kn-cupfx.shake .kn-rat i{opacity:1}
+.kn-banner{position:fixed;z-index:310;pointer-events:none;display:flex;align-items:center;gap:12px;padding:12px 22px 12px 12px;border-radius:999px;background:rgba(14,8,24,.92);border:3px solid var(--bc,#24804f);box-shadow:0 0 30px var(--bc,#24804f),0 12px 30px rgba(0,0,0,.5);white-space:nowrap}
+.kn-banner b{font-family:var(--display);font-size:22px;text-transform:uppercase;letter-spacing:.02em}
 .kn-dust{position:fixed;z-index:299;pointer-events:none;width:220px;height:40px;margin:-20px 0 0 -110px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,170,.55),transparent)}
 </style>
 </head>
@@ -10435,8 +10437,12 @@ function knOnSnap() {
 function knOnState() {
   const M = S.kn; if (!M) return;
   const s = M.s, tp = knTurnPid(s), key = s.turn + ':' + tp + ':' + Object.keys(s.sheet[tp] || {}).length;
-  if (s.seq !== knl.seenSeq) { if (knl.seenSeq && s.rolls) knl.rollAnim = Date.now(); knl.seenSeq = s.seq; }
-  if (key !== knl.turnKey) { knl.turnKey = key; knl.turnAt = Date.now(); }
+  // Neuer Wurf von jemand anderem (oder einem Bot): denselben Becher zeigen wie beim eigenen Wurf
+  const rolled = knl.seenSeq && s.seq !== knl.seenSeq && s.rolls > 0 && (s.rolls > (knl.seenRolls || 0) || tp !== knl.seenTp);
+  if (s.seq !== knl.seenSeq) { knl.seenSeq = s.seq; knl.seenRolls = s.rolls; knl.seenTp = tp; }
+  if (rolled && !knCup.el && !(tp === myPid() && Date.now() - knCup.used < 4000)) { document.body.classList.add('kn-cupping'); setTimeout(() => knCupAuto(), 0); }
+  // Neuer Zug: kurz einblenden, wer dran ist
+  if (key !== knl.turnKey) { const first = !knl.turnKey; knl.turnKey = key; knl.turnAt = Date.now(); if (!s.win && M.status === 'running') setTimeout(() => knTurnBanner(tp, first), 0); }
   if (knl.pend && (s.seq > knl.pend.seq || Date.now() - knl.pend.t > 6000)) {
     if (s.seq <= knl.pend.seq) toast('Keine Antwort vom Host. Prüf die Verbindung.');
     knl.pend = null;
@@ -10489,6 +10495,7 @@ function botKn() {
   const s = M.s, tp = knTurnPid(s), now = Date.now(); if (!isBot(tp)) return;
   const key = s.seq + ':' + tp;
   if (bkn.key !== key) { bkn.key = key; bkn.at = now; bkn.think = botR(900, 1700); return; }
+  if (knCup.el || document.querySelector('.kn-banner')) { bkn.at = now; return; }
   if (now - bkn.at < bkn.think) return;
   bkn.at = now + 60000;
   const sh = s.sheet[tp] || {}, lvl = botLvl(tp);
@@ -10568,6 +10575,20 @@ function knLayout(s) {
   knl.lay = {key, tp, rolls:s.rolls, pos};
   return pos;
 }
+const KN_FELT = [['#24804f', '#125a35', '#0b3d24'], ['#2f6fc0', '#1a4384', '#0e2a58'], ['#b03a44', '#76202a', '#4c1218'], ['#7444b4', '#47287a', '#2c1650'], ['#1f9090', '#11605e', '#0a3d3c'], ['#c06a2c', '#80421a', '#52280e'], ['#b23d86', '#761f58', '#4c1238'], ['#56688c', '#334058', '#1e2638']];
+const knFeltOf = (s, pid) => KN_FELT[Math.max(0, s.order.indexOf(pid)) % KN_FELT.length];
+function knFelt(s, pid) { const f = knFeltOf(s, pid); return `--f1:${f[0]};--f2:${f[1]};--f3:${f[2]}`; }
+/* Kurz über dem Brett einblenden, wer jetzt dran ist */
+function knTurnBanner(pid, first) {
+  const M = S.kn, bd = document.querySelector('.kn-board'); if (!M || !bd || !pid) return;
+  document.querySelectorAll('.kn-banner').forEach(x => x.remove());
+  const r = bd.getBoundingClientRect(), el = document.createElement('div'), me = pid === myPid(), f = knFeltOf(M.s, pid);
+  el.className = 'kn-banner'; el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + r.height / 2) + 'px'; el.style.setProperty('--bc', f[0]);
+  el.innerHTML = `${avatar(ghost(pid), 40)}<b>${me ? 'Du bist dran!' : esc(ghost(pid).name) + ' ist dran'}</b>`;
+  el.setAttribute('role', 'status'); document.body.appendChild(el);
+  el.animate([{transform:'translate(-50%,-50%) scale(.6)', opacity:0}, {transform:'translate(-50%,-50%) scale(1.06)', opacity:1, offset:.18}, {transform:'translate(-50%,-50%) scale(1)', opacity:1, offset:.8}, {transform:'translate(-50%,-50%) scale(.95)', opacity:0}], {duration:first ? 1700 : 1400, easing:'ease-out', fill:'forwards'}).onfinish = () => el.remove();
+  if (me) tone(660, .08, 'triangle', .06);
+}
 function knPlayHTML(M) {
   const s = M.s, me = myPid(), inG = knIn(), mine = knMyTurn(), host = ctl(), tp = knTurnPid(s);
   const busy = !!knl.pend, held = mine && knl.held ? knl.held : s.held, canHold = mine && !busy && s.rolls > 0;
@@ -10585,7 +10606,7 @@ function knPlayHTML(M) {
       ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="kn-end">Beenden</button>` : ''}
     </div>
     <div class="kn-table">
-      <div class="kn-board">${dice}</div>
+      <div class="kn-board" style="${knFelt(s, tp)}">${dice}</div>
       <div class="kn-ctl">
         ${canRoll ? `<button class="btn btn-gold btn-big kn-roll" type="button" data-act="kn-roll" data-kncup aria-label="Würfeln, ${s.rolls} von 3. Gedrückt halten schüttelt den Becher.">🎲 Würfeln <small>${s.rolls}/3</small></button>` : `<span class="kn-rolls">${s.rolls}/3 gewürfelt</span>`}
         ${status ? `<div class="k-status">${status}</div>` : ''}
@@ -10674,6 +10695,28 @@ function knCupRelease() {
       check();
     }, 420);
   }, wait);
+}
+function knCupAuto() {
+  const M = S.kn; if (knCup.el) return;
+  const box = document.querySelector('.kn-board'); if (!M || M.status !== 'running' || !box) { document.body.classList.remove('kn-cupping'); return; }
+  const r = box.getBoundingClientRect(), el = document.createElement('div'), n = M.s.held.filter(x => !x).length;
+  el.className = 'kn-cupfx shake'; el.innerHTML = KN_CUP_SVG + '<span class="kn-rat">' + '<i></i>'.repeat(n) + '</span>';
+  el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + r.height / 2) + 'px';
+  document.body.appendChild(el); document.body.classList.add('kn-cupping');
+  knCup.el = el; knCup.phase = 'auto';
+  el.animate([{transform:'translate(0,60px) scale(.6)', opacity:0}, {transform:'translate(0,-10px) scale(1)', opacity:1}], {duration:180, easing:'ease-out'});
+  const sh = el.animate([{transform:'translate(0,-10px) rotate(0)'}, {transform:'translate(-22px,-30px) rotate(-24deg)'}, {transform:'translate(6px,-4px) rotate(6deg)'}, {transform:'translate(24px,-34px) rotate(26deg)'}, {transform:'translate(0,-10px) rotate(0)'}], {duration:380, delay:180, iterations:Infinity, easing:'ease-in-out'});
+  el.querySelectorAll('.kn-rat i').forEach((d, i) => d.animate([{transform:`translate(${-30 + i * 15}px,0)`}, {transform:`translate(${-20 + ((i * 37) % 40)}px,-26px) rotate(${180 + i * 40}deg)`}, {transform:`translate(${-30 + i * 15}px,0) rotate(360deg)`}], {duration:200 + i * 37, iterations:Infinity}));
+  let k = 0; const rat = () => { if (knCup.el !== el || k++ > 9) return; tone(1400 + Math.random() * 1400, .016, 'square', .015); setTimeout(rat, 70); }; rat();
+  setTimeout(() => {
+    sh.cancel(); el.classList.remove('shake');
+    el.animate([{transform:'translate(0,-10px) rotate(0)'}, {transform:'translate(0,-60px) rotate(-25deg)', offset:.3}, {transform:'translate(0,-30px) rotate(140deg)', offset:.7}, {transform:'translate(0,16px) rotate(180deg) scale(1.12,.86)', offset:.88}, {transform:'translate(0,12px) rotate(180deg)'}], {duration:420, fill:'forwards'});
+    setTimeout(() => {
+      tone(85, .12, 'sine', .14);
+      const b2 = document.querySelector('.kn-table'); if (b2) b2.animate([{transform:'translate(0,0)'}, {transform:'translate(-3px,5px)'}, {transform:'translate(3px,-2px)'}, {transform:'translate(0,0)'}], {duration:280});
+      knCup.phase = 'slam'; setTimeout(knCupLift, 380);
+    }, 380);
+  }, 750);
 }
 function knCupLift() {
   const el = knCup.el; if (!el || knCup.phase === 'lift') return;
