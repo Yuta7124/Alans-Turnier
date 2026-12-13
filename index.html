@@ -3711,6 +3711,20 @@ button.kn-die{cursor:pointer}button.kn-die:hover{transform:translateY(-3px)}butt
 .kn-pick:hover{background:var(--coin);color:#1a1020}.kn-pick.zero{border-color:var(--edge);background:transparent;color:var(--muted)}
 .kn-pick:focus-visible{outline:3px solid var(--coin);outline-offset:2px}
 @media (max-width:560px){.kn-die .md-die{--ds:50px}.kn-dice{gap:6px}.kn-sheet{font-size:13px}.kn-sheet th,.kn-sheet td{padding:6px 6px}}
+.kn-roll[data-kncup]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.kn-cuptip{color:var(--muted);font-size:12px}
+.kn-cupping .kn-die:not(.held){visibility:hidden}
+.kn-cupfx{position:fixed;z-index:300;width:150px;height:170px;margin:-95px 0 0 -75px;pointer-events:none;filter:drop-shadow(0 18px 18px rgba(0,0,0,.55));transform-origin:50% 60%}
+.kn-cupfx svg{width:100%;height:100%;display:block}
+.kn-cupfx.shake{animation:knShake .16s ease-in-out infinite alternate}
+.kn-cupfx.slam{animation:knSlam .26s cubic-bezier(.55,0,.9,.4) forwards}
+.kn-cupfx.lift{animation:knLift .42s ease-out forwards}
+@keyframes knShake{0%{transform:translate(-14px,-4px) rotate(-16deg)}100%{transform:translate(14px,-16px) rotate(16deg)}}
+@keyframes knSlam{0%{transform:translate(0,-30px) rotate(0)}60%{transform:translate(0,-10px) rotate(150deg)}100%{transform:translate(0,12px) rotate(180deg) scale(1.08,.92)}}
+@keyframes knLift{0%{transform:translate(0,12px) rotate(180deg);opacity:1}100%{transform:translate(0,-140px) rotate(180deg);opacity:0}}
+.kn-thud{animation:knThud .25s ease-out}
+@keyframes knThud{0%{transform:translateY(0)}30%{transform:translateY(5px)}100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.kn-cupfx.shake{animation:none}.kn-cupfx.slam,.kn-cupfx.lift{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -10551,7 +10565,7 @@ function knPlayHTML(M) {
     <div class="kn-table">
       <div class="kn-dice">${dice}</div>
       <div class="kn-ctl">
-        ${canRoll ? `<button class="btn btn-gold btn-big kn-roll" type="button" data-act="kn-roll">🎲 Würfeln <small>${s.rolls}/3</small></button>` : `<span class="kn-rolls">${s.rolls}/3 gewürfelt</span>`}
+        ${canRoll ? `<button class="btn btn-gold btn-big kn-roll" type="button" data-act="kn-roll" data-kncup aria-label="Würfeln, ${s.rolls} von 3. Gedrückt halten schüttelt den Becher.">🎲 Würfeln <small>${s.rolls}/3</small></button><small class="kn-cuptip">Gedrückt halten zum Schütteln, loslassen zum Würfeln</small>` : `<span class="kn-rolls">${s.rolls}/3 gewürfelt</span>`}
         <div class="k-status ${mine ? 'mine' : ''}">${status}</div>
         ${lastTxt ? `<div class="k-log" aria-live="polite"><span>${lastTxt}</span></div>` : ''}
       </div>
@@ -10573,12 +10587,65 @@ function viewKn() { const M = S.kn; if (!M) return knSetupHTML(); return M.statu
 const knActions = {
   'kn-cfg': b => { D.kncfg = {time:Number(b.dataset.v)}; render(); },
   'kn-start': () => knStart(),
-  'kn-roll': () => { if (!knMyTurn() || S.kn.s.rolls >= 3) return; const h = (knl.held || S.kn.s.held).map(x => x ? '1' : '0').join(''); if (S.kn.s.rolls && h === '11111') { toast('Du hältst alle Würfel. Trag ein Feld ein.'); return; } knSend('roll', {h}); },
+  'kn-roll': () => { if (Date.now() - knCup.used < 1200) return; knCupStart(); knCupRelease(); },
   'kn-hold': b => { if (!knMyTurn() || !S.kn.s.rolls || S.kn.s.rolls >= 3) return; const i = Number(b.dataset.i); knl.held = (knl.held || S.kn.s.held).slice(); knl.held[i] = !knl.held[i]; render(); },
   'kn-score': b => { if (knMyTurn() && S.kn.s.rolls) knSend('score', {c:b.dataset.c}); },
   'kn-end': () => confirmBox('Spiel beenden?', 'Die Runde wird ohne Sieger abgebrochen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl() || !S.kn) return; roomWrite({'uno.status':'finished', 'uno.early':true, 'uno.transferred':true}); }}]),
   'kn-setup': () => { if (!ctl()) return; if (S.kn && S.kn.status === 'finished' && !S.kn.transferred) knTransfer(); S.kn = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); },
 };
+
+/* ----- Würfelbecher: Knopf gedrückt halten schüttelt, loslassen knallt den Becher auf den Tisch, dann wird gewürfelt ----- */
+const knCup = {el:null, t0:0, used:0, rattle:0, phase:'', h:''};
+const KN_CUP_SVG = `<svg viewBox="0 0 140 160" aria-hidden="true"><defs><linearGradient id="kncupG" x1="0" x2="1"><stop offset="0" stop-color="#5a2a14"/><stop offset=".45" stop-color="#9c5a2e"/><stop offset=".6" stop-color="#b06a38"/><stop offset="1" stop-color="#4a200e"/></linearGradient></defs>
+  <path d="M10 22 L28 150 Q70 160 112 150 L130 22 Z" fill="url(#kncupG)" stroke="#2a1006" stroke-width="3"/>
+  <path d="M22 60 Q70 70 118 60 M26 112 Q70 122 114 112" fill="none" stroke="#e8b27a" stroke-width="2" stroke-dasharray="6 5" opacity=".75"/>
+  <ellipse cx="70" cy="22" rx="60" ry="14" fill="#2a1006" stroke="#c98a4e" stroke-width="5"/>
+  <ellipse cx="70" cy="150" rx="42" ry="8" fill="none" stroke="#2a1006" stroke-width="3" opacity=".6"/></svg>`;
+function knCupHeld() { const M = S.kn; return ((knl.held || (M && M.s.held)) || []).map(x => x ? '1' : '0').join('').padEnd(5, '0'); }
+function knCupStart() {
+  const M = S.kn; if (knCup.el || !knMyTurn() || M.s.rolls >= 3 || knl.pend) return false;
+  const h = M.s.rolls ? knCupHeld() : '00000';
+  if (h === '11111') { toast('Du hältst alle Würfel. Trag ein Feld ein.'); return false; }
+  const box = document.querySelector('.kn-dice'); if (!box) return false;
+  const r = box.getBoundingClientRect(), el = document.createElement('div');
+  el.className = 'kn-cupfx shake'; el.innerHTML = KN_CUP_SVG;
+  el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + r.height / 2) + 'px';
+  document.body.appendChild(el); document.body.classList.add('kn-cupping');
+  knCup.el = el; knCup.t0 = Date.now(); knCup.used = Date.now(); knCup.phase = 'shake'; knCup.h = h;
+  ensureAudio();
+  const rattle = () => { if (knCup.phase !== 'shake') return; tone(1400 + Math.random() * 1400, .018, 'square', .025); knCup.rattle = setTimeout(rattle, 55 + Math.random() * 60); };
+  rattle();
+  try { if (navigator.vibrate) navigator.vibrate([25, 40, 25, 40, 25, 40, 25, 40, 25, 40, 25, 40, 25]); } catch (e) {}
+  return true;
+}
+function knCupRelease() {
+  if (!knCup.el || knCup.phase !== 'shake') return;
+  const el = knCup.el, wait = Math.max(0, 250 - (Date.now() - knCup.t0));
+  knCup.phase = 'slam'; clearTimeout(knCup.rattle); knCup.used = Date.now();
+  setTimeout(() => {
+    el.classList.remove('shake'); el.classList.add('slam');
+    setTimeout(() => {
+      tone(85, .14, 'sine', .22); tone(170, .05, 'triangle', .08);
+      try { if (navigator.vibrate) navigator.vibrate(70); } catch (e) {}
+      const box = document.querySelector('.kn-table'); if (box) { box.classList.remove('kn-thud'); void box.offsetWidth; box.classList.add('kn-thud'); }
+      if (knMyTurn() && S.kn.s.rolls < 3) knSend('roll', {h:knCup.h}); else knCupLift();
+      const t = Date.now(), check = () => { if (!knl.pend || Date.now() - t > 2500) setTimeout(knCupLift, 250); else setTimeout(check, 60); };
+      check();
+    }, 260);
+  }, wait);
+}
+function knCupLift() {
+  const el = knCup.el; if (!el || knCup.phase === 'lift') return;
+  knCup.phase = 'lift'; knl.rollAnim = Date.now(); document.body.classList.remove('kn-cupping'); render();
+  el.classList.remove('slam'); el.classList.add('lift');
+  setTimeout(() => { el.remove(); if (knCup.el === el) { knCup.el = null; knCup.phase = ''; } }, 420);
+}
+document.addEventListener('pointerdown', e => {
+  const b = e.target && e.target.closest && e.target.closest('[data-kncup]'); if (!b || e.button > 0) return;
+  if (knCupStart()) { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} }
+});
+for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, () => { if (knCup.phase === 'shake') knCupRelease(); });
+document.addEventListener('contextmenu', e => { if (e.target && e.target.closest && e.target.closest('[data-kncup]')) e.preventDefault(); });
 /* ---------- Kniffel ENDE ---------- */
 
 

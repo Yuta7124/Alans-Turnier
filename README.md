@@ -130,6 +130,8 @@ Ganz oben in **Optionen** gibt es die Karte **„🏆 Turnier“** mit vier Stuf
 
 Raum-Spiel für 1 bis 8 Spieler (auch mit Bots), unter „Für mehrere Spieler“. Jeder Zug: bis zu 3-mal würfeln, Würfel durch Antippen halten, dann ein freies Feld auf dem Block eintragen. 13 Felder: Einser bis Sechser (ab 63 oben +35 Bonus), Dreierpasch, Viererpasch, Full House 25, Kleine Straße 30, Große Straße 40, Kniffel 50, Chance. Zeit pro Zug 30/60/90 s oder ohne, läuft sie ab, wird das beste freie Feld eingetragen.
 
+**Würfelbecher:** „Würfeln“ gedrückt halten schüttelt einen Becher über den Würfeln (Klappern, Vibration am Handy), Loslassen knallt ihn umgedreht auf den Tisch (Rumms), dann wird gewürfelt und der Becher hebt sich. Kurz tippen oder Enter macht dasselbe in schnell (`knCupStart`/`knCupRelease`, Overlay außerhalb von `render`).
+
 Technik wie Uncle Grandpa: gespeichert im Raum-Feld `uno` mit `g:'kn'`, nur das Host-Gerät schreibt den Stand (`knApply`), die anderen schicken Wünsche in `uno.r`. Gehaltene Würfel bleiben bis zum Wurf auf dem eigenen Gerät und gehen mit dem Wurf mit (`h`). Bots halten die häufigste Augenzahl oder eine Straße und nehmen das beste Feld (`knBestCat`). Highscore: Platz 1 bis 3 bekommen 3/2/1 Punkte, im Turnier 10/6/3/1.
 
 ## Uncle Grandpa ärgere dich
