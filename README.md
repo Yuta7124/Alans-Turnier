@@ -573,3 +573,13 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 ## Handy: Chat im Pause-Knopf, Bowling-Zielen (Dezember 2026)
 - Auf Touch-Geräten (`hover:none`) ist der Chat-Knopf während eines Raum-Spiels ausgeblendet. Tippen auf den Pause-Knopf öffnet eine kleine Auswahl „💬 Chat“ / „⏸ Pause“ (`pzMenu`, `pz-chat`, `pz-go`); ungelesene Nachrichten stehen als rote Zahl am Pause-Knopf (`pzChatN`). Am PC pausiert der Knopf weiter direkt.
 - Bowling: Die Wurfrichtung folgt dem Ziehen jetzt stufenlos; die tote Zone (±6° zählte als gerade) ist weg.
+
+## Versteckspiel (Prop Hunt, 3D, Dezember 2026)
+- Raum-Spiel `kind:'ph'`, Daten in `uno` mit `g:'ph'`. Gleiche WebGL-Technik wie Klettern/Autorennen (`flGL`, `flBoxes`, `lzBody` für die Sucher-Figur).
+- Host stellt ein (`phNormCfg`): Karte (`haus` Haus, `markt` Supermarkt, `park` Spielplatz & Park), Sucher (`one` 1 Sucher / `join` Gefundene suchen mit), Finden (`tap` Antippen, falsch = 3 s Pause / `shoot` Schießen, 100 Leben, falsch = −10), Bots (`hide` nur verstecken / `all` dürfen auch suchen), Suchzeit 3/5/7 Min.
+- Ablauf: 4 s Vorlauf, 30 s verstecken (Sucher sieht schwarz), dann suchen. Sucher wird zufällig gewählt (nicht derselbe wie letzte Runde).
+- Karten (`PH_MAPS`): Wände, Deko, Gegenstände `[Art, x, z, Viertel-Drehung]`; Gegenstands-Arten in `PH_T` (Teile wie `flBoxes`). Verwandelte werden mit genau demselben Modell und Material gezeichnet wie echte Gegenstände. Stehen bleiben richtet den Gegenstand auf 90° aus.
+- Verwandeln (E / 🔄): in den Gegenstand, auf den man schaut (bis 5 m), sonst den nächsten in 3 m.
+- Suchen: kurzer Klick/Tipp (rechts) schickt einen Strahl durch den Bildpunkt (`phRay`, `phHitBox`), bis 8 m. Treffer schreibt `uno.f.{id} = {by, at}`.
+- Bots: Verstecker stellen sich neben einen gleichen Gegenstand (`phBotHide`). Bot-Sucher laufen ein Wegenetz ab (`nav`, verbunden nur ohne Hindernis dazwischen, `phBotWalk`); der Host entscheidet in `phHostTick`, ob sie jemanden in 2,4 m finden (15/30/50 % je Prüfung nach Stufe).
+- Punkte (`phRank`): nicht gefunden 10, sonst bis 6 nach Versteckzeit; Sucher 4 je Fund (max. 10); Sieger-Team +2. Turnier zahlt diese Punkte, Raum-Bestenliste wie üblich Platz 1–3.

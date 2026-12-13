@@ -1816,7 +1816,7 @@ body.ah-locked .ah-lockhint{display:none}
 .cer-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,240,180,.95),rgba(255,207,63,.3) 40%,transparent 70%);opacity:0;pointer-events:none;z-index:1}
 .cer-flash.go{animation:cerFlash 1.2s ease-out forwards}
 @keyframes cerFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
-.shop-low{color:#ff8a8a}.fl-boost.lz-push{right:80px;background:rgba(225,55,95,.88)}.lz-mob .ss-wrap{display:block}.lz-mob #lz-side{display:none}.lz-mob .ss-stage{aspect-ratio:auto;width:100%;height:calc(100dvh - 64px);max-height:none;border-radius:10px}@media (orientation:landscape) and (max-height:540px){.lz-mob .ss-stage{height:calc(100dvh - 8px)}}.lv-st{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;font-weight:800;font-size:13px;color:var(--lc);box-shadow:inset 0 0 0 2px var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent)}.lv-pts{font-weight:800;color:#ffcf3f;margin-top:6px}.lv-how{margin-top:6px;font-size:13px}.lv-how ul{margin:6px 0 0;padding-left:18px}.lv-box .muted{font-size:12px;margin:6px 0 0}
+.shop-low{color:#ff8a8a}.fl-boost.lz-push{right:80px;background:rgba(225,55,95,.88)}.lz-mob .ss-wrap{display:block}.lz-mob #lz-side,.lz-mob #ph-side{display:none}.lz-mob .ss-stage{aspect-ratio:auto;width:100%;height:calc(100dvh - 64px);max-height:none;border-radius:10px}@media (orientation:landscape) and (max-height:540px){.lz-mob .ss-stage{height:calc(100dvh - 8px)}}.lv-st{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;font-weight:800;font-size:13px;color:var(--lc);box-shadow:inset 0 0 0 2px var(--lc);background:color-mix(in srgb,var(--lc) 14%,transparent)}.lv-pts{font-weight:800;color:#ffcf3f;margin-top:6px}.lv-how{margin-top:6px;font-size:13px}.lv-how ul{margin:6px 0 0;padding-left:18px}.lv-box .muted{font-size:12px;margin:6px 0 0}
 .cer-yt{position:absolute;left:0;bottom:0;width:200px;height:113px;opacity:.01;pointer-events:none;border:0}
 .cer-mus{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .cer-prev{position:absolute;top:10px;left:10px;font-size:12px;background:rgba(255,255,255,.12);padding:4px 8px;border-radius:8px;z-index:3}
@@ -4786,7 +4786,7 @@ function normTicker(x) {
   };
 }
 const COLORS = ['#f5b83d', '#3fd49c', '#ff8080', '#6ea8ff', '#c493ff', '#ff9f5a', '#5fdde3', '#f58fb8'];
-const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', kn:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢', ss:'🎯', fl:'✈️', rc:'🏎️', lz:'🧗', sn:'🐍', br:'🪂'};
+const SRV_ICON = {quiz:'❓', malen:'🎨', golf:'⛳', karten:'🃏', mad:'🎲', kn:'🎲', bj:'♠️', dt:'🧱', tt:'🏓', ah:'🏒', bw:'🎳', ch:'♟️', ap:'💰', cn:'🕵️', slf:'🏙️', sv:'🚢', ss:'🎯', fl:'✈️', rc:'🏎️', lz:'🧗', ph:'🫣', sn:'🐍', br:'🪂'};
 const FMTS = [[1, 'Alle gegen alle', '⚔️'], [2, 'Duos', '👥'], [3, 'Trios', '👥'], [4, 'Squads', '👥']];
 const TEAM_COLS = ['#ffcf3f', '#39d6f2', '#ff4f6d', '#4ff08f', '#c493ff', '#ff9f5a', '#6ea8ff', '#f58fb8'];
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -4810,7 +4810,7 @@ function groupPick(g) {
   return GROUPS[g].some(x => x[0] === last) ? last : GROUPS[g][0][0];
 }
 /* Ansichten: "Spiele" ist der Ober-Tab für Quiz und Malen */
-const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br', 'support', 'einstellungen'];
+const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'ph', 'sn', 'br', 'support', 'einstellungen'];
 const HUB = ['quiz', 'malen'];
 const viewOk = t => VIEWS.includes(t);
 /* Im Turnier entscheidet nur der Spielleiter, ob alle den Highscore oder das Zufallsrad sehen (settings.tview) */
@@ -4825,7 +4825,7 @@ function viewFor(t) {
   if (t === 'vg') return 'spieler';
   if (t === 'liste') t = 'rad'; // Spieleliste gibt es im Turnier nicht mehr
   if (!S.admin && (t === 'turnier' || t === 'rangliste' || t === 'rad')) return S.settings.tview;
-  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'kn' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss' || t === 'fl' || t === 'rc' || t === 'lz' || t === 'sn' || t === 'br') return S.room ? roomView() : 'spiele';
+  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'kn' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss' || t === 'fl' || t === 'rc' || t === 'lz' || t === 'ph' || t === 'sn' || t === 'br') return S.room ? roomView() : 'spiele';
   return GROUPS[t] ? groupPick(t) : viewOk(t) ? t : 'start';
 }
 
@@ -5777,6 +5777,7 @@ function lvWinners(kind, M, rows) {
       case 'fl': return [flRank(M)[0].id];
       case 'rc': return [rcRank(M)[0].id];
       case 'lz': return [lzRank(M)[0].id];
+      case 'ph': return phRank(M).filter(r => r.rank === 1).map(r => r.id);
       case 'sn': return [snRank(M)[0].id];
       case 'br': return [brRank(M)[0].id];
       case 'ss': return [ssRank(M)[0].id];
@@ -5840,7 +5841,7 @@ function render() {
   else if (S.mode === 'lock') html = lockHTML();
   else if (blocked()) html = `<div style="min-height:70vh"></div>`;
   else if (S.tab === 'spiele-pick') html = `<div class="loading">${COIN(48, 'spin')}</div>`;
-  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, kn:viewKn, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, fl:viewFl, rc:viewRc, lz:viewLz, sn:viewSn, br:viewBr, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
+  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, kn:viewKn, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, fl:viewFl, rc:viewRc, lz:viewLz, ph:viewPh, sn:viewSn, br:viewBr, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
   if (groupOf(S.tab) === 'turnier' && tourLocked()) html = tourCheckin() && !D.tourPeek ? tourCheckinHTML() : tourPreviewHTML();
   else if (groupOf(S.tab) === 'turnier' && tourKey() && !tourCheckin() && (D.tourIntro || lsGet('turnier-intro', '') !== tourKey())) html = tourIntroHTML();
   else if (groupOf(S.tab) === 'turnier' && S.admin && D.tourEdit && !['live', 'today'].includes(tourState().k)) html = `<div class="tour-editbar"><span>✏️ Bearbeitungsmodus: Nur du siehst das so. Für die Spieler ist das Turnier noch gesperrt.</span><button class="btn btn-sm" type="button" data-act="tour-preview">Zur Vorschau</button></div>` + html;
@@ -5867,6 +5868,7 @@ function render() {
   try { flMount(); } catch (e) { console.error(e); }
   try { rcMount(); } catch (e) { console.error(e); }
   try { lzMount(); } catch (e) { console.error(e); }
+  try { phMount(); } catch (e) { console.error(e); }
   try { snMount(); } catch (e) { console.error(e); }
   try { brMount(); } catch (e) { console.error(e); }
   ttMount();
@@ -5897,7 +5899,7 @@ function render() {
 function tabsHidden() { return S.mode === 'loading' || S.mode === 'setup' || S.mode === 'lock' || S.mode === 'firstrun' || (S.mode === 'db' && !S.loaded) || blocked(); }
 function inGame() {
   if (tabsHidden() || S.mode !== 'db') return false;
-  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'kn' && !!S.kn && S.kn.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running') || (S.tab === 'fl' && !!S.fl && S.fl.status === 'running') || (S.tab === 'rc' && !!S.rc && S.rc.status === 'running') || (S.tab === 'lz' && !!S.lz && S.lz.status === 'running') || (S.tab === 'sn' && !!S.sn && S.sn.status === 'running') || (S.tab === 'br' && !!S.br && S.br.status === 'running');
+  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'kn' && !!S.kn && S.kn.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running') || (S.tab === 'fl' && !!S.fl && S.fl.status === 'running') || (S.tab === 'rc' && !!S.rc && S.rc.status === 'running') || (S.tab === 'lz' && !!S.lz && S.lz.status === 'running') || (S.tab === 'ph' && !!S.ph && S.ph.status === 'running') || (S.tab === 'sn' && !!S.sn && S.sn.status === 'running') || (S.tab === 'br' && !!S.br && S.br.status === 'running');
 }
 const isTouch = () => { try { return matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } };
 const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -5925,7 +5927,7 @@ function renderSubnav() {
     if (S.admin && tourKey()) h += `<div class="hub-admin"><button class="btn btn-sm btn-gold" type="button" data-act="tour-end">🏆 Turnier beenden</button><button class="btn btn-sm hub-stop" type="button" data-act="tour-stop">⏹ Turnier stoppen</button></div>`;
   } else if (!hide && inRoom) {
     h = roomBarHTML();
-    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'kn' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl' && S.tab !== 'rc' && S.tab !== 'lz' && S.tab !== 'sn' && S.tab !== 'br') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
+    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'kn' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl' && S.tab !== 'rc' && S.tab !== 'lz' && S.tab !== 'ph' && S.tab !== 'sn' && S.tab !== 'br') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
   }
   el.setAttribute('aria-label', tx(inRoom ? 'Raum' : 'Turnier'));
   el.classList.toggle('wide', (!!grp || inRoom) && $('#main').classList.contains('wide'));
@@ -6838,7 +6840,7 @@ function wheelFollow() {
   else if (sp.id === wheelSeenSpin) return;
   wheelSeenSpin = sp.id;
   if (!wheelSpinning(w) || S.tab === 'rad') return;
-  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.kn && S.kn.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.fl && S.fl.status === 'running') || (S.rc && S.rc.status === 'running') || (S.lz && S.lz.status === 'running') || (S.sn && S.sn.status === 'running') || (S.br && S.br.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
+  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.kn && S.kn.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.fl && S.fl.status === 'running') || (S.rc && S.rc.status === 'running') || (S.lz && S.lz.status === 'running') || (S.ph && S.ph.status === 'running') || (S.sn && S.sn.status === 'running') || (S.br && S.br.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
   if (busy) { toast('🎡 Das Zufallsrad dreht sich! Schau im Turnier vorbei.'); return; }
   if (S.modal) closeModal();
   setTab('rad');
@@ -8370,7 +8372,7 @@ function normLobby(id, x) {
   const host = x.host && typeof x.host === 'object' && x.host.dev ? {pid:str(x.host.pid, 40), dev:str(x.host.dev, 60)} : null;
   const inv = Object.fromEntries(Object.keys(x.inv && typeof x.inv === 'object' && !Array.isArray(x.inv) ? x.inv : {}).filter(k => k && k.length <= 40).slice(0, 40).map(k => [k, true]));
   const tour = id === 'rt' || x.name === TOUR_ROOM || x.tour === true;
-  return {id, name:tour ? '🏆 Turnier-Lobby' : id === ADM_ID ? '🛠️ Admin-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(x.kind) ? x.kind : '',
+  return {id, name:tour ? '🏆 Turnier-Lobby' : id === ADM_ID ? '🛠️ Admin-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'ph', 'sn', 'br'].includes(x.kind) ? x.kind : '',
     quiz:x.quiz && typeof x.quiz === 'object' ? x.quiz : null, draw:x.draw && typeof x.draw === 'object' ? x.draw : null, golf:x.golf && typeof x.golf === 'object' ? x.golf : null, uno:x.uno && typeof x.uno === 'object' ? x.uno : null,
     hs:Object.fromEntries(Object.entries(x.hs && typeof x.hs === 'object' && !Array.isArray(x.hs) ? x.hs : {}).filter(([pid, v]) => pid.length <= 40 && Number.isFinite(Number(v))).map(([pid, v]) => [pid, Math.round(Number(v))])),
     bots:Object.fromEntries(Object.entries(x.bots && typeof x.bots === 'object' && !Array.isArray(x.bots) ? x.bots : {}).filter(([id, b]) => id.startsWith('bot_') && id.length <= 40 && b && typeof b === 'object').slice(0, ROOM_MAX)
@@ -8415,6 +8417,7 @@ const TOUR_RULES = {
   slf:['Deine Punkte im Spiel geteilt durch 10.', 'Beispiel: 230 Punkte = 23 Turnierpunkte.'],
   sv:['Wer zuerst keine Schiffe mehr hat, bekommt 1 Punkt. Jeder, der danach untergeht, bekommt 1 Punkt mehr.', 'Beispiel mit 5 Spielern: Erster raus = 1 Punkt, Zweiter raus = 2, … der Sieger = 5 Punkte.'],
   fl:['Je 5 Ringe = 1 Turnierpunkt.', 'Dazu für den Platz: 1. Platz 5 Punkte extra, 2. Platz 3, 3. Platz 1.', 'Beispiel: 60 Ringe als Erster = 12 + 5 = 17 Turnierpunkte.', 'Tipp: Die Tunnel an den Abzweigungen bringen 3 Ringe statt 1.', 'Bots fliegen mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
+  ph:['Punkte: Verstecker, die nicht gefunden werden, 10; sonst bis zu 6, je länger sie versteckt waren. Sucher 4 pro Fund (höchstens 10). Sieger-Team +2.', 'Bots spielen mit, bekommen aber keine Punkte.'],
   lz:['Es zählt dein Platz: Wer am höchsten gekommen ist, wird 1. (10 Punkte), dann 7, 5, 3, 2 und 1 Punkt.', 'Bots klettern mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   sn:['Es zählt dein Platz: Die längste Schlange wird 1. (10 Punkte), dann 7, 5, 3, 2 und 1 Punkt.', 'Wer keinen einzigen Apfel gefressen hat, bekommt keine Punkte.'],
   br:['Es zählt dein Platz: 1. Platz 10 Punkte, dann 7, 5, 3, 2 und 1 Punkt.', 'Dazu 1 Punkt für jede Eliminierung.', 'Bots zählen beim Platz mit, bekommen aber keine Punkte.'],
@@ -8422,7 +8425,7 @@ const TOUR_RULES = {
   ss:['Je 5 Punkte am Schießstand = 1 Turnierpunkt.', 'Wer am Ende die meisten Punkte hat, bekommt 3 Turnierpunkte extra.', 'Beispiel: 60 Punkte geschossen = 12 Turnierpunkte, als Sieger 15.']
 };
 const tourRuleList = k => `<ul class="tour-rule-list">${(TOUR_RULES[k] || []).map(t => `<li>${t}</li>`).join('')}</ul>`;
-function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, kn:S.kn, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss, fl:S.fl, rc:S.rc, lz:S.lz, sn:S.sn, br:S.br})[kind] || null; }
+function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, kn:S.kn, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss, fl:S.fl, rc:S.rc, lz:S.lz, ph:S.ph, sn:S.sn, br:S.br})[kind] || null; }
 /* Turnierpunkte eines Spiels: [{id, pts}] (bei Quiz auch während des Spiels), sonst null */
 function tourRows(kind, M) {
   if (!M) return null;
@@ -8446,6 +8449,7 @@ function tourRows(kind, M) {
     case 'fl': { const rows = flRank(M); return rows.filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:flTourPts(r)})); }
     case 'rc': return rcRank(M).filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:RC_TOUR[r.rank - 1] || 0}));
     case 'lz': return lzRank(M).filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:lzTourPts(r)}));
+    case 'ph': return phRank(M).filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:r.pts}));
     case 'sn': return snRank(M).map(r => ({id:r.id, pts:snTourPts(r)}));
     case 'br': return brRank(M).filter(r => !r.bot).map(r => ({id:r.id, pts:brTourPts(r)}));
     case 'ss': { const rows = ssRank(M); return rows.map(r => ({id:r.id, pts:ssTourPts(M, r, rows)})); }
@@ -8504,6 +8508,7 @@ function lobbyAutoAward() {
   if (S.fl && S.fl.status === 'finished' && !S.fl.transferred && !lhsDone.has('f' + S.fl.id)) { lhsDone.add('f' + S.fl.id); flTransfer(); }
   if (S.rc && S.rc.status === 'finished' && !S.rc.transferred && !lhsDone.has('r' + S.rc.id)) { lhsDone.add('r' + S.rc.id); rcTransfer(); }
   if (S.lz && S.lz.status === 'finished' && !S.lz.transferred && !lhsDone.has('z' + S.lz.id)) { lhsDone.add('z' + S.lz.id); lzTransfer(); }
+  if (S.ph && S.ph.status === 'finished' && !S.ph.transferred && !lhsDone.has('h' + S.ph.id)) { lhsDone.add('h' + S.ph.id); phTransfer(); }
   if (S.sn && S.sn.status === 'finished' && !S.sn.transferred && !lhsDone.has('y' + S.sn.id)) { lhsDone.add('y' + S.sn.id); snTransfer(); }
   if (S.br && S.br.status === 'finished' && !S.br.transferred && !lhsDone.has('o' + S.br.id)) { lhsDone.add('o' + S.br.id); brTransfer(); }
   const APM = S.ap;
@@ -8559,19 +8564,19 @@ function roomInviteModalHTML() {
 function hostStale(L) { return !L || !L.host || Date.now() - (L.hostSeen || 0) > HOST_STALE_MS; }
 function roomState(L) {
   if (!L) return 'free';
-  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'kn' ? (L.uno && L.uno.g === 'kn' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : L.kind === 'fl' ? (L.uno && L.uno.g === 'fl' ? L.uno : null) : L.kind === 'rc' ? (L.uno && L.uno.g === 'rc' ? L.uno : null) : L.kind === 'lz' ? (L.uno && L.uno.g === 'lz' ? L.uno : null) : L.kind === 'sn' ? (L.uno && L.uno.g === 'sn' ? L.uno : null) : L.kind === 'br' ? (L.uno && L.uno.g === 'br' ? L.uno : null) : null;
+  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'kn' ? (L.uno && L.uno.g === 'kn' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : L.kind === 'fl' ? (L.uno && L.uno.g === 'fl' ? L.uno : null) : L.kind === 'rc' ? (L.uno && L.uno.g === 'rc' ? L.uno : null) : L.kind === 'lz' ? (L.uno && L.uno.g === 'lz' ? L.uno : null) : L.kind === 'ph' ? (L.uno && L.uno.g === 'ph' ? L.uno : null) : L.kind === 'sn' ? (L.uno && L.uno.g === 'sn' ? L.uno : null) : L.kind === 'br' ? (L.uno && L.uno.g === 'br' ? L.uno : null) : null;
   if (g && (g.status === 'running' || g.status === 'place')) return 'running';
   if (g && g.status === 'finished') return 'finished';
   return roomMembers(L).length ? 'waiting' : 'free';
 }
-function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'kn' ? 'kn' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : L.kind === 'fl' ? 'fl' : L.kind === 'rc' ? 'rc' : L.kind === 'lz' ? 'lz' : L.kind === 'sn' ? 'sn' : L.kind === 'br' ? 'br' : 'raum'; }
-const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'];
+function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'kn' ? 'kn' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : L.kind === 'fl' ? 'fl' : L.kind === 'rc' ? 'rc' : L.kind === 'lz' ? 'lz' : L.kind === 'ph' ? 'ph' : L.kind === 'sn' ? 'sn' : L.kind === 'br' ? 'br' : 'raum'; }
+const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'ph', 'sn', 'br'];
 const FV = () => window.firebase && firebase.firestore && firebase.firestore.FieldValue;
 function roomRef(r = S.room) { return db.collection('lobbies').doc(r); }
 function roomSet(r, spectate = false) {
   if (S.room === r && S.spectate === spectate) return;
   S.room = r; S.spectate = !!(r && spectate);
-  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.kn = null; knl.pend = null; knl.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; S.fl = null; S.rc = null; S.lz = null; S.sn = null; S.br = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
+  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.kn = null; knl.pend = null; knl.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; S.fl = null; S.rc = null; S.lz = null; S.ph = null; S.sn = null; S.br = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
   roomApply();
 }
 /* ---------- Pause für alle Raum-Spiele ----------
@@ -8579,9 +8584,9 @@ function roomSet(r, spectate = false) {
    Während der Pause laufen keine Zeiten, Host-Abläufe und Bots. Beim Weiterspielen schiebt der, der „Weiter“ drückt,
    die gespeicherten Zeitpunkte um die Pausenlänge nach hinten; jedes Gerät verschiebt seine eigenen Zähler genauso.
    Spielt man allein (nur Bots oder niemand sonst), pausiert das Spiel automatisch, wenn man die Seite verlässt. */
-const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', kn:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno', fl:'uno', rc:'uno', lz:'uno', sn:'uno', br:'uno'};
+const PZ_FIELD = {quiz:'quiz', malen:'draw', golf:'golf', karten:'uno', mad:'uno', kn:'uno', bj:'uno', dt:'uno', tt:'uno', ah:'uno', bw:'uno', ch:'uno', ap:'uno', cn:'uno', slf:'uno', sv:'uno', ss:'uno', fl:'uno', rc:'uno', lz:'uno', ph:'uno', sn:'uno', br:'uno'};
 /* Neustart je Spiel: dieselbe Aktion wie „Nochmal“ bzw. „Start“ (Einstellungen vom laufenden Spiel bzw. vom Host-Gerät) */
-const PZ_RESTART = {quiz:'quiz-again', malen:'draw-again', golf:'golf-again', karten:'k-start', mad:'mad-start', kn:'kn-start', bj:'bj-start', dt:'dt-start', ah:'ah-start', bw:'bw-start', ap:'ap-start', cn:'cn-again', slf:'slf-start', sv:'sv-again', ss:'ss-start', fl:'fl-start', rc:'rc-start', lz:'lz-start', sn:'sn-start', br:'br-start',
+const PZ_RESTART = {quiz:'quiz-again', malen:'draw-again', golf:'golf-again', karten:'k-start', mad:'mad-start', kn:'kn-start', bj:'bj-start', dt:'dt-start', ah:'ah-start', bw:'bw-start', ap:'ap-start', cn:'cn-again', slf:'slf-start', sv:'sv-again', ss:'ss-start', fl:'fl-start', rc:'rc-start', lz:'lz-start', ph:'ph-start', sn:'sn-start', br:'br-start',
   tt:() => ttStart(S.tt ? S.tt.p : null), ch:() => chStart(S.ch ? S.ch.p : null)};
 function pzField(L = lobby()) { return (L && PZ_FIELD[L.kind]) || ''; }
 function pzGame(L = lobby()) { const f = pzField(L), g = f && L[f]; return g && g.status === 'running' && (L.kind !== 'karten' || !g.g) ? g : null; }
@@ -8607,7 +8612,7 @@ function pzSet(on, auto = false) {
   else if (L.kind === 'slf' && g.ph === 'write') sh('at', g.at);
   else if (L.kind === 'sv') { sh('at', g.at); sh('placeAt', g.placeAt); sh('ph.at', g.ph && g.ph.at); }
   else if (L.kind === 'ap' && g.pr) for (const [pid, r] of Object.entries(g.pr)) if (r && r.st === 'play') sh('pr.' + pid + '.at', r.at);
-  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah' || L.kind === 'ss' || L.kind === 'fl' || L.kind === 'rc' || L.kind === 'lz' || L.kind === 'sn' || L.kind === 'br') sh('startAt', g.startAt);
+  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah' || L.kind === 'ss' || L.kind === 'fl' || L.kind === 'rc' || L.kind === 'lz' || L.kind === 'ph' || L.kind === 'sn' || L.kind === 'br') sh('startAt', g.startAt);
   else if (L.kind === 'golf') sh('holeAt', g.holeAt);
   const ng = clone(g); delete ng.pz;
   for (const [k, v] of Object.entries(patch)) { const path = k.split('.').slice(1); if (!path.length || path[0] === 'pz') continue; let o = ng; for (const q of path.slice(0, -1)) o = o[q] = o[q] && typeof o[q] === 'object' ? o[q] : {}; o[path[path.length - 1]] = v; }
@@ -8787,6 +8792,7 @@ function roomApply() {
   S.fl = L && L.kind === 'fl' && L.uno ? flNorm(L.uno) : null;
   S.rc = L && L.kind === 'rc' && L.uno ? rcNorm(L.uno) : null;
   S.lz = L && L.kind === 'lz' && L.uno ? lzNorm(L.uno) : null;
+  S.ph = L && L.kind === 'ph' && L.uno ? phNorm(L.uno) : null;
   S.sn = L && L.kind === 'sn' && L.uno ? snNorm(L.uno) : null;
   snOnSnap();
   S.br = L && L.kind === 'br' && L.uno ? brNorm(L.uno) : null;
@@ -8894,7 +8900,7 @@ const ROOM_STATE = {free:['Frei', '#4ff08f'], waiting:['Wartet', '#ffcf3f'], run
 function roomCardHTML(r) {
   const L = lobby(r), mem = roomMembers(L), n = mem.length, me = myPid(), mine = !!(me && L.members[me]);
   const st = roomState(L), sl = ROOM_STATE[st];
-  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'kn' ? ['🎲', 'Kniffel'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Flugrennen'] : L.kind === 'rc' ? ['🏎️', 'Autorennen'] : L.kind === 'lz' ? ['🧗', 'Lizenz-Klettern'] : L.kind === 'sn' ? ['🐍', SN_NAME] : L.kind === 'br' ? ['🪂', BR_NAME] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
+  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'kn' ? ['🎲', 'Kniffel'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Flugrennen'] : L.kind === 'rc' ? ['🏎️', 'Autorennen'] : L.kind === 'lz' ? ['🧗', 'Lizenz-Klettern'] : L.kind === 'ph' ? ['🫣', PH_NAME] : L.kind === 'sn' ? ['🐍', SN_NAME] : L.kind === 'br' ? ['🪂', BR_NAME] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
   const hostP = L.host && playerById(L.host.pid);
   const slots = Array.from({length:roomMax(L)}, (_, i) => mem[i] ? `<span class="rc-slot" title="${esc(ghost(mem[i]).name)}">${avatar(ghost(mem[i]), 34)}</span>` : '<span class="rc-slot empty"></span>').join('');
   const priv = roomPriv(L), invd = !mine && priv && !!(me && L.inv[me]);
@@ -8936,6 +8942,7 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="fl" style="--tc:#ffb347"><span aria-hidden="true">✈️</span><b>Flugrennen</b><small>In 3D durch Canyon, Alpen oder Höhle: Ringe einsammeln, Turbo-Power-ups schnappen, an Felssäulen vorbei. Alle fliegen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="rc" style="--tc:#ff4f6d"><span aria-hidden="true">🏎️</span><b>Autorennen</b><small>In 3D auf einer Rundstrecke mit Startampel, Tribünen und Boxengasse. Runden wählst du vorher. Alle fahren gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="lz" style="--tc:#7bd389"><span aria-hidden="true">🧗</span><b>Ich habe die Lizenz nicht bezahlt</b><small>Klettern in 3D wie „Only Up“: 500 m nach oben, weg vom Finanzamt. Bewegliche Plattformen, Aufzüge und Gondeln, von Anfang an schwer.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="ph" style="--tc:#c48bff"><span aria-hidden="true">🫣</span><b>Versteckspiel</b><small>Verstecken in 3D: Verwandle dich in einen Gegenstand und tarne dich in Haus, Supermarkt oder Park. Der Sucher muss dich finden.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sn" style="--tc:#5fbf3f"><span aria-hidden="true">🐍</span><b>WARUM BIST DU SO GROß?!</b><small>Snake, aber mit immer 5 Äpfeln auf dem Feld. Jeder spielt auf seinem eigenen Feld, die längste Schlange gewinnt. Wer raus ist, schaut den anderen zu.</small></button>
         ${S.admin ? `<button class="pick-big" type="button" data-act="room-kind" data-v="br" style="--tc:#39d6f2"><span aria-hidden="true">🪂</span><b>Battle Royale</b><small>In 3D wie Fortnite: Aus dem Raumschiff abspringen, Waffen finden, der Sturm wird enger. Bis zu 20 Teilnehmer, mit oder ohne Bots.</small></button>` : ''}
         <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schieß&shy;stand</b><small>Zielscheiben auf Zeit mit dem Sniper. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
@@ -8972,7 +8979,7 @@ function roomBarHTML() {
   const L = lobby(); if (!L) return '';
   const mem = roomMembers(L), me = myPid(), member = !!(me && L.members[me]), host = ctl();
   const st = roomState(L);
-  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'kn' ? '🎲 Kniffel' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Flugrennen' : L.kind === 'rc' ? '🏎️ Autorennen' : L.kind === 'lz' ? '🧗 Lizenz-Klettern' : L.kind === 'sn' ? '🐍 ' + SN_NAME : L.kind === 'br' ? '🪂 ' + BR_NAME : 'Spiel wird gewählt';
+  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'kn' ? '🎲 Kniffel' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Flugrennen' : L.kind === 'rc' ? '🏎️ Autorennen' : L.kind === 'lz' ? '🧗 Lizenz-Klettern' : L.kind === 'ph' ? '🫣 ' + PH_NAME : L.kind === 'sn' ? '🐍 ' + SN_NAME : L.kind === 'br' ? '🪂 ' + BR_NAME : 'Spiel wird gewählt';
   const chips = mem.map(pid => { const p = ghost(pid), isHost = L.host && L.host.pid === pid, bot = isBot(pid);
     return `<span class="rb-mem ${pid === me ? 'me' : ''} ${bot ? 'bot' : ''}">${avatar(p, 26)}<span>${esc(p.name)}</span>${bot ? `<small class="rb-lvl">${botLvlName(p.lvl)}</small>` : ''}${isHost ? '<i title="Host" aria-label="Host">👑</i>' : ''}${(host || S.admin) && !bot && !isHost && pid !== me ? `<button class="rb-crown" type="button" data-act="room-host" data-pid="${esc(pid)}" aria-label="${esc(p.name)} zum Host machen" title="Zum Host machen">👑<b>+</b></button>` : ''}${(host || S.admin) && pid !== me ? `<button class="x" type="button" data-act="room-kick" data-pid="${esc(pid)}" aria-label="${esc(p.name)} aus dem Raum werfen" title="Rauswerfen">×</button>` : ''}</span>`; }).join('');
   return `<div class="roombar">
@@ -15140,10 +15147,11 @@ const lzActions = {
 /* ----- Ansichten ----- */
 const lzRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird geklettert</summary><ul>
   <li><b>Story:</b> Du hast einen Limonadenstand. „Guten Tag, hier ist das Finanzamt. Sie haben keine Lizenz für Ihren Limonadenstand.“ – „Doch, natürlich! Hinter Ihnen liegt sie!“ Der Beamte dreht sich um, und du rennst los, hoch zur Steueroase.</li>
-  <li><b>Ziel:</b> 1000 Meter nach oben bis zur Steueroase. Wer zuerst oben ist, gewinnt. Ist die Zeit um, gewinnt, wer am höchsten gekommen ist (deine beste Höhe zählt).</li>
-  <li><b>Schwierigkeit:</b> Unten große Flächen und kurze Sprünge. Je höher, desto kleiner die Klötze, desto schmaler die Balken und desto weiter die Sprünge. Ein fehlerfreier Lauf dauert etwa eine Viertelstunde.</li>
-  <li><b>Runterfallen:</b> Ohne Checkpoints fällst du so tief, wie es eben geht, notfalls bis ganz unten (wie bei „Only Up“). Mit Checkpoints gibt es alle 100 m eine grüne Fahne: Fällst du tiefer als 30 m darunter, geht es dort weiter.</li>
-  <li><b>Sprungkissen:</b> Rote Kissen schleudern dich ca. 6 m nach oben. Treppen läufst du einfach hoch.</li>
+  <li><b>Ziel:</b> 500 Meter nach oben bis zur Steueroase. Wer zuerst oben ist, gewinnt. Ist die Zeit um, gewinnt, wer am höchsten gekommen ist (deine beste Höhe zählt).</li>
+  <li><b>Schwierigkeit:</b> Schon unten kleine Klötze und weite Sprünge, nach oben noch kleiner und schmaler. Der Weg schlängelt sich kreuz und quer.</li>
+  <li><b>Bewegliche Teile:</b> Gelbe Plattformen gleiten seitlich, blaue fahren über weite Lücken, rote Aufzüge fahren hoch und runter. Wer draufsteht, fährt mit. In Gondeln einsteigen: Sie fahren dich am Seil zur nächsten, höheren Station.</li>
+  <li><b>Runterfallen:</b> Ohne Checkpoints fällst du so tief, wie es eben geht, notfalls bis ganz unten (wie bei „Only Up“). Mit Checkpoints gibt es alle 50 m eine grüne Fahne: Fällst du tiefer als 30 m darunter, geht es dort weiter.</li>
+  <li><b>Sprungkissen:</b> Rote Kissen schleudern dich ca. 6 m nach oben.</li>
   <li><b>PC:</b> WASD = laufen, Leertaste = springen, F = schubsen, Maustaste gedrückt halten und ziehen = Kamera drehen und nach oben/unten schauen, Q/E oder Pfeiltasten ←/→ = Kamera drehen, R = zurück zum Checkpoint (nur mit Checkpoints).</li>
   <li><b>Handy:</b> Links aufs Bild tippen und ziehen = laufen, rechts ziehen = Kamera drehen, Knopf <b>⤒</b> = springen, <b>👊</b> = schubsen. Quer halten gibt ein größeres Bild.</li>
   <li><b>Schubsen:</b> Steht ein anderer Spieler direkt neben dir, kannst du ihn runterschubsen (PC: Taste F, Handy: Knopf 👊). Danach musst du kurz warten. Bots kann man nicht schubsen.</li>
@@ -15161,7 +15169,7 @@ function lzSetupHTML() {
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🧗 ${LZ_NAME}</h2>
     <p class="muted">Kletter-Spiel in 3D: 500 m nach oben, weg vom Finanzamt, über bewegliche Plattformen, Aufzüge und Gondeln. Alle klettern gleichzeitig, jedes Spiel hat einen neuen Kurs.</p>
     <div class="field"><span class="lbl">Wie lange?</span><div class="chips">${LZ_MIN.map(v => `<button class="chip" type="button" data-act="lz-cfg" data-v="${v}" aria-pressed="${c.min === v}">${v} Minuten</button>`).join('')}</div></div>
-    <div class="field"><span class="lbl">Checkpoints?</span><div class="chips"><button class="chip" type="button" data-act="lz-cfg" data-k="cp" data-v="0" aria-pressed="${!c.cp}">💀 Keine (echt hart)</button><button class="chip" type="button" data-act="lz-cfg" data-k="cp" data-v="1" aria-pressed="${c.cp}">🚩 Alle 100 m</button></div></div>
+    <div class="field"><span class="lbl">Checkpoints?</span><div class="chips"><button class="chip" type="button" data-act="lz-cfg" data-k="cp" data-v="0" aria-pressed="${!c.cp}">💀 Keine (echt hart)</button><button class="chip" type="button" data-act="lz-cfg" data-k="cp" data-v="1" aria-pressed="${c.cp}">🚩 Alle 50 m</button></div></div>
     ${lzSexHTML()}
     <button class="btn btn-gold btn-big" type="button" data-act="lz-start" ${n ? '' : 'disabled'}>Klettern starten · ${c.min} Min. · ${c.cp ? 'mit' : 'ohne'} Checkpoints · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
     <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie klettern dann mit.</p>
@@ -15213,6 +15221,522 @@ function lzMount() {
   if (Date.now() < M.startAt && lzc.preT !== M.id) { lzc.preT = M.id; setTimeout(() => { if (S.tab === 'lz') render(); }, M.startAt - Date.now() + 80); }
 }
 setInterval(() => { const M = S.lz, el = document.getElementById('lz-side'); if (M && M.status === 'running' && S.tab === 'lz' && el) el.innerHTML = lzSideHTML(M); }, 1000);
+
+/* ---------- Versteckspiel (Prop Hunt) in 3D: Verstecker verwandeln sich in Gegenstände der Karte, Sucher finden sie durch Antippen
+   (falsch getippt = 3 s Pause) oder Schießen (falsch geschossen kostet Leben). Raum-Spiel, Daten in `uno` mit g:'ph'.
+   Jedes Gerät schreibt nur seinen Stand uno.p.{id} = {x, z, yw, pr, hp, vx, vz, ts}. Wer jemanden findet, schreibt uno.f.{id} = {by, at}.
+   Bots als Verstecker stehen fest (aus dem Zufallswert), Bots als Sucher laufen ein Wegenetz ab; der Host entscheidet, wen sie finden.
+   Welt: x/z Boden, +x im Bild links (wie beim Klettern), Karten liegen um 0/0. ---------- */
+const PH_NAME = 'Versteckspiel', PH_HIDE = 30, PH_MIN = [3, 5, 7], PH_SYNC = 450, PH_PRE = 4000, PH_RUN = 4.6, PH_R = .32, PH_RANGE = 8;
+/* Gegenstände: Teile [x, y, z, Breite, Höhe, Tiefe, Farbe] (y = Mitte, Boden = 0), hx/hz halbe Grundfläche, h Höhe. Vorne = +z. */
+const PH_T = (() => {
+  const W = [.55, .36, .2], W2 = [.68, .48, .28], DK = [.15, .15, .17], WH = [.93, .93, .9], GR = [.55, .56, .6], G1 = [.25, .55, .25], G2 = [.18, .45, .2];
+  const legs = (hx, hz, h, c) => [[-hx, h / 2, -hz], [hx, h / 2, -hz], [-hx, h / 2, hz], [hx, h / 2, hz]].map(([x, y, z]) => [x, y, z, .07, h, .07, c]);
+  const books = (y, w) => [0, 1, 2, 3, 4, 5].map(k => [-w / 2 + .1 + k * (w - .2) / 6 + .04, y + .17, .02, (w - .2) / 6 - .03, .3 + (k % 3) * .04, .22, [[.7, .2, .2], [.2, .4, .7], [.85, .7, .2], [.25, .55, .3], [.5, .3, .6], [.9, .9, .85]][k]]);
+  const prod = (y, s) => [-1.5, -.75, 0, .75, 1.5].flatMap((x, k) => [[x, y + .17, .25 * s, .6, .3, .38, [[.85, .2, .2], [.95, .75, .15], [.2, .5, .85], [.3, .65, .3], [.9, .5, .15]][(k + Math.round(y * 3)) % 5]]]);
+  return {
+    sofa:{n:'Sofa', hx:1.1, hz:.45, h:.95, p:[[0, .25, .05, 2.2, .4, .8, [.7, .2, .22]], [0, .62, -.35, 2.2, .72, .2, [.6, .16, .18]], [1.02, .45, .05, .18, .5, .8, [.6, .16, .18]], [-1.02, .45, .05, .18, .5, .8, [.6, .16, .18]], [-.5, .5, .05, .8, .1, .7, [.75, .25, .27]], [.5, .5, .05, .8, .1, .7, [.75, .25, .27]]]},
+    sessel:{n:'Sessel', hx:.5, hz:.45, h:.95, p:[[0, .25, .05, 1, .4, .8, [.25, .45, .65]], [0, .62, -.35, 1, .72, .2, [.2, .38, .56]], [.42, .45, .05, .16, .5, .8, [.2, .38, .56]], [-.42, .45, .05, .16, .5, .8, [.2, .38, .56]]]},
+    ctisch:{n:'Couchtisch', hx:.6, hz:.4, h:.45, p:[[0, .41, 0, 1.2, .08, .8, W2], ...legs(.52, .32, .37, W)]},
+    lampe:{n:'Stehlampe', hx:.22, hz:.22, h:1.75, p:[[0, .03, 0, .42, .06, .42, DK], [0, .8, 0, .06, 1.5, .06, DK], [0, 1.55, 0, .5, .38, .5, [.98, .9, .7]]]},
+    pflanze:{n:'Pflanze', hx:.25, hz:.25, h:1.3, p:[[0, .2, 0, .45, .4, .45, [.75, .4, .25]], [0, .75, 0, .72, .7, .72, G1], [0, 1.12, 0, .42, .4, .42, G2]]},
+    tv:{n:'Fernseher', hx:.75, hz:.25, h:1.3, p:[[0, .25, 0, 1.5, .5, .5, W], [0, .88, -.05, 1.3, .75, .08, DK], [0, .88, -.005, 1.2, .66, .01, [.15, .2, .3]]]},
+    kschrank:{n:'Kühlschrank', hx:.4, hz:.35, h:1.9, p:[[0, .95, 0, .8, 1.9, .7, WH], [.3, 1.2, .36, .05, .5, .04, GR], [0, 1.3, .352, .78, .02, .01, GR]]},
+    herd:{n:'Herd', hx:.4, hz:.35, h:.92, p:[[0, .45, 0, .8, .9, .7, WH], [0, .91, 0, .8, .02, .7, DK], [0, .4, .352, .6, .35, .01, DK], [-.18, .93, -.15, .25, .02, .25, [.3, .3, .3]], [.18, .93, .15, .25, .02, .25, [.3, .3, .3]]]},
+    kueche:{n:'Küchenschrank', hx:.4, hz:.35, h:.92, p:[[0, .44, 0, .8, .88, .7, [.85, .8, .7]], [0, .9, 0, .82, .05, .72, [.4, .4, .42]], [0, .55, .352, .02, .7, .01, GR]]},
+    stuhl:{n:'Stuhl', hx:.24, hz:.24, h:.95, p:[[0, .45, 0, .46, .06, .46, W2], [0, .75, -.2, .46, .58, .06, W2], ...legs(.19, .19, .43, W)]},
+    tisch:{n:'Tisch', hx:.8, hz:.5, h:.78, p:[[0, .75, 0, 1.6, .06, 1, W2], ...legs(.72, .42, .72, W)]},
+    muell:{n:'Mülleimer', hx:.22, hz:.22, h:.72, p:[[0, .35, 0, .42, .7, .42, [.3, .45, .35]], [0, .72, 0, .46, .05, .46, [.2, .3, .24]]]},
+    bett:{n:'Bett', hx:1, hz:.5, h:.6, p:[[0, .2, 0, 2, .3, 1, W], [0, .41, 0, 1.9, .14, .95, WH], [.25, .5, 0, 1.35, .08, .98, [.3, .45, .8]], [-.72, .52, 0, .36, .12, .7, WH], [-1, .45, 0, .08, .7, 1, W]]},
+    kiste:{n:'Spielzeugkiste', hx:.35, hz:.35, h:.52, p:[[0, .25, 0, .7, .5, .7, [.9, .55, .15]], [0, .51, 0, .72, .04, .72, [.85, .25, .2]]]},
+    ball:{n:'Ball', hx:.2, hz:.2, h:.4, p:[[0, .2, 0, .4, .4, .4, [.9, .2, .2]], [0, .2, 0, .42, .1, .42, WH]]},
+    teddy:{n:'Teddy', hx:.2, hz:.18, h:.65, p:[[0, .18, 0, .36, .36, .3, [.6, .4, .22]], [0, .46, 0, .28, .26, .24, [.62, .42, .24]], [.11, .62, 0, .08, .08, .06, [.5, .32, .18]], [-.11, .62, 0, .08, .08, .06, [.5, .32, .18]], [0, .43, .125, .1, .08, .02, [.85, .7, .55]]]},
+    regal:{n:'Bücherregal', hx:.6, hz:.17, h:1.8, p:[[0, .9, -.15, 1.2, 1.8, .04, W], [.58, .9, 0, .04, 1.8, .34, W], [-.58, .9, 0, .04, 1.8, .34, W], ...[.02, .62, 1.22, 1.78].map(y => [0, y, 0, 1.2, .04, .34, W]), ...books(.04, 1.12), ...books(.64, 1.12), ...books(1.24, 1.12)]},
+    mregal:{n:'Regal', hx:2, hz:.5, h:2, p:[[0, .05, 0, 4, .1, 1, GR], [0, 1, 0, 4, 2, .08, [.75, .76, .8]], ...[.55, 1.05, 1.55].map(y => [0, y, 0, 4, .04, 1, GR]), ...[.1, .6, 1.1, 1.6].flatMap(y => [...prod(y - .05, 1), ...prod(y - .05, -1)])]},
+    karton:{n:'Karton', hx:.35, hz:.3, h:.5, p:[[0, .25, 0, .7, .5, .6, [.72, .55, .35]], [0, .5, 0, .72, .02, .12, [.85, .78, .6]]]},
+    wagen:{n:'Einkaufswagen', hx:.45, hz:.3, h:1.05, p:[[0, .68, 0, .9, .45, .6, [.7, .72, .76]], [0, .9, 0, .82, .02, .52, [.35, .36, .4]], [0, 1.02, -.34, .62, .06, .06, [.9, .2, .2]], [0, .3, 0, .8, .04, .5, [.6, .62, .66]], ...[[-.35, -.22], [.35, -.22], [-.35, .22], [.35, .22]].map(([x, z]) => [x, .07, z, .07, .14, .07, DK])]},
+    kasse:{n:'Kasse', hx:.9, hz:.4, h:1.25, p:[[0, .45, 0, 1.8, .9, .8, [.55, .58, .65]], [-.2, .91, 0, 1.3, .04, .6, DK], [.65, 1.08, 0, .32, .3, .32, [.2, .22, .25]], [.65, 1.25, -.05, .25, .06, .06, [.3, .8, .4]]]},
+    truhe:{n:'Kühltruhe', hx:1, hz:.45, h:.9, p:[[0, .4, 0, 2, .8, .9, WH], [0, .83, 0, 1.9, .05, .8, [.6, .85, .95]], [0, .35, .452, 1.6, .15, .01, [.2, .5, .85]]]},
+    palette:{n:'Wasserpalette', hx:.5, hz:.5, h:.95, p:[[0, .06, 0, 1, .12, 1, W], [0, .52, 0, .96, .78, .96, [.55, .75, .92]], ...[.3, .6].map(y => [0, y, 0, .98, .03, .98, [.95, .95, .98]])]},
+    melone:{n:'Melonenkiste', hx:.5, hz:.4, h:.8, p:[[0, .3, 0, 1, .6, .8, W2], [-.25, .66, 0, .42, .3, .62, [.25, .55, .2]], [.25, .66, 0, .42, .3, .62, [.3, .6, .22]]]},
+    kasten:{n:'Getränkekisten', hx:.2, hz:.15, h:.9, p:[[0, .15, 0, .4, .3, .3, [.85, .2, .2]], [0, .45, 0, .4, .3, .3, [.2, .45, .8]], [0, .75, 0, .4, .3, .3, [.85, .2, .2]]]},
+    schild:{n:'Werbeaufsteller', hx:.3, hz:.15, h:1.4, p:[[0, .78, 0, .6, 1.2, .06, [1, .82, .2]], [0, .78, .032, .45, .3, .01, [.85, .2, .2]], [0, .05, 0, .5, .1, .3, DK]]},
+    baum:{n:'Baum', hx:.3, hz:.3, h:4.2, p:[[0, 1, 0, .4, 2, .4, [.45, .3, .18]], [0, 2.6, 0, 2.2, 1.6, 2.2, G1], [0, 3.6, 0, 1.4, 1, 1.4, G2]]},
+    busch:{n:'Busch', hx:.6, hz:.55, h:.95, p:[[0, .45, 0, 1.2, .9, 1.1, [.22, .5, .22]], [.2, .8, .1, .6, .3, .6, [.28, .58, .26]]]},
+    bank:{n:'Parkbank', hx:.9, hz:.3, h:.9, p:[[0, .45, 0, 1.8, .08, .5, W2], [0, .75, -.22, 1.8, .4, .06, W2], [.8, .22, 0, .08, .44, .5, DK], [-.8, .22, 0, .08, .44, .5, DK]]},
+    laterne:{n:'Laterne', hx:.15, hz:.15, h:3.3, p:[[0, 1.5, 0, .12, 3, .12, [.2, .22, .25]], [0, 3.1, 0, .38, .3, .38, [1, .95, .7]], [0, .1, 0, .3, .2, .3, [.2, .22, .25]]]},
+    rutsche:{n:'Rutsche', hx:.4, hz:1.3, h:1.75, p:[[0, 1.6, -.9, .8, .1, .7, [.85, .2, .2]], [.32, .8, -1.2, .07, 1.6, .07, [.2, .4, .8]], [-.32, .8, -1.2, .07, 1.6, .07, [.2, .4, .8]], [.32, .8, -.6, .07, 1.6, .07, [.2, .4, .8]], [-.32, .8, -.6, .07, 1.6, .07, [.2, .4, .8]], ...[0, 1, 2, 3, 4].map(k => [0, 1.4 - k * .3, -.4 + k * .38, .6, .07, .42, [.98, .8, .15]])]},
+    stein:{n:'Stein', hx:.5, hz:.4, h:.65, p:[[0, .3, 0, 1, .6, .8, [.55, .55, .52]], [.15, .55, .05, .6, .25, .5, [.62, .62, .6]]]},
+    picknick:{n:'Picknicktisch', hx:.9, hz:.75, h:.78, p:[[0, .75, 0, 1.8, .06, .8, W2], [0, .45, .62, 1.8, .05, .3, W2], [0, .45, -.62, 1.8, .05, .3, W2], [.75, .38, 0, .08, .75, 1.4, W], [-.75, .38, 0, .08, .75, 1.4, W]]},
+    kuebel:{n:'Blumenkübel', hx:.45, hz:.45, h:.75, p:[[0, .25, 0, .9, .5, .9, [.6, .6, .62]], [0, .58, 0, .8, .22, .8, [.25, .5, .22]], [-.15, .7, .1, .25, .1, .25, [.95, .4, .6]], [.2, .7, -.15, .25, .1, .25, [.95, .85, .3]]]},
+    hydrant:{n:'Hydrant', hx:.15, hz:.15, h:.82, p:[[0, .35, 0, .26, .7, .26, [.85, .15, .15]], [0, .76, 0, .3, .1, .3, [.85, .15, .15]], [0, .45, 0, .46, .09, .09, [.85, .15, .15]]]}
+  };
+})();
+/* Karten: Wände [x0, z0, x1, z1, Höhe], Deko (nur Bild) [x, y, z, sx, sy, sz, Farbe], Gegenstände [Art, x, z, Drehung in Vierteln] */
+const PH_MAPS = {
+  haus:{n:'Haus', i:'🏠', d:'Wohnzimmer, Küche und Kinderzimmer mit Sofa, Regalen, Spielzeug und Küchengeräten.', W:28, D:22, floor:[.62, .45, .3], fm:6, wm:2, wall:[.92, .88, .8], spawnS:[-12, 0], spawnH:[-6, 0],
+    walls:[[-14, -11, 14, -10.7, 2.8], [-14, 10.7, 14, 11, 2.8], [-14, -11, -13.7, 11, 2.8], [13.7, -11, 14, 11, 2.8], [1.85, -10.7, 2.15, -5, 2.8], [1.85, -3.4, 2.15, 3.4, 2.8], [1.85, 5, 2.15, 10.7, 2.8], [2.15, -.15, 7, .15, 2.8], [8.6, -.15, 13.7, .15, 2.8]],
+    deco:[[-8, .01, 7.5, 4, .02, 2.6, [.75, .3, .3]], [8, .01, -5, 3, .02, 3, [.3, .5, .8]], [7.9, .01, 5.4, 11.5, .02, 10.4, [.85, .85, .82]]],
+    props:[['sofa', -8, 10.15, 2], ['sofa', -13.15, 2.5, 1], ['sessel', -4.6, 7.5, 3], ['sessel', -11.6, 7.4, 1], ['ctisch', -8, 7.4, 0], ['tv', -8, 3.6, 0], ['lampe', -13, 10, 0], ['lampe', -3, 10.1, 0], ['pflanze', 1.2, 10, 0], ['pflanze', -13, -10, 0], ['pflanze', 1.2, -10, 0],
+      ['regal', -13.4, -3.5, 1], ['regal', -13.4, -6.2, 1], ['regal', -6, -10.4, 0], ['tisch', -6, -5, 0], ['stuhl', -6, -4.05, 2], ['stuhl', -6, -5.95, 0], ['stuhl', -7.15, -5, 1], ['stuhl', -4.85, -5, 3], ['kiste', -2, -9.6, 0], ['ball', -2.5, -1.5, 0], ['teddy', -12.6, -8.6, 0], ['muell', 1.3, -6, 0], ['lampe', -2.5, 3, 0],
+      ['kschrank', 13.2, 9.6, 3], ['herd', 11, 10.25, 2], ['kueche', 10.2, 10.25, 2], ['kueche', 9.4, 10.25, 2], ['kueche', 13.25, 8.4, 3], ['tisch', 7.5, 5.2, 0], ['stuhl', 7.5, 6.15, 2], ['stuhl', 7.5, 4.25, 0], ['stuhl', 6.35, 5.2, 1], ['stuhl', 8.65, 5.2, 3], ['muell', 2.7, 10.2, 0], ['pflanze', 2.7, .8, 0], ['regal', 5, 10.4, 2],
+      ['bett', 12.6, -8.6, 3], ['kiste', 9.2, -10.2, 0], ['kiste', 3, -3, 0], ['ball', 7, -5.5, 0], ['ball', 10.3, -2.6, 0], ['teddy', 13, -4.8, 0], ['teddy', 2.8, -10.1, 0], ['regal', 5.5, -10.4, 0], ['sessel', 8.4, -1, 2], ['lampe', 3, -1, 0], ['teddy', 12.4, -7.4, 0]],
+    nav:[[-10, 0], [-10, 6], [-10, -7.5], [-5, 0], [-3, 7], [-3, -7.5], [0, -4.2], [0, 4.2], [3.5, -4.2], [3.5, 4.2], [7.8, 2], [7.8, -2], [5, 8], [11, 6], [6, -7], [11, -5], [10.5, 2.2]]},
+  markt:{n:'Supermarkt', i:'🛒', d:'Regalreihen, Kassen, Kühltruhen, Kartons, Einkaufswagen und Getränkekisten.', W:36, D:26, floor:[.82, .83, .85], fm:8, wm:2, wall:[.88, .9, .93], spawnS:[15, -10], spawnH:[0, 9.5],
+    walls:[[-18, -13, 18, -12.7, 4], [-18, 12.7, 18, 13, 4], [-18, -13, -17.7, 13, 4], [17.7, -13, 18, 13, 4]],
+    deco:[[0, .01, 9.8, 34, .02, 1.2, [.3, .5, .8]], [-17.5, 3, 0, .1, 1.2, 20, [.85, .25, .2]], [0, 3, 12.6, 30, .9, .1, [.2, .5, .3]]],
+    props:[...[-7, -2.5, 2, 6.5].flatMap(z => [-12.5, -7.3, -2.1].map((x, k) => ['mregal', x, z, (k + Math.round(z)) % 2 ? 0 : 2])),
+      ['kasse', 9, -8, 1], ['kasse', 9, -3.5, 1], ['kasse', 9, 1, 1], ['truhe', 16.9, 6, 1], ['truhe', 16.9, 2.4, 1], ['truhe', 16.9, -1.2, 1], ['truhe', 4, 11.8, 0],
+      ['palette', 13, 10.5, 0], ['palette', 14.2, 10.5, 0], ['palette', 13, 9.2, 0], ['melone', 3.4, -10.5, 0], ['melone', 4.6, -11.6, 0], ['kasten', -16.9, 11.8, 0], ['kasten', -16.3, 11.8, 0], ['kasten', -16.9, -11.8, 0], ['kasten', 4.5, 4.4, 0],
+      ['karton', -14.2, 11.9, 0], ['karton', -10, 10.9, 0], ['karton', -4.5, -4.7, 0], ['karton', -2, 11.9, 0], ['karton', 13, -11.8, 0], ['karton', 6.2, -.3, 0], ['karton', -16.9, 4, 0],
+      ['wagen', 15, -11.5, 0], ['wagen', 15.9, -11.5, 0], ['wagen', 5.5, 8, 1], ['wagen', -15.3, -6, 1], ['wagen', -1.5, -9.7, 0], ['muell', 12, -12.3, 0], ['muell', -17.3, 8, 0], ['schild', 11.5, 6, 0], ['schild', -5, 10.5, 0], ['schild', 4.2, -7, 1], ['pflanze', 17.3, 12.3, 0], ['pflanze', -17.3, -12.3, 0]],
+    nav:[[-15.5, -11], [-15.5, 0], [-15.5, 10], [-9.8, -9.5], [-9.8, -4.8], [-9.8, -.3], [-9.8, 4.3], [-9.8, 9.5], [-4.7, -9.5], [-4.7, -.3], [-4.7, 9.5], [1, -9.5], [1, -4.8], [1, 4.3], [1, 9.5], [6, -10], [6, -5], [6, 3], [6, 9.5], [12, -10], [12, -1], [12, 4], [14.5, 8]]},
+  park:{n:'Spielplatz & Park', i:'🌳', d:'Bäume, Büsche, Bänke, Laternen, Rutschen, Steine und Picknicktische unter freiem Himmel.', W:44, D:34, floor:[.36, .6, .3], fm:5, wm:6, wall:[.5, .35, .22], spawnS:[-20, -15], spawnH:[0, 0], open:true,
+    walls:[[-22, -17, 22, -16.8, 1.1], [-22, 16.8, 22, 17, 1.1], [-22, -17, -21.8, 17, 1.1], [21.8, -17, 22, 17, 1.1]],
+    deco:[[0, .015, 0, 44, .03, 2.4, [.8, .72, .55]], [0, .015, 0, 2.4, .03, 34, [.8, .72, .55]], [12, .05, -9, 7, .1, 6, [.93, .86, .64]], [12, .18, -12, 7.2, .3, .2, W2C()], [12, .18, -6, 7.2, .3, .2, W2C()], [8.5, .18, -9, .2, .3, 6, W2C()], [15.5, .18, -9, .2, .3, 6, W2C()],
+      [-10, 1.3, -9, .14, 2.6, .14, [.2, .4, .8]], [-6, 1.3, -9, .14, 2.6, .14, [.2, .4, .8]], [-8, 2.6, -9, 4.2, .14, .14, [.2, .4, .8]], [-8.7, .5, -9, .5, .06, .25, [.85, .2, .2]], [-7.3, .5, -9, .5, .06, .25, [.85, .2, .2]]],
+    props:[['baum', -18, 13, 0], ['baum', -14, 9, 0], ['baum', -18, 3, 0], ['baum', -9, 14, 0], ['baum', 6, 14, 0], ['baum', 14, 12, 0], ['baum', 19, 6, 0], ['baum', 18, -4, 0], ['baum', 19, -14, 0], ['baum', -17, -6, 0], ['baum', -13, -14, 0], ['baum', 4, -14, 0], ['baum', -4, 6, 0], ['baum', 6, 5, 0], ['baum', -6, -4, 0],
+      ['busch', -16, 13.5, 0], ['busch', -8.5, 12, 0], ['busch', -19.5, 6, 0], ['busch', 8, 15, 0], ['busch', 16, 15, 0], ['busch', 20, 0, 0], ['busch', 17, -9, 0], ['busch', -19, -10, 0], ['busch', -9, -15, 0], ['busch', 1, -15, 0], ['busch', -2.5, 4, 0], ['busch', 3, -5, 0], ['busch', 9, -2, 0],
+      ['bank', -6, 2, 2], ['bank', 6, 2, 2], ['bank', -6, -2, 0], ['bank', 6, -2, 0], ['bank', -2, 10, 3], ['bank', 2, -10, 1], ['bank', 15, -3.5, 0], ['laterne', -2, 2, 0], ['laterne', 2, -2, 0], ['laterne', -14, 2, 0], ['laterne', 14, -2, 0], ['laterne', 2, 12, 0], ['laterne', -2, -12, 0],
+      ['muell', -3, 2, 0], ['muell', 3, -2, 0], ['muell', 10, 2, 0], ['muell', -10, -2, 0], ['rutsche', 10, -9, 0], ['rutsche', -13, -9, 1], ['stein', -15, -2, 0], ['stein', -11, 5, 1], ['stein', 11, 9, 0], ['stein', 16, 4, 1], ['stein', -7, -12, 0],
+      ['picknick', 11, 6, 0], ['picknick', -11, 11, 1], ['picknick', 16, 10, 0], ['kuebel', -2, -6, 0], ['kuebel', 2, 6, 0], ['kuebel', -14, -12, 0], ['hydrant', 20.5, 15.5, 0], ['hydrant', -20.5, -3, 0]],
+    nav:[[-18, -14], [-18, 0], [-17, 15], [-8, 15], [0, 14], [10, 14], [19, 14], [19, 3], [19, -11], [10, -15], [0, -14], [-9, -12], [-12, 0], [-5, 0], [0, 0], [5, 0], [13, 0], [0, 7], [0, -7], [-8, 7], [8, 9], [8, -6], [-8, -6]]}
+};
+function W2C() { return [.68, .48, .28]; }
+function phNormCfg(c) { c = c || {}; return {map:PH_MAPS[c.map] ? c.map : 'haus', mode:c.mode === 'join' ? 'join' : 'one', find:c.find === 'shoot' ? 'shoot' : 'tap', bots:c.bots === 'all' ? 'all' : 'hide', min:PH_MIN.includes(Number(c.min)) ? Number(c.min) : 5}; }
+/* Karte aufbereiten: Kollisionskästen (Wände und Gegenstände), Wegenetz für Bots */
+const phMapCache = {};
+function phMap(key) {
+  if (phMapCache[key]) return phMapCache[key];
+  const Mp = PH_MAPS[key], boxes = [], props = [];
+  for (const w of Mp.walls) boxes.push({x0:w[0], z0:w[1], x1:w[2], z1:w[3], h:w[4], wall:true});
+  for (const [k, x, z, q] of Mp.props) { const T = PH_T[k], sw = q % 2 === 1, hx = sw ? T.hz : T.hx, hz = sw ? T.hx : T.hz, b = {x0:x - hx, z0:z - hz, x1:x + hx, z1:z + hz, h:T.h, k, x, z, ry:q * Math.PI / 2}; boxes.push(b); props.push(b); }
+  const types = [...new Set(Mp.props.map(p => p[0]))];
+  const clear = (ax, az, bx, bz, r = .45) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / .4); for (let i = 0; i <= n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (boxes.some(b => x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r)) return false; } return true; };
+  const nav = Mp.nav.map(([x, z]) => ({x, z, nb:[]}));
+  nav.forEach((a, i) => nav.forEach((b, j) => { if (j > i && clear(a.x, a.z, b.x, b.z)) { a.nb.push(j); b.nb.push(i); } }));
+  return phMapCache[key] = {...Mp, key, boxes, props, types, nav, clear};
+}
+/* Kreis (Spieler) aus allen Kästen herausschieben */
+function phCollide(C, p, r, skipProps) {
+  for (const b of C.boxes) { if (skipProps && !b.wall) continue;
+    const cx = Math.max(b.x0, Math.min(b.x1, p.x)), cz = Math.max(b.z0, Math.min(b.z1, p.z)), dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
+    if (d >= r) continue;
+    if (d > 1e-6) { p.x = cx + dx / d * r; p.z = cz + dz / d * r; }
+    else { const o = [[p.x - b.x0, -1, 0], [b.x1 - p.x, 1, 0], [p.z - b.z0, 0, -1], [b.z1 - p.z, 0, 1]].sort((a, c) => a[0] - c[0])[0]; p.x += o[1] * (o[0] + r); p.z += o[2] * (o[0] + r); } }
+  const hw = C.W / 2 - .4, hd = C.D / 2 - .4; p.x = Math.max(-hw, Math.min(hw, p.x)); p.z = Math.max(-hd, Math.min(hd, p.z));
+}
+const phR = T => Math.max(.22, Math.min(.9, Math.max(T.hx, T.hz) * .85)); // Kollisionsradius eines verwandelten Spielers
+function phNorm(x) {
+  if (!x || typeof x !== 'object' || x.g !== 'ph' || !['running', 'finished'].includes(x.status)) return null;
+  const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX), n = v => Number(v) || 0;
+  const p = {}, f = {};
+  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {x:n(q.x), z:n(q.z), yw:n(q.yw), vx:n(q.vx), vz:n(q.vz), pr:PH_T[q.pr] ? q.pr : '', hp:q.hp == null ? 100 : Math.max(0, n(q.hp)), sx:q.sx === 'w' ? 'w' : 'm', ts:n(q.ts)};
+    const g = x.f && x.f[id]; if (g && typeof g === 'object') f[id] = {by:str(g.by, 40), at:n(g.at)}; }
+  return {g:'ph', id:str(x.id, 40), status:x.status, cfg:phNormCfg(x.cfg), players, seek:(Array.isArray(x.seek) ? x.seek : []).filter(id => players.includes(id)), startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, f, win:x.win === 'seek' ? 'seek' : x.win === 'hide' ? 'hide' : '', transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
+}
+const phT = M => { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - M.startAt) / 1000; };
+const phLimit = M => PH_HIDE + M.cfg.min * 60;
+const phFoundT = (M, id) => M.f[id] ? (M.f[id].at - M.startAt) / 1000 : Infinity;
+const phIsSeek = (M, id) => M.seek.includes(id) || (M.cfg.mode === 'join' && !!M.f[id]);
+const phHiders = M => M.players.filter(id => !M.seek.includes(id));
+const phLeft = M => phHiders(M).filter(id => !M.f[id]);
+const phIn = () => { const M = S.ph, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
+const phCol = (M, id) => SS_OCOL[Math.max(0, M.players.indexOf(id)) % SS_OCOL.length];
+const phClock = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+/* Bots als Verstecker: neben einen gleichen Gegenstand stellen (aus dem Zufallswert, auf allen Geräten gleich) */
+function phBotHide(M, id) {
+  const key = M.id + ':' + id; if (phc.bh[key]) return phc.bh[key];
+  const C = phMap(M.cfg.map), R = rngFrom([...(id + M.seed)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 11));
+  let out = null;
+  for (let tr = 0; tr < 80 && !out; tr++) { const b = C.props[Math.floor(R() * C.props.length)], T = PH_T[b.k], r = phR(T), a = R() * 6.283, d = Math.max(T.hx, T.hz) + r + .3 + R() * 1.6, x = b.x + Math.sin(a) * d, z = b.z + Math.cos(a) * d;
+    if (Math.abs(x) > C.W / 2 - 1 || Math.abs(z) > C.D / 2 - 1 || C.boxes.some(q => x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r)) continue;
+    out = {x, z, yw:b.ry + (R() < .3 ? Math.PI / 2 * Math.floor(R() * 4) : 0), pr:b.k}; }
+  return phc.bh[key] = out || {x:C.spawnH[0], z:C.spawnH[1], yw:0, pr:C.types[0]};
+}
+/* Bots als Sucher: laufen ab t0 von (x0, z0) aus kreuz und quer über das Wegenetz */
+function phBotWalk(M, id, t0, x0, z0) {
+  const key = M.id + ':' + id + ':' + t0; if (phc.bw[key]) return phc.bw[key];
+  const C = phMap(M.cfg.map), R = rngFrom([...(id + M.seed)].reduce((a, c) => (a * 37 + c.charCodeAt(0)) >>> 0, 5) + Math.round(t0)), sp = {e:2.6, m:3.2, h:3.8}[botLvl(id)] || 3.2;
+  let i = 0, bd = 1e9; C.nav.forEach((n, k) => { const d = Math.hypot(n.x - x0, n.z - z0); if (d < bd) { bd = d; i = k; } });
+  const pts = [{x:x0, z:z0, t:t0}]; let t = t0 + bd / sp, prev = -1; pts.push({x:C.nav[i].x, z:C.nav[i].z, t});
+  for (let k = 0; k < 400 && t < t0 + 1000; k++) { const nb = C.nav[i].nb.filter(j => j !== prev), j = nb.length ? nb[Math.floor(R() * nb.length)] : C.nav[i].nb[0]; if (j == null) break;
+    t += Math.hypot(C.nav[j].x - C.nav[i].x, C.nav[j].z - C.nav[i].z) / sp + (R() < .3 ? .6 + R() * 1.4 : 0); prev = i; i = j; pts.push({x:C.nav[i].x, z:C.nav[i].z, t}); }
+  return phc.bw[key] = pts;
+}
+function phBotSeekPos(M, id, t) {
+  const C = phMap(M.cfg.map), ft = phFoundT(M, id), init = M.seek.includes(id);
+  const t0 = init ? PH_HIDE : ft, st = init ? {x:C.spawnS[0] + (M.seek.indexOf(id) - (M.seek.length - 1) / 2) * 1.2, z:C.spawnS[1]} : phBotHide(M, id);
+  if (t < t0) return {x:st.x, z:st.z, yw:0, mv:0};
+  const P = phBotWalk(M, id, t0, st.x, st.z); let k = 0; while (k < P.length - 2 && P[k + 1].t <= t) k++;
+  const a = P[k], b = P[k + 1] || a, u = b.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))) : 1;
+  return {x:a.x + (b.x - a.x) * u, z:a.z + (b.z - a.z) * u, yw:Math.atan2(b.x - a.x, b.z - a.z) || 0, mv:u > 0 && u < 1 ? 1 : 0};
+}
+/* Lage aller anderen (für Bild, Treffer und Host): Bots ausgerechnet, Menschen aus ihrem Stand vorhergesagt */
+function phOthers(M, t, dt) {
+  const me = myPid(), out = [];
+  for (const id of M.players) { if (id === me) continue;
+    const seek = phIsSeek(M, id), found = !!M.f[id];
+    if (isBot(id)) { if (seek) { const q = phBotSeekPos(M, id, t), g = phc.gh[id] || (phc.gh[id] = {an:0}); g.an += q.mv ? dt * 7 : 0; out.push({id, ...q, an:g.an, seek:true}); }
+      else if (!found) out.push({id, ...phBotHide(M, id), seek:false}); continue; }
+    const r = M.p[id]; if (!r || !r.ts) continue;
+    if (!seek && found) continue; // gefunden und kein Sucher: nur noch Zuschauer
+    if (seek && r.hp <= 0 && M.cfg.find === 'shoot') continue;
+    const g0 = phc.gh[id], ox = g0 ? g0.x : r.x, oz = g0 ? g0.z : r.z, g = netFollow(phc.gh, id, {...r, y:0}, dt, .8, 9);
+    g.an += Math.hypot(g.x - ox, g.z - oz) * 1.6;
+    out.push({id, x:g.x, z:g.z, yw:g.yw, an:g.an, pr:r.pr, seek, sx:r.sx});
+  }
+  return out;
+}
+
+/* ----- Host ----- */
+function phStart() {
+  if (!ctl()) return;
+  if (S.ph && S.ph.status === 'finished' && !S.ph.transferred) phTransfer();
+  const L = lobby(), mem = roomMembers(L).slice(0, ROOM_MAX), hum = mem.filter(id => !isBot(id));
+  if (!hum.length) { toast('Es braucht mindestens einen echten Spieler.'); return; }
+  if (mem.length < 2) { toast('Es braucht mindestens 2 Mitspieler (gern auch Bots).'); return; }
+  const cfg = phNormCfg(D.phcfg || (S.ph && S.ph.cfg) || {}), prev = S.ph ? S.ph.seek : [];
+  let pool = (cfg.bots === 'all' ? mem : hum).filter(id => !prev.includes(id)); if (!pool.length) pool = cfg.bots === 'all' ? mem : hum;
+  const seek = [pool[Math.floor(Math.random() * pool.length)]];
+  const M = {g:'ph', id:uid(), status:'running', cfg, players:mem, seek, startAt:Date.now() + PH_PRE, seed:Math.floor(Math.random() * 1e9), endAt:0, p:{}, f:{}, win:'', transferred:false, early:false, tour:!!(L && L.tour)};
+  S.lobbies[S.room] = {...L, uno:M}; S.ph = phNorm(M); roomWrite({uno:M}); render();
+}
+function phHostTick() {
+  const M = S.ph, L = lobby(); if (!M || M.status !== 'running' || !ctl() || !L || roomPaused()) return;
+  const t = phT(M), now = Date.now(), hum = M.players.filter(id => !isBot(id) && L.members[id]);
+  // Bot-Sucher finden, wer ihnen nahe kommt (pro Prüfung 30 % Chance, je nach Stufe)
+  if (t > PH_HIDE) for (const s of M.players.filter(id => isBot(id) && phIsSeek(M, id))) { const q = phBotSeekPos(M, s, t);
+    for (const h of phLeft(M)) { const o = isBot(h) ? phBotHide(M, h) : M.p[h]; if (!o) continue;
+      if (Math.hypot(o.x - q.x, o.z - q.z) < 2.4 && Math.random() < ({e:.15, m:.3, h:.5}[botLvl(s)] || .3)) { const v = {by:s, at:now}; M.f[h] = v; roomWrite({['uno.f.' + h]:v}); } } }
+  const left = phLeft(M), seekAlive = M.players.filter(id => phIsSeek(M, id) && (isBot(id) || M.cfg.find !== 'shoot' || !M.p[id] || M.p[id].hp > 0));
+  let win = '';
+  if (!left.length) win = 'seek'; else if (t > phLimit(M) || !seekAlive.length) win = 'hide';
+  if (win || (t > 3 && !hum.length)) { M.status = 'finished'; M.win = win || 'hide'; roomWrite({'uno.status':'finished', 'uno.endAt':now, 'uno.win':M.win}); render(); }
+}
+/* Punkte: Verstecker überlebt = 10, sonst bis zu 6 je nach Versteckzeit; Sucher 4 je Fund (höchstens 10), Sieger-Team +2 */
+function phRank(M) {
+  const t = ((M.status === 'finished' ? M.endAt || Date.now() : Date.now()) - M.startAt) / 1000, lim = phLimit(M) - PH_HIDE;
+  return M.players.map(id => { const hider = !M.seek.includes(id), ft = phFoundT(M, id), finds = Object.values(M.f).filter(f => f.by === id).length;
+    let pts = hider ? (M.f[id] ? Math.round(6 * Math.max(0, Math.min(lim, ft - PH_HIDE)) / lim) : 10) : 0;
+    if (phIsSeek(M, id)) pts += Math.min(10, finds * 4);
+    if (M.win && ((M.win === 'seek') === phIsSeek(M, id))) pts += 2;
+    return {id, pts, finds, hider, found:!!M.f[id], ft, by:M.f[id] && M.f[id].by};
+  }).sort((a, b) => b.pts - a.pts).map((r, i) => ({...r, rank:i + 1}));
+}
+function phTransfer() {
+  const M = S.ph; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
+  const rows = phRank(M);
+  if (M.tour) rows.filter(r => !isBot(r.id)).forEach(r => tourPay(`tg_ph_${M.id}_${r.id}`, r.id, r.pts, 'Versteckspiel · Turnier'));
+  const entries = rows.length >= 2 ? rows.filter(r => r.rank <= 3 && r.pts > 0 && playerById(r.id)).map(r => ({playerId:r.id, delta:K_PLACE_PTS[r.rank - 1]})) : [];
+  lobbyAward({'uno.transferred':true}, entries);
+}
+
+/* ----- Spieler am Gerät ----- */
+const phc = {gid:'', C:null, G:null, cv:null, hud:null, raf:0, x:0, z:0, vx:0, vz:0, yw:0, pr:'', hp:100, frz:0, cy:0, cp:.35, an:0, still:0, keys:{}, joy:null, look:null, jx:0, jy:0, syncAt:0, gh:{}, bh:{}, bw:{}, meshes:null, msg:'', msgAt:0, W:0, H:0, dpr:1, lastF:0, morphAt:0, shots:[], cam:null};
+function phReset(M) {
+  const C = phMap(M.cfg.map), me = myPid(), q = M.p[me], seek = M.seek.includes(me), R = Math.random;
+  if (phc.meshes && phc.mkey !== C.key) { for (const x of phc.meshes.all) flFree(phc.G, x); phc.meshes = null; }
+  const sp = seek ? C.spawnS : C.spawnH, i = Math.max(0, M.players.indexOf(me));
+  Object.assign(phc, {gid:M.id, C, x:sp[0] + (seek ? 0 : Math.sin(i * 2.4) * (1 + i * .5)), z:sp[1] + (seek ? 0 : Math.cos(i * 2.4) * (1 + i * .5)), vx:0, vz:0, yw:0, pr:C.types[Math.floor(R() * C.types.length)], hp:100, frz:0, cy:seek ? Math.atan2(-sp[0], -sp[1]) : 0, cp:.35, an:0, still:0, gh:{}, msg:'', syncAt:0, shots:[], cam:null, seenF:{}});
+  if (q && q.ts) Object.assign(phc, {x:q.x, z:q.z, yw:q.yw, cy:q.yw, pr:q.pr || phc.pr, hp:q.hp});
+  phCollide(C, phc, seek ? PH_R : phR(PH_T[phc.pr]), false);
+  if (!q) setTimeout(() => phSync(true), 0);
+}
+function phSync(force) {
+  const M = S.ph, me = myPid(); if (!M || !phIn() || phc.gid !== M.id) return;
+  const now = Date.now(); if (!force && now - phc.syncAt < PH_SYNC) return; phc.syncAt = now;
+  const r1 = v => Math.round(v * 100) / 100, v = {x:r1(phc.x), z:r1(phc.z), vx:r1(phc.vx), vz:r1(phc.vz), yw:r1(phc.yw), pr:phc.pr, hp:phc.hp, sx:lzSex(), ts:now};
+  M.p[me] = v; roomWrite({['uno.p.' + me]:v});
+}
+function phMsg(t) { phc.msg = t; phc.msgAt = performance.now(); }
+function phSnd(n) {
+  if (!actx || muted) return;
+  if (n === 'morph') { tone(500, .08, 'sine', .07, 0); tone(800, .12, 'sine', .06, .06); }
+  else if (n === 'miss') { tone(180, .2, 'sawtooth', .07, 0); }
+  else if (n === 'find') [660, 880, 1100].forEach((f, i) => tone(f, .14, 'triangle', .08, i * .08));
+  else if (n === 'shot') { tone(140, .06, 'square', .09, 0); tone(90, .1, 'sawtooth', .06, .02); }
+  else if (n === 'found') { tone(300, .2, 'sawtooth', .07, 0); tone(200, .3, 'sawtooth', .07, .12); }
+  else if (n === 'go') { tone(880, .25, 'triangle', .09, 0); }
+}
+/* Kamera-Strahl durch einen Bildpunkt (CSS-Pixel im Spielbild) */
+function phRay(px, py) {
+  const c = phc.cam, tg = phc.tgt; if (!c || !tg) return null;
+  let f = [tg[0] - c[0], tg[1] - c[1], tg[2] - c[2]]; const fl = Math.hypot(...f); f = f.map(v => v / fl);
+  let r = [f[1] * 0 - f[2] * 1, f[2] * 0 - f[0] * 0, f[0] * 1 - f[1] * 0]; const rl = Math.hypot(...r) || 1; r = r.map(v => v / rl); // f × oben
+  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], th = Math.tan(1.05 / 2), nx = (px / phc.W) * 2 - 1, ny = 1 - (py / phc.H) * 2;
+  const d = [0, 1, 2].map(i => f[i] + r[i] * nx * th * phc.W / phc.H + u[i] * ny * th), dl = Math.hypot(...d);
+  return {o:c, d:d.map(v => v / dl)};
+}
+/* Strahl gegen Quader (Boden bis Höhe h): Entfernung oder Infinity */
+function phHitBox(ray, x0, z0, x1, z1, h) {
+  let tmin = 0, tmax = 1e9; const lo = [x0, 0, z0], hi = [x1, h, z1];
+  for (let i = 0; i < 3; i++) { const o = ray.o[i], d = ray.d[i];
+    if (Math.abs(d) < 1e-9) { if (o < lo[i] || o > hi[i]) return Infinity; continue; }
+    let a = (lo[i] - o) / d, b = (hi[i] - o) / d; if (a > b) [a, b] = [b, a]; tmin = Math.max(tmin, a); tmax = Math.min(tmax, b); if (tmin > tmax) return Infinity; }
+  return tmin;
+}
+/* Suchen: Antippen bzw. Schießen auf einen Bildpunkt */
+function phSearch(px, py) {
+  const M = S.ph, me = myPid(), t = phT(M); if (!M || !phIn() || !phIsSeek(M, me) || t < PH_HIDE || roomPaused() || phc.frz > 0 || (M.cfg.find === 'shoot' && phc.hp <= 0)) return;
+  const ray = phRay(px, py); if (!ray) return;
+  let best = Infinity, hit = null;
+  for (const g of phc.others || []) { if (g.seek) continue; const T = PH_T[g.pr]; if (!T) continue; const r = Math.max(T.hx, T.hz) * .95, d = phHitBox(ray, g.x - r, g.z - r, g.x + r, g.z + r, T.h); if (d < best) { best = d; hit = {id:g.id, x:g.x, z:g.z}; } }
+  for (const b of phc.C.boxes) { const d = phHitBox(ray, b.x0, b.z0, b.x1, b.z1, b.h); if (d < best) { best = d; hit = b.wall ? {wall:true} : {prop:b}; } }
+  if (M.cfg.find === 'shoot') { phSnd('shot'); const e = best < 60 ? best : 30; phc.shots.push({a:[phc.x, 1.3, phc.z], b:ray.o.map((v, i) => v + ray.d[i] * e), at:performance.now()}); }
+  if (!hit || hit.wall) return;
+  const hp = hit.id ? [hit.x, hit.z] : [(hit.prop.x0 + hit.prop.x1) / 2, (hit.prop.z0 + hit.prop.z1) / 2];
+  if (Math.hypot(hp[0] - phc.x, hp[1] - phc.z) > PH_RANGE) { phMsg('Zu weit weg – geh näher ran!'); return; }
+  if (hit.id) { if (M.f[hit.id]) return; const v = {by:me, at:Date.now()}; M.f[hit.id] = v; roomWrite({['uno.f.' + hit.id]:v}); phSnd('find'); phMsg(`🎉 ${ghost(hit.id).name} gefunden!`); return; }
+  phSnd('miss');
+  if (M.cfg.find === 'shoot') { phc.hp = Math.max(0, phc.hp - 10); phMsg(phc.hp > 0 ? `❌ Daneben! Nur ein ${PH_T[hit.prop.k].n}. −10 Leben` : '💀 Keine Leben mehr – du schaust nur noch zu'); phSync(true); }
+  else { phc.frz = 3; phMsg(`❌ Nur ein ${PH_T[hit.prop.k].n}! 3 s Pause`); }
+}
+/* Verwandeln: in den Gegenstand, auf den man schaut (bis 5 m), sonst in den nächsten in 3 m Umkreis */
+function phMorph() {
+  const M = S.ph, me = myPid(); if (!M || !phIn() || phIsSeek(M, me) || M.f[me] || phT(M) < 0 || performance.now() - phc.morphAt < 600) return;
+  const ray = phRay(phc.W / 2, phc.H * .45); let k = null, best = 5;
+  if (ray) for (const b of phc.C.props) { const d = phHitBox(ray, b.x0, b.z0, b.x1, b.z1, b.h); if (d < 1e9 && Math.hypot((b.x0 + b.x1) / 2 - phc.x, (b.z0 + b.z1) / 2 - phc.z) < best) { best = Math.hypot((b.x0 + b.x1) / 2 - phc.x, (b.z0 + b.z1) / 2 - phc.z); k = b.k; } }
+  if (!k) { let bd = 3; for (const b of phc.C.props) { const d = Math.hypot(b.x - phc.x, b.z - phc.z) - Math.max(PH_T[b.k].hx, PH_T[b.k].hz); if (d < bd) { bd = d; k = b.k; } } }
+  if (!k) { phMsg('Kein Gegenstand in der Nähe – geh näher ran'); return; }
+  if (k === phc.pr) { phMsg(`Du bist schon ${PH_T[k].n}`); return; }
+  phc.pr = k; phc.morphAt = performance.now(); phCollide(phc.C, phc, phR(PH_T[k]), false); phSnd('morph'); phMsg(`✨ Du bist jetzt: ${PH_T[k].n}`); phSync(true);
+}
+function phStep(M, h, t) {
+  const s = phc, me = myPid(), seek = phIsSeek(M, me), out = !seek && !!M.f[me], dead = seek && M.cfg.find === 'shoot' && s.hp <= 0;
+  s.frz = Math.max(0, s.frz - h);
+  const k = s.keys; let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), sd = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0);
+  if (s.joy) { f = s.jy; sd = s.jx; } const l = Math.hypot(f, sd); if (l > 1) { f /= l; sd /= l; }
+  const blind = seek && t < PH_HIDE && M.seek.includes(me), stop = blind || s.frz > 0;
+  const fx = Math.sin(s.cy), fz = Math.cos(s.cy), mx = stop ? 0 : fx * f - Math.cos(s.cy) * sd, mz = stop ? 0 : fz * f + Math.sin(s.cy) * sd, sp = PH_RUN * (seek ? 1.08 : 1);
+  s.vx += (mx * sp - s.vx) * Math.min(1, h * 14); s.vz += (mz * sp - s.vz) * Math.min(1, h * 14);
+  s.x += s.vx * h; s.z += s.vz * h;
+  phCollide(s.C, s, seek || out || dead ? PH_R : phR(PH_T[s.pr]), out || dead);
+  const v = Math.hypot(s.vx, s.vz);
+  if (v > .5) { let d = Math.atan2(s.vx, s.vz) - s.yw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.yw += d * Math.min(1, h * 10); s.still = 0; }
+  else if (!seek) { s.still += h; if (s.still > .3) { const q = Math.round(s.yw / (Math.PI / 2)) * Math.PI / 2; s.yw += (q - s.yw) * Math.min(1, h * 8); } } // stehen bleiben: gerade ausrichten wie die echten Gegenstände
+  s.an += v * h * 1.6;
+  if (isTouch() && !s.look && v > 1 && performance.now() - (s.lookAt || 0) > 2500) { let d = s.yw - s.cy; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.cy += d * Math.min(1, h * 1.1); }
+}
+/* Gefunden worden? (einmal melden) */
+function phCheckFound(M) {
+  const me = myPid(), f = M.f[me]; if (!f || phc.seenF[me]) return; phc.seenF[me] = 1;
+  phSnd('found'); phMsg(M.cfg.mode === 'join' ? `😱 ${ghost(f.by).name} hat dich gefunden – jetzt suchst du mit!` : `😱 ${ghost(f.by).name} hat dich gefunden!`); phSync(true);
+}
+
+/* ----- Bild ----- */
+function phBuild(G, C) {
+  const groups = new Map(), add = (m, x, y, z, sx, sy, sz, c, ry = 0) => { if (!groups.has(m)) groups.set(m, []); groups.get(m).push([x, y, z, sx, sy, sz, c, ry]); };
+  add(C.fm, 0, -.05, 0, C.W, .1, C.D, C.floor); add(5, 0, -.2, 0, 400, .2, 400, [.34, .55, .3]);
+  for (const w of C.walls) add(C.wm, (w[0] + w[2]) / 2, w[4] / 2, (w[1] + w[3]) / 2, w[2] - w[0], w[4], w[3] - w[1], C.wall);
+  for (const d of C.deco) add(2, d[0], d[1], d[2], d[3], d[4], d[5], d[6]);
+  if (!C.open) for (const w of C.walls) add(2, (w[0] + w[2]) / 2, .06, (w[1] + w[3]) / 2, w[2] - w[0] + .04, .12, w[3] - w[1] + .04, [.35, .3, .26]); // Fußleiste
+  // Gegenstände: genau wie die Verwandelten (Material 2), damit man sie nicht unterscheiden kann
+  for (const b of C.props) { const c = Math.cos(b.ry), sn = Math.sin(b.ry); for (const p of PH_T[b.k].p) add(2, b.x + p[0] * c + p[2] * sn, p[1], b.z - p[0] * sn + p[2] * c, p[3], p[4], p[5], p[6], b.ry); }
+  // Umgebung: Park mit Hecken-Hügeln, drinnen nichts (Wände reichen)
+  if (C.open) { const R = rngFrom(77); for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283, r = 34 + R() * 20; add(2, Math.sin(a) * r, 2 + R() * 3, Math.cos(a) * r * .8, 4 + R() * 4, 4 + R() * 6, 4 + R() * 4, [.2 + R() * .08, .42 + R() * .1, .2]); } }
+  const mk = list => { const out = []; let A = {pos:[], nor:[], col:[], idx:[]};
+    for (const p of list) { if (A.pos.length / 3 > 60000) { out.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); A = {pos:[], nor:[], col:[], idx:[]}; } flAddBox(A, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7] || 0, 0); }
+    if (A.idx.length) out.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); return out; };
+  const m = {groups:[...groups].map(([k, list]) => [k, mk(list)]), types:{}};
+  for (const k of Object.keys(PH_T)) m.types[k] = flBoxes(G, PH_T[k].p);
+  m.all = [...m.groups.flatMap(g => g[1]), ...Object.values(m.types)];
+  return m;
+}
+function phResize() {
+  const st = phc.cv.parentNode, w = st.clientWidth, h = st.clientHeight, dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  if (w === phc.W && h === phc.H && dpr === phc.dpr) return;
+  phc.W = w; phc.H = h; phc.dpr = dpr; for (const c of [phc.cv, phc.hud]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+}
+function phRender(M, t, dt) {
+  const G = phc.G, gl = G.gl, C = phc.C, me = myPid(), seek = phIsSeek(M, me), out = !seek && !!M.f[me], dead = seek && M.cfg.find === 'shoot' && phc.hp <= 0;
+  if (!phc.meshes) { phc.meshes = {...phBuild(G, C), ppl:{}}; phc.mkey = C.key; }
+  const ms = phc.meshes, ppl = (hex, fem) => ms.ppl[hex + fem] || (ms.ppl[hex + fem] = lzBody(G, hex, false, fem));
+  const saveT = lzc.texs; lzc.texs = phc.texs; lzc.pics = [];
+  // Kamera hinter der Figur; drinnen nicht durch Wände schauen
+  const T = PH_T[phc.pr], hy = seek || out || dead ? 1.5 : Math.max(.6, T.h * .7), d0 = seek ? 4.2 : 3.6 + Math.max(T.hx, T.hz) * 1.2;
+  let d = d0; const dir = [-Math.sin(phc.cy) * Math.cos(phc.cp), Math.sin(phc.cp), -Math.cos(phc.cy) * Math.cos(phc.cp)];
+  for (let s = .5; s <= d0; s += .25) { const x = phc.x + dir[0] * s, y = hy + dir[1] * s, z = phc.z + dir[2] * s; if (C.boxes.some(b => b.wall && y < b.h + .3 && x > b.x0 - .25 && x < b.x1 + .25 && z > b.z0 - .25 && z < b.z1 + .25)) { d = Math.max(.6, s - .3); break; } }
+  const want = [phc.x + dir[0] * d, Math.max(.3, hy + dir[1] * d), phc.z + dir[2] * d];
+  if (!phc.cam) phc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 14); for (let i = 0; i < 3; i++) phc.cam[i] += (want[i] - phc.cam[i]) * k; }
+  phc.tgt = [phc.x, hy, phc.z];
+  const s0 = C.open ? [.62, .8, .97] : [.75, .8, .88], s1 = C.open ? [.3, .55, .9] : [.5, .55, .7], FR = C.open ? [60, 160] : [40, 120];
+  gl.viewport(0, 0, phc.cv.width, phc.cv.height); gl.clearColor(...s0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform1f(G.k.uH, -.1); gl.uniform3fv(G.k.uS0, s0); gl.uniform3fv(G.k.uS1, s1); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP);
+  gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
+  const VP = FLM.mul(FLM.persp(1.05, phc.W / phc.H, .1, 600), FLM.look(phc.cam, phc.tgt, [0, 1, 0]));
+  gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, s0); gl.uniform3fv(G.u.uCam, phc.cam); gl.uniform2fv(G.u.uFR, FR);
+  gl.uniform1f(G.u.uTime, (performance.now() / 1000) % 1000);
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], TX = v => gl.uniform1f(G.u.uTex, v);
+  for (const [k, list] of ms.groups) { TX(k); for (const x of list) flDraw(G, x, I); }
+  // andere: Verstecker als Gegenstand (genau wie echte), Sucher als Figur
+  const oth = phOthers(M, t, dt); phc.others = oth;
+  TX(2); for (const g of oth) if (!g.seek && ms.types[g.pr]) flDraw(G, ms.types[g.pr], FLM.model(g.x, 0, g.z, g.yw));
+  if (!seek && !out && phIn()) flDraw(G, ms.types[phc.pr], FLM.model(phc.x, 0, phc.z, phc.yw));
+  TX(0);
+  for (const g of oth) if (g.seek) lzDrawPerson(G, ppl(phCol(M, g.id), isBot(g.id) ? [...g.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 2 === 1 : g.sx === 'w'), g.x, 0, g.z, g.yw, g.an, false, 1, null, {tex:lzPicTex(G, g.id), fem:false});
+  if (seek && !dead && phIn()) lzDrawPerson(G, ppl(phCol(M, me), lzSex() === 'w'), phc.x, 0, phc.z, phc.yw, phc.an, false, 1, null, {tex:lzPicTex(G, me), fem:lzSex() === 'w'});
+  // Schüsse als kurze Leuchtlinie
+  const now = performance.now(); phc.shots = phc.shots.filter(s => now - s.at < 160);
+  for (const s of phc.shots) { const n = 10; for (let i = 0; i < n; i++) { const u = (i + .5) / n, p = s.a.map((v, j) => v + (s.b[j] - v) * u); flDraw(G, ms.types.ball, FLM.model(p[0], p[1] - .1, p[2], 0, 0, 0, .25), [1, .9, .4], 1, 1 - (now - s.at) / 160); } }
+  lzDrawPics(G, VP); phc.texs = lzc.texs; lzc.texs = saveT;
+}
+function phHud(M, t) {
+  const c = phc.hud.getContext('2d'), W = phc.W, H = phc.H, m = Math.min(W, H), fs = Math.max(13, Math.min(22, m * .045)), fd = cssFont('display'), fb = cssFont('body');
+  c.setTransform(phc.dpr, 0, 0, phc.dpr, 0, 0); c.clearRect(0, 0, W, H); c.textBaseline = 'middle';
+  const box = (x, y, w, h, a = .62) => { c.fillStyle = `rgba(10,6,30,${a})`; c.fillRect(x, y, w, h); };
+  const me = myPid(), mine = phIn(), seek = phIsSeek(M, me), out = !seek && !!M.f[me], dead = seek && M.cfg.find === 'shoot' && phc.hp <= 0, left = phLeft(M).length, tot = phHiders(M).length;
+  { const g = c.createRadialGradient(W / 2, H * .55, m * .35, W / 2, H * .55, Math.hypot(W, H) * .62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,10,.45)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  // oben links: Rolle; oben rechts: Zeit; Mitte: wie viele noch versteckt
+  const role = !mine ? '👀 Du schaust zu' : dead ? '💀 Keine Leben mehr' : seek ? (M.seek.includes(me) ? '🔍 Du suchst' : '🔍 Gefunden – du suchst mit') : out ? '😱 Gefunden – du schaust zu' : `🫣 Du bist: ${PH_T[phc.pr].n}`;
+  c.font = `900 ${fs * (W < 600 ? .8 : 1)}px ${fd}`; const rw = Math.min(W - fs * 6.2 - 30, Math.max(fs * 8, c.measureText(role).width + 24)); box(10, 10, rw, fs * 2); c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillText(role, 22, 10 + fs, rw - 24);
+  const hide = t < PH_HIDE, rem = hide ? PH_HIDE - Math.max(0, t) : phLimit(M) - t;
+  box(W - 10 - fs * 5.6, 10, fs * 5.6, fs * 2); c.textAlign = 'right'; c.font = `800 ${fs * .95}px ${fd}`; c.fillStyle = !hide && rem < 30 ? '#ff6b6b' : '#fff'; c.fillText(`${hide ? '🫣' : '🔍'} ${phClock(rem)}`, W - 20, 10 + fs);
+  c.textAlign = 'center'; c.font = `900 ${fs * .9}px ${fd}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.55)'; c.fillStyle = '#ffcf3f'; const cnt = `${left} von ${tot} versteckt`, cy2 = W < 600 ? 10 + fs * 2.8 : 10 + fs; c.strokeText(cnt, W / 2, cy2); c.fillText(cnt, W / 2, cy2);
+  if (mine && seek && M.cfg.find === 'shoot' && !dead) { const bw = Math.min(220, W * .4), hy0 = W < 600 ? fs * 3.4 : fs * 1.9; box(W / 2 - bw / 2 - 4, 10 + hy0, bw + 8, fs * .9); c.fillStyle = phc.hp > 30 ? '#3ddc84' : '#ff5a5a'; c.fillRect(W / 2 - bw / 2, 10 + hy0 + fs * .15, bw * phc.hp / 100, fs * .6); c.fillStyle = '#fff'; c.font = `800 ${fs * .55}px ${fb}`; c.fillText(`❤ ${phc.hp}`, W / 2, 10 + hy0 + fs * .45); }
+  if (mine && seek && !dead && t >= PH_HIDE && M.cfg.find === 'shoot') { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(W / 2, H * .45, 7, 0, 6.283); c.stroke(); }
+  if (phc.joy) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(phc.joy.ox, phc.joy.oy, 55, 0, 6.283); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(phc.joy.ox + phc.jx * 55, phc.joy.oy - phc.jy * 55, 18, 0, 6.283); c.fill(); }
+  const big = (txt, sub, a = .62) => { box(0, H * .3, W, H * .3, a); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .1}px ${fd}`; c.fillText(txt, W / 2, H * .41); if (sub) { c.font = `700 ${fs}px ${fb}`; c.fillStyle = 'rgba(255,255,255,.92)'; c.fillText(sub, W / 2, H * .52); } };
+  if (roomPaused()) big('⏸', 'Pause');
+  else if (t < 0) big(String(Math.ceil(-t)), mine ? (M.seek.includes(me) ? '🔍 Du bist Sucher! Gleich musst du die Augen zumachen.' : '🫣 Du versteckst dich! Lauf los und werde ein Gegenstand.') : '👀 Du schaust zu');
+  else if (mine && M.seek.includes(me) && t < PH_HIDE) { c.fillStyle = 'rgba(0,0,0,.94)'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .12}px ${fd}`; c.fillText(String(Math.ceil(PH_HIDE - t)), W / 2, H * .42); c.font = `700 ${fs}px ${fb}`; c.fillText('🙈 Augen zu! Die anderen verstecken sich …', W / 2, H * .54); }
+  else {
+    if (phc.msg && performance.now() - phc.msgAt < 2600) { c.textAlign = 'center'; c.font = `900 ${fs * 1.1}px ${fd}`; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffcf3f'; c.strokeText(phc.msg, W / 2, H * .3); c.fillText(phc.msg, W / 2, H * .3); }
+    if (phc.frz > 0) { c.fillStyle = 'rgba(120,0,0,.25)'; c.fillRect(0, 0, W, H); }
+    if (mine && t < PH_HIDE + 12) { const tip = seek ? (isTouch() ? 'Tippe auf einen Gegenstand, der verdächtig aussieht (bis 8 m). Falsch getippt = ' : 'Klicke auf einen Gegenstand, der verdächtig aussieht (bis 8 m). Falsch = ') + (M.cfg.find === 'shoot' ? '−10 Leben' : '3 s Pause') : out || dead ? '' : (isTouch() ? '🔄 = in den Gegenstand verwandeln, auf den du schaust' : 'E = in den Gegenstand verwandeln, auf den du schaust · stehen bleiben richtet dich gerade aus');
+      if (tip) { c.font = `700 ${fs * .72}px ${fb}`; const tw = Math.min(W - 20, c.measureText(tip).width + 24); box(W / 2 - tw / 2, H - 44, tw, 30); c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(tip, W / 2, H - 29, W - 30); } }
+  }
+}
+function phLoop() {
+  phc.raf = 0;
+  const M = S.ph;
+  if (!M || M.status !== 'running' || S.tab !== 'ph' || !phc.cv || !phc.cv.isConnected) return;
+  phc.raf = requestAnimationFrame(phLoop);
+  phResize(); if (!phc.W || !phc.G) return;
+  const now = performance.now(), dt = Math.min(.25, (now - (phc.lastF || now)) / 1000), t = phT(M), mine = phIn();
+  phc.lastF = now;
+  const k = phc.keys; if (k.ArrowLeft || k.KeyQ) phc.cy += dt * 2.2; if (k.ArrowRight) phc.cy -= dt * 2.2;
+  if (mine) { phCheckFound(M);
+    if (t >= 0 && !roomPaused() && t < phLimit(M)) for (let left = dt; left > 1e-4;) { const h = Math.min(1 / 60, left); left -= h; phStep(M, h, t); }
+    if (Date.now() - phc.syncAt > PH_SYNC) phSync(true);
+  } else { const s = (phc.others || []).find(g => g.seek); if (s) { phc.x = s.x; phc.z = s.z; } phc.cy += dt * .15; }
+  phRender(M, t, dt); phHud(M, t);
+}
+function phEnsure() {
+  if (phc.cv) return;
+  const cv = document.createElement('canvas'), hud = document.createElement('canvas');
+  cv.className = 'fl-cv'; hud.className = 'fl-hud'; cv.setAttribute('aria-label', PH_NAME); phc.cv = cv; phc.hud = hud;
+  try { phc.G = flGL(cv); } catch (e) { console.error(e); phc.G = null; }
+  hud.addEventListener('pointerdown', e => {
+    ensureAudio(); if (!phIn()) return; const r = hud.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (e.pointerType === 'mouse') { e.preventDefault(); phc.mdrag = {x:e.clientX, y:e.clientY, sx:x, sy:y, at:performance.now(), mv:0}; return; }
+    e.preventDefault(); if (!phc.fsTried && canFull() && !document.fullscreenElement) { phc.fsTried = true; toggleFull().catch(() => {}); }
+    try { hud.setPointerCapture(e.pointerId); } catch (_) {}
+    if (x < r.width * .42) { phc.joy = {id:e.pointerId, ox:x, oy:y}; phc.jx = 0; phc.jy = 0; } else phc.look = {id:e.pointerId, x:e.clientX, y:e.clientY, sx:x, sy:y, at:performance.now(), mv:0};
+  });
+  hud.addEventListener('pointermove', e => {
+    const j = phc.joy, l = phc.look;
+    if (j && j.id === e.pointerId) { e.preventDefault(); const r = hud.getBoundingClientRect(); phc.jx = Math.max(-1, Math.min(1, (e.clientX - r.left - j.ox) / 55)); phc.jy = Math.max(-1, Math.min(1, -(e.clientY - r.top - j.oy) / 55)); }
+    else if (l && l.id === e.pointerId) { e.preventDefault(); l.mv += Math.abs(e.clientX - l.x) + Math.abs(e.clientY - l.y); phc.cy -= (e.clientX - l.x) * .009; phc.cp = Math.max(-.5, Math.min(1.2, phc.cp + (e.clientY - l.y) * .006)); phc.lookAt = performance.now(); l.x = e.clientX; l.y = e.clientY; }
+  });
+  const up = e => { if (phc.joy && phc.joy.id === e.pointerId) { phc.joy = null; phc.jx = 0; phc.jy = 0; }
+    const l = phc.look; if (l && l.id === e.pointerId) { phc.look = null; if (l.mv < 12 && performance.now() - l.at < 350) phSearch(l.sx, l.sy); } };
+  hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', e => { if (phc.look && phc.look.id === e.pointerId) phc.look = null; if (phc.joy && phc.joy.id === e.pointerId) { phc.joy = null; phc.jx = 0; phc.jy = 0; } });
+}
+// PC: Maus gedrückt ziehen = Kamera, kurz klicken = suchen (auf document, weil render() den Canvas neu einhängt)
+document.addEventListener('pointermove', e => { const d = phc.mdrag; if (!d || e.pointerType !== 'mouse') return; if (!e.buttons || S.tab !== 'ph') { phc.mdrag = null; return; } d.mv += Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y); phc.cy -= (e.clientX - d.x) * .006; phc.cp = Math.max(-.5, Math.min(1.2, phc.cp + (e.clientY - d.y) * .005)); d.x = e.clientX; d.y = e.clientY; });
+document.addEventListener('pointerup', e => { const d = phc.mdrag; if (e.pointerType !== 'mouse' || !d) return; phc.mdrag = null; if (S.tab === 'ph' && d.mv < 6 && performance.now() - d.at < 400) phSearch(d.sx, d.sy); });
+document.addEventListener('keydown', e => {
+  if (S.tab !== 'ph' || !phIn() || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ'].includes(e.code)) { phc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
+  if (e.code === 'KeyE' && !e.repeat) phMorph();
+  if (e.code === 'Space' && !e.repeat) { e.preventDefault(); phSearch(phc.W / 2, phc.H * .45); }
+});
+document.addEventListener('keyup', e => { phc.keys[e.code] = false; });
+window.addEventListener('blur', () => { phc.keys = {}; });
+
+const phActions = {
+  'ph-cfg': b => { const c = phNormCfg(D.phcfg || (S.ph && S.ph.cfg) || {}); c[b.dataset.k] = b.dataset.k === 'min' ? +b.dataset.v : b.dataset.v; D.phcfg = phNormCfg(c); render(); },
+  'ph-start': () => phStart(),
+  'ph-morph': () => phMorph(),
+  'ph-sex': b => { lsSet('lz-sex', b.dataset.v === 'w' ? 'w' : 'm'); phSync(true); render(); },
+  'ph-end': () => confirmBox('Versteckspiel beenden?', 'Die Runde endet jetzt, die Verstecker gewinnen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.ph; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true, 'uno.win':'hide'}); }}]),
+  'ph-setup': () => { if (!ctl()) return; if (S.ph && S.ph.status === 'finished' && !S.ph.transferred) phTransfer(); S.ph = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
+};
+
+/* ----- Ansichten ----- */
+const phRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird gespielt</summary><ul>
+  <li><b>Verstecker:</b> Du verwandelst dich in einen Gegenstand der Karte (PC: Taste E, Handy: Knopf 🔄) – in den, auf den du schaust. Stell dich zwischen gleiche Gegenstände, dann fällst du nicht auf. Bleibst du stehen, richtest du dich gerade aus wie die echten Möbel.</li>
+  <li><b>Sucher:</b> Die ersten ${PH_HIDE} Sekunden sind die Augen zu. Danach tippst oder klickst du auf Gegenstände, die verdächtig aussehen (bis 8 m weit). Triffst du einen Versteckten, ist er gefunden.</li>
+  <li><b>Finden:</b> „Antippen“: Falsch getippt = 3 Sekunden Pause. „Schießen“: Du hast 100 Leben, jeder Fehlschuss auf einen echten Gegenstand kostet 10.</li>
+  <li><b>Sucher-Modus:</b> „1 Sucher“: Gefundene schauen zu. „Gefundene suchen mit“: Wer gefunden wird, wird selbst Sucher.</li>
+  <li><b>Sieg:</b> Sind alle gefunden, gewinnen die Sucher. Läuft die Zeit ab (oder haben alle Sucher keine Leben mehr), gewinnen die Verstecker.</li>
+  <li><b>Punkte:</b> Verstecker, die nicht gefunden werden, bekommen 10; sonst bis zu 6, je länger sie versteckt waren. Sucher bekommen 4 pro Fund (höchstens 10). Das Sieger-Team bekommt 2 dazu.</li>
+  <li><b>Steuerung PC:</b> WASD = laufen, Maus gedrückt ziehen = Kamera, kurz klicken = suchen, E = verwandeln. <b>Handy:</b> links ziehen = laufen, rechts ziehen = Kamera, rechts kurz tippen = suchen, 🔄 = verwandeln.</li></ul></details>`;
+function phSetupHTML() {
+  const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
+  if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🫣 ${PH_NAME}</span><h2>Gleich geht's los</h2>
+    <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Spiel gerade ein.` : 'Gerade ist niemand Host.'}</p>
+    ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>${phRulesHTML(false)}</section>`;
+  const c = phNormCfg(D.phcfg || (S.ph && S.ph.cfg) || {}), mem = roomMembers(L), n = mem.filter(id => !isBot(id)).length, nb = mem.length - n;
+  const chip = (k, v, txt) => `<button class="chip" type="button" data-act="ph-cfg" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${txt}</button>`;
+  return `<section class="section tsec"><div class="card k-setup">
+    <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🫣 ${PH_NAME}</h2>
+    <p class="muted">Verstecken in 3D: Verwandle dich in einen Gegenstand und tarne dich auf der Karte. Der Sucher muss herausfinden, welcher Gegenstand nicht echt ist.</p>
+    <div class="field"><span class="lbl">Karte</span><div class="chips">${Object.entries(PH_MAPS).map(([k, m]) => chip('map', k, `${m.i} ${m.n}`)).join('')}</div><p class="muted">${esc(PH_MAPS[c.map].d)}</p></div>
+    <div class="field"><span class="lbl">Sucher</span><div class="chips">${chip('mode', 'one', '🔍 1 Sucher')}${chip('mode', 'join', '👥 Gefundene suchen mit')}</div></div>
+    <div class="field"><span class="lbl">Finden durch</span><div class="chips">${chip('find', 'tap', '👆 Antippen (falsch = 3 s Pause)')}${chip('find', 'shoot', '🔫 Schießen (falsch = −10 Leben)')}</div></div>
+    <div class="field"><span class="lbl">Bots</span><div class="chips">${chip('bots', 'hide', '🫣 Bots verstecken sich nur')}${chip('bots', 'all', '🔍 Bots dürfen auch suchen')}</div></div>
+    <div class="field"><span class="lbl">Suchzeit</span><div class="chips">${PH_MIN.map(v => chip('min', v, `${v} Minuten`)).join('')}</div></div>
+    <div class="field"><span class="lbl">Deine Figur (als Sucher)</span><div class="chips"><button class="chip" type="button" data-act="ph-sex" data-v="m" aria-pressed="${lzSex() === 'm'}">👨 Männlich</button><button class="chip" type="button" data-act="ph-sex" data-v="w" aria-pressed="${lzSex() === 'w'}">👩 Weiblich</button></div></div>
+    <button class="btn btn-gold btn-big" type="button" data-act="ph-start" ${n && mem.length >= 2 ? '' : 'disabled'}>Verstecken starten · ${PH_MAPS[c.map].n} · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
+    <p class="muted">${mem.length < 2 ? 'Es braucht mindestens 2 Mitspieler. ' : ''}Bots holst du oben mit „🤖 Bot dazu“ in den Raum.</p>
+  </div>${phRulesHTML(true)}</section>`;
+}
+function phSideHTML(M) {
+  const me = myPid(), t = phT(M);
+  const st = id => phIsSeek(M, id) ? (M.seek.includes(id) ? '🔍 Sucher' : '🔍 sucht mit') : M.f[id] ? `✅ gefunden von ${esc(ghost(M.f[id].by).name)}` : '🫣 versteckt';
+  return `<ol class="ss-side">${M.players.map(id => { const p = ghost(id); return `<li class="${id === me ? 'me' : ''}" style="--pc:${phCol(M, id)}">${avatar(p, 26)}<span class="ss-nm">${esc(p.name)}</span><em>${st(id)}</em></li>`; }).join('')}</ol>
+    <p class="muted" style="margin:8px 4px">${t < PH_HIDE ? `🫣 Verstecken: noch ${phClock(PH_HIDE - t)}` : `🔍 Suchen: noch ${phClock(phLimit(M) - t)}`}</p>`;
+}
+function phPlayHTML(M) {
+  const host = ctl(), L = lobby() || {}, inG = phIn(), me = myPid(), hider = inG && !phIsSeek(M, me) && !M.f[me], Mp = PH_MAPS[M.cfg.map];
+  return `<section class="section tsec flsec ${isTouch() ? 'lz-mob' : ''}">
+    <div class="k-top">
+      <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
+      <div class="k-head"><b>🫣 ${PH_NAME}</b><small>${esc(L.name || '')} · ${Mp.i} ${Mp.n} · ${M.cfg.find === 'shoot' ? '🔫 Schießen' : '👆 Antippen'} · ${M.cfg.mode === 'join' ? 'Gefundene suchen mit' : '1 Sucher'}</small></div>
+      ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="ph-end">Beenden</button>` : ''}
+    </div>
+    ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
+    <div class="ss-wrap">
+      <div class="ss-stage fl-stage" id="ph-stage">${hider && isTouch() ? '<button class="fl-boost" type="button" data-act="ph-morph" aria-label="Verwandeln">🔄<small>Verwandeln</small></button>' : ''}</div>
+      <div id="ph-side">${phSideHTML(M)}</div>
+    </div>
+  </section>`;
+}
+function phEndHTML(M) {
+  const rows = phRank(M), host = ctl();
+  return `<section class="section tsec"><div class="card k-end">
+    <span class="eyebrow">🫣 ${PH_NAME} · ${PH_MAPS[M.cfg.map].i} ${PH_MAPS[M.cfg.map].n}</span>
+    <h2>${M.win === 'seek' ? '🔍 Die Sucher haben alle gefunden!' : '🫣 Die Verstecker haben gewonnen!'}</h2>
+    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && r.pts > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${!r.hider ? `🔍 ${r.finds} gefunden` : r.found ? `gefunden nach ${phClock(r.ft - PH_HIDE)}${M.cfg.mode === 'join' && r.finds ? ` · ${r.finds} gefunden` : ''}` : '🫣 nicht gefunden'} · ${r.pts} Punkte${M.tour && !isBot(r.id) ? ' (Turnier)' : ''}</span></li>`).join('')}</ol>
+    ${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="ph-start">Nochmal (neuer Sucher)</button><button class="btn" type="button" data-act="ph-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann eine neue Runde starten.</p>'}
+  </div>${lobbyHsHTML()}</section>`;
+}
+function viewPh() { const M = S.ph; if (!M) return phSetupHTML(); return M.status === 'finished' ? phEndHTML(M) : phPlayHTML(M); }
+function phMount() {
+  const M = S.ph;
+  if (M && M.status === 'finished' && S.tab === 'ph' && phc.endSnd !== M.id) { phc.endSnd = M.id; if (M.players.includes(myPid())) kSnd((M.win === 'seek') === phIsSeek(M, myPid()) ? 'win' : 'lose', .3); }
+  const stage = document.getElementById('ph-stage'); if (!stage || !M || M.status !== 'running') return;
+  phEnsure();
+  if (!phc.G) { if (!stage.querySelector('.fl-nogl')) stage.insertAdjacentHTML('beforeend', '<p class="fl-nogl">Dein Gerät oder Browser kann leider kein 3D (WebGL). Probier einen anderen Browser.</p>'); return; }
+  if (phc.gid !== M.id) phReset(M);
+  if (phc.cv.parentNode !== stage) { stage.prepend(phc.hud); stage.prepend(phc.cv); }
+  if (!phc.raf) phc.raf = requestAnimationFrame(phLoop);
+  if (Date.now() < M.startAt + PH_HIDE * 1000 && phc.preT !== M.id) { phc.preT = M.id; for (const ms of [M.startAt - Date.now() + 80, M.startAt + PH_HIDE * 1000 - Date.now() + 80]) setTimeout(() => { if (S.tab === 'ph') render(); }, ms); }
+}
+setInterval(() => { const M = S.ph, el = document.getElementById('ph-side'); if (M && M.status === 'running' && S.tab === 'ph' && el) el.innerHTML = phSideHTML(M); }, 1000);
 
 /* ---------- Battle Royale: bis 20 Teilnehmer auf einer Insel, Absprung aus einem Raumschiff, Sturm wird enger ----------
    Gespeichert im Raum-Feld uno (g:'br'): {g, id, status, cfg:{mode}, players, bots, startAt, seed, endAt, p, b, bd, lt, dl, transferred, early, tour}.
@@ -21083,7 +21607,7 @@ async function vgmLinkSubmit() {
 /* ---------- Spieler-Profile im Steam-Stil ----------
    Der Tab „Spieler“ zeigt alle Spieler. Ein Tipp auf einen Spieler öffnet sein Profil: Kopfbereich mit Level und Status,
    Lieblingsspiel, Screenshots, kürzliche Aktivität, Spielebibliothek; daneben Zahlen. */
-const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', kn:'Kniffel', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen', lz:'Ich habe die Lizenz nicht bezahlt', sn:'WARUM BIST DU SO GROß?!', br:'Battle Royale'};
+const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', kn:'Kniffel', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen', lz:'Ich habe die Lizenz nicht bezahlt', ph:'Versteckspiel', sn:'WARUM BIST DU SO GROß?!', br:'Battle Royale'};
 /* Status wie bei Steam: im Spiel (in einem Raum mit laufendem Spiel), online oder offline */
 function spStatus(pid) {
   const now = Date.now();
@@ -21323,7 +21847,7 @@ const TK_TYPES = [
 ];
 const TK_AREAS = [
   ['menu', 'Main-Menü', '🏠'], ['turnier', 'Turnier', '🏆'], ['raeume', 'Spiele-Räume', '🚪'], ['quiz', 'Quiz', '❔'], ['malen', 'Malen', '🎨'],
-  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['kn', 'Kniffel', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Flugrennen', '✈️'], ['rc', 'Autorennen', '🏎️'], ['lz', 'Ich habe die Lizenz nicht bezahlt', '🧗'], ['sn', 'WARUM BIST DU SO GROß?!', '🐍'], ['br', 'Battle Royale', '🪂'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
+  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['kn', 'Kniffel', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Flugrennen', '✈️'], ['rc', 'Autorennen', '🏎️'], ['lz', 'Ich habe die Lizenz nicht bezahlt', '🧗'], ['ph', 'Versteckspiel', '🫣'], ['sn', 'WARUM BIST DU SO GROß?!', '🐍'], ['br', 'Battle Royale', '🪂'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
   ['shop', 'Shop', '🛒'], ['support', 'Support', '🛟'], ['musik', 'Musik und Sound', '🎵'], ['optionen', 'Optionen', '⚙️'], ['login', 'Login und Einladungen', '🔑'], ['handy', 'Handy-Ansicht', '📱'], ['other', 'Sonstiges', '🧩']
 ];
 const TK_SUB = {
@@ -21396,7 +21920,7 @@ function tkContext() {
   const t = S.tab, L = typeof lobby === 'function' ? lobby() : null, me = myPid();
   const map = {start:'menu', turnier:'turnier', rangliste:'turnier', rad:'turnier', liste:'turnier', spiele:'raeume', raum:'raeume', spieler:'profile', einstellungen:'optionen'};
   let area = map[t] || '', hole = 0, sub = '';
-  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(t)) area = t;
+  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'ph', 'sn', 'br'].includes(t)) area = t;
   if (t === 'spieler' && D.vgP) area = 'games';
   if (area === 'golf' && S.golf && S.golf.status === 'running') { const p = S.golf.pos && S.golf.pos[me]; hole = (Array.isArray(p) ? p[3] : S.golf.hi) + 1 || 0; }
   if (area === 'turnier') sub = {rangliste:'Rangliste', rad:'Glücksrad', liste:'Spieleliste'}[t] || '';
@@ -23012,6 +23536,7 @@ function tick() {
     try { flHostTick(); } catch (e) {}
     try { rcHostTick(); } catch (e) {}
     try { lzHostTick(); } catch (e) {}
+    try { phHostTick(); } catch (e) {}
     try { snHostTick(); } catch (e) {}
     try { brHostTick(); } catch (e) {}
     try { cnLogic(); } catch (e) {}
@@ -23670,7 +24195,7 @@ const actions = {
   'quiz-again': () => { const base = clone(S.quiz); withPending(() => quizStart(base)); },
   'quiz-new': () => withPending(() => quizDiscard())
 };
-Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, knActions, bjActions, dtActions, ssActions, flActions, rcActions, lzActions, snActions, brActions, cerActions, ttActions, ahActions, bwActions);
+Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, knActions, bjActions, dtActions, ssActions, flActions, rcActions, lzActions, phActions, snActions, brActions, cerActions, ttActions, ahActions, bwActions);
 document.addEventListener('click', e => {
   if (bgm.open && !(e.target.closest && e.target.closest('#bgm-root'))) { bgm.open = false; renderBgm(); }
   if (e.target.classList && e.target.classList.contains('scrim')) { if (!(S.modal && S.modal.type === 'bday-ask')) closeModal(); return; }
@@ -25886,7 +26411,7 @@ function boot() {
   if (!S.deco) S.deco = normDeco(null);
   renderBgm();
   const h = (location.hash || '').slice(1);
-  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(h) ? 'spiele-pick' : viewFor(h);
+  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'ph', 'sn', 'br'].includes(h) ? 'spiele-pick' : viewFor(h);
   const fc = CFG && CFG.firebase;
   if (!fc || !fc.apiKey || /HIER_EINTRAGEN/.test(fc.apiKey) || /DEIN-PROJEKT/.test(fc.projectId || '') || !window.firebase) {
     S.mode = 'setup'; S.loaded = true;
