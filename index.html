@@ -317,6 +317,12 @@ button.wmode{cursor:pointer}
 @keyframes pzIn{from{opacity:0}}
 @keyframes pzPulse{50%{transform:scale(1.12);opacity:.7}}
 @media (max-width:560px){#pz-btn{right:12px;bottom:86px;width:46px;height:46px;font-size:19px}}
+/* Handy: Chat steckt im Pause-Knopf (Tippen öffnet die Auswahl Pause / Chat) */
+@media (hover:none){body:has(#pz-btn) .chat-fab{display:none}}
+#pz-btn[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ff3b4e;color:#fff;font:800 12px/20px var(--sans,system-ui);box-shadow:0 0 0 2px #0b0620}
+#pz-menu{position:fixed;right:12px;bottom:142px;z-index:121;display:flex;flex-direction:column;gap:8px;animation:pzIn .15s ease-out}
+#pz-menu button{display:flex;align-items:center;gap:8px;padding:10px 16px;border:0;border-radius:99px;background:rgba(20,14,40,.94);color:#fff;font:800 15px var(--sans,system-ui);box-shadow:0 0 0 2px rgba(255,255,255,.2),0 4px 0 rgba(0,0,0,.4)}
+#pz-menu b{min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ff3b4e;font-size:12px;line-height:20px}
 #bd-banner{display:none}
 /* Geburtstag: dezent im Hintergrund (schmales Banner, wenige blasse Ballons), in den Spielen gar nicht */
 body.is-bday #bd-banner{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;z-index:6;padding:6px 14px;text-align:center;font-weight:700;font-size:14px;color:#ffd9ec;
@@ -8622,12 +8628,20 @@ function pzSync() {
   pzUI(pz, g);
   return !!pz;
 }
+let pzChatN = ''; // ungelesene Chat-Nachrichten, als Zahl am Pause-Knopf (Handy)
+/* Handy: Auswahl über dem Pause-Knopf, ob Pause oder Chat */
+function pzMenu(on) {
+  let m = document.getElementById('pz-menu'); if (!on) { if (m) m.remove(); return; }
+  if (!m) { m = document.createElement('div'); m.id = 'pz-menu'; document.body.appendChild(m);
+    setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!e.target.closest('#pz-menu,#pz-btn')) { pzMenu(false); document.removeEventListener('pointerdown', off); } }), 0); }
+  m.innerHTML = `<button type="button" data-act="pz-chat">💬 Chat${pzChatN ? ` <b>${pzChatN}</b>` : ''}</button><button type="button" data-act="pz-go">⏸ Pause</button>`;
+}
 function pzUI(pz, g) {
   const show = !!(g && roomTabs.includes(S.tab) && S.tab !== 'raum'), mine = pzCanUse();
   let btn = document.getElementById('pz-btn'), lay = document.getElementById('pz-layer');
   if (show && mine && !pz) {
-    if (!btn) { btn = document.createElement('button'); btn.id = 'pz-btn'; btn.type = 'button'; btn.dataset.act = 'pz-on'; btn.setAttribute('aria-label', 'Spiel pausieren'); btn.title = 'Pause'; btn.innerHTML = '<i></i><i></i>'; document.body.appendChild(btn); }
-  } else if (btn) btn.remove();
+    if (!btn) { btn = document.createElement('button'); btn.id = 'pz-btn'; btn.type = 'button'; btn.dataset.act = 'pz-on'; btn.setAttribute('aria-label', 'Spiel pausieren'); btn.title = 'Pause'; btn.innerHTML = '<i></i><i></i>'; btn.dataset.n = pzChatN; document.body.appendChild(btn); }
+  } else { if (btn) btn.remove(); pzMenu(false); }
   if (show && pz) {
     const who = ghost(pz.by).name, html = `<div class="pz-card"><span class="pz-ic" aria-hidden="true"><i></i><i></i></span><h2>Pause</h2>
       <p>${pz.auto ? `${esc(who)} hat die Seite kurz verlassen. Das Spiel wartet.` : `${esc(who)} hat das Spiel pausiert.`}</p>
@@ -19980,13 +19994,12 @@ function bwNaturalSpin() {
 }
 function bwDragParams(d) {
   if (!d || d.mode !== 'aim') return null;
-  // Richtung von der Kugelmitte zum Mauszeiger/Finger; fast senkrecht (bis 6°) zählt als gerade
+  // Richtung von der Kugelmitte zum Mauszeiger/Finger, stufenlos (keine tote Zone in der Mitte mehr)
   const ox = d.bx != null ? d.bx : d.sx, oy = d.by != null ? d.by : d.sy;
   const dx = d.cx - ox, dy = d.cy - oy, len = Math.hypot(dx, dy);
   if (dy < 10 || len < 18) return null;
   const pw = Math.min(1, len / (d.H * .3)), v = 4.5 + pw * 8.5;
-  let th = Math.atan2(-dx, dy); const dead = .105;
-  th = Math.abs(th) < dead ? 0 : th - Math.sign(th) * dead;
+  const th = Math.atan2(-dx, dy);
   const ang = Math.max(-.12, Math.min(.12, th * .08));
   return {x:d.x, a:ang, v, sp:(D.bwSpin || 0) * .32, pw};
 }
@@ -23286,7 +23299,9 @@ const actions = {
     const L = lobby(), g = pzGame(L), r = PZ_RESTART[L && L.kind]; if (!ctl() || !g || !r) return;
     const id = g.id, f = pzField(L); (typeof r === 'function' ? r : actions[r])(); pzSync(); render();
     const n = (lobby() || {})[f]; toast(n && n.id && n.id !== id ? '🔄 Spiel neu gestartet.' : 'Neustart hat nicht geklappt.'); }}]),
-  'pz-on': () => { ensureAudio(); ahUnlockQuiet(); pzSet(true); },
+  'pz-on': () => { if (matchMedia('(hover:none)').matches) { pzMenu(!document.getElementById('pz-menu')); return; } ensureAudio(); ahUnlockQuiet(); pzSet(true); },
+  'pz-go': () => { pzMenu(false); ensureAudio(); ahUnlockQuiet(); pzSet(true); },
+  'pz-chat': () => { pzMenu(false); if (!chat.open) chatActions['chat-toggle'](); },
   'pz-off': () => { ensureAudio(); pzSet(false); if (S.tab === 'ah' && matchMedia('(pointer: fine)').matches && ahLockable()) ahLock(null); },
   'gmenu': () => {
     // Das ☰ zum Schließen sitzt genau dort, wo das ☰ im Spiel ist
@@ -24558,6 +24573,7 @@ function chatRender(keepInput) {
   if (!root) { root = document.createElement('div'); root.id = 'chat-root'; document.body.appendChild(root); }
   if (!db || S.mode !== 'db') { root.innerHTML = ''; return; }
   const total = ['g', ...chatConvs()].reduce((a, c) => a + chatUnread(c), 0);
+  pzChatN = total ? (total > 99 ? '99+' : String(total)) : ''; const pb = document.getElementById('pz-btn'); if (pb) pb.dataset.n = pzChatN;
   const fab = `<button class="chat-fab ${chat.open ? 'on' : ''}" type="button" data-act="chat-toggle" aria-label="Chat${total ? `, ${total} neu` : ''}">💬${total ? `<i>${total > 99 ? '99+' : total}</i>` : ''}</button>`;
   if (!chat.open) { root.innerHTML = fab; return; }
   const inp = document.getElementById('chat-in'), val = inp ? inp.value : '', foc = document.activeElement && document.activeElement.id;

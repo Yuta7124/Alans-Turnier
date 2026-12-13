@@ -569,3 +569,7 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - `manifest.json` + `icon-192.png`/`icon-512.png` (Pixel-Münze aus `og.png`) machen die Seite in Chrome installierbar (`display: standalone`, `launch_handler: navigate-existing`).
 - Installiert öffnet Chrome Darkime im eigenen App-Fenster und nutzt es wieder, statt bei jedem Öffnen (Startbildschirm, Link aus ntfy-Nachricht) einen neuen Tab anzulegen.
 - Alte Startbildschirm-Verknüpfungen (vor dem Manifest angelegt) bleiben normale Tabs: löschen und neu über Chrome-Menü > „App installieren“ hinzufügen.
+
+## Handy: Chat im Pause-Knopf, Bowling-Zielen (Dezember 2026)
+- Auf Touch-Geräten (`hover:none`) ist der Chat-Knopf während eines Raum-Spiels ausgeblendet. Tippen auf den Pause-Knopf öffnet eine kleine Auswahl „💬 Chat“ / „⏸ Pause“ (`pzMenu`, `pz-chat`, `pz-go`); ungelesene Nachrichten stehen als rote Zahl am Pause-Knopf (`pzChatN`). Am PC pausiert der Knopf weiter direkt.
+- Bowling: Die Wurfrichtung folgt dem Ziehen jetzt stufenlos; die tote Zone (±6° zählte als gerade) ist weg.
