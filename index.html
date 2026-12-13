@@ -3712,7 +3712,13 @@ button.kn-die{cursor:pointer}button.kn-die:hover{transform:translateY(-3px)}butt
 .kn-pick:focus-visible{outline:3px solid var(--coin);outline-offset:2px}
 @media (max-width:560px){.kn-die .md-die{--ds:50px}.kn-dice{gap:6px}.kn-sheet{font-size:13px}.kn-sheet th,.kn-sheet td{padding:6px 6px}}
 .kn-roll[data-kncup]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.kn-cuptip{color:var(--muted);font-size:12px}
+
+.kn-board{position:relative;width:min(100%,560px);aspect-ratio:5/3;border-radius:26px;background:radial-gradient(ellipse at 50% 38%,#24804f 0%,#125a35 60%,#0b3d24 100%);border:10px solid #7a4321;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 10px 30px rgba(0,0,0,.45),0 0 0 3px #3a1d0c,0 14px 30px rgba(0,0,0,.45)}
+.kn-board .kn-die{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%) rotate(var(--r));padding:4px;transition:transform .2s,box-shadow .2s}
+.kn-board button.kn-die:hover{transform:translate(-50%,-50%) rotate(var(--r)) scale(1.06)}
+.kn-board .kn-die.held{transform:translate(-50%,-50%) rotate(var(--r)) scale(1.08);box-shadow:0 0 0 3px var(--coin),0 0 20px rgba(255,207,63,.65)}
+.kn-board .kn-die .md-die{--ds:56px;box-shadow:0 6px 10px rgba(0,0,0,.35)}
+@media (max-width:560px){.kn-board{border-width:7px;border-radius:20px}.kn-board .kn-die .md-die{--ds:44px}}
 .kn-cupping .kn-die:not(.held){visibility:hidden}
 .kn-cupfx{position:fixed;z-index:300;width:150px;height:170px;margin:-95px 0 0 -75px;pointer-events:none;filter:drop-shadow(0 18px 18px rgba(0,0,0,.55));transform-origin:50% 60%}
 .kn-cupfx svg{width:100%;height:100%;display:block}
@@ -10539,17 +10545,38 @@ function knSheetHTML(M, canScore) {
     ${sum('Gesamt', x => x.total, 'kn-total')}
   </tbody></table></div>`;
 }
+/* Würfel liegen nach jedem Wurf kreuz und quer auf dem Brett. Gehaltene bleiben, wo sie lagen.
+   Der Zufall hängt an s.seq, damit alle Geräte, die den Zug gesehen haben, dasselbe Bild zeigen. */
+function knLayout(s) {
+  const tp = knTurnPid(s), key = s.seq + ':' + s.rolls + ':' + tp;
+  if (!s.rolls) return s.dice.map((d, i) => ({x:22 + i * 14, y:50, r:0}));
+  if (knl.lay && knl.lay.key === key) return knl.lay.pos;
+  const prev = knl.lay && knl.lay.tp === tp && knl.lay.rolls === s.rolls - 1 ? knl.lay.pos : null;
+  let a = (s.seq * 2654435761 + s.rolls * 97) >>> 0; const rnd = () => (a = (Math.imul(a, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const pos = [];
+  s.dice.forEach((d, i) => { if (s.held[i] && prev) pos[i] = prev[i]; });
+  for (let i = 0; i < 5; i++) {
+    if (pos[i]) continue;
+    let best = null, bestD = -1;
+    for (let k = 0; k < 60; k++) {
+      const p = {x:12 + rnd() * 76, y:18 + rnd() * 64, r:-40 + rnd() * 80};
+      const dmin = Math.min(99, ...pos.filter(Boolean).map(q => Math.hypot(q.x - p.x, (q.y - p.y) * .6)));
+      if (dmin > bestD) { best = p; bestD = dmin; } if (dmin >= 17) break;
+    }
+    pos[i] = best;
+  }
+  knl.lay = {key, tp, rolls:s.rolls, pos};
+  return pos;
+}
 function knPlayHTML(M) {
   const s = M.s, me = myPid(), inG = knIn(), mine = knMyTurn(), host = ctl(), tp = knTurnPid(s);
   const busy = !!knl.pend, held = mine && knl.held ? knl.held : s.held, canHold = mine && !busy && s.rolls > 0;
   const canRoll = mine && !busy && s.rolls < 3, canScore = mine && !busy && s.rolls > 0;
   const left = M.cfg.time ? Math.max(0, M.cfg.time - Math.floor((Date.now() - knl.turnAt) / 1000)) : 0;
-  const status = !inG ? '👀 Du schaust zu'
-    : mine ? (!s.rolls ? '<b>Du bist dran!</b> Würfel!' : s.rolls < 3 ? '<b>Halte Würfel</b> durch Antippen und würfel nochmal, oder trag unten ein Feld ein.' : '<b>Letzter Wurf:</b> Markier deine Würfel und tipp unten auf ein freies Feld.')
-    : `${kName(tp)} ist dran …`;
+  const status = !inG ? '👀 Du schaust zu' : mine ? '' : `${kName(tp)} ist dran …`;
   const anim = Date.now() - knl.rollAnim < 600;
-  const dice = s.dice.map((d, i) => canHold ? `<button class="kn-die ${held[i] ? 'held' : ''}" type="button" data-act="kn-hold" data-i="${i}" aria-pressed="${held[i]}" aria-label="Würfel ${d}${held[i] ? ', gehalten' : ''}">${madDieHTML(d, anim && !held[i] ? 'rolling' : '')}</button>` : `<span class="kn-die ${s.rolls && held[i] ? 'held' : ''} ${s.rolls ? '' : 'idle'}">${madDieHTML(d, anim && !s.held[i] ? 'rolling' : '')}</span>`).join('');
-  const last = s.log[s.log.length - 1], lastTxt = last ? `${kName(last.p)}: ${esc([...KN_UP, ...KN_LOW].find(c => c[0] === last.c)[1])} · ${last.v} ${last.v === 1 ? 'Punkt' : 'Punkte'}` : '';
+  const lay = knLayout(s), at = i => `style="--x:${lay[i].x.toFixed(1)}%;--y:${lay[i].y.toFixed(1)}%;--r:${lay[i].r.toFixed(0)}deg"`;
+  const dice = s.dice.map((d, i) => canHold ? `<button class="kn-die ${held[i] ? 'held' : ''}" ${at(i)} type="button" data-act="kn-hold" data-i="${i}" aria-pressed="${held[i]}" aria-label="Würfel ${d}${held[i] ? ', gehalten' : ''}">${madDieHTML(d, anim && !held[i] ? 'rolling' : '')}</button>` : `<span class="kn-die ${s.rolls && held[i] ? 'held' : ''} ${s.rolls ? '' : 'idle'}" ${at(i)}>${madDieHTML(d, anim && !s.held[i] ? 'rolling' : '')}</span>`).join('');
   return `<section class="section msec mplay kn-play ${mine ? 'mine' : ''}">
     <div class="k-top">
       <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
@@ -10558,11 +10585,10 @@ function knPlayHTML(M) {
       ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="kn-end">Beenden</button>` : ''}
     </div>
     <div class="kn-table">
-      <div class="kn-dice">${dice}</div>
+      <div class="kn-board">${dice}</div>
       <div class="kn-ctl">
-        ${canRoll ? `<button class="btn btn-gold btn-big kn-roll" type="button" data-act="kn-roll" data-kncup aria-label="Würfeln, ${s.rolls} von 3. Gedrückt halten schüttelt den Becher.">🎲 Würfeln <small>${s.rolls}/3</small></button><small class="kn-cuptip">Gedrückt halten zum Schütteln, loslassen zum Würfeln</small>` : `<span class="kn-rolls">${s.rolls}/3 gewürfelt</span>`}
-        <div class="k-status ${mine ? 'mine' : ''}">${status}</div>
-        ${lastTxt ? `<div class="k-log" aria-live="polite"><span>${lastTxt}</span></div>` : ''}
+        ${canRoll ? `<button class="btn btn-gold btn-big kn-roll" type="button" data-act="kn-roll" data-kncup aria-label="Würfeln, ${s.rolls} von 3. Gedrückt halten schüttelt den Becher.">🎲 Würfeln <small>${s.rolls}/3</small></button>` : `<span class="kn-rolls">${s.rolls}/3 gewürfelt</span>`}
+        ${status ? `<div class="k-status">${status}</div>` : ''}
       </div>
     </div>
     ${knSheetHTML(M, canScore)}
@@ -10601,7 +10627,7 @@ function knCupStart() {
   const M = S.kn; if (knCup.el || !knMyTurn() || M.s.rolls >= 3 || knl.pend) return false;
   const h = M.s.rolls ? knCupHeld() : '00000';
   if (h === '11111') { toast('Du hältst alle Würfel. Trag ein Feld ein.'); return false; }
-  const box = document.querySelector('.kn-dice'); if (!box) return false;
+  const box = document.querySelector('.kn-board'); if (!box) return false;
   const r = box.getBoundingClientRect(), el = document.createElement('div');
   el.className = 'kn-cupfx shake'; el.innerHTML = KN_CUP_SVG + '<span class="kn-rat">' + '<i></i>'.repeat(5 - (h.match(/1/g) || []).length) + '</span>';
   el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + r.height / 2) + 'px';
@@ -10654,9 +10680,12 @@ function knCupLift() {
   knCup.phase = 'lift'; knl.rollAnim = 0; document.body.classList.remove('kn-cupping'); render();
   // Becher hochheben und wegkippen, darunter purzeln die neuen Würfel heraus
   el.animate([{transform:'translate(0,12px) rotate(180deg)', opacity:1}, {transform:'translate(0,-40px) rotate(175deg)', opacity:1, offset:.35}, {transform:'translate(70px,-170px) rotate(150deg)', opacity:0}], {duration:560, easing:'ease-in', fill:'forwards'});
-  document.querySelectorAll('.kn-die:not(.held) .md-die').forEach((d, i) => d.animate([
-    {transform:'translate(0,-30px) scale(.4) rotate(-200deg)', opacity:0}, {transform:'translate(0,6px) scale(1.08) rotate(15deg)', opacity:1, offset:.7}, {transform:'translate(0,0) scale(1) rotate(0)', opacity:1}],
-    {duration:520, delay:80 + i * 70, easing:'cubic-bezier(.3,1.4,.5,1)', fill:'backwards'}));
+  const bd = document.querySelector('.kn-board'), bc = bd && bd.getBoundingClientRect();
+  document.querySelectorAll('.kn-board .kn-die:not(.held) .md-die').forEach((d, i) => {
+    const r = d.getBoundingClientRect(), dx = bc ? bc.left + bc.width / 2 - (r.left + r.width / 2) : 0, dy = bc ? bc.top + bc.height / 2 - (r.top + r.height / 2) : 0;
+    d.animate([{transform:`translate(${dx}px,${dy}px) scale(.5) rotate(-300deg)`, opacity:0}, {transform:`translate(${dx * .15}px,${dy * .15}px) scale(1.06) rotate(-40deg)`, opacity:1, offset:.6}, {transform:'translate(4px,-3px) scale(1) rotate(8deg)', offset:.82}, {transform:'translate(0,0) scale(1) rotate(0)', opacity:1}],
+      {duration:620, delay:60 + i * 60, easing:'cubic-bezier(.2,.8,.4,1)', fill:'backwards'});
+  });
   setTimeout(() => { el.remove(); if (knCup.el === el) { knCup.el = null; knCup.phase = ''; } }, 600);
 }
 document.addEventListener('pointerdown', e => {
