@@ -3733,6 +3733,7 @@ button.kn-die{cursor:pointer}button.kn-die:hover{transform:translateY(-3px)}butt
 .slf-wk.ok{border-color:#3ddc84;background:rgba(61,220,132,.14)}.slf-wk.no{opacity:.75}.slf-wk.wait{opacity:.5}
 .slf-wk.g{color:#8ab4f8;font-family:Arial,sans-serif}.slf-wk:focus-visible{outline:2px solid var(--coin);outline-offset:2px}
 .slf-wklegend .slf-wk{height:20px;min-width:20px;font-size:11px}
+.kn-pick.off{display:inline-grid;place-items:center;border-color:var(--edge);background:transparent;color:var(--muted);cursor:default;opacity:.5}
 </style>
 </head>
 <body>
@@ -10312,7 +10313,7 @@ function botMad(L) {
 const KN_MAX = 8, KN_DEF_CFG = {time:60, gn:1};
 const KN_TIMES = [[30, '30 s'], [60, '60 s'], [90, '90 s'], [0, 'Ohne']], KN_GAMES = [1, 3, 5];
 const KN_UP = [['1', 'Einser'], ['2', 'Zweier'], ['3', 'Dreier'], ['4', 'Vierer'], ['5', 'Fünfer'], ['6', 'Sechser']];
-const KN_LOW = [['3k', 'Dreierpasch', 'Summe aller Augen'], ['4k', 'Viererpasch', 'Summe aller Augen'], ['fh', 'Full House', '25 Punkte'], ['ss', 'Kleine Straße', '30 Punkte'], ['ls', 'Große Straße', '40 Punkte'], ['kn', 'Kniffel', '50 Punkte'], ['ch', 'Chance', 'Summe aller Augen']];
+const KN_LOW = [['3k', 'Dreierpasch', 'Summe der Augen'], ['4k', 'Viererpasch', 'Summe der Augen'], ['fh', 'Full House', '25 Punkte'], ['ss', 'Kleine Straße', '30 Punkte'], ['ls', 'Große Straße', '40 Punkte'], ['kn', 'Kniffel', '50 Punkte'], ['ch', 'Chance', 'Summe der Augen']];
 const KN_CATS = [...KN_UP, ...KN_LOW].map(c => c[0]);
 const knl = {n:0, pend:null, seenSeq:0, turnKey:'', turnAt:0, hTurnKey:'', hTurnAt:0, warn:'', wasMine:false, held:null, heldKey:'', rollAnim:0};
 function knScore(d, c) {
@@ -10373,7 +10374,7 @@ function knApply(s0, pid, req) {
     let k = s.turn; for (let i = 0; i < s.order.length; i++) { k = (k + 1) % s.order.length; if (!knFull(s.sheet[s.order[k]] || {})) break; }
     s.turn = k; s.turnAt = Date.now();
   };
-  const score = c => { const v = knScore(s.dice, c); s.sheet[pid][c] = v; s.log.push({p:pid, c, v}); s.log = s.log.slice(-10); next(); };
+  const score = (c, d = s.dice) => { const v = knScore(d, c); s.sheet[pid][c] = v; s.log.push({p:pid, c, v}); s.log = s.log.slice(-10); next(); };
   if (a === 'leave') {
     const i = s.order.indexOf(pid); if (i < 0) return null;
     s.order.splice(i, 1); delete s.sheet[pid]; delete s.past[pid];
@@ -10389,7 +10390,9 @@ function knApply(s0, pid, req) {
     s.held = h; s.dice = s.dice.map((v, i) => h[i] ? v : knRoll()); s.rolls++;
   } else if (a === 'score') {
     const c = String(req.c || ''); if (!s.rolls || !KN_CATS.includes(c) || s.sheet[pid][c] != null) return null;
-    score(c);
+    // Es zählen nur die Würfel, die der Spieler vorher ausgewählt hat (m = '10110'); ohne Auswahl gilt der Wurf nicht
+    const m = typeof req.m === 'string' ? req.m : '11111', d = s.dice.filter((_, i) => m[i] === '1'); if (!d.length) return null;
+    score(c, d);
   } else if (a === 'timeout') {
     if (!s.rolls) { s.dice = s.dice.map(knRoll); s.rolls = 1; }
     score(knBestCat(s.dice, s.sheet[pid]));
@@ -10517,14 +10520,14 @@ function botKn() {
   if (!s.rolls) { knHostApply([[tp, {a:'roll'}]]); return; }
   const best = knBestCat(s.dice, sh), good = ['kn', 'ls'].includes(best) && knScore(s.dice, best) > 0 || (best === 'fh' && knScore(s.dice, 'fh') > 0) || (best === 'ss' && sh.ls != null && knScore(s.dice, 'ss') > 0);
   if (s.rolls < 3 && !good) { knHostApply([[tp, {a:'roll', h:botKnHold(s.dice, sh, lvl).map(x => x ? '1' : '0').join('')}]]); return; }
-  knHostApply([[tp, {a:'score', c:best}]]);
+  knHostApply([[tp, {a:'score', c:best, m:'11111'}]]);
 }
 
 /* ----- Zeichnen ----- */
 function knRulesHTML(open) {
   return `<details class="card k-rules" ${open ? '' : 'open'}><summary>So wird gespielt</summary>
     <ul>
-      <li><b>Zug:</b> Du würfelst mit 5 Würfeln bis zu 3-mal. Tipp Würfel an, um sie zu halten. Danach trägst du das Ergebnis in ein freies Feld ein.</li>
+      <li><b>Zug:</b> Du würfelst mit 5 Würfeln bis zu 3-mal. Tipp Würfel an, um sie zu halten. Zum Eintragen wählst du die Würfel aus, die zählen sollen, und tippst dann auf ein freies Feld. Es zählen nur die ausgewählten Würfel.</li>
       <li><b>Oben:</b> Einser bis Sechser zählen nur die passenden Augen. Hast du oben mindestens 63 Punkte, gibt es 35 Bonus.</li>
       <li><b>Unten:</b> Dreierpasch und Viererpasch (Summe aller Augen), Full House (25), Kleine Straße mit 4 in Folge (30), Große Straße mit 5 in Folge (40), Kniffel mit 5 gleichen (50) und Chance (Summe).</li>
       <li><b>Streichen:</b> Passt nichts, musst du trotzdem ein Feld wählen. Es zählt dann 0.</li>
@@ -10550,13 +10553,13 @@ function knSetupHTML() {
     ${n === 1 ? '<p class="muted">Allein geht es auch. Mit Bots oder Freunden macht es mehr Spaß.</p>' : n > KN_MAX ? `<p class="muted">Es spielen höchstens ${KN_MAX}. Die anderen schauen zu.</p>` : ''}
   </div>${knRulesHTML(true)}</section>`;
 }
-function knSheetHTML(M, canScore) {
+function knSheetHTML(M, canScore, sel) {
   const s = M.s, me = myPid(), tp = knTurnPid(s);
   const head = s.order.map(pid => `<th class="${pid === tp ? 'kn-on' : ''}" scope="col">${avatar(ghost(pid), 26)}<span>${esc(ghost(pid).name)}${pid === me ? ' <small>(du)</small>' : ''}</span></th>`).join('');
   const cell = (pid, c) => {
     const v = (s.sheet[pid] || {})[c];
     if (v != null) return `<td class="${v ? '' : 'kn-zero'}">${v}</td>`;
-    if (canScore && pid === me) { const p = knScore(s.dice, c); return `<td><button class="kn-pick ${p ? '' : 'zero'}" type="button" data-act="kn-score" data-c="${c}" aria-label="${p} Punkte eintragen">${p}</button></td>`; }
+    if (canScore && pid === me) { const d = sel ? s.dice.filter((_, i) => sel[i]) : s.dice; if (!d.length) return '<td><span class="kn-pick off" aria-hidden="true">·</span></td>'; const p = knScore(d, c); return `<td><button class="kn-pick ${p ? '' : 'zero'}" type="button" data-act="kn-score" data-c="${c}" aria-label="${p} Punkte eintragen">${p}</button></td>`; }
     if (pid === tp && s.rolls && !s.win) return `<td class="kn-maybe">${knScore(s.dice, c) || ''}</td>`;
     return '<td></td>';
   };
@@ -10631,7 +10634,7 @@ function knPlayHTML(M) {
         ${status ? `<div class="k-status">${status}</div>` : ''}
       </div>
     </div>
-    ${knSheetHTML(M, canScore)}
+    ${knSheetHTML(M, canScore, held)}
   </section>`;
 }
 function knEndHTML(M) {
@@ -10650,7 +10653,7 @@ const knActions = {
   'kn-start': () => knStart(),
   'kn-roll': () => { if (Date.now() - knCup.used < 1200) return; knCupStart(); knCupRelease(); },
   'kn-hold': b => { if (!knMyTurn() || !S.kn.s.rolls) return; const i = Number(b.dataset.i); knl.held = (knl.held || S.kn.s.held).slice(); knl.held[i] = !knl.held[i]; render(); },
-  'kn-score': b => { if (knMyTurn() && S.kn.s.rolls) knSend('score', {c:b.dataset.c}); },
+  'kn-score': b => { if (!knMyTurn() || !S.kn.s.rolls) return; const m = (knl.held || S.kn.s.held).map(x => x ? '1' : '0').join(''); if (!m.includes('1')) { toast('Wähl zuerst die Würfel aus, die zählen sollen.'); return; } knSend('score', {c:b.dataset.c, m}); },
   'kn-end': () => confirmBox('Spiel beenden?', 'Die Runde wird ohne Sieger abgebrochen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { if (!ctl() || !S.kn) return; roomWrite({'uno.status':'finished', 'uno.early':true, 'uno.transferred':true}); }}]),
   'kn-setup': () => { if (!ctl()) return; if (S.kn && S.kn.status === 'finished' && !S.kn.transferred) knTransfer(); S.kn = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); },
 };
@@ -10684,13 +10687,15 @@ function knCupStart() {
   ensureAudio();
   const rattle = () => { if (knCup.phase !== 'shake') return; tone(1400 + Math.random() * 1400, .018, 'square', .025); knCup.rattle = setTimeout(rattle, 55 + Math.random() * 60); };
   rattle();
-  try { if (navigator.vibrate) navigator.vibrate([25, 40, 25, 40, 25, 40, 25, 40, 25, 40, 25, 40, 25]); } catch (e) {}
+  // Vibriert ohne Pause, solange der Knopf gedrückt ist (alle 0,8 s neu angestoßen, weil ein einzelner Befehl nicht ewig läuft)
+  const buzz = () => { if (knCup.phase !== 'shake') return; try { if (navigator.vibrate) navigator.vibrate(Array(20).fill(40)); } catch (e) {} knCup.buzz = setTimeout(buzz, 760); };
+  buzz();
   return true;
 }
 function knCupRelease() {
   if (!knCup.el || knCup.phase !== 'shake') return;
   const el = knCup.el, wait = Math.max(0, 250 - (Date.now() - knCup.t0));
-  knCup.phase = 'slam'; clearTimeout(knCup.rattle); knCup.used = Date.now();
+  knCup.phase = 'slam'; clearTimeout(knCup.rattle); clearTimeout(knCup.buzz); try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {} knCup.used = Date.now();
   setTimeout(() => {
     el.classList.remove('shake'); if (knCup.anim) knCup.anim.cancel();
     // Ausholen, umdrehen und mit Schwung auf den Tisch knallen, kurz platt drücken, dann ruhig liegen
