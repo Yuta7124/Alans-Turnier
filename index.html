@@ -10494,7 +10494,7 @@ function botKn() {
   const M = S.kn; if (!M || M.status !== 'running' || M.s.win) return;
   const s = M.s, tp = knTurnPid(s), now = Date.now(); if (!isBot(tp)) return;
   const key = s.seq + ':' + tp;
-  if (bkn.key !== key) { bkn.key = key; bkn.at = now; bkn.think = botR(900, 1700); return; }
+  if (bkn.key !== key) { bkn.key = key; bkn.at = now; bkn.think = botR(1800, 2900); return; }
   if (knCup.el || document.querySelector('.kn-banner')) { bkn.at = now; return; }
   if (now - bkn.at < bkn.think) return;
   bkn.at = now + 60000;
@@ -13480,7 +13480,7 @@ function flLoop() {
     if (flc.syncDue || Date.now() - flc.syncAt > FL_SYNC) flSync(true);
   } else {
     // Zuschauer: Kamera fährt hinter dem Führenden her
-    const r = flRank(M)[0], q = r && (isBot(r.id) ? flBot(M, flc.C, r.id, t) : M.p[r.id]);
+    const r = flRank(M)[0], g = r && flc.gh[r.id], q = r && (isBot(r.id) ? flBot(M, flc.C, r.id, t) : g && g.r ? {...g.r, x:g.x, y:g.y, z:g.z, yw:g.yw, pt:g.pt} : M.p[r.id]);
     if (q) { flc.x = q.x; flc.y = q.y; flc.z = q.z; flc.yw = q.yw; flc.pt = q.pt; flc.cp = q.cp || 0; flc.ni = Math.min(q.ni || 0, flc.C.rings.length); }
   }
   const {VP} = flRender(M, t, dt);
@@ -14292,7 +14292,7 @@ function rcLoop() {
     if (rcc.syncDue || Date.now() - rcc.syncAt > RC_SYNC) rcSync(true);
   } else {
     // Zuschauer: Kamera fährt hinter dem Führenden her
-    const r = rcRank(M)[0], q = r && (isBot(r.id) ? rcBot(M, r.id, t) : M.p[r.id]);
+    const r = rcRank(M)[0], g = r && rcc.gh[r.id], q = r && (isBot(r.id) ? rcBot(M, r.id, t) : g && g.r ? {...g.r, x:g.x, y:g.y, z:g.z, yw:g.yw} : M.p[r.id]);
     if (q && q.ts !== 0) { rcc.x = q.x; rcc.z = q.z; rcc.yw = q.yw; rcc.y = q.y ?? rcNear(rcc.T, q.x, q.z, 0, rcc.T.N).y; }
   }
   rcRender(M, t, dt);
@@ -14576,7 +14576,7 @@ const lzT = M => { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - 
 function lzSync(force) {
   const M = S.lz, me = myPid(); if (!M || !lzIn() || lzc.gid !== M.id) return;
   const now = Date.now(); if (!force && now - lzc.syncAt < LZ_SYNC) return; lzc.syncAt = now;
-  const r1 = v => Math.round(v * 10) / 10, v = {x:r1(lzc.x), y:r1(lzc.y), z:r1(lzc.z), yw:Math.round(lzc.yw * 100) / 100, b:Math.round(lzc.b), fin:lzc.fin, ft:lzc.ft, sx:lzSex(), ...(lzc.ps ? {ps:lzc.ps} : {}), ts:now};
+  const r1 = v => Math.round(v * 10) / 10, v = {x:r1(lzc.x), y:r1(lzc.y), z:r1(lzc.z), vx:r1(lzc.vx || 0), vz:r1(lzc.vz || 0), yw:Math.round(lzc.yw * 100) / 100, b:Math.round(lzc.b), fin:lzc.fin, ft:lzc.ft, sx:lzSex(), ...(lzc.ps ? {ps:lzc.ps} : {}), ts:now};
   M.p[me] = v; roomWrite({['uno.p.' + me]:v});
 }
 function lzMsg(t) { lzc.msg = t; lzc.msgAt = performance.now(); }
@@ -14821,15 +14821,27 @@ function lzResize() {
 }
 const LZ_SKY = [[0, [.72, .86, .98], [.32, .58, .92]], [300, [.7, .82, .96], [.3, .5, .9]], [550, [.98, .8, .62], [.34, .48, .86]], [750, [.6, .7, .95], [.16, .24, .62]], [900, [.12, .12, .34], [.02, .02, .08]], [2000, [.08, .06, .22], [.01, .01, .04]]];
 function lzSky(y) { let i = 0; while (i < LZ_SKY.length - 2 && y > LZ_SKY[i + 1][0]) i++; const a = LZ_SKY[i], b = LZ_SKY[i + 1], k = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0]))); return [0, 1].map(j => a[j + 1].map((v, q) => v + (b[j + 1][q] - v) * k)); }
+/* Mitspieler flüssig zeigen (für alle Spiele mit Bewegung): Der Stand kommt nur alle paar hundert ms an. Aus Stand + Geschwindigkeit
+   vorhersagen, wo der Spieler jetzt ist, und weich dorthin gleiten. Zuschauer-Kameras folgen immer diesem vorhergesagten Ghost,
+   nie dem rohen Stand M.p, sonst springt die Kamera und der Spieler ist kaum zu sehen. r: {x, y, z, vx, vz, ts}. */
+function netFollow(store, id, r, dt, maxAge = 1.2, rate = 8) {
+  const now = performance.now(); let g = store[id];
+  if (!g) g = store[id] = {x:r.x, y:r.y || 0, z:r.z || 0, yw:r.yw || 0, an:0, ts:r.ts, at:now};
+  if (g.ts !== r.ts) { g.ts = r.ts; g.at = now; }
+  const age = Math.min(maxAge, (now - g.at) / 1000), tx = r.x + (r.vx || 0) * age, tz = (r.z || 0) + (r.vz || 0) * age, ty = r.y || 0;
+  if (Math.hypot(tx - g.x, tz - g.z) > 25) { g.x = tx; g.y = ty; g.z = tz; }
+  const k = 1 - Math.exp(-dt * rate); g.x += (tx - g.x) * k; g.y += (ty - g.y) * k; g.z += (tz - g.z) * k;
+  let dy = (r.yw || 0) - g.yw; while (dy > Math.PI) dy -= 6.283; while (dy < -Math.PI) dy += 6.283; g.yw += dy * k;
+  return g;
+}
 function lzGhosts(M, t, dt) {
   const me = myPid(), now = performance.now(), out = [];
   for (const id of M.players) {
     if (id === me) continue;
     if (isBot(id)) { const b = lzBot(M, id, t), g0 = lzc.gh[id] || {an:0}; g0.an += b.mv ? dt * 7 : 0; lzc.gh[id] = g0; out.push({id, ...b, an:g0.an, air:b.mv && b.y > (g0.py ?? b.y) + .05}); g0.py = b.y; continue; }
     const r = M.p[id]; if (!r || !r.ts) continue;
-    let g = lzc.gh[id]; if (!g) g = lzc.gh[id] = {x:r.x, y:r.y, z:r.z, yw:r.yw, an:0};
-    const k = 1 - Math.exp(-dt * 6), ox = g.x, oz = g.z, oy = g.y; g.x += (r.x - g.x) * k; g.y += (r.y - g.y) * k; g.z += (r.z - g.z) * k;
-    let dy = r.yw - g.yw; while (dy > Math.PI) dy -= 6.283; while (dy < -Math.PI) dy += 6.283; g.yw += dy * k;
+    const g0 = lzc.gh[id], ox = g0 ? g0.x : r.x, oz = g0 ? g0.z : r.z, oy = g0 ? g0.y : r.y;
+    const g = netFollow(lzc.gh, id, r.fin ? {...r, vx:0, vz:0} : r, dt, .8, 9);
     const sp = Math.hypot(g.x - ox, g.z - oz) / Math.max(dt, .001); g.an += sp * dt * 1.6;
     out.push({id, x:g.x, y:g.y, z:g.z, yw:g.yw, an:g.an, air:Math.abs(g.y - oy) / Math.max(dt, .001) > 1.5, b:r.b, fin:r.fin});
   }
@@ -14917,7 +14929,7 @@ function lzLoop() {
     if (t >= 0 && !roomPaused() && t < lzLimit(M) / 1000 && !lzc.fin) lzPushed(M);
     if (t >= 0 && !roomPaused() && t < lzLimit(M) / 1000 && !lzc.fin) for (let left = dt; left > 1e-4;) { const h = Math.min(1 / 120, left); left -= h; lzStep(M, h, t); }
     if (Date.now() - lzc.syncAt > LZ_SYNC) lzSync(true);
-  } else { const r = lzRank(M)[0], q = r && (isBot(r.id) ? lzBot(M, r.id, t) : M.p[r.id]); if (q) { lzc.x = q.x; lzc.y = q.y; lzc.z = q.z; lzc.cy += dt * .15; } }
+  } else { const r = lzRank(M)[0], q = r && (isBot(r.id) ? lzBot(M, r.id, t) : lzc.gh[r.id] || M.p[r.id]); if (q) { lzc.x = q.x; lzc.y = q.y; lzc.z = q.z; lzc.cy += dt * .15; } }
   lzRender(M, t, dt);
   lzHud(M, t);
 }

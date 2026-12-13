@@ -126,6 +126,13 @@ Ganz oben in **Optionen** gibt es die Karte **„🏆 Turnier“** mit vier Stuf
 
 „Wartebildschirm ansehen“ zeigt dem Spielleiter den Bildschirm so, wie ihn die Spieler sehen. Die Laufschrift-Meldung „Heute im Studio“ gibt es nicht mehr.
 
+## Zuschauen und Mitspieler flüssig zeigen (gilt für alle Spiele mit Bewegung)
+
+Andere Geräte schicken ihren Stand nur alle 0,7 bis 1,4 Sekunden (Firestore-Grenzen). Deshalb gilt für jedes Spiel, auch für neue:
+- Mitspieler werden aus Stand + Geschwindigkeit **vorhergesagt** und gleiten weich dorthin (`netFollow` für Laufen/Lizenz, eigene Vorhersage bei Flug und Rennen, Nachrechnen der Physik bei Golf, Bowling und Snake).
+- **Zuschauer-Kameras folgen immer diesem vorhergesagten Ghost**, nie dem rohen Stand `M.p`. Vorher stand die Kamera beim Flug-Zuschauen still und sprang alle 1,4 s um bis zu 77 m, jetzt fährt sie gleichmäßig mit.
+- Wer ein neues Spiel mit Bewegung baut: Geschwindigkeit (`vx`, `vz`) mitschicken und `netFollow` nutzen.
+
 ## Kniffel
 
 Raum-Spiel für 1 bis 8 Spieler (auch mit Bots), unter „Für mehrere Spieler“. Jeder Zug: bis zu 3-mal würfeln, Würfel durch Antippen halten, dann ein freies Feld auf dem Block eintragen. 13 Felder: Einser bis Sechser (ab 63 oben +35 Bonus), Dreierpasch, Viererpasch, Full House 25, Kleine Straße 30, Große Straße 40, Kniffel 50, Chance. Zeit pro Zug 30/60/90 s oder ohne, läuft sie ab, wird das beste freie Feld eingetragen.
