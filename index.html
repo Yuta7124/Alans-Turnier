@@ -8921,7 +8921,7 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="slf" style="--tc:#4ff08f"><span aria-hidden="true">🏙️</span><b>Stadt, Land, Fluss</b><small>Ein Buchstabe, alle schreiben gleichzeitig. Wer fertig ist, ruft STOPP.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="fl" style="--tc:#ffb347"><span aria-hidden="true">✈️</span><b>Flugrennen</b><small>In 3D durch Canyon, Alpen oder Höhle: Ringe einsammeln, Turbo-Power-ups schnappen, an Felssäulen vorbei. Alle fliegen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="rc" style="--tc:#ff4f6d"><span aria-hidden="true">🏎️</span><b>Autorennen</b><small>In 3D auf einer Rundstrecke mit Startampel, Tribünen und Boxengasse. Runden wählst du vorher. Alle fahren gleichzeitig.</small></button>
-        <button class="pick-big" type="button" data-act="room-kind" data-v="lz" style="--tc:#7bd389"><span aria-hidden="true">🧗</span><b>Ich habe die Lizenz nicht bezahlt</b><small>Klettern in 3D wie „Only Up“: 1000 m nach oben, weg vom Finanzamt. Unten leicht, oben richtig schwer.</small></button>
+        <button class="pick-big" type="button" data-act="room-kind" data-v="lz" style="--tc:#7bd389"><span aria-hidden="true">🧗</span><b>Ich habe die Lizenz nicht bezahlt</b><small>Klettern in 3D wie „Only Up“: 500 m nach oben, weg vom Finanzamt. Bewegliche Plattformen, Aufzüge und Gondeln, von Anfang an schwer.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="sn" style="--tc:#5fbf3f"><span aria-hidden="true">🐍</span><b>WARUM BIST DU SO GROß?!</b><small>Snake, aber mit immer 5 Äpfeln auf dem Feld. Jeder spielt auf seinem eigenen Feld, die längste Schlange gewinnt. Wer raus ist, schaut den anderen zu.</small></button>
         ${S.admin ? `<button class="pick-big" type="button" data-act="room-kind" data-v="br" style="--tc:#39d6f2"><span aria-hidden="true">🪂</span><b>Battle Royale</b><small>In 3D wie Fortnite: Aus dem Raumschiff abspringen, Waffen finden, der Sturm wird enger. Bis zu 20 Teilnehmer, mit oder ohne Bots.</small></button>` : ''}
         <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schieß&shy;stand</b><small>Zielscheiben auf Zeit mit dem Sniper. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
@@ -14470,76 +14470,112 @@ function rcMount() {
 }
 setInterval(() => { const M = S.rc, el = document.getElementById('rc-side'); if (M && M.status === 'running' && S.tab === 'rc' && el) el.innerHTML = rcSideHTML(M); }, 1000);
 
-/* ---------- „Ich habe die Lizenz nicht bezahlt“: 3D-Klettern nach oben (1000 m) wie bei „Only Up“, alle gleichzeitig, auch mit Bots ----------
+/* ---------- „Ich habe die Lizenz nicht bezahlt“: 3D-Klettern nach oben (500 m) wie bei „Only Up“, alle gleichzeitig, auch mit Bots ----------
    Raum-Feld uno (g:'lz'): {g, id, status, cfg:{min, cp}, players, startAt, seed, endAt, p:{Spieler:{x, y, z, yw, b, fin, ft, ts}}, transferred, early, tour}.
    b = beste Höhe (m, nur im Stehen gezählt), fin/ft = oben angekommen und wann (ms nach Start). Der Kurs entsteht aus dem Zufallswert und ist auf
    allen Geräten gleich. Jeder klettert auf seinem Gerät und schreibt nur seinen eigenen Stand (jede Sekunde). Bots rechnet jedes Gerät selbst aus.
    Welt: x/z Boden, y Höhe, +z = vom Startplatz weg, +x liegt aus Sicht der Kamera links. */
 const LZ_NAME = 'Ich habe die Lizenz nicht bezahlt', LZ_MIN = [15, 30, 45, 60], LZ_TOUR = [10, 7, 5, 3, 2, 1], LZ_SYNC = 700, LZ_PRE = 16000;
-/* ----- Kurs: Plattformen von 0 bis 1000 m, in einer lockeren Spirale nach oben. Unten leicht (große Flächen, kleine Lücken), oben schwer
-   (winzige Klötze, schmale Balken, weite Sprünge). Dazwischen Treppen und Sprungkissen. Jede Box: {x, y, z, hx, hy, hz, ry, c, k}
-   (Mitte, halbe Größe, Drehung um y, Farbe, Art). Begehbare Oberseiten landen in P (Reihenfolge = Weg nach oben, für Bots). */
-const LZ_TOP = 1000, LZ_G = 26, LZ_JV = 10, LZ_RUN = 7.2, LZ_PADV = 19.5, LZ_R = .32, LZ_HGT = 1.8;
+/* ----- Kurs: Plattformen von 0 bis 500 m. Keine Spirale: der Weg schlängelt sich mit scharfen Kehren kreuz und quer um den Startplatz
+   herum (bleibt in ca. 80 m Umkreis) und hält über und unter sich Kopffreiheit. Schon unten schwer (kleine Klötze, weite Sprünge).
+   Dazu bewegliche Plattformen (seitlich gleitend, hin und her fahrend, Aufzüge), Sprungkissen und Gondeln, in die man einsteigt und
+   die einen über eine große Lücke zur nächsten Plattform fahren. Jede Box: {x, y, z, hx, hy, hz, ry, c, k} (Mitte, halbe Größe,
+   Drehung um y, Farbe, Art). Bewegliche Boxen haben mv {ax, ay, az, A, T, ph} (Sinus nach Spielzeit, auf allen Geräten gleich),
+   Gondeln veh {sx, sy, sz, ex, ey, ez, len} (jedes Gerät fährt seine eigene). Begehbare Oberseiten landen in P (Weg nach oben, für Bots). */
+const LZ_TOP = 500, LZ_G = 26, LZ_JV = 10, LZ_RUN = 7.2, LZ_PADV = 19.5, LZ_R = .32, LZ_HGT = 1.8, LZ_VEHV = 7;
 const LZ_THEMES = [
-  {to:150, n:'Stadt', c:[[.75, .3, .25], [.3, .45, .7], [.85, .7, .3], [.45, .6, .4], [.6, .6, .62]], m:[8, 7, 6, 8, 7], sky:[[.55, .75, .95], [.3, .55, .9]]},
-  {to:350, n:'Aktenarchiv', c:[[.2, .4, .75], [.8, .25, .25], [.25, .6, .35], [.9, .75, .2], [.55, .35, .65]], m:[10, 10, 10, 10, 10], sky:[[.6, .78, .95], [.32, .5, .88]]},
-  {to:550, n:'Baustelle', c:[[.95, .55, .1], [.8, .2, .15], [.55, .55, .58], [.95, .8, .15]], m:[7, 7, 8, 6], sky:[[.95, .75, .6], [.35, .5, .85]]},
-  {to:750, n:'Wolken', c:[[.95, .96, 1], [.85, .88, .95], [.98, .9, .95]], m:[9, 9, 9], sky:[[.75, .85, 1], [.25, .4, .85]]},
-  {to:950, n:'Weltraumschrott', c:[[.55, .57, .62], [.2, .35, .75], [.8, .7, .3], [.4, .42, .48]], m:[7, 7, 7, 7], sky:[[.15, .18, .4], [.02, .02, .08]]},
+  {to:75, n:'Stadt', c:[[.75, .3, .25], [.3, .45, .7], [.85, .7, .3], [.45, .6, .4], [.6, .6, .62]], m:[8, 7, 6, 8, 7], sky:[[.55, .75, .95], [.3, .55, .9]]},
+  {to:175, n:'Aktenarchiv', c:[[.2, .4, .75], [.8, .25, .25], [.25, .6, .35], [.9, .75, .2], [.55, .35, .65]], m:[10, 10, 10, 10, 10], sky:[[.6, .78, .95], [.32, .5, .88]]},
+  {to:275, n:'Baustelle', c:[[.95, .55, .1], [.8, .2, .15], [.55, .55, .58], [.95, .8, .15]], m:[7, 7, 8, 6], sky:[[.95, .75, .6], [.35, .5, .85]]},
+  {to:375, n:'Wolken', c:[[.95, .96, 1], [.85, .88, .95], [.98, .9, .95]], m:[9, 9, 9], sky:[[.75, .85, 1], [.25, .4, .85]]},
+  {to:475, n:'Weltraumschrott', c:[[.55, .57, .62], [.2, .35, .75], [.8, .7, .3], [.4, .42, .48]], m:[7, 7, 7, 7], sky:[[.15, .18, .4], [.02, .02, .08]]},
   {to:1e9, n:'Steueroase', c:[[.93, .82, .55], [.4, .7, .3]], m:[1, 1], sky:[[.1, .1, .3], [.01, .01, .05]]}
 ];
 const lzTheme = y => LZ_THEMES.find(t => y < t.to) || LZ_THEMES[LZ_THEMES.length - 1];
 /* Wie weit kommt man mit einem Sprung waagerecht, wenn das Ziel dh Meter höher liegt? */
 function lzReach(dh, vy = LZ_JV) { const d = vy * vy - 2 * LZ_G * dh; return d < 0 ? 0 : LZ_RUN * (vy + Math.sqrt(d)) / LZ_G; }
+/* Versatz einer beweglichen Plattform zur Spielzeit t (Sekunden) */
+function lzMovOff(b, t) { const m = b.mv; if (!m) return [0, 0, 0]; const s = Math.sin(t * 6.2832 / m.T + m.ph) * m.A; return [m.ax * s, m.ay * s, m.az * s]; }
 function lzCourse(seed) {
   const R = rngFrom(seed >>> 0), B = [], P = [], cps = [], deco = [];
   const box = (x, y, z, hx, hy, hz, ry, c, k = 'p') => { const b = {x, y, z, hx, hy, hz, ry, c, k, cy:Math.cos(ry), sy:Math.sin(ry)}; B.push(b); return b; };
   const walk = (b, ex) => { b.pi = P.length; P.push({x:b.x, y:b.y + b.hy, z:b.z, b, ...ex}); };
-  const CX = 0, CZ = 42;
+  const CX = 0, CZ = 42, RMAX = 80;
+  const ext = (b, a) => Math.abs(b.hz * Math.cos(a - b.ry)) + Math.abs(b.hx * Math.sin(a - b.ry)); // Ausdehnung einer Box in Richtung a
+  // Platz frei? Waagerecht Abstand, senkrecht 4 m Luft über und unter jeder Box (bewegliche mit ihrem ganzen Weg)
+  const span = b => { const m = b.mv, a = m ? m.A : 0; return [Math.hypot(b.hx, b.hz) + a * Math.hypot(m ? m.ax : 0, m ? m.az : 0), b.y - b.hy - a * (m ? Math.abs(m.ay) : 0), b.y + b.hy + a * (m ? Math.abs(m.ay) : 0)]; };
+  const free = (x, z, r, lo, hi, skip) => Math.hypot(x - CX, z - CZ) < RMAX && B.every(b => { if (skip.includes(b)) return true; const [br, bl, bh] = span(b); return hi + 4 < bl || lo > bh + 4 || Math.hypot(b.x - x, b.z - z) > br + r + 1.5; });
   // Start: Paletten-Stapel vor dem Stand
   let cur = box(0, .5, 12, 3, .5, 3, 0, [.62, .45, .28], 'p'); walk(cur, {});
-  let hd = 0, nextCp = 100, padNext = false, i = 0;
-  const ext = (b, a) => Math.abs(b.hz * Math.cos(a - b.ry)) + Math.abs(b.hx * Math.sin(a - b.ry)); // Ausdehnung einer Box in Richtung a
-  while (cur.y + cur.hy < LZ_TOP - 1 && i++ < 5000) {
-    const top = cur.y + cur.hy, f = Math.min(1, top / LZ_TOP), th = lzTheme(top), col = () => th.c[Math.floor(R() * th.c.length)];
-    // Richtung: um die Mitte herum (gegen den Uhrzeigersinn), Abstand 22 bis 60 m, mit Zufall
-    const ax = cur.x - CX, az = cur.z - CZ, rad = Math.hypot(ax, az), tang = Math.atan2(ax, az) + Math.PI / 2, want = 26 + 26 * (.5 + .5 * Math.sin(top * .021));
-    let tgt = tang + Math.max(-.7, Math.min(.7, (rad - want) * .03)), d = tgt - hd; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283;
-    hd += d * .45 + (R() - .5) * (.5 + .9 * f);
-    const fx = Math.sin(hd), fz = Math.cos(hd);
-    if (padNext) { // nach einem Sprungkissen: Ziel ca. 6 m höher, 3 bis 5 m weiter
-      padNext = false; const s = Math.max(1.6, 4 - 2.4 * f), dist = ext(cur, hd) + s / 2 + 1 + R() * 1.2 + f, rise = 5.2 + R() * .8; // seitlich versetzt, damit man nicht unten anstößt
-      cur = box(cur.x + fx * dist, top + rise - .35, cur.z + fz * dist, s / 2, .35, s / 2, hd, col()); walk(cur, {}); continue;
-    }
+  let hd = 0, nextCp = 50, padNext = false, lastVeh = 0, i = 0;
+  while (cur.y + cur.hy < LZ_TOP - 1 && i++ < 6000) {
+    const top = cur.y + cur.hy, f = Math.min(1, top / LZ_TOP), th = lzTheme(top), col = () => th.c[Math.floor(R() * th.c.length)], src = cur.src || cur;
+    // Richtung wählen: zufällig schlängeln, manchmal scharfe Kehre, am Rand zurück zur Mitte
+    const heading = tr => { let h = hd + (R() - .5) * (tr ? 1.4 + tr * .5 : 1.3); if (!tr && R() < .14) h = hd + (R() < .5 ? 1 : -1) * (1.3 + R() * .7);
+      const ax = cur.x - CX, az = cur.z - CZ, rad = Math.hypot(ax, az); if (rad > RMAX - 22) { let d = Math.atan2(-ax, -az) - h; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; h += d * Math.min(1, (rad - RMAX + 22) / 14); } return h; };
     const q = R();
-    if (top > 15 && q < .14 && f < .97) { // Sprungkissen auf einer eigenen Plattform
-      const s = Math.max(1.8, 3.2 - f), rise = -.2 + R() * .9, gap = Math.max(.6, lzReach(rise) * (.18 + .45 * f)), dist = ext(cur, hd) + gap + s / 2;
-      cur = box(cur.x + fx * dist, top + rise - .3, cur.z + fz * dist, s / 2, .3, s / 2, hd, [.35, .35, .38]); walk(cur, {pad:true});
-      deco.push({k:'pad', x:cur.x, y:cur.y + cur.hy, z:cur.z, r:s * .45, ry:hd}); cur.pad = true; padNext = true; continue;
+    let kind = padNext ? 'after' : top > 12 && q < .06 ? 'pad' : top > 12 && q < .16 ? 'side' : top > 12 && q < .23 ? 'ferry' : top > 25 && q < .29 ? 'lift' : top > 25 && q < .33 && top - lastVeh > 40 ? 'veh' : 'jump';
+    padNext = false;
+    let made = null;
+    for (let tr = 0; tr < 14 && !made; tr++) {
+      const h = heading(tr), fx = Math.sin(h), fz = Math.cos(h), rx = Math.cos(h), rz = -Math.sin(h), last = tr === 13;
+      if (kind === 'after') { // nach einem Sprungkissen: Ziel ca. 6 m höher, ein Stück weiter
+        const s = Math.max(1.4, 3.2 - 2 * f), dist = ext(cur, h) + s / 2 + 1.2 + R() * 1.4 + f, rise = 5.2 + R() * .8, x = cur.x + fx * dist, z = cur.z + fz * dist;
+        if (!last && !free(x, z, s, top + rise - .7, top + rise, [src])) continue;
+        const b = box(x, top + rise - .35, z, s / 2, .35, s / 2, h, col()); walk(b, {}); made = {cur:b, h};
+      } else if (kind === 'pad') { // Sprungkissen auf einer eigenen kleinen Plattform
+        const s = Math.max(1.6, 2.6 - f), rise = -.2 + R() * .9, gap = Math.max(.8, lzReach(rise) * (.4 + .35 * f)), dist = ext(cur, h) + gap + s / 2, x = cur.x + fx * dist, z = cur.z + fz * dist;
+        if (!last && !free(x, z, s, top + rise - .6, top + rise + 9, [src])) continue;
+        const b = box(x, top + rise - .3, z, s / 2, .3, s / 2, h, [.35, .35, .38]); walk(b, {pad:true}); b.pad = true; deco.push({k:'pad', x, y:top + rise, z, r:s * .45, ry:h}); padNext = true; made = {cur:b, h};
+      } else if (kind === 'side') { // gleitet quer zum Weg hin und her: abpassen, wann sie vorbeikommt
+        const s = Math.max(1.4, 2.3 - f), A = 2.4 + R() * 1.8, rise = R() * .7, gap = Math.max(.8, lzReach(rise) * (.45 + .25 * f)), dist = ext(cur, h) + gap + s / 2, x = cur.x + fx * dist, z = cur.z + fz * dist;
+        const mv = {ax:rx, ay:0, az:rz, A, T:Math.max(2.4, 4.4 - 1.6 * f + R()), ph:R() * 6.283};
+        if (!last && !free(x, z, s + A, top + rise - .7, top + rise, [src])) continue;
+        const b = box(x, top + rise - .3, z, s / 2, .3, s / 2, h, [.9, .75, .15], 'm'); b.mv = mv; walk(b, {}); made = {cur:b, h};
+      } else if (kind === 'ferry') { // fährt den Weg entlang über eine weite Lücke: vorne einsteigen, hinten abspringen
+        const s = 2.2, A = 3.2 + R() * 2.6, g0 = 1 + R() * .6, dist = ext(cur, h) + g0 + s / 2 + A, x = cur.x + fx * dist, z = cur.z + fz * dist, y = top + R() * .5;
+        const mv = {ax:fx, ay:0, az:fz, A, T:Math.max(4, 6.5 - 2 * f + R()), ph:R() * 6.283};
+        if (!last && !free(x, z, s + A, y - .6, y, [src])) continue;
+        const b = box(x, y - .3, z, s / 2, .3, s / 2, h, [.25, .7, .9], 'm'); b.mv = mv; walk(b, {});
+        made = {cur:{...b, src:b, x:x + fx * A, z:z + fz * A}, h}; // weiter geht es vom hinteren Ende
+      } else if (kind === 'lift') { // Aufzug: fährt 6 bis 10 m hoch und runter, oben abspringen
+        const s = 2.2, H = 6 + R() * 4, gap = Math.max(.8, lzReach(0) * (.35 + .2 * f)), dist = ext(cur, h) + gap + s / 2, x = cur.x + fx * dist, z = cur.z + fz * dist;
+        const mv = {ax:0, ay:1, az:0, A:H / 2, T:4.5 + H * .25 + R(), ph:R() * 6.283};
+        if (!last && !free(x, z, s, top - .6, top + H, [src])) continue;
+        const b = box(x, top + H / 2 - .3, z, s / 2, .3, s / 2, h, [.85, .3, .25], 'm'); b.mv = mv; walk(b, {lift:true});
+        made = {cur:{...b, src:b, y:b.y + H / 2}, h};
+      } else if (kind === 'veh') { // Gondel: Station A, Kabine, 22 bis 36 m Seil, Station B (höher)
+        const gap = lzReach(.3) * .45, sA = 3.2, dA = ext(cur, h) + gap + sA / 2, ax = cur.x + fx * dA, az = cur.z + fz * dA, ay = top + .3;
+        const L = 22 + R() * 14, rise = 3 + R() * 6, sx = ax + fx * (sA / 2 + 1.45), sz = az + fz * (sA / 2 + 1.45), ex = sx + fx * L, ez = sz + fz * L, bx = ex + fx * (1.45 + sA / 2), bz = ez + fz * (1.45 + sA / 2);
+        let ok = free(ax, az, sA, ay - .5, ay + 4, [src]) && free(bx, bz, sA, ay + rise - .5, ay + rise + 4, [src]);
+        for (let k = 0; ok && k <= 10; k++) ok = free(sx + (ex - sx) * k / 10, sz + (ez - sz) * k / 10, 1.5, ay + rise * k / 10 - .5, ay + rise * k / 10 + 3.5, [src]);
+        if (!ok && !last) continue;
+        if (!ok) { kind = 'jump'; tr = -1; continue; }
+        const A0 = box(ax, ay - .4, az, sA / 2, .4, sA / 2, h, [.55, .55, .6], 'p'); walk(A0, {});
+        const car = box(sx, ay - .15, sz, 1.3, .15, 1.3, h, [.85, .2, .2], 'v'); car.veh = {sx, sy:ay - .15, sz, ex, ey:ay + rise - .15, ez, len:Math.hypot(L, rise)};
+        const B0 = box(bx, ay + rise - .4, bz, sA / 2, .4, sA / 2, h, [.55, .55, .6], 'p'); walk(B0, {veh:car});
+        deco.push({k:'cable', car, ry:h}); lastVeh = top; made = {cur:B0, h};
+      } else { // normaler Sprung: kleine Klötze, schmale Balken, schräg gedrehte Blöcke
+        const beam = R() < .18 + .32 * f, rise = Math.min(1.45, -.3 + R() * 1.75), k = .42 + .4 * f * (.85 + .3 * R());
+        let hx, hz, ry = h;
+        if (beam) { hx = Math.max(.18, .5 - .3 * f); hz = 2 + R() * 2.5; }
+        else { const s = Math.max(.75, (3.6 - 2.6 * Math.pow(f, .7)) * (.75 + .5 * R())); hx = s / 2; hz = s / 2 * (.7 + .6 * R()); if (f > .15 && R() < .45) ry = h + (R() - .5) * 1.4; }
+        const thick = th.n === 'Wolken' ? .5 : .25 + R() * .5, nb = {hx, hz, ry}, gap = Math.max(.6, lzReach(rise) * k), dist = ext(cur, h) + gap + ext(nb, h), x = cur.x + fx * dist, z = cur.z + fz * dist;
+        const cp = top + rise >= nextCp, chx = cp ? Math.max(hx, 1.5) : hx, chz = cp ? Math.max(hz, 1.5) : hz;
+        if (!last && !free(x, z, Math.hypot(chx, chz), top + rise - 2 * thick, top + rise, [src])) continue;
+        const b = box(x, top + rise - thick, z, chx, thick, chz, ry, col(), beam ? 'b' : 'p'); walk(b, {});
+        if (cp) { cps.push({y:top + rise, x, z, i:P.length - 1}); P[P.length - 1].cp = true; deco.push({k:'cp', x, y:top + rise, z}); nextCp += 50; }
+        made = {cur:b, h};
+      }
     }
-    if (q < .27) { // Treppe aus 5 bis 9 Stufen
-      const n = 4 + Math.floor(R() * (5 - 2 * f)), w = Math.max(.7, 2.6 - 1.9 * f), dep = .95, gap = Math.max(.5, lzReach(.4) * (.15 + .4 * f));
-      let x = cur.x + fx * (ext(cur, hd) + gap + dep / 2), z = cur.z + fz * (ext(cur, hd) + gap + dep / 2), y = top + .4, c = col();
-      for (let s = 0; s < n; s++) { cur = box(x, y - .25, z, w / 2, .25, dep / 2, hd, c, 's'); walk(cur, {}); x += fx * dep; z += fz * dep; y += .42; }
-      continue;
-    }
-    // normaler Sprung: Größe und Lücke werden nach oben schwieriger, manchmal ein schmaler Balken oder ein schräg gedrehter Klotz
-    const beam = R() < .12 + .35 * f, rise = Math.min(1.45, -.25 + R() * 1.75), k = .16 + .62 * f * (.85 + .3 * R());
-    let hx, hz, ry = hd;
-    if (beam) { hx = Math.max(.18, .7 - .5 * f) ; hz = 2.5 + R() * 2.5; }
-    else { const s = Math.max(.75, (5.2 - 4.3 * Math.pow(f, .75)) * (.75 + .5 * R())); hx = s / 2; hz = s / 2 * (.7 + .6 * R()); if (f > .35 && R() < .4) ry = hd + (R() - .5) * 1.4; }
-    const thick = th.n === 'Wolken' ? .5 : .25 + R() * .5, nb = {hx, hz, ry};
-    const gap = Math.max(.5, lzReach(rise) * k), dist = ext(cur, hd) + gap + ext(nb, hd);
-    cur = box(cur.x + fx * dist, top + rise - thick, cur.z + fz * dist, hx, thick, hz, ry, col(), beam ? 'b' : 'p'); walk(cur, {});
-    if (top + rise >= nextCp) { // Checkpoint: Fahne auf dieser Plattform, Plattform etwas größer
-      cur.hx = Math.max(cur.hx, 1.5); cur.hz = Math.max(cur.hz, 1.5); cps.push({y:top + rise, x:cur.x, z:cur.z, i:P.length - 1}); P[P.length - 1].cp = true; deco.push({k:'cp', x:cur.x, y:top + rise, z:cur.z}); nextCp += 100;
-    }
+    cur = made.cur; hd = made.h;
   }
   // Ziel: Steueroase, eine Insel mit Palmen
   const fx = Math.sin(hd), fz = Math.cos(hd), top = cur.y + cur.hy, dist = ext(cur, hd) + 2.6 + 7;
   const isle = box(cur.x + fx * dist, Math.max(LZ_TOP, top + .8) - 1.2, cur.z + fz * dist, 7, 1.2, 7, hd, [.93, .82, .55], 'goal'); walk(isle, {goal:true});
   deco.push({k:'goal', x:isle.x, y:isle.y + isle.hy, z:isle.z, ry:hd});
-  return {B, P, cps, deco, goal:isle, top:isle.y + isle.hy};
+  for (const b of B) { b.bx = b.x; b.by = b.y; b.bz = b.z; if (b.veh) b.u = 0; }
+  return {B, P, cps, deco, goal:isle, top:isle.y + isle.hy, mov:B.filter(b => b.mv || b.veh)};
 }
 function lzNormCfg(c) { const m = Math.round(Number(c && c.min)); return {min:LZ_MIN.includes(m) ? m : 30, cp:!!(c && c.cp)}; }
 function lzNorm(x) {
@@ -14558,15 +14594,30 @@ function lzCourseOf(M) { let C = lzCourseCache.get(M.seed); if (!C) { C = lzCour
 /* Raster für die Kollision: Zellen zu 6 m, jede Box steht in allen Zellen, die sie berührt */
 function lzGrid(C) {
   const g = new Map(), k = (a, b, c) => a + ',' + b + ',' + c;
-  for (const b of C.B) { const ex = Math.abs(b.hx * b.cy) + Math.abs(b.hz * b.sy) + 1, ez = Math.abs(b.hx * b.sy) + Math.abs(b.hz * b.cy) + 1;
+  for (const b of C.B) { if (b.mv || b.veh) continue; const ex = Math.abs(b.hx * b.cy) + Math.abs(b.hz * b.sy) + 1, ez = Math.abs(b.hx * b.sy) + Math.abs(b.hz * b.cy) + 1;
     for (let i = Math.floor((b.x - ex) / 6); i <= Math.floor((b.x + ex) / 6); i++) for (let j = Math.floor((b.y - b.hy - 2) / 6); j <= Math.floor((b.y + b.hy + 1) / 6); j++) for (let l = Math.floor((b.z - ez) / 6); l <= Math.floor((b.z + ez) / 6); l++) { const key = k(i, j, l); let a = g.get(key); if (!a) g.set(key, a = []); a.push(b); } }
   C.grid = g; C.near = (x, y, z) => { const out = new Set(), i0 = Math.floor(x / 6), j0 = Math.floor(y / 6), l0 = Math.floor(z / 6); for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) for (let l = l0 - 1; l <= l0 + 1; l++) { const a = g.get(k(i, j, l)); if (a) for (const b of a) out.add(b); } return out; };
+}
+/* Bewegliche Plattformen auf Spielzeit t stellen (merkt die alte Lage in px/py/pz, damit wer draufsteht mitfährt) */
+function lzMovUpd(C, t) {
+  for (const b of C.mov) { b.px = b.x; b.py = b.y; b.pz = b.z;
+    if (b.mv) { const o = lzMovOff(b, t); b.x = b.bx + o[0]; b.y = b.by + o[1]; b.z = b.bz + o[2]; }
+    else { const v = b.veh, e = b.u * b.u * (3 - 2 * b.u); b.x = v.sx + (v.ex - v.sx) * e; b.y = v.sy + (v.ey - v.sy) * e; b.z = v.sz + (v.ez - v.sz) * e; } }
+}
+/* Gondel (jedes Gerät seine eigene): einsteigen, kurz warten, rüberfahren; leer kommt sie nach 2,5 s zurück */
+function lzVehStep(C, h, on) {
+  for (const b of C.mov) { if (!b.veh) continue; const sp = h * LZ_VEHV / b.veh.len, me = on === b;
+    if (b.st === 1) { b.u = Math.min(1, b.u + sp); if (b.u >= 1) { b.st = 2; b.off = 0; } }
+    else if (b.st === 2) { b.off = me ? 0 : (b.off || 0) + h; if (b.off > 2.5) b.st = 3; }
+    else if (b.st === 3) { if (me) b.st = 1; else { b.u = Math.max(0, b.u - sp * 1.5); if (b.u <= 0) b.st = 0; } }
+    else { b.wait = me ? (b.wait || 0) + h : 0; if (b.wait > .6) { b.st = 1; lzSnd('pad'); lzMsg('🚡 Los geht die Fahrt!'); } } }
 }
 const lzLocal = (b, x, z) => { const dx = x - b.x, dz = z - b.z; return [dx * b.cy - dz * b.sy, dx * b.sy + dz * b.cy]; };
 /* Höchste Oberfläche unter einem Punkt (für den Schatten) */
 function lzBelow(C, x, y, z) {
   const i = Math.floor(x / 6), l = Math.floor(z / 6); let best = 0;
   for (let j = Math.floor(y / 6); j >= Math.max(-1, Math.floor(y / 6) - 10); j--) { const a = C.grid.get(i + ',' + j + ',' + l); if (a) for (const b of a) { const t = b.y + b.hy, [lx, lz] = lzLocal(b, x, z); if (t <= y + .05 && t > best && Math.abs(lx) <= b.hx && Math.abs(lz) <= b.hz) best = t; } if (best > 0 && best > (j - 1) * 6) break; }
+  for (const b of C.mov) { const t = b.y + b.hy, [lx, lz] = lzLocal(b, x, z); if (t <= y + .05 && t > best && Math.abs(lx) <= b.hx && Math.abs(lz) <= b.hz) best = t; }
   return best;
 }
 /* Story-Schilder am Start (Text erscheint, wenn man davorsteht) */
@@ -14581,24 +14632,24 @@ function lzBotPlan(M, id) {
   const arr = [{t:0, i:-1}], cps = [-1]; let t = .4 + R() * .8, i = -1, best = 0, ft = 0;
   while (t < lim && !ft) {
     const a = i < 0 ? {x:s0.x, y:0, z:s0.z} : P[i], b = P[i + 1], f = b.y / LZ_TOP, d = Math.hypot(b.x - a.x, b.z - a.z);
-    t += (b.b.k === 's' ? .34 : a.pad ? 1.7 : 1.05 + d / LZ_RUN * .5) * sp * (.85 + .3 * R());
-    if (b.b.k !== 's' && i >= 0 && R() < (.012 + .1 * f) * pf) { // daneben: runterfallen
-      let j = i; if (M.cfg.cp) j = cps[cps.length - 1]; else { const tgt = P[i].y - 8 - R() * 70; while (j > 0 && P[j].y > tgt) j--; if (j <= 0) j = -1; }
-      arr.push({t, i, jump:true}); t += 1.2 + (P[i].y - (j < 0 ? 0 : P[j].y)) / 40; arr.push({t, i:j, fall:true}); i = j; t += .8; arr.push({t, i}); continue;
+    t += (b.veh ? b.veh.veh.len / LZ_VEHV + 1.8 : b.b.mv ? 1.3 + R() * 1.6 : a.pad ? 1.7 : 1.05 + d / LZ_RUN * .5) * (b.veh ? 1 : sp * (.85 + .3 * R()));
+    if (!b.veh && i >= 0 && R() < (.012 + .1 * f) * pf) { // daneben: runterfallen
+      let j = i; if (M.cfg.cp) j = cps[cps.length - 1]; else { const tgt = P[i].y - 6 - R() * 35; while (j > 0 && P[j].y > tgt) j--; if (j <= 0) j = -1; }
+      arr.push({t, i, jump:true}); t += 1.2 + (P[i].y - (j < 0 ? 0 : P[j].y)) / 30; arr.push({t, i:j, fall:true}); i = j; t += .8; arr.push({t, i}); continue;
     }
     i++; best = Math.max(best, b.y); if (b.cp) cps.push(i); arr.push({t, i, best}); if (b.goal) ft = t * 1000;
   }
   return lzc.bots[key] = {arr, ft, s0};
 }
 function lzBot(M, id, t) {
-  const B = lzBotPlan(M, id), P = lzCourseOf(M).P, A = B.arr, pos = i => i < 0 ? {x:B.s0.x, y:0, z:B.s0.z} : P[i];
+  const B = lzBotPlan(M, id), P = lzCourseOf(M).P, A = B.arr, pos = i => { if (i < 0) return {x:B.s0.x, y:0, z:B.s0.z}; const p = P[i], o = lzMovOff(p.b, Math.max(0, t)); return {...p, x:p.x + o[0], y:p.y + o[1], z:p.z + o[2]}; };
   let k = 0; while (k < A.length - 1 && A[k + 1].t <= t) k++;
   let best = 0; for (let j = 0; j <= k; j++) if (A[j].best) best = Math.max(best, A[j].best);
   const a = A[k], n = A[k + 1], pa = pos(a.i);
   if (!n || t < 0) return {x:pa.x, y:pa.y, z:pa.z, yw:0, b:best, fin:!!B.ft && t * 1000 >= B.ft, ft:B.ft, mv:0};
   const pb = pos(n.i), u = Math.max(0, Math.min(1, (t - a.t) / Math.max(.01, n.t - a.t)));
   let y = pa.y + (pb.y - pa.y) * u;
-  if (n.fall) y = pa.y + (pb.y - pa.y) * u * u; else if (a.i !== n.i) y += 4 * u * (1 - u) * (pa.pad ? 7 : pb.b && pb.b.k === 's' ? .25 : 1.3);
+  if (n.fall) y = pa.y + (pb.y - pa.y) * u * u; else if (a.i !== n.i && !pb.veh) y += 4 * u * (1 - u) * (pa.pad ? 7 : 1.3);
   return {x:pa.x + (pb.x - pa.x) * u, y, z:pa.z + (pb.z - pa.z) * u, yw:Math.atan2(pb.x - pa.x, pb.z - pa.z) || 0, b:best, fin:!!B.ft && t * 1000 >= B.ft, ft:B.ft, mv:a.i !== n.i ? 1 : 0};
 }
 
@@ -14691,7 +14742,10 @@ function lzInput() {
   return [fx * f - Math.cos(lzc.cy) * s, fz * f + Math.sin(lzc.cy) * s];
 }
 function lzStep(M, h, t) {
-  const s = lzc, C = s.C, [mx, mz] = lzInput(), wasGr = s.gr, py = s.y;
+  const s = lzc, C = s.C, [mx, mz] = lzInput(), wasGr = s.gr;
+  lzVehStep(C, h, s.on); lzMovUpd(C, t);
+  if (s.on && s.on.px !== undefined && s.gr) { s.x += s.on.x - s.on.px; s.y += s.on.y - s.on.py; s.z += s.on.z - s.on.pz; } // mitfahren
+  const py = s.y;
   s.stun = Math.max(0, (s.stun || 0) - h); const acc = (s.gr ? 48 : 15) * (s.stun > 0 ? .12 : 1), tx = mx * LZ_RUN, tz = mz * LZ_RUN, dx = tx - s.vx, dz = tz - s.vz, dl = Math.hypot(dx, dz), st = Math.min(dl, acc * h);
   if (dl > 1e-6) { s.vx += dx / dl * st; s.vz += dz / dl * st; }
   s.co -= h; s.jb -= h;
@@ -14699,7 +14753,7 @@ function lzStep(M, h, t) {
   s.vy = Math.max(-55, s.vy - LZ_G * h);
   const vyPre = s.vy; s.x += s.vx * h; s.z += s.vz * h; s.y += s.vy * h;
   s.gr = false; let on = null;
-  for (const b of C.near(s.x, s.y, s.z)) {
+  for (const b of [...C.near(s.x, s.y, s.z), ...C.mov]) {
     const [lx, lz] = lzLocal(b, s.x, s.z), ox = b.hx + LZ_R - Math.abs(lx), oz = b.hz + LZ_R - Math.abs(lz); if (ox <= 0 || oz <= 0) continue;
     const top = b.y + b.hy, bot = b.y - b.hy, foot = Math.abs(lx) <= b.hx + LZ_R * .5 && Math.abs(lz) <= b.hz + LZ_R * .5;
     if (s.vy <= 0 && py >= top - .06 && s.y <= top + 1e-3 && foot) { s.y = top; s.vy = 0; s.gr = true; on = b; continue; }
@@ -14796,10 +14850,16 @@ function lzScenery(add) {
 function lzBuild(G, C, cp) {
   const L = []; // [x, y, z, sx, sy, sz, Farbe, Drehung, Material]
   const add = (x, y, z, sx, sy, sz, c, ry = 0, m = 2, tl = 0) => L.push([x, y, z, sx, sy, sz, c, ry, m, tl]);
-  for (const b of C.B) { const j = .92 + .16 * ((Math.sin(b.x * 12.9 + b.z * 7.3) + 1) / 2), c = b.c.map(v => v * j), m = lzMat(b); add(b.x, b.y, b.z, b.hx * 2, b.hy * 2, b.hz * 2, c, b.ry, m);
+  for (const b of C.B) { if (b.mv || b.veh) continue; const j = .92 + .16 * ((Math.sin(b.x * 12.9 + b.z * 7.3) + 1) / 2), c = b.c.map(v => v * j), m = lzMat(b); add(b.x, b.y, b.z, b.hx * 2, b.hy * 2, b.hz * 2, c, b.ry, m);
+    if (b.k !== 'goal' && m !== 9) add(b.x, b.y + b.hy - .04, b.z, b.hx * 2 + .1, .1, b.hz * 2 + .1, c.map(v => Math.min(1, v * 1.22 + .05)), b.ry, m);
     if (b.k === 'p' && b.hy > .3 && b.hx > .6 && m !== 9) add(b.x, b.y - b.hy * .35, b.z, b.hx * 2 + .06, b.hy * .3, b.hz * 2 + .06, c.map(v => v * .7), b.ry, m); } // Zierstreifen
   for (const d of C.deco) {
     if (d.k === 'pad') { add(d.x, d.y + .03, d.z, d.r * 2, .06, d.r * 2, [1, .2, .25], d.ry, 2); add(d.x, d.y + .065, d.z, d.r * 1.1, .02, d.r * 1.1, [1, .85, .2], d.ry, 0); }
+    else if (d.k === 'cable') { const v = d.car.veh, h0 = 3.35, n = Math.ceil(v.len / .7), rx = Math.cos(d.ry), rz = -Math.sin(d.ry);
+      for (let k = 0; k < n; k++) { const u = (k + .5) / n; add(v.sx + (v.ex - v.sx) * u, v.sy + (v.ey - v.sy) * u + h0, v.sz + (v.ez - v.sz) * u, .07, .07, v.len / n * 1.04, [.15, .15, .17], d.ry, 7); }
+      for (const [px, py, pz, sd] of [[v.sx, v.sy, v.sz, -1], [v.ex, v.ey, v.ez, 1]]) { const bx = px + Math.sin(d.ry) * 1.6 * sd, bz = pz + Math.cos(d.ry) * 1.6 * sd;
+        for (const q of [-1.45, 1.45]) add(bx + rx * q, py + h0 / 2 - .1, bz + rz * q, .22, h0 + .6, .22, [.3, .32, .36], d.ry, 7);
+        add(bx, py + h0 + .2, bz, 3.3, .3, .3, [.3, .32, .36], d.ry, 7); add(bx, py + h0 + .45, bz, .5, .3, .5, [1, .75, .1], d.ry, 2); } }
     else if (d.k === 'cp') { if (cp) add(d.x, d.y + 1.6, d.z, .12, 3.2, .12, [.95, .95, .95], 0, 7); if (cp) add(d.x + .65, d.y + 2.8, d.z, 1.2, .75, .06, [.2, .85, .35], 0, 2); }
     else if (d.k === 'goal') { for (const [px, pz] of [[-4, -3], [4.5, -1], [-2, 4.5]]) { const x = d.x + px * Math.cos(d.ry) + pz * Math.sin(d.ry), z = d.z - px * Math.sin(d.ry) + pz * Math.cos(d.ry);
         for (let k = 0; k < 6; k++) add(x + k * .08, d.y + .6 + k * 1.1, z, .45, 1.15, .45, [.55, .38, .22], 0, 6);
@@ -14823,7 +14883,7 @@ function lzBuild(G, C, cp) {
   for (let k = 0; k < 5; k++) add(4.2 + (k % 3) * .35, .25 + Math.floor(k / 3) * .5, -7.3, .32, .5, .32, [.95, .85, .2], 0, 0); // Zitronenkisten
   // Wolken (nur Deko), Leuchtschild, Sterne
   const R = rngFrom(C.B.length * 977 + 5), E = [[6, 2.2, -5.4, 2.2, .5, .06, [1, .9, .15]]], ST = [];
-  for (let i = 0; i < 70; i++) { const a = R() * 6.283, r = 110 + R() * 160, y = 380 + R() * 380, x = Math.sin(a) * r, z = 42 + Math.cos(a) * r; for (let k = 0; k < 4; k++) add(x + (R() - .5) * 14, y + (R() - .5) * 3, z + (R() - .5) * 14, 8 + R() * 10, 3 + R() * 3, 8 + R() * 10, [.97, .97, 1], 0, 9); }
+  for (let i = 0; i < 70; i++) { const a = R() * 6.283, r = 110 + R() * 160, y = 190 + R() * 190, x = Math.sin(a) * r, z = 42 + Math.cos(a) * r; for (let k = 0; k < 4; k++) add(x + (R() - .5) * 14, y + (R() - .5) * 3, z + (R() - .5) * 14, 8 + R() * 10, 3 + R() * 3, 8 + R() * 10, [.97, .97, 1], 0, 9); }
   for (let i = 0; i < 260; i++) { const a = R() * 6.283, e = .05 + R() * 1.3, r = 1400; ST.push([Math.sin(a) * Math.cos(e) * r, 700 + Math.sin(e) * r, 42 + Math.cos(a) * Math.cos(e) * r, 3 + R() * 3, 3 + R() * 3, 3 + R() * 3, [1, 1, .95]]); }
   lzScenery(add);
   // Meshes je Material; Seitenflächen unten etwas dunkler (wirkt plastischer)
@@ -14834,7 +14894,15 @@ function lzBuild(G, C, cp) {
     if (A.idx.length) out.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); return out; };
   for (const p of L) { const m = p[8] || 0; if (!groups.has(m)) groups.set(m, []); groups.get(m).push(p); }
   const m = {groups:[...groups].map(([k, list]) => [k, mk(list)]), glow:mk(E), stars:mk(ST), mtn:lzMountains(G)};
-  m.all = [...m.groups.flatMap(g => g[1]), ...m.glow, ...m.stars, m.mtn];
+  // Bewegliche Plattformen: Körper mit heller Kante und Warnstreifen, dazu leuchtende Kanten; Gondel: Boden, Seitengitter, Pfosten, Dach, Laufrad am Seil
+  m.mov = C.mov.map(b => { const W = b.hx * 2, D = b.hz * 2, c = b.c;
+    if (b.veh) return {body:flBoxes(G, [[0, 0, 0, W, .3, D, [.3, .3, .34]], [0, .16, 0, W - .1, .04, D - .1, [.55, .4, .25]], ...[-1, 1].flatMap(sd => [[sd * 1.25, .6, 0, .08, .08, D, c], [sd * 1.25, .35, 0, .06, .5, .06, c]]),
+      ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, q]) => [a * 1.22, 1.3, q * 1.22, .12, 2.3, .12, [.25, .25, .28]]), [0, 2.5, 0, W + .2, .22, D + .2, c], [0, 2.66, 0, W - .4, .1, D - .4, [.95, .95, .95]], [0, 2.95, 0, .14, .6, .14, [.2, .2, .22]], [0, 3.32, 0, .25, .34, .5, [.2, .2, .22]]]),
+      glow:flBoxes(G, [[0, 2.37, 1.32, 1.6, .1, .04, [1, .85, .3]], [0, 2.37, -1.32, 1.6, .1, .04, [1, .85, .3]]])};
+    const st = [...Array(Math.max(2, Math.floor(W / .5)))].map((_, k, a) => [-W / 2 + (k + .5) * W / a.length, -b.hy * .35, 0, W / a.length * .5, b.hy * .5, D + .02, [.1, .1, .1]]);
+    return {body:flBoxes(G, [[0, 0, 0, W, b.hy * 2, D, c], [0, b.hy - .04, 0, W + .1, .1, D + .1, c.map(v => Math.min(1, v * 1.25 + .06))], ...st]),
+      glow:flBoxes(G, [[0, -b.hy - .03, 0, W * .8, .05, D * .8, b.mv.ay ? [1, .35, .3] : [.35, .9, 1]]])}; });
+  m.all = [...m.groups.flatMap(g => g[1]), ...m.glow, ...m.stars, m.mtn, ...m.mov.flatMap(x => [x.body, x.glow])];
   return m;
 }
 /* Figur: Körper und Kopf als ein Teil, Beine und Arme einzeln (schwingen beim Laufen). +z = vorn. */
@@ -14892,7 +14960,7 @@ function lzResize() {
   if (w === lzc.W && h === lzc.H && dpr === lzc.dpr) return;
   lzc.W = w; lzc.H = h; lzc.dpr = dpr; for (const c of [lzc.cv, lzc.hud]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
 }
-const LZ_SKY = [[0, [.72, .86, .98], [.32, .58, .92]], [300, [.7, .82, .96], [.3, .5, .9]], [550, [.98, .8, .62], [.34, .48, .86]], [750, [.6, .7, .95], [.16, .24, .62]], [900, [.12, .12, .34], [.02, .02, .08]], [2000, [.08, .06, .22], [.01, .01, .04]]];
+const LZ_SKY = [[0, [.72, .86, .98], [.32, .58, .92]], [150, [.7, .82, .96], [.3, .5, .9]], [275, [.98, .8, .62], [.34, .48, .86]], [375, [.6, .7, .95], [.16, .24, .62]], [450, [.12, .12, .34], [.02, .02, .08]], [1000, [.08, .06, .22], [.01, .01, .04]]];
 function lzSky(y) { let i = 0; while (i < LZ_SKY.length - 2 && y > LZ_SKY[i + 1][0]) i++; const a = LZ_SKY[i], b = LZ_SKY[i + 1], k = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0]))); return [0, 1].map(j => a[j + 1].map((v, q) => v + (b[j + 1][q] - v) * k)); }
 /* Mitspieler flüssig zeigen (für alle Spiele mit Bewegung): Der Stand kommt nur alle paar hundert ms an. Aus Stand + Geschwindigkeit
    vorhersagen, wo der Spieler jetzt ist, und weich dorthin gleiten. Zuschauer-Kameras folgen immer diesem vorhergesagten Ghost,
@@ -14939,7 +15007,12 @@ function lzRender(M, t, dt) {
   const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], TX = v => gl.uniform1f(G.u.uTex, v);
   TX(1); flDraw(G, ms.mtn, I);
   for (const [k, list] of ms.groups) { TX(k); for (const x of list) flDraw(G, x, I); }
-  TX(0); gl.uniform2fv(G.u.uFR, [1e5, 2e5]); for (const x of ms.glow) flDraw(G, x, I, [1, 1, 1], 1); if (lzc.cam[1] > 650) for (const x of ms.stars) flDraw(G, x, I, [1, 1, 1], 1, Math.min(1, (lzc.cam[1] - 650) / 200)); gl.uniform2fv(G.u.uFR, FR);
+  TX(7); C.mov.forEach((b, k) => { if (Math.abs(b.y - lzc.cam[1]) < 400) flDraw(G, ms.mov[k].body, FLM.model(b.x, b.y, b.z, b.ry)); });
+  // Mitspieler, die gerade Gondel fahren: eine Kabine unter sie malen (jedes Gerät fährt seine eigene)
+  for (const g of lzc.ghosts || []) for (const [k, b] of C.mov.entries()) { if (!b.veh) continue; const v = b.veh, dx = v.ex - v.sx, dy = v.ey - v.sy, dz = v.ez - v.sz, u = ((g.x - v.sx) * dx + (g.z - v.sz) * dz) / (dx * dx + dz * dz);
+    if (u < .03 || u > .97) continue; const x = v.sx + dx * u, y = v.sy + dy * u, z = v.sz + dz * u; if (Math.hypot(g.x - x, g.z - z) > 1.4 || g.y - y < -.2 || g.y - y > 1.5 || Math.hypot(b.x - x, b.z - z) < 1) continue; flDraw(G, ms.mov[k].body, FLM.model(x, y, z, b.ry)); }
+  TX(0); C.mov.forEach((b, k) => { if (Math.abs(b.y - lzc.cam[1]) < 400) flDraw(G, ms.mov[k].glow, FLM.model(b.x, b.y, b.z, b.ry), [1, 1, 1], 1); });
+  gl.uniform2fv(G.u.uFR, [1e5, 2e5]); for (const x of ms.glow) flDraw(G, x, I, [1, 1, 1], 1); if (lzc.cam[1] > 330) for (const x of ms.stars) flDraw(G, x, I, [1, 1, 1], 1, Math.min(1, (lzc.cam[1] - 330) / 100)); gl.uniform2fv(G.u.uFR, FR);
   // Finanzamt-Leute am Start (schauen dem Spieler hinterher)
   for (const [x, z] of [[4, -12], [6.5, -11.5], [2.2, -13]]) lzDrawPerson(G, ms.suit, x, 0, z, t > -LZ_PRE / 1000 * 2 / 5 && t < 6 ? Math.PI : Math.atan2(lzc.x - x, lzc.z - z), 0, false, 1, x === 4 ? ms.case : null);
   // andere Spieler halb durchsichtig (keine Kollision), dann ich
@@ -14958,6 +15031,7 @@ function lzHud(M, t) {
   const box = (x, y, w, h, a = .62) => { c.fillStyle = `rgba(10,6,30,${a})`; c.fillRect(x, y, w, h); };
   const wrap = (txt, maxW) => { const out = []; let line = ''; for (const w of txt.split(' ')) { const tt = line ? line + ' ' + w : w; if (c.measureText(tt).width > maxW && line) { out.push(line); line = w; } else line = tt; } if (line) out.push(line); return out; };
   const mine = lzIn(), rows = lzRank(M), my = rows.find(r => r.id === myPid());
+  { const g = c.createRadialGradient(W / 2, H * .55, Math.min(W, H) * .35, W / 2, H * .55, Math.hypot(W, H) * .62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,10,.5)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
   // oben links: Höhe, darunter Bestwert
   box(10, 10, fs * 7.4, fs * 2.9); c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = `900 ${fs * 1.2}px ${fd}`;
   c.fillText(`↑ ${Math.max(0, Math.round(mine ? lzc.y : (rows[0] ? rows[0].y : 0)))} m`, 18, 10 + fs * .95);
@@ -14968,7 +15042,7 @@ function lzHud(M, t) {
   if (my && mine) { c.textAlign = 'center'; c.font = `900 ${fs}px ${fd}`; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 4; const s = `Platz ${my.rank}/${rows.length}`; c.strokeText(s, W / 2, 10 + fs); c.fillText(s, W / 2, 10 + fs); }
   // rechts: Höhenleiste mit allen Spielern
   { const x = W - 22, y0 = H - 70, y1 = 10 + fs * 2.6, yy = h => y0 - (y1 - y0) * -Math.min(1, Math.max(0, h) / LZ_TOP);
-    c.fillStyle = 'rgba(10,6,30,.55)'; c.fillRect(x - 5, y1 - 4, 10, y0 - y1 + 8); c.fillStyle = 'rgba(255,255,255,.35)'; for (let h = 100; h < LZ_TOP; h += 100) c.fillRect(x - 5, yy(h), 10, 1);
+    c.fillStyle = 'rgba(10,6,30,.55)'; c.fillRect(x - 5, y1 - 4, 10, y0 - y1 + 8); c.fillStyle = 'rgba(255,255,255,.35)'; for (let h = 50; h < LZ_TOP; h += 50) c.fillRect(x - 5, yy(h), 10, 1);
     const dot = (h, col, big) => { c.fillStyle = col; c.beginPath(); c.arc(x, yy(h), big ? 7 : 5, 0, 6.283); c.fill(); if (big) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); } };
     for (const g of lzc.ghosts || []) dot(g.y, lzCol(M, g.id)); if (mine) dot(lzc.y, lzCol(M, myPid()), true);
     c.textAlign = 'right'; c.font = `700 ${fs * .55}px ${fb}`; c.fillStyle = '#fff'; c.fillText('🏝️', x + 6, y1 - 12); }
@@ -15000,9 +15074,10 @@ function lzLoop() {
   const k = lzc.keys; if (k.ArrowLeft || k.KeyQ) lzc.cy += dt * 2.2; if (k.ArrowRight || k.KeyE) lzc.cy -= dt * 2.2;
   if (mine) {
     if (t >= 0 && !roomPaused() && t < lzLimit(M) / 1000 && !lzc.fin) lzPushed(M);
-    if (t >= 0 && !roomPaused() && t < lzLimit(M) / 1000 && !lzc.fin) for (let left = dt; left > 1e-4;) { const h = Math.min(1 / 120, left); left -= h; lzStep(M, h, t); }
+    if (t >= 0 && !roomPaused() && t < lzLimit(M) / 1000 && !lzc.fin) for (let left = dt; left > 1e-4;) { const h = Math.min(1 / 120, left); left -= h; lzStep(M, h, t - left); }
     if (Date.now() - lzc.syncAt > LZ_SYNC) lzSync(true);
   } else { const r = lzRank(M)[0], q = r && (isBot(r.id) ? lzBot(M, r.id, t) : lzc.gh[r.id] || M.p[r.id]); if (q) { lzc.x = q.x; lzc.y = q.y; lzc.z = q.z; lzc.cy += dt * .15; } }
+  if (!(mine && t >= 0 && !roomPaused() && t < lzLimit(M) / 1000 && !lzc.fin)) { lzVehStep(lzc.C, dt, lzc.on); lzMovUpd(lzc.C, Math.max(0, t)); }
   lzRender(M, t, dt);
   lzHud(M, t);
 }
@@ -15070,7 +15145,7 @@ function lzSetupHTML() {
   const c = lzNormCfg(D.lzcfg || (S.lz && S.lz.cfg) || {}), mem = roomMembers(L), n = mem.filter(id => !isBot(id)).length, nb = mem.length - n;
   return `<section class="section tsec"><div class="card k-setup">
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🧗 ${LZ_NAME}</h2>
-    <p class="muted">Kletter-Spiel in 3D: 1000 m nach oben, weg vom Finanzamt. Alle klettern gleichzeitig, jedes Spiel hat einen neuen Kurs.</p>
+    <p class="muted">Kletter-Spiel in 3D: 500 m nach oben, weg vom Finanzamt, über bewegliche Plattformen, Aufzüge und Gondeln. Alle klettern gleichzeitig, jedes Spiel hat einen neuen Kurs.</p>
     <div class="field"><span class="lbl">Wie lange?</span><div class="chips">${LZ_MIN.map(v => `<button class="chip" type="button" data-act="lz-cfg" data-v="${v}" aria-pressed="${c.min === v}">${v} Minuten</button>`).join('')}</div></div>
     <div class="field"><span class="lbl">Checkpoints?</span><div class="chips"><button class="chip" type="button" data-act="lz-cfg" data-k="cp" data-v="0" aria-pressed="${!c.cp}">💀 Keine (echt hart)</button><button class="chip" type="button" data-act="lz-cfg" data-k="cp" data-v="1" aria-pressed="${c.cp}">🚩 Alle 100 m</button></div></div>
     ${lzSexHTML()}
