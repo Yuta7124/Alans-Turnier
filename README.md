@@ -299,6 +299,8 @@ In der Turnier-Lobby (`lobby().tour`) zählen Punkte direkt aufs Turnier-Konto (
 
 Raumspiel `slf` (Feld `uno`, `g:'slf'`): Kategorien `cats` (3 bis 8 aus `SLF_CATS`), Runden 3/5/8, Zeit 60–180 s oder ohne. Am Rundenanfang wird der Buchstabe 3 s lang ausgewürfelt (`SLF_ROLL`, `at` liegt dafür in der Zukunft), dann Phasen `write` → `stop` (jemand drückt STOPP oder Zeit vorbei, 3 s zum Einsammeln) → `check` (Antworten prüfen, ✗-Stimmen in `x`, abgelehnt erst wenn alle anderen Spieler ✗ drücken, `slfNeed`; dann 0 Punkte, auch fürs Turnier). Antworten pro Spieler in `pr.<pid>.r<Runde>`. Punkte (`slfCell`): als Einziger 20, eigenes Wort 10, doppelt 5. Turnier: Punkte ÷ 10.
 
+
+**Prüfhilfe beim Abstimmen:** Neben jeder Antwort zeigt 📖, dass es das Wort bei Wikipedia (oder sonst im Wiktionary) gibt (antippen öffnet die Seite), ❓ heißt nicht gefunden (kann trotzdem stimmen), G öffnet eine Google-Suche. Jedes Gerät fragt selbst ohne Schlüssel bei der Wikipedia-API an (`slfWikiCheck`), nichts wird gespeichert. Google lässt sich aus der Seite heraus nicht automatisch abfragen. Rausvoten bleibt bei den Spielern.
 ## Weihnachten und Silvester
 
 - Vom 1. bis 30. Dezember (deutsche Zeit) läuft die ganze Seite im Weihnachts-Look (das Banner mit Adventszeit-Countdown steht nur im Hauptmenü und im Turnier-Menü, dort direkt im „Gleich geht’s los“- bzw. Check-in-Bildschirm samt Schnee): Schneeflocken, Lichterkette, rot-grüne Akzente und ein Banner mit den Tagen bis Heiligabend.

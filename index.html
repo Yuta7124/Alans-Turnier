@@ -3728,6 +3728,11 @@ button.kn-die{cursor:pointer}button.kn-die:hover{transform:translateY(-3px)}butt
 .kn-banner{position:fixed;z-index:310;pointer-events:none;display:flex;align-items:center;gap:12px;padding:12px 22px 12px 12px;border-radius:999px;background:rgba(14,8,24,.92);border:3px solid var(--bc,#24804f);box-shadow:0 0 30px var(--bc,#24804f),0 12px 30px rgba(0,0,0,.5);white-space:nowrap}
 .kn-banner b{font-family:var(--display);font-size:22px;text-transform:uppercase;letter-spacing:.02em}
 .kn-dust{position:fixed;z-index:299;pointer-events:none;width:220px;height:40px;margin:-20px 0 0 -110px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,170,.55),transparent)}
+.slf-wks{display:inline-flex;gap:4px;margin:2px 4px 0 0;vertical-align:middle}
+.slf-wk{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:7px;font-size:13px;font-weight:800;text-decoration:none;border:1px solid var(--edge);background:rgba(255,255,255,.05);color:inherit}
+.slf-wk.ok{border-color:#3ddc84;background:rgba(61,220,132,.14)}.slf-wk.no{opacity:.75}.slf-wk.wait{opacity:.5}
+.slf-wk.g{color:#8ab4f8;font-family:Arial,sans-serif}.slf-wk:focus-visible{outline:2px solid var(--coin);outline-offset:2px}
+.slf-wklegend .slf-wk{height:20px;min-width:20px;font-size:11px}
 </style>
 </head>
 <body>
@@ -19372,6 +19377,35 @@ function slfSetupHTML() {
   </div>${slfRulesHTML(false)}</section>`;
 }
 function slfLeft(M) { return M.tl ? Math.max(0, Math.min(M.tl * 1000, M.tl * 1000 - (Date.now() - M.at))) : 0; }
+/* Prüfhilfe: Gibt es das Wort? Jedes Gerät fragt selbst bei Wikipedia und danach im Wiktionary nach (ohne Schlüssel, nichts wird gespeichert).
+   Ergebnis nur als Hinweis neben der Antwort; rausvoten entscheiden weiter die Spieler. Google kann man nicht automatisch abfragen, dafür gibt es einen Link. */
+const slfWiki = {};
+async function slfWikiCheck(words) {
+  const todo = [...new Set(words.map(w => String(w || '').trim()).filter(w => w && slfWiki[w] === undefined))].slice(0, 50);
+  if (!todo.length) return;
+  todo.forEach(w => { slfWiki[w] = 'wait'; });
+  const ask = async (host, list) => {
+    const u = `https://${host}/w/api.php?action=query&format=json&origin=*&redirects=1&titles=${encodeURIComponent(list.join('|'))}`;
+    const j = await (await fetch(u)).json(), q = j.query || {}, map = {};
+    for (const n of q.normalized || []) map[n.to] = n.from;
+    for (const r of q.redirects || []) map[r.to] = map[r.from] || r.from;
+    const found = {};
+    for (const p of Object.values(q.pages || {})) if (!('missing' in p) && !('invalid' in p)) { const orig = map[p.title] || p.title; found[orig] = `https://${host}/wiki/${encodeURIComponent(p.title.replace(/ /g, '_'))}`; }
+    return found;
+  };
+  try {
+    const wp = await ask('de.wikipedia.org', todo), rest = todo.filter(w => !wp[w]);
+    const wk = rest.length ? await ask('de.wiktionary.org', rest.flatMap(w => [w, w.toLowerCase()])) : {};
+    for (const w of todo) slfWiki[w] = wp[w] ? {u:wp[w], src:'Wikipedia'} : wk[w] || wk[w.toLowerCase()] ? {u:wk[w] || wk[w.toLowerCase()], src:'Wiktionary'} : null;
+  } catch (e) { todo.forEach(w => { slfWiki[w] = 'err'; }); }
+  if (S.tab === 'slf') render();
+}
+function slfWikiHTML(a) {
+  const w = String(a || '').trim(), r = slfWiki[w], g = `<a class="slf-wk g" href="https://www.google.com/search?q=${encodeURIComponent(w)}" target="_blank" rel="noopener" title="Bei Google suchen" aria-label="${esc(w)} bei Google suchen">G</a>`;
+  if (r === 'wait' || r === undefined) return `<span class="slf-wk wait" title="Wird gesucht …">🔎</span>${g}`;
+  if (r && r.u) return `<a class="slf-wk ok" href="${esc(r.u)}" target="_blank" rel="noopener" title="Gibt es: bei ${r.src} gefunden" aria-label="${esc(w)}: bei ${r.src} gefunden">📖</a>${g}`;
+  return `<span class="slf-wk no" title="${r === 'err' ? 'Suche ging gerade nicht' : 'Weder bei Wikipedia noch im Wiktionary gefunden'}">❓</span>${g}`;
+}
 function slfPlayHTML(M) {
   const me = myPid(), inGame = M.players.includes(me), host = ctl();
   const head = `<div class="slf-top"><span class="eyebrow">Runde ${M.rd + 1} von ${M.rounds}</span><div class="slf-letter ${M.ph === 'write' && Date.now() - M.at < 1200 ? 'pop' : ''}" aria-label="Buchstabe ${M.letter}">${M.letter}</div>
@@ -19390,11 +19424,13 @@ function slfPlayHTML(M) {
     </section>`;
   }
   const t = slfTotals(M), need = slfNeed(M);
+  { const ws = []; M.players.forEach(id => M.cats.forEach((c, ci) => { const x = slfCell(M, M.rd, ci, id); if (x.a && slfFold(x.a)[0] === slfFold(M.letter)) ws.push(x.a); })); if (ws.some(w => slfWiki[String(w).trim()] === undefined)) setTimeout(() => slfWikiCheck(ws), 0); }
   return `<section class="section tsec slf-wrap">${head}
     <div class="card slf-check"><h3>✅ Antworten prüfen</h3><p class="muted">Ist eine Antwort Quatsch? Tippe auf ✗. Erst wenn alle anderen ✗ drücken (${need} von ${need}), ist sie rausgevotet und gibt 0 Punkte.</p>
+      <p class="muted slf-wklegend"><span class="slf-wk ok">📖</span> gibt es bei Wikipedia oder im Wiktionary (antippen zum Nachlesen) · <span class="slf-wk no">❓</span> nicht gefunden, kann trotzdem stimmen · <span class="slf-wk g">G</span> selbst bei Google suchen</p>
       <div class="slf-tablewrap"><table class="slf-table"><thead><tr><th>Spieler</th>${M.cats.map(c => `<th>${esc(c)}</th>`).join('')}<th>Runde</th></tr></thead><tbody>
       ${M.players.map(id => { let rs = 0; const cells = M.cats.map((c, ci) => { const x = slfCell(M, M.rd, ci, id), k = `${M.rd}_${ci}_${id}`, mine = x.votes.includes(me); rs += x.pts;
-          return `<td class="${x.ok ? 'ok' : 'bad'}"><span class="slf-ans">${x.a ? esc(x.a) : '—'}</span><span class="slf-pts">${x.ok ? '+' + x.pts : x.why === 'abgelehnt' ? '✗ abgelehnt' : x.why === 'Buchstabe' ? 'falscher Buchstabe' : ''}</span>
+          return `<td class="${x.ok ? 'ok' : 'bad'}"><span class="slf-ans">${x.a ? esc(x.a) : '—'}</span><span class="slf-pts">${x.ok ? '+' + x.pts : x.why === 'abgelehnt' ? '✗ abgelehnt' : x.why === 'Buchstabe' ? 'falscher Buchstabe' : ''}</span>${x.a && slfFold(x.a)[0] === slfFold(M.letter) ? `<span class="slf-wks">${slfWikiHTML(x.a)}</span>` : ''}
             ${x.a && id !== me && inGame && slfFold(x.a)[0] === slfFold(M.letter) ? `<button class="slf-x ${mine ? 'on' : ''}" type="button" data-act="slf-x" data-k="${k}" aria-pressed="${mine}" title="Rausvoten">✗${x.votes.length ? ` ${x.votes.length}/${need}` : ''}</button>` : ''}</td>`; }).join('');
         return `<tr class="${id === me ? 'me' : ''}"><th>${avatar(ghost(id), 24)} ${esc(ghost(id).name)}</th>${cells}<td class="slf-sum">+${rs}</td></tr>`; }).join('')}
       </tbody></table></div></div>
