@@ -13613,7 +13613,7 @@ const RC_BOT = {e:{v:46, a:18}, m:{v:52, a:26}, h:{v:57, a:34}}; // Bots: Höchs
 const RC_MAPS = {
   gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Breite Fahrbahn, kurze Runde, Item-Boxen und Turbo-Felder.', hw:8.5, bar:17, pts:[16, 4], rad:[330, 130], pin:[2, 1, .55, .15], kmin:24, hills:.6, grip:12},
   at:{n:'Alpen', i:'🏔️', d:'Bergstraße in Österreich: Serpentinen, bergauf und bergab, Leitplanke neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:7, bar:11, pts:[16, 4], rad:[290, 140], pin:[3, 1, .45, .15], kmin:18, hills:1.6, grip:11},
-  rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig, mit Turbo-Feldern.', hw:8.5, bar:0, pts:[15, 4], rad:[310, 160], pin:[2, 1, .5, .15], kmin:22, hills:1.2, grip:6.5}
+  rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig.', hw:8.5, bar:0, pts:[15, 4], rad:[310, 160], pin:[2, 1, .5, .15], kmin:22, hills:1.2, grip:6.5}
 };
 const RC_TOUR = [10, 7, 5, 3, 2, 1], RC_SLIPV = 39, RC_SLIPL = 20; // Windschatten ab 39 m/s (140 km/h), voll ab 45 m/s; Zone bis 20 m hinter dem Auto
 function rcNormCfg(c) { const l = Math.round(Number(c && c.laps)), m = c && c.map; return {laps:RC_LAPS.includes(l) ? l : 3, map:RC_MAPS[m] ? m : 'gp'}; }
@@ -13673,12 +13673,11 @@ function rcTry(seed, force, map = 'gp') {
   // Seite des Innenfelds an der Startlinie (für Boxengebäude innen, Tribünen außen)
   const ins = Math.sign((cx - Q[0].x) * Q[0].nx + (cz - Q[0].z) * Q[0].nz) || 1;
   // Regenbogen: Leitplanken nur in engen Kurven, Turbo-Felder alle 350 m (nicht am Start)
-  const rail = Q.map(q => Math.abs(q.ks) > 1 / 120), pads = [];
-  // Turbo-Felder auf allen Karten (alle ca. 300 m, nur wo es nicht stark kurvt), Item-Boxen in 3 Reihen pro Runde quer über die Fahrbahn
-  for (let s2 = 200; s2 < tot - 120; s2 += 300) { let i = Math.round(s2 / ds) % N; for (let k2 = 0; k2 < 40 && (rail[i] || Math.abs(Q[i].ks) > 1 / 90); k2++) i = (i + 2) % N; pads.push({s:i * ds, lat:(pads.length % 3 - 1) * Math.min(3, Mp.hw * .35)}); }
+  const rail = Q.map(q => Math.abs(q.ks) > 1 / 120);
+  // Item-Boxen in 3 Reihen pro Runde quer über die Fahrbahn
   const boxes = [];
   for (const f of [.27, .58, .86]) { const i = Math.round(f * tot / ds) % N; for (const l of [-.62, -.21, .21, .62]) boxes.push({id:boxes.length, s:i * ds, lat:l * Mp.hw}); }
-  return {P:Q, N, ds, L:tot, x0, x1, z0, z1, cx, cz, ins, seed, map, hw:Mp.hw, bar:Mp.bar, grip:Mp.grip, rail, pads, boxes};
+  return {P:Q, N, ds, L:tot, x0, x1, z0, z1, cx, cz, ins, seed, map, hw:Mp.hw, bar:Mp.bar, grip:Mp.grip, rail, boxes};
 }
 /* Nächster Punkt der Mittellinie (lokale Suche um den letzten Index): Index, Abstand seitlich (lat, + = links) und Strecke s */
 function rcNear(T, x, z, i0, w = 40) {
@@ -13970,8 +13969,6 @@ function rcSpace(G, T) {
     for (const sd of [1, -1]) { e.quad(pt(q, sd * hw, 0), pt(r, sd * hw, 0), pt(r, sd * hw, -.7), pt(q, sd * hw, -.7), [.95, .95, 1], [q.nx * sd, 0, q.nz * sd]); // leuchtende Kante
       if (T.rail[i] && i % 2 === 0) { const c = rcAt(T, q.s + 1, sd * (hw + .6)); e.box(c.x, c.y + .35, c.z, .25, .7, 2.1, Math.floor(i / 4) % 2 ? [1, .4, .9] : [.4, .9, 1], c.yw); } }
   }
-  // Turbo-Felder: drei Pfeile auf der Fahrbahn
-  for (const pd of T.pads) for (let k = 0; k < 3; k++) { const c = rcAt(T, pd.s + k * 1.6, pd.lat); for (const sd of [1, -1]) { const a = rcAt(T, pd.s + k * 1.6 + .2, pd.lat + sd * 1.8); e.box((c.x + a.x) / 2, c.y + .05, (c.z + a.z) / 2, .5, .06, 2.2, k % 2 ? [1, .85, .2] : [1, .5, .1], c.yw - sd * .9); } }
   // Start/Ziel: leuchtendes Schachbrett und ein Torbogen
   { const q = P[0]; for (let c = 0; c < 2 * hw; c++) for (let rr = 0; rr < 2; rr++) { const l0 = -hw + c, s0 = -1 + rr, cc = (c + rr) % 2 ? [.1, .1, .15] : [1, 1, 1], y = q.y + .03;
       e.quad([q.x + q.nx * l0 + q.tx * s0, y, q.z + q.nz * l0 + q.tz * s0], [q.x + q.nx * (l0 + 1) + q.tx * s0, y, q.z + q.nz * (l0 + 1) + q.tz * s0], [q.x + q.nx * (l0 + 1) + q.tx * (s0 + 1), y, q.z + q.nz * (l0 + 1) + q.tz * (s0 + 1)], [q.x + q.nx * l0 + q.tx * (s0 + 1), y, q.z + q.nz * l0 + q.tz * (s0 + 1)], cc); }
@@ -14041,7 +14038,7 @@ const rcc = {padAt:0, fall:false, fy:0, slip:0, y:0, slope:0, vd:0, drift:0, dri
 function rcReset(M) {
   const T = rcTrackOf(M), q = M.p[myPid()], g = rcGrid(M, myPid()), p = rcAt(T, g.pg, g.lat);
   if (rcc.meshes && rcc.T !== T) { const ms = rcc.meshes; for (const x of Object.values(ms.scene).flat()) flFree(rcc.G, x); rcc.meshes = null; } // alte Strecke freigeben
-  Object.assign(rcc, {item:'', rollAt:0, boxGone:{}, spinT:0, spinA:0, itSeen:{}, itMine:{}, itHit:{}, padAt:0, fall:false, slip:0, slope:0, drift:0, driftT:0, smoke:[], sPrev:undefined, gid:M.id, T, x:p.x, y:p.y, z:p.z, yw:p.yw, vd:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
+  Object.assign(rcc, {items:[], rollAt:0, boxGone:{}, spinT:0, spinA:0, itSeen:{}, itMine:{}, itHit:{}, padAt:0, fall:false, slip:0, slope:0, drift:0, driftT:0, smoke:[], sPrev:undefined, gid:M.id, T, x:p.x, y:p.y, z:p.z, yw:p.yw, vd:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
   if (q && q.ts) { const r = rcNear(T, q.x, q.z, 0, T.N); Object.assign(rcc, {x:q.x, z:q.z, yw:q.yw, vd:q.yw, pg:q.pg, li:r.i, done:Math.max(0, Math.floor(q.pg / T.L)), bl:q.bl, fin:q.fin, ft:q.ft}); }
   if (!q) setTimeout(() => rcSync(true), 0);
 }
@@ -14095,8 +14092,8 @@ function rcItemRoll(M) {
   return r < .15 + .45 * f ? 'm' : r < .5 + .3 * f ? 's' : 'b';
 }
 function rcUse() {
-  const M = S.rc; if (!M || !rcIn() || !rcc.item || rcc.rollAt || rcc.fin || rcc.wait > 0 || rcT(M) < 0) return;
-  const k = rcc.item; rcc.item = '';
+  const M = S.rc; if (!M || !rcIn() || !rcc.items.length || rcc.fin || rcc.wait > 0 || rcT(M) < 0) return;
+  const k = rcc.items.shift();
   if (k === 'm') { rcc.padAt = performance.now(); rcc.v = Math.max(rcc.v, RC_VMAX + 14); rcSnd('go'); rcMsg('🍄 Turbo!'); return; }
   const id = myPid() + '_' + Date.now().toString(36), sd = k === 'b' ? -3.2 : 3.4;
   const v = {k, x:Math.round((rcc.x + Math.sin(rcc.yw) * sd) * 10) / 10, z:Math.round((rcc.z + Math.cos(rcc.yw) * sd) * 10) / 10, yw:Math.round(rcc.yw * 100) / 100, by:myPid(), ts:Date.now()};
@@ -14115,8 +14112,8 @@ function rcItemsStep(M, T, n2) {
   const now = performance.now();
   // Item-Boxen (kommen nach 2,5 s wieder)
   for (const b of T.boxes) { if ((rcc.boxGone[b.id] || 0) > now) continue; let d2 = n2.s - b.s; if (d2 < -T.L / 2) d2 += T.L; if (d2 > T.L / 2) d2 -= T.L;
-    if (Math.abs(d2) < 1.8 && Math.abs(n2.lat - b.lat) < 1.8) { rcc.boxGone[b.id] = now + 2500; if (!rcc.item && !rcc.rollAt) { rcc.rollAt = now; tone(1200, .05, 'square', .04); } } }
-  if (rcc.rollAt && now - rcc.rollAt > 900) { rcc.rollAt = 0; rcc.item = rcItemRoll(M); rcMsg(`${RC_IT[rcc.item][0]} ${RC_IT[rcc.item][1]}! ${isTouch() ? 'Knopf drücken' : 'Leertaste oder E'}`); rcSnd('lap'); }
+    if (Math.abs(d2) < 1.8 && Math.abs(n2.lat - b.lat) < 1.8) { rcc.boxGone[b.id] = now + 2500; if (rcc.items.length < 2 && !rcc.rollAt) { rcc.rollAt = now; tone(1200, .05, 'square', .04); } } }
+  if (rcc.rollAt && now - rcc.rollAt > 900) { rcc.rollAt = 0; const k = rcItemRoll(M); rcc.items.push(k); rcMsg(`${RC_IT[k][0]} ${RC_IT[k][1]}!`); rcSnd('lap'); }
   // Eigene Panzer nach dem Flug aus dem Raum löschen, damit sich nichts ansammelt
   for (const [id, q] of Object.entries(M.it)) if (q.k === 's' && q.by === myPid() && !rcc.itMine[id] && rcc.itSeen[id] != null && (now - rcc.itSeen[id]) / 1000 > RC_SHELL_T + 1) { rcc.itMine[id] = 1; roomWrite({['uno.it.' + id]:null}); }
   // Getroffen? Banane: nicht die eigene in der ersten Sekunde. Panzer: nicht der eigene in den ersten 0,6 s.
@@ -14198,8 +14195,6 @@ function rcStep(M, dt, t) {
   const n2 = rcNear(T, rcc.x, rcc.z, n.i); let dd = n2.s - (rcc.sPrev ?? n2.s); rcc.y = n2.y; if (dd > T.L / 2) dd -= T.L; if (dd < -T.L / 2) dd += T.L;
   rcc.sPrev = n2.s; rcc.li = n2.i; if (!rcc.fin) rcc.pg += dd;
   rcItemsStep(M, T, n2);
-  // Turbo-Felder: drüberfahren gibt kurz viel Tempo
-  for (const pd of T.pads) { let d2 = n2.s - pd.s; if (d2 < -T.L / 2) d2 += T.L; if (d2 >= 0 && d2 < 5 && Math.abs(n2.lat - pd.lat) < 2.3 && performance.now() - rcc.padAt > 800) { rcc.padAt = performance.now(); rcc.v = Math.max(rcc.v, RC_VMAX + 10); rcSnd('go'); } }
   const q2 = T.P[n2.i];
   if (!rcc.fin && rcc.v > 4 && Math.sin(rcc.yw) * q2.tx + Math.cos(rcc.yw) * q2.tz < -.4 && performance.now() - rcc.wrongAt > 2500) { rcc.wrongAt = performance.now(); rcMsg('⚠ Falsche Richtung!'); }
   const laps = Math.floor(rcc.pg / T.L);
@@ -14271,11 +14266,10 @@ function rcRender(M, t, dt) {
   const ghosts = rcGhosts(M, t, dt), me = myPid();
   for (const g of ghosts) { const sp = (rcc.gh[g.id] && rcc.gh[g.id].spin || 0) + (g.v || 0) * dt / .36; if (rcc.gh[g.id]) rcc.gh[g.id].spin = sp; drawCar(g.id, g.x, g.y || 0, g.z, g.yw, g.v, g.st || 0, g.pt || 0, 0, sp); }
   if (rcIn() && (rcc.wait <= 0 || rcc.fall)) drawCar(me, rcc.x, rcc.y, rcc.z, rcc.yw + (rcc.spinA || 0), rcc.v, rcc.steer, rcc.pitch + (rcc.slope || 0), rcc.roll, rcc.spin);
-  // Item-Boxen (bunte, drehende Würfel), Turbo-Felder (außer Regenbogen, der hat eigene), Bananen und Panzer
+  // Item-Boxen (bunte, drehende Würfel), Bananen und Panzer
   { const hue = h => [.5 + .5 * Math.sin(h), .5 + .5 * Math.sin(h + 2.1), .5 + .5 * Math.sin(h + 4.2)];
     for (const b of T.boxes) { if ((rcc.boxGone[b.id] || 0) > now) continue; const p = rcAt(T, b.s, b.lat), a = now / 600 + b.id;
       flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, p.y + 1.3 + Math.sin(now / 300 + b.id) * .15, p.z, a, .6, .3), [1.3, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 1]), hue(now / 400 + b.id), 1, 1); }
-    if (T.map !== 'rb') for (const pd of T.pads) for (let k = 0; k < 3; k++) { const c = rcAt(T, pd.s + k * 1.8, pd.lat); flDraw(G, ms.unit, FLM.mul(FLM.model(c.x, c.y + .06, c.z, c.yw), [3.4, 0, 0, 0, 0, .06, 0, 0, 0, 0, 1.1, 0, 0, 0, 0, 1]), (Math.floor(now / 150) + k) % 3 ? [1, .55, .1] : [1, .95, .3], 1, 1); }
     for (const [id, q] of Object.entries(M.it)) { const p = rcItemPos(T, id, q); if (!p.live) continue; const y = p.y != null ? p.y : rcNear(T, p.x, p.z, 0, T.N).y;
       if (q.k === 'b') { flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, y + .35, p.z, q.yw + .5), [.5, 0, 0, 0, 0, .7, 0, 0, 0, 0, .5, 0, 0, 0, 0, 1]), [1, .88, .15], 1, 1); flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, y + .2, p.z, q.yw), [1.1, 0, 0, 0, 0, .25, 0, 0, 0, 0, .35, 0, 0, 0, 0, 1]), [.95, .8, .1], 1, 1); }
       else { flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, y + .45, p.z, now / 120), [1, 0, 0, 0, 0, .6, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), [.2, .85, .3], 1, 1); flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, y + .2, p.z, now / 120), [1.25, 0, 0, 0, 0, .2, 0, 0, 0, 0, 1.25, 0, 0, 0, 0, 1]), [1, 1, .95], 1, 1); } } }
@@ -14316,6 +14310,10 @@ function rcHud(M, t) {
       c.strokeStyle = `rgba(255,255,255,${.35 * rcc.slip})`; c.lineWidth = 2; const ph = performance.now() / 90;
       for (let i = 0; i < 10; i++) { const a = i * 2.4 + 1.1, r0 = m * (.32 + ((ph + i * 3.7) % 10) / 22), dx = Math.cos(a), dy = Math.sin(a) * .7; c.beginPath(); c.moveTo(W / 2 + dx * r0, H * .55 + dy * r0); c.lineTo(W / 2 + dx * (r0 + m * .08), H * .55 + dy * (r0 + m * .08)); c.stroke(); }
     }
+    { const sz = fs * 2.6, x = W / 2 - sz - 4, y = 14 + fs * 1.9, sl = [...rcc.items]; if (rcc.rollAt) sl.push('?');
+      for (let i = 0; i < 2; i++) { const z = i ? sz * .78 : sz, xx = i ? x + sz + 8 : x, yy = y + (sz - z) / 2; c.fillStyle = 'rgba(10,6,30,.62)'; c.fillRect(xx, yy, z, z); c.strokeStyle = i ? 'rgba(255,255,255,.45)' : '#ffcf3f'; c.lineWidth = i ? 2 : 3; c.strokeRect(xx, yy, z, z);
+        const k = sl[i]; if (!k) continue; const e = k === '?' ? RC_IT['mbs'[Math.floor(performance.now() / 90) % 3]][0] : RC_IT[k][0]; c.textAlign = 'center'; c.font = `${z * .62}px sans-serif`; c.fillText(e, xx + z / 2, yy + z / 2 + 2); }
+      if (rcc.items.length && !isTouch()) { c.font = `700 ${fs * .6}px ${cssFont('body')}`; c.fillStyle = '#fff'; c.fillText('Leertaste', x + sz / 2, y + sz + fs * .55); } }
     if (rcc.bl) { c.textAlign = 'left'; c.font = `700 ${fs * .7}px ${cssFont('body')}`; c.fillStyle = '#fff'; box(10, 10 + fs * 2.2, fs * 6.2, fs * 1.3); c.fillText(`⭐ ${rcTime(rcc.bl)}`, 18, 10 + fs * 2.85); }
   }
   // Mini-Karte (PC unten links, Handy Mitte links): Strecke, alle Wagen als Punkte
