@@ -10304,8 +10304,8 @@ function botMad(L) {
    M = {g:'kn', id, status, cfg:{time}, players, s, r, transferred, early}. s schreibt nur das Host-Gerät,
    alle anderen schreiben ihren Wunsch in uno.r.<Spieler> = {n, a, h, c}; der Host prüft ihn mit knApply.
    s = {order, turn, dice[5], held[5], rolls (0 bis 3), sheet:{Spieler:{Feld:Punkte}}, seq, log, win, done}. */
-const KN_MAX = 8, KN_DEF_CFG = {time:60};
-const KN_TIMES = [[30, '30 s'], [60, '60 s'], [90, '90 s'], [0, 'Ohne']];
+const KN_MAX = 8, KN_DEF_CFG = {time:60, gn:1};
+const KN_TIMES = [[30, '30 s'], [60, '60 s'], [90, '90 s'], [0, 'Ohne']], KN_GAMES = [1, 3, 5];
 const KN_UP = [['1', 'Einser'], ['2', 'Zweier'], ['3', 'Dreier'], ['4', 'Vierer'], ['5', 'Fünfer'], ['6', 'Sechser']];
 const KN_LOW = [['3k', 'Dreierpasch', 'Summe aller Augen'], ['4k', 'Viererpasch', 'Summe aller Augen'], ['fh', 'Full House', '25 Punkte'], ['ss', 'Kleine Straße', '30 Punkte'], ['ls', 'Große Straße', '40 Punkte'], ['kn', 'Kniffel', '50 Punkte'], ['ch', 'Chance', 'Summe aller Augen']];
 const KN_CATS = [...KN_UP, ...KN_LOW].map(c => c[0]);
@@ -10330,7 +10330,9 @@ function knNormState(s) {
   return {order, turn:Math.max(0, Math.min(order.length - 1, Math.round(num(s.turn)))), dice, held:Array.isArray(s.held) && s.held.length === 5 ? s.held.map(v => v === true) : [false, false, false, false, false],
     rolls:Math.max(0, Math.min(3, Math.round(num(s.rolls)))), sheet, seq:Math.round(num(s.seq, 1)), turnAt:num(s.turnAt),
     log:Array.isArray(s.log) ? s.log.filter(e => e && typeof e === 'object').slice(-10) : [], win:typeof s.win === 'string' ? s.win : '',
-    done:s.done && typeof s.done === 'object' && !Array.isArray(s.done) ? s.done : {}};
+    done:s.done && typeof s.done === 'object' && !Array.isArray(s.done) ? s.done : {},
+    gn:KN_GAMES.includes(num(s.gn, 1)) ? num(s.gn, 1) : 1, g:Math.max(0, Math.round(num(s.g))),
+    past:Object.fromEntries(order.map(p => [p, Array.isArray(s.past && s.past[p]) ? s.past[p].map(v => Math.max(0, Math.round(num(v)))).slice(0, 5) : []]))};
 }
 function knNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'kn' || !['running', 'finished'].includes(x.status)) return null;
@@ -10341,8 +10343,16 @@ function knNorm(x) {
     s, r, transferred:x.transferred === true, early:x.early === true};
 }
 const knTurnPid = s => s.order[s.turn];
+const knPast = (s, id) => ((s.past || {})[id] || []).reduce((a, b) => a + b, 0);
+/* Alle Blöcke voll: nächste Runde (neuer Block, ein anderer fängt an) oder Spielende */
+function knRoundEnd(s) {
+  if ((s.g || 0) + 1 < (s.gn || 1)) {
+    for (const p of s.order) { s.past[p] = [...(s.past[p] || []), knSums(s.sheet[p] || {}).total]; s.sheet[p] = {}; }
+    s.g = (s.g || 0) + 1; s.turn = s.g % s.order.length; s.turnAt = Date.now(); s.log.push({p:'', c:'round', v:s.g + 1}); s.log = s.log.slice(-10);
+  } else s.win = knRank(s)[0].id;
+}
 function knRank(s) {
-  return s.order.map(id => ({id, total:knSums(s.sheet[id] || {}).total})).sort((a, b) => b.total - a.total)
+  return s.order.map(id => ({id, total:knPast(s, id) + knSums(s.sheet[id] || {}).total})).sort((a, b) => b.total - a.total)
     .map((r, i, a) => ({...r, rank:a.findIndex(x => x.total === r.total) + 1, win:r.id === s.win}));
 }
 function knIn() { const M = S.kn, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.s.order.includes(me) && L && L.members[me] && !S.spectate); }
@@ -10354,17 +10364,17 @@ function knApply(s0, pid, req) {
   const s = clone(s0), tp = knTurnPid(s), mine = pid === tp, a = req && req.a;
   const next = () => {
     s.rolls = 0; s.held = [false, false, false, false, false];
-    if (s.order.every(p => knFull(s.sheet[p] || {}))) { s.win = knRank(s)[0].id; return; }
+    if (s.order.every(p => knFull(s.sheet[p] || {}))) { knRoundEnd(s); return; }
     let k = s.turn; for (let i = 0; i < s.order.length; i++) { k = (k + 1) % s.order.length; if (!knFull(s.sheet[s.order[k]] || {})) break; }
     s.turn = k; s.turnAt = Date.now();
   };
   const score = c => { const v = knScore(s.dice, c); s.sheet[pid][c] = v; s.log.push({p:pid, c, v}); s.log = s.log.slice(-10); next(); };
   if (a === 'leave') {
     const i = s.order.indexOf(pid); if (i < 0) return null;
-    s.order.splice(i, 1); delete s.sheet[pid];
+    s.order.splice(i, 1); delete s.sheet[pid]; delete s.past[pid];
     if (!s.order.length) return null;
     if (i < s.turn) s.turn--; else if (i === s.turn) { s.turn = s.turn % s.order.length; s.rolls = 0; s.held = [false, false, false, false, false]; s.turnAt = Date.now(); }
-    if (s.order.length < 2 || s.order.every(p => knFull(s.sheet[p] || {}))) s.win = knRank(s)[0].id;
+    if (s.order.length < 2) s.win = knRank(s)[0].id; else if (s.order.every(p => knFull(s.sheet[p] || {}))) knRoundEnd(s);
     s.seq++; return s;
   }
   if (!mine) return null;
@@ -10456,10 +10466,10 @@ function knOnState() {
 function knStart() {
   if (!ctl()) return;
   if (S.kn && S.kn.status === 'finished' && !S.kn.transferred) knTransfer();
-  const t = Number((D.kncfg || KN_DEF_CFG).time), cfg = {time:KN_TIMES.some(k => k[0] === t) ? t : KN_DEF_CFG.time};
+  const c0 = D.kncfg || KN_DEF_CFG, t = Number(c0.time), gn = KN_GAMES.includes(Number(c0.gn)) ? Number(c0.gn) : 1, cfg = {time:KN_TIMES.some(k => k[0] === t) ? t : KN_DEF_CFG.time};
   const L = lobby(), players = roomMembers(L).slice(0, KN_MAX);
   if (players.length < 1) { toast('Im Raum ist niemand.'); return; }
-  const s = {order:players, turn:0, dice:[1, 2, 3, 4, 5], held:[false, false, false, false, false], rolls:0, sheet:Object.fromEntries(players.map(p => [p, {}])), seq:1, turnAt:Date.now(), log:[], win:'', done:{}};
+  const s = {order:players, turn:0, dice:[1, 2, 3, 4, 5], held:[false, false, false, false, false], rolls:0, sheet:Object.fromEntries(players.map(p => [p, {}])), seq:1, turnAt:Date.now(), log:[], win:'', done:{}, gn, g:0, past:Object.fromEntries(players.map(p => [p, []]))};
   const M = {g:'kn', id:uid(), status:'running', cfg, players, s, r:{}, transferred:false, early:false};
   knl.pend = null; knl.n = 0;
   S.lobbies[S.room] = {...L, uno:M}; S.kn = knNorm(M);
@@ -10528,7 +10538,9 @@ function knSetupHTML() {
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🎲 Kniffel</h2>
     <p class="muted">Der Würfelklassiker für 1 bis 8: Bis zu 3-mal würfeln, Würfel halten und die 13 Felder auf dem Block füllen. Die meisten Punkte gewinnen.</p>
     <div class="md-fan" aria-hidden="true">${[5, 5, 5].map((d, i) => madDieHTML(d, 'fan' + i)).join('')}</div>
-    <span class="lbl">Zeit pro Zug</span><div class="chips">${KN_TIMES.map(([v, l]) => `<button class="chip" type="button" data-act="kn-cfg" data-v="${v}" aria-pressed="${c.time === v}">${l}</button>`).join('')}</div>
+    <span class="lbl">Runden</span><div class="chips">${KN_GAMES.map(v => `<button class="chip" type="button" data-act="kn-cfg" data-k="gn" data-v="${v}" aria-pressed="${(c.gn || 1) === v}">${v} ${v === 1 ? 'Runde' : 'Runden'}</button>`).join('')}</div>
+    <small class="muted">Eine Runde ist ein ganzer Kniffel-Block mit 13 Würfen. Bei mehreren Runden zählen alle zusammen.</small>
+    <span class="lbl">Zeit pro Zug</span><div class="chips">${KN_TIMES.map(([v, l]) => `<button class="chip" type="button" data-act="kn-cfg" data-k="time" data-v="${v}" aria-pressed="${c.time === v}">${l}</button>`).join('')}</div>
     <button class="btn btn-gold btn-big" type="button" data-act="kn-start" ${n < 1 ? 'disabled' : ''}>Spiel starten · ${Math.min(n, KN_MAX)} ${Math.min(n, KN_MAX) === 1 ? 'Spieler' : 'Spieler'}</button>
     ${n === 1 ? '<p class="muted">Allein geht es auch. Mit Bots oder Freunden macht es mehr Spaß.</p>' : n > KN_MAX ? `<p class="muted">Es spielen höchstens ${KN_MAX}. Die anderen schauen zu.</p>` : ''}
   </div>${knRulesHTML(true)}</section>`;
@@ -10549,7 +10561,8 @@ function knSheetHTML(M, canScore) {
     ${KN_UP.map(([c, n]) => row([c, n])).join('')}
     ${sum('Oben', x => `${x.up}<small>/63</small>`)}${sum('Bonus', x => x.bonus ? '+35' : '')}
     ${KN_LOW.map(row).join('')}
-    ${sum('Gesamt', x => x.total, 'kn-total')}
+    ${s.gn > 1 ? `${sum(`Runde ${Math.min(s.g + 1, s.gn)}`, x => x.total)}${s.g > 0 ? `<tr class="kn-sum"><th scope="row">Runden davor</th>${s.order.map(pid => `<td>${knPast(s, pid)}<small>${(s.past[pid] || []).length > 1 ? ' (' + s.past[pid].join(' + ') + ')' : ''}</small></td>`).join('')}</tr>` : ''}
+    <tr class="kn-sum kn-total"><th scope="row">Insgesamt</th>${s.order.map(pid => `<td>${knPast(s, pid) + knSums(s.sheet[pid] || {}).total}</td>`).join('')}</tr>` : sum('Gesamt', x => x.total, 'kn-total')}
   </tbody></table></div>`;
 }
 /* Würfel liegen nach jedem Wurf kreuz und quer auf dem Brett. Gehaltene bleiben, wo sie lagen.
@@ -10584,7 +10597,8 @@ function knTurnBanner(pid, first) {
   document.querySelectorAll('.kn-banner').forEach(x => x.remove());
   const r = bd.getBoundingClientRect(), el = document.createElement('div'), me = pid === myPid(), f = knFeltOf(M.s, pid);
   el.className = 'kn-banner'; el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + r.height / 2) + 'px'; el.style.setProperty('--bc', f[0]);
-  el.innerHTML = `${avatar(ghost(pid), 40)}<b>${me ? 'Du bist dran!' : esc(ghost(pid).name) + ' ist dran'}</b>`;
+  const nr = M.s.gn > 1 && M.s.g !== knl.bannerG && Object.keys(M.s.sheet[pid] || {}).length === 0; knl.bannerG = M.s.g;
+  el.innerHTML = `${avatar(ghost(pid), 40)}<b>${nr ? `Runde ${M.s.g + 1} von ${M.s.gn} · ` : ''}${me ? 'Du bist dran!' : esc(ghost(pid).name) + ' ist dran'}</b>`;
   el.setAttribute('role', 'status'); document.body.appendChild(el);
   el.animate([{transform:'translate(-50%,-50%) scale(.6)', opacity:0}, {transform:'translate(-50%,-50%) scale(1.06)', opacity:1, offset:.18}, {transform:'translate(-50%,-50%) scale(1)', opacity:1, offset:.8}, {transform:'translate(-50%,-50%) scale(.95)', opacity:0}], {duration:first ? 1700 : 1400, easing:'ease-out', fill:'forwards'}).onfinish = () => el.remove();
   if (me) tone(660, .08, 'triangle', .06);
@@ -10601,7 +10615,7 @@ function knPlayHTML(M) {
   return `<section class="section msec mplay kn-play ${mine ? 'mine' : ''}">
     <div class="k-top">
       <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
-      <div class="k-head"><b>🎲 Kniffel</b><small>${esc((lobby() || {}).name || '')} · Runde ${Math.min(13, Math.min(...s.order.map(p => Object.keys(s.sheet[p] || {}).length)) + 1)} von 13</small></div>
+      <div class="k-head"><b>🎲 Kniffel</b><small>${esc((lobby() || {}).name || '')} · ${s.gn > 1 ? `Runde ${s.g + 1} von ${s.gn} · ` : ''}Wurf ${Math.min(13, Math.min(...s.order.map(p => Object.keys(s.sheet[p] || {}).length)) + 1)} von 13</small></div>
       ${M.cfg.time ? `<div class="k-timer ${mine ? 'mine' : ''}" data-kntimer="${M.cfg.time}" aria-label="Zeit für den Zug"><i style="width:${(left / M.cfg.time * 100).toFixed(1)}%"></i><span>${left}</span></div>` : ''}
       ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="kn-end">Beenden</button>` : ''}
     </div>
@@ -10627,7 +10641,7 @@ function knEndHTML(M) {
 }
 function viewKn() { const M = S.kn; if (!M) return knSetupHTML(); return M.status === 'finished' ? knEndHTML(M) : knPlayHTML(M); }
 const knActions = {
-  'kn-cfg': b => { D.kncfg = {time:Number(b.dataset.v)}; render(); },
+  'kn-cfg': b => { D.kncfg = {...KN_DEF_CFG, ...(D.kncfg || {}), [b.dataset.k]:Number(b.dataset.v)}; render(); },
   'kn-start': () => knStart(),
   'kn-roll': () => { if (Date.now() - knCup.used < 1200) return; knCupStart(); knCupRelease(); },
   'kn-hold': b => { if (!knMyTurn() || !S.kn.s.rolls) return; const i = Number(b.dataset.i); knl.held = (knl.held || S.kn.s.held).slice(); knl.held[i] = !knl.held[i]; render(); },
