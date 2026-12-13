@@ -559,3 +559,8 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - **Hänge:** Beim Hinunterlaufen bleibt man am Boden (bis 0,7 m tiefer wird angeglichen), dadurch läuft die Laufanimation durch. Sturm dunkler lila. Handy: Waffen und Leben unten links, Karte oben rechts.
 - **Absprung:** Spätestens wenn das Schiff die Insel wieder verlässt (`C.ship.tOut`), springen alle automatisch; im ersten Sturmkreis gibt es noch keinen Sturmschaden.
 - **Leistung:** Seite wird während des Spiels nur bei Start/Ende/Pause neu aufgebaut (`fastGameKey`); Spieler schreiben alle 0,35 s, der Host die Bots alle 0,45 s.
+
+## Als App auf dem Handy (Dezember 2026)
+- `manifest.json` + `icon-192.png`/`icon-512.png` (Pixel-Münze aus `og.png`) machen die Seite in Chrome installierbar (`display: standalone`, `launch_handler: navigate-existing`).
+- Installiert öffnet Chrome Darkime im eigenen App-Fenster und nutzt es wieder, statt bei jedem Öffnen (Startbildschirm, Link aus ntfy-Nachricht) einen neuen Tab anzulegen.
+- Alte Startbildschirm-Verknüpfungen (vor dem Manifest angelegt) bleiben normale Tabs: löschen und neu über Chrome-Menü > „App installieren“ hinzufügen.
