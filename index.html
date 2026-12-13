@@ -12608,10 +12608,10 @@ function ssMount() {
    Strecke, Ringe und Felssäulen entstehen aus dem Zufallswert, sind also bei allen gleich. Jeder fliegt auf seinem Gerät und schreibt
    nur seinen eigenen Stand (alle 1,4 s und bei jedem Ring). Bots rechnet jedes Gerät selbst aus (feste Geschwindigkeit auf der Ideallinie).
    Welt: x seitlich, y Höhe, z nach vorn (Meter). */
-const FL_LENS = {l:[90, '90 Ringe']}; // 90 Ringe = ca. 2:20 Flugzeit bis zur Ziellinie
+const FL_LENS = {l:[90, '90 Ringe']}; // 90 Ringe = ca. 1:50 Flugzeit bis zur Ziellinie
 const FL_LVLS = [[1, '🙂 Leicht'], [2, '😎 Mittel'], [3, '🔥 Schwer']];
 const FL_LVL_TXT = {1:'Breiter Canyon mit sanften Kurven, große Ringe, kaum Felssäulen.', 2:'Mehr Kurven nach links und rechts, engerer Canyon und mehr Felssäulen im Weg.', 3:'Enges Zickzack links und rechts, kleine Ringe, viele Felssäulen, dazu Tunnel durch den Fels und Zugwaggons zum Durchfliegen.'};
-const FL_SPEED = 55, FL_BOOST = 82, FL_BOT_V = {e:40, m:46, h:52};
+const FL_SPEED = 72, FL_BOT_V = {e:52, m:60, h:68}; // 30 % schneller als früher (55), ohne Turbo
 // Turnierpunkte: je 5 Ringe 1 Punkt (gerundet), dazu Platz 1/2/3 = 5/3/1 extra (Bots zählen bei den Plätzen, bekommen aber nichts)
 const flTourPts = r => Math.round(r.cp / 5) + (r.cp > 0 || r.fin ? [5, 3, 1][r.rank - 1] || 0 : 0);
 const FL_SYNC = 1400;
@@ -12750,16 +12750,6 @@ function flCourse(M) {
       pillars.push({x, z, r, h:map === 'hl' ? 110 : 45 + R() * 45});
     }
   }
-  // Power-ups: alle 6 bis 7 Ringe eins, etwas abseits der Linie (nicht in Tunnel, Waggon oder Abzweigung)
-  const pups = [];
-  for (let k = 4 + Math.floor(R() * 3); k < n; k += 6 + Math.floor(R() * 2)) {
-    while (k < n && (!normal(k) || !normal(k - 1) || tunK.has(k - 1) || wagK.has(k) || wagK.has(k - 1))) k++;
-    if (k >= n) break;
-    const A = rings[k - 1], B = rings[k], t = .35 + R() * .3, z = A.z + (B.z - A.z) * t, w = hw(z), lx = A.x + (B.x - A.x) * t;
-    const x = Math.max(xc(z) - w + 6, Math.min(xc(z) + w - 6, lx + (R() < .5 ? -1 : 1) * (5 + R() * w * .45)));
-    if (pillars.some(p => Math.hypot(p.x - x, p.z - z) < p.r + 6)) { k -= 5; continue; }
-    pups.push({id:pups.length, x, y:A.y + (B.y - A.y) * t + (R() - .5) * 10, z});
-  }
   const zEnd = rings[n - 1].z + 200, finZ = rings[n - 1].z + FL_FIN, finish = {z:finZ, x:xc(finZ), y:rings[n - 1].y, w:Math.max(14, Math.min(hw(finZ) - 3, 30))};
   // Ideallinie je Weg (für die Bots): Catmull-Rom durch Start, die Ringe des Wegs und ein Stück hinter dem Ziel
   for (const rt of routes) {
@@ -12777,7 +12767,7 @@ function flCourse(M) {
     }
     Object.assign(rt, {path, ringS, len:s, lastS:ringS.get(rt.idx[rt.idx.length - 1])});
   }
-  return {map, ceil, xc, hw, rim, rings, pillars, tunnels, htun, wagons, pups, forks, forkAt, isle, routes, zEnd, finish, path:routes[0].path, pathLen:routes[0].len, start};
+  return {map, ceil, xc, hw, rim, rings, pillars, tunnels, htun, wagons, forks, forkAt, isle, routes, zEnd, finish, path:routes[0].path, pathLen:routes[0].len, start};
 }
 
 /* Lokale Koordinaten in einem Tunnel: lx seitlich, ly hoch, lz entlang der Röhre */
@@ -13279,7 +13269,7 @@ function flSync(force) {
   M.p[me] = v; roomWrite({['uno.p.' + me]:v});
 }
 /* Reset-Knopf: wie ein Absturz (ohne Explosion), Neustart am letzten Ring */
-function flResetMe() { const M = S.fl; if (!M || !flIn() || flc.crash > 0 || flc.fin || flT(M) < 0) return; flc.crash = FL_WAIT; flc.boosting = false; flc.boom = null; }
+function flResetMe() { const M = S.fl; if (!M || !flIn() || flc.crash > 0 || flc.fin || flT(M) < 0) return; flc.crash = FL_WAIT; flc.boom = null; }
 function flMsg(t) { flc.msg = t; flc.msgAt = performance.now(); }
 function flSnd(n) {
   if (!actx || muted) return;
@@ -13309,20 +13299,17 @@ function flEngine(on, v, boost) {
     } else if (flc.eng) { const e = flc.eng; flc.eng = null; e.g.gain.setTargetAtTime(0, actx.currentTime, .1); e.og.gain.setTargetAtTime(0, actx.currentTime, .1); setTimeout(() => { try { e.src.stop(); e.o.stop(); } catch (_) {} }, 500); }
   } catch (e) {}
 }
-/* Flug für einen Zeitschritt: lenken, Turbo, Ringe, Absturz */
+/* Flug für einen Zeitschritt: lenken, Ringe, Absturz */
 function flStep(M, dt, t) {
   const C = flc.C, k = flc.keys;
   let sx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0) + flc.jx, sy = (k.ArrowUp || k.KeyW ? 1 : 0) - (k.ArrowDown || k.KeyS ? 1 : 0) + flc.jy;
   sx = Math.max(-1, Math.min(1, sx)); sy = Math.max(-1, Math.min(1, sy));
   if (flc.fin) { sx = 0; sy = .4; }
-  // Turbo lädt sich nicht von selbst auf: nur Power-ups auf der Strecke füllen ihn
-  const boosting = (k.Space || k.ShiftLeft || k.ShiftRight || flc.bBtn) && flc.boost > 0 && !flc.fin;
-  if (boosting) flc.boost = Math.max(0, flc.boost - 26 * dt);
-  flc.boosting = boosting;
-  flc.v += ((boosting ? FL_BOOST : FL_SPEED) - flc.v) * Math.min(1, dt * 2);
+  flc.v += (FL_SPEED - flc.v) * Math.min(1, dt * 2);
   // +x liegt aus Sicht der Kamera links: nach rechts lenken heißt Kurswinkel verkleinern
-  flc.yw -= sx * 1.15 * dt; flc.rl += (sx * .85 - flc.rl) * Math.min(1, dt * 5);
-  flc.pt += sy * 1.05 * dt; if (!sy) flc.pt *= Math.max(0, 1 - dt * .9); flc.pt = Math.max(-.75, Math.min(.75, flc.pt));
+  // Lenken 30 % schneller als früher, passend zum höheren Tempo (sonst würden die Kurven zu weit)
+  flc.yw -= sx * 1.5 * dt; flc.rl += (sx * .85 - flc.rl) * Math.min(1, dt * 5);
+  flc.pt += sy * 1.35 * dt; if (!sy) flc.pt *= Math.max(0, 1 - dt * .9); flc.pt = Math.max(-.75, Math.min(.75, flc.pt));
   const px = flc.x, py = flc.y, pz = flc.z, cp = Math.cos(flc.pt);
   flc.x += Math.sin(flc.yw) * cp * flc.v * dt; flc.y += Math.sin(flc.pt) * flc.v * dt; flc.z += Math.cos(flc.yw) * cp * flc.v * dt;
   const ceil = C.rim(flc.z) + 22; if (flc.y > ceil) { flc.y = ceil; flc.pt = Math.min(flc.pt, 0); }
@@ -13341,8 +13328,6 @@ function flStep(M, dt, t) {
   }
   if (flc.ni >= C.rings.length && flc.z >= C.finish.z) { flc.fin = true; flc.ft = Math.round(t * 1000); flSnd('fin'); flMsg('🏁 Ziel!'); flSync(true); return; }
   for (const f of C.forks) if (f.z0 - flc.z > 0 && f.z0 - flc.z < 160 && flc.forkMsg !== f.id) { flc.forkMsg = f.id; flMsg(`⚠ ${f.side > 0 ? 'Links' : 'Rechts'} Tunnel: 3 Ringe`); }
-  // Power-ups: füllen den Turbo um die Hälfte auf
-  for (const u of C.pups) if (!flc.got.has(u.id) && Math.abs(u.z - flc.z) < 8 && Math.hypot(u.x - flc.x, u.y - flc.y, u.z - flc.z) < 5.5) { flc.got.add(u.id); flc.boost = Math.min(100, flc.boost + 50); flSnd('pup'); flMsg('⚡ Turbo +50'); }
   // Absturz: Boden, Canyonwand, Felssäule oder zu weit weg
   let hit = flc.y < flH(C, flc.x, flc.z) + 1.4 || Math.abs(flc.x - C.xc(flc.z)) > 200 || (C.ceil && flc.y > C.ceil(flc.x, flc.z) - 1.4);
   for (const p of C.pillars) if (Math.abs(p.z - flc.z) < 12 && Math.hypot(p.x - flc.x, p.z - flc.z) < p.r + 1.2 && flc.y < p.h) { hit = true; break; }
@@ -13351,7 +13336,7 @@ function flStep(M, dt, t) {
   for (const T of C.tunnels) { const [lx, ly, lz] = flTunLocal(T, flc.x, flc.y, flc.z); if (lz > -.5 && lz < T.L + .5 && Math.abs(lx) < T.S && ly < T.top && Math.hypot(lx, ly) > T.R - 1.4) { hit = true; break; } }
   for (const W of C.wagons) { const [lx, ly, lz] = flWagLocal(W, flc.x, flc.y, flc.z), D = FL_WAG; if (Math.abs(lz) < D.L / 2 + .5 && Math.abs(lx) < D.W / 2 + .8 && ly < D.H + .8 && !(Math.abs(lx) < D.Wi / 2 - 1 && ly > D.f0 + .8 && ly < D.f1 - .8)) { hit = true; break; } }
   // Absturz: Explosion an Ort und Stelle, nach FL_WAIT Sekunden Neustart am letzten Ring
-  if (hit) { flSnd('crash'); flc.crash = FL_WAIT; flc.boosting = false; flc.boom = {x:flc.x, y:flc.y, z:flc.z, at:performance.now()}; flSync(true); }
+  if (hit) { flSnd('crash'); flc.crash = FL_WAIT; flc.boom = {x:flc.x, y:flc.y, z:flc.z, at:performance.now()}; flSync(true); }
   const a = flc.ni ? C.rings[flc.ni - 1] : C.start, b = C.rings[flc.ni];
   if (b) { const seg = Math.hypot(b.x - a.x, b.z - a.z) || 1; flc.pr = flc.ni + Math.max(0, Math.min(.99, 1 - Math.hypot(b.x - flc.x, b.y - flc.y, b.z - flc.z) / seg)); } else flc.pr = C.rings.length;
 }
@@ -13439,11 +13424,6 @@ function flRender(M, t, dt) {
   for (const g of ghosts) shadow(g.x, g.y, g.z);
   TX(3); for (const ch of ms.ter.values()) if (ch) flDraw(G, ch.w, I, [1, 1, 1], .08, .84); TX(0);
   const pulse = .75 + .25 * Math.sin(now / 160);
-  for (const u of C.pups) if (!flc.got.has(u.id) && u.z > flc.z - 20 && u.z < flc.z + 900) {
-    const a = now / 400 + u.id;
-    flDraw(G, ms.pup, FLM.model(u.x, u.y + Math.sin(a) * .6, u.z, a, 0, 0, 1.6), [.35, .9, 1], .85, 1);
-    flDraw(G, ms.ring, FLM.model(u.x, u.y, u.z, -a * .7, 0, 0, 2.8), [.5, .95, 1], 1, .35 + .2 * pulse);
-  }
   C.rings.forEach((g, i) => {
     if (i < flc.ni || g.z > flc.z + 1300) return;
     const gn = C.rings[flc.ni], last = i === C.rings.length - 1, nxt = i === flc.ni || (gn && ((gn.fork != null && g.fork === gn.fork) || (gn.pair != null && g.pair === gn.pair)));
@@ -13468,8 +13448,6 @@ function flHud(M, t, VP) {
   box(W - 10 - fs * 6.2, 10, fs * 6.2, fs * 2); c.textAlign = 'right'; c.fillStyle = '#ffcf3f'; c.fillText(`◎ ${flc.cp}/${C.rings.length}`, W - 18, 10 + fs);
   const rows = flRank(M), my = rows.find(r => r.id === myPid());
   if (my && flIn()) { c.textAlign = 'center'; c.font = `900 ${fs * 1.1}px ${fd}`; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 4; const s = `Platz ${my.rank}/${rows.length}`; c.strokeText(s, W / 2, 10 + fs); c.fillText(s, W / 2, 10 + fs); }
-  // Turbo-Anzeige
-  if (flIn()) { const bw = Math.min(180, W * .35), bx = 10, by = H - 22; box(bx, by - 4, bw + 8, 16); c.fillStyle = '#39d6f2'; c.fillRect(bx + 4, by, bw * flc.boost / 100, 8); c.font = `800 ${fs * .6}px ${cssFont('body')}`; c.textAlign = 'left'; c.fillStyle = flc.boost > 0 ? '#fff' : '#ff6b7a'; c.fillText(flc.boost > 0 ? 'TURBO' : 'TURBO LEER · ⚡ einsammeln', bx + 4, by - 12); }
   // Pfeil zum nächsten Ring, wenn er nicht im Bild ist
   const g = C.rings[flc.ni];
   if (g && flIn() && !flc.fin) {
@@ -13485,7 +13463,7 @@ function flHud(M, t, VP) {
   if (flc.joy) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(flc.joy.ox, flc.joy.oy, 60, 0, 6.283); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(flc.joy.ox + flc.jx * 60, flc.joy.oy - flc.jy * 60, 18, 0, 6.283); c.fill(); }
   const big = (txt, sub) => { box(0, H * .32, W, H * .28); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .14}px ${fd}`; c.fillText(txt, W / 2, H * .44); if (sub) { c.font = `700 ${fs}px ${cssFont('body')}`; c.fillStyle = 'rgba(255,255,255,.9)'; c.fillText(sub, W / 2, H * .54); } };
   if (roomPaused()) big('⏸', 'Pause');
-  else if (t < 0) big(String(Math.ceil(-t)), flIn() ? (isTouch() ? 'Finger aufs Bild und ziehen = lenken · Turbo-Knopf rechts' : 'Pfeiltasten oder WASD = lenken · Leertaste = Turbo · R = zurücksetzen') : '👀 Du schaust zu');
+  else if (t < 0) big(String(Math.ceil(-t)), flIn() ? (isTouch() ? 'Finger aufs Bild und ziehen = lenken' : 'Pfeiltasten oder WASD = lenken · R = zurücksetzen') : '👀 Du schaust zu');
   else if (t < .9) big('Los!', '');
   else if (flc.fin && flIn()) big('🏁 Ziel!', `${flTime(flc.ft)} · Platz ${my ? my.rank : '?'}`);
   else if (t >= lim && flIn()) big('Zeit!', '');
@@ -13503,7 +13481,7 @@ function flLoop() {
   if (mine) {
     if (t < 0) { const n = Math.ceil(-t); if (flc.tickN !== n && n <= 3) { flc.tickN = n; flSnd('tick'); } } else if (flc.tickN > 0) { flc.tickN = 0; flSnd('go'); }
     if (t >= 0 && !roomPaused() && t < flLimit(M) / 1000) for (let left = dt; left > 1e-4;) { const h = Math.min(.04, left); left -= h; if (flc.crash > 0) { flc.crash -= h; if (flc.crash <= 0) flRespawn(flc.ni); } else flStep(M, h, t); }
-    flEngine(t >= 0 && !roomPaused() && !flc.fin, flc.v, flc.boosting);
+    flEngine(t >= 0 && !roomPaused() && !flc.fin, flc.v, false);
     if (flc.syncDue || Date.now() - flc.syncAt > FL_SYNC) flSync(true);
   } else {
     // Zuschauer: Kamera fährt hinter dem Führenden her
@@ -13550,9 +13528,8 @@ const flRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Hindernisse:</b> Es gibt Tunnel durch den Fels und Zugwaggons, durch die du mittendurch fliegen musst. Die Ringe hängen genau davor bzw. mitten im Waggon.</li>
   <li><b>Abzweigungen:</b> Etwa alle 15 Ringe teilt ein Felsrücken den Canyon. Der breite Weg ist einfach, hat aber nur 1 Ring. Der enge Weg ist schwer, hat aber 3 Ringe. Du entscheidest.</li>
   <li><b>Doppelringe:</b> Ab und zu hängen zwei Ringe weit auseinander nebeneinander (einer oben, einer unten). Nur einen davon schaffst du. Alle 90 Ringe bekommt also niemand.</li>
-  <li><b>PC:</b> Pfeiltasten oder WASD zum Lenken (hoch, runter, links, rechts), Leertaste oder Shift für Turbo, R setzt dich zum letzten Ring zurück.</li>
-  <li><b>Handy:</b> Finger aufs Bild legen und ziehen, wie ein Joystick. Der Turbo-Knopf ist unten rechts. Quer halten gibt ein größeres Bild.</li>
-  <li><b>Turbo:</b> macht schneller, ist aber nach ein paar Sekunden leer und lädt sich nicht von selbst auf. Fliegst du durch ein blaues ⚡ Power-up, füllt sich der Turbo wieder.</li>
+  <li><b>PC:</b> Pfeiltasten oder WASD zum Lenken (hoch, runter, links, rechts), R setzt dich zum letzten Ring zurück.</li>
+  <li><b>Handy:</b> Finger aufs Bild legen und ziehen, wie ein Joystick. Quer halten gibt ein größeres Bild.</li>
   <li><b>Bots:</b> Fliegen mit, je nach Stufe langsamer oder schneller.</li>
   <li><b>Ende:</b> Im Turnier gibt es Punkte nach Platz.</li></ul></details>`;
 function flSetupHTML() {
@@ -13585,7 +13562,7 @@ function flPlayHTML(M) {
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
     <div class="ss-wrap">
-      <div class="ss-stage fl-stage" id="fl-stage">${inG && isTouch() ? '<button class="fl-reset" type="button" data-act="fl-reset" title="Zurück zum letzten Ring">↺ Reset</button>' : ''}${inG && isTouch() ? '<button class="fl-boost" type="button" aria-label="Turbo">🔥<small>Turbo</small></button>' : ''}</div>
+      <div class="ss-stage fl-stage" id="fl-stage">${inG && isTouch() ? '<button class="fl-reset" type="button" data-act="fl-reset" title="Zurück zum letzten Ring">↺ Reset</button>' : ''}</div>
       <div id="fl-side">${flSideHTML(M)}</div>
     </div>
   </section>`;
@@ -13608,8 +13585,6 @@ function flMount() {
   if (!flc.G) { if (!stage.querySelector('.fl-nogl')) stage.insertAdjacentHTML('beforeend', '<p class="fl-nogl">Dein Gerät oder Browser kann leider kein 3D (WebGL). Probier einen anderen Browser.</p>'); return; }
   if (flc.gid !== M.id) flReset(M);
   if (flc.cv.parentNode !== stage) { stage.prepend(flc.hud); stage.prepend(flc.cv); }
-  const b = stage.querySelector('.fl-boost');
-  if (b && !b.dataset.on) { b.dataset.on = 1; const on = v => e => { e.preventDefault(); flc.bBtn = v; }; b.addEventListener('pointerdown', on(true)); b.addEventListener('pointerup', on(false)); b.addEventListener('pointercancel', on(false)); b.addEventListener('pointerleave', on(false)); }
   if (!flc.raf) flc.raf = requestAnimationFrame(flLoop);
   if (Date.now() < M.startAt && flc.preT !== M.id) { flc.preT = M.id; setTimeout(() => { if (S.tab === 'fl') render(); }, M.startAt - Date.now() + 80); }
 }
