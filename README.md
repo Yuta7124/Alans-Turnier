@@ -578,7 +578,12 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Raum-Spiel `kind:'ph'`, Daten in `uno` mit `g:'ph'`. Vorerst nur für Admins (Auswahl-Knopf und `room-kind` wie Battle Royale gesperrt). Gleiche WebGL-Technik wie Klettern/Autorennen (`flGL`, `flBoxes`, `lzBody` für die Sucher-Figur).
 - Host stellt ein (`phNormCfg`): Karte (`haus` Haus, `markt` Supermarkt, `park` Spielplatz & Park), Sucher (`one` 1 Sucher / `join` Gefundene suchen mit), Finden (`tap` Antippen, falsch = 3 s Pause / `shoot` Schießen, 100 Leben, falsch = −10), Bots (`hide` nur verstecken / `all` dürfen auch suchen), Suchzeit 3/5/7 Min.
 - Ablauf: 4 s Vorlauf, 30 s verstecken (Sucher sieht schwarz), dann suchen. Sucher wird zufällig gewählt (nicht derselbe wie letzte Runde).
-- Karten (`PH_MAPS`): Wände, Deko, Gegenstände `[Art, x, z, Viertel-Drehung]`; Gegenstands-Arten in `PH_T` (Teile wie `flBoxes`). Verwandelte werden mit genau demselben Modell und Material gezeichnet wie echte Gegenstände. Stehen bleiben richtet den Gegenstand auf 90° aus.
+- Karten (`PH_MAPS`, Dezember 2026 neu gebaut, deutlich größer): jede Karte ist eine `build`-Funktion mit dem Baukasten `phBuilder` (Wände mit Türen und Fenstern, Decken, Satteldächer mit Giebeln, Böden, Deko, Deckenlampen, Gegenstände `[Art, x, z, Viertel-Drehung]`).
+  - Haus mit Garten (60 × 46 m): Flur, Wohnzimmer, Küche, Bad, Kinder-, Schlaf- und Arbeitszimmer, Garage mit Auto, Terrasse, Garten mit Zaun.
+  - Supermarkt (64 × 56 m): Halle mit Glasfront und Decke, Regalgänge, Kassen, Obst, Kühlung, Lager, Pausenraum, Kühlraum, Parkplatz.
+  - Park & Spielplatz (80 × 60 m): Teich mit Enten, Brunnen, Spielplatz, Pavillon, Kiosk, Toilettenhaus, Geräteschuppen.
+  - Kästen, die unter 1,6 m beginnen, versperren den Weg (`C.block`); alle (auch Decken und Dächer) halten Kamera und Suchstrahl auf. Gegenstands-Arten in `PH_T`.
+- Bot-Wegenetz: Raster alle 2 m plus Punkte in/vor/hinter jeder Tür (`B.doors`); Bot-Sucher laufen per Breitensuche zu zufälligen Zielen.
 - Verwandeln (E / 🔄): in den Gegenstand, auf den man schaut (bis 5 m), sonst den nächsten in 3 m.
 - Suchen: kurzer Klick/Tipp (rechts) schickt einen Strahl durch den Bildpunkt (`phRay`, `phHitBox`), bis 8 m. Treffer schreibt `uno.f.{id} = {by, at}`.
 - Bots: Verstecker stellen sich neben einen gleichen Gegenstand (`phBotHide`). Bot-Sucher laufen ein Wegenetz ab (`nav`, verbunden nur ohne Hindernis dazwischen, `phBotWalk`); der Host entscheidet in `phHostTick`, ob sie jemanden in 2,4 m finden (15/30/50 % je Prüfung nach Stufe).
