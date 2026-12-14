@@ -624,3 +624,9 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Strecken nochmal 10 % größer.
 - `T.tun`: je Strecke eine Kanalisation (440 m, Straße 12 m tiefer, 300 m Röhre aus Ziegeln mit grünem Licht und Wasserrinnen) und ein Tunnel (240 m, Beton, warmes Licht), jeweils unter einem Hügel mit Stirnwand und Schild; im Weltraum leuchtende Röhren (Wurmloch, Sternentunnel). In Röhren immer Wände. Minikarte gestrichelt.
 - Neben der Strecke: Grand Prix Dörfer (bunte Häuser mit Fenstern, Satteldach, Schornstein), Windräder (drehen sich), Heuballen; Alpen Kühe und eine Kirche mit Zwiebelturm. `gY` = Höhe genau auf dem gezeichneten Boden.
+
+### Autorennen: Brückenschleife, lange Kanalisation, 170 km/h (Dezember 2026)
+- Höchsttempo ohne Münzen 170 km/h (Bots, Rasen, Windschatten ab 115 km/h, Pilz, Drift-Boost im gleichen Verhältnis).
+- Kanalisation 2,5 × so lang: 890 m Abschnitt, 750 m Röhre (passt das nirgends: 640 bzw. 440 m).
+- Brückenschleife (`T.xing = {i1, i2}`): zwischen zwei Haarnadeln fährt man geradeaus weiter, macht eine 270°-Schleife nach außen (Radius 70 m, Alpen 60 m) und unterquert dann fast rechtwinklig den eigenen Anfang. Oben mindestens 9,5 m höher (je 150 m sanfte Rampe). `q.yg` = Geländehöhe (an der Brücke auf Höhe der unteren Straße); Brücke mit Unterseite, Kante und Seitenwänden bis zum Boden, offen über der unteren Straße.
+- Suchen nach dem nächsten Streckenpunkt starten jetzt an der gefahrenen Strecke (`rcIdx`), damit oben und unten nicht verwechselt werden; Zusammenstöße, Windschatten und Item-Treffer nur bei ähnlicher Höhe (unter 3 m).
