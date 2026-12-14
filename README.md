@@ -519,6 +519,13 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Schubsen (F / Knopf 👊, 1,5 s Pause): trifft den nächsten echten Spieler im Umkreis von 2,3 m. Der Schubser schreibt `ps = {to, at, x, z}` in seinen eigenen Stand, das Gerät des Getroffenen wendet den Stoß einmal an (10,5 m/s weg, 5,5 m/s hoch, kurz kaum Kontrolle). Bots kann man nicht schubsen.
 - Jedes Gerät schreibt nur seinen Stand `uno.p.{id}` = `{x, y, z, yw, b, fin, ft, sx, ps, ts}` (alle 0,7 s).
 
+### Autorennen mit Game Engine three.js (Dezember 2026)
+- Das Autorennen zeichnet jetzt mit **three.js** (r187, MIT-Lizenz) statt mit dem selbst geschriebenen WebGL. Die Dateien liegen im Repo unter `lib/three/` (`three.module.js`, `three.core.js`, `LICENSE`) und werden erst beim ersten Rennen per `import()` geladen (`rc3Load`), andere Spiele laden sie nicht.
+- Geblieben sind Spielregeln, Strecken-Erzeugung (`rcTry`), Fahrphysik (`rcStep`), Items, Bots, Mehrspieler-Sync, HUD (2D-Canvas darüber) und Punkte.
+- Neu gezeichnet (`rc3World`, `rc3Kart`, `rcRender`): echte Schatten (Sonne folgt dem eigenen Kart, `PCFSoftShadowMap`), ACES-Tonwerte, Nebel, Himmelsverlauf; Texturen aus Canvas (Asphalt mit Randlinien, Rasen, rot-weiße Randsteine, Kiesbett, Schachbrett, Werbetafeln, Tribünen mit Publikum); Karts mit Fahrer (Helm in Spielerfarbe, lenkbare Vorderräder, drehende Räder, Turbo-Flammen), Namensschilder über anderen Karts, drehende ★-Item-Boxen, Bananen und Panzer als 3D-Modelle, Drift-Rauch und Funken, Hüpfer beim Drift-Start, Sichtfeld weitet sich bei Tempo und Boost.
+- Karten: Grand Prix mit Riesenpilzen, Blumen und Bäumen; Alpen mit Tannen (Schneespitzen), Holzhütten, Leitplanken und Schneestangen; Regenbogen-Weltraum mit leuchtender Regenbogen-Fahrbahn, Sternen, Planeten (einer mit Ring) und Felsbrocken. Viele gleiche Teile als `InstancedMesh`.
+- Handy: kleinere Schattenkarte, geringere Auflösung, weniger Bäume.
+
 ### Autorennen wie Mario Kart (Dezember 2026)
 - Strecken etwa halb so lang wie früher (ca. 3,2–4,5 km statt 6–8 km) und deutlich breiter (Grand Prix und Regenbogen `hw` 8,9, Alpen 7,35). Hügel flacher.
 - Item-Knopf am Handy reagiert auf `pointerdown` (nicht `click`), damit man gleichzeitig lenken und ein Item benutzen kann.

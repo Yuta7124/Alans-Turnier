@@ -13782,18 +13782,6 @@ function rcTransfer() {
   lobbyAward({'uno.transferred':true}, entries);
 }
 
-/* ----- 3D-Modelle ----- */
-/* Sammelt Flächen und teilt sie in mehrere Meshes (je < 65536 Ecken) */
-function rcBatch(G, list) {
-  let A = {pos:[], nor:[], col:[], idx:[]};
-  const flush = () => { if (A.idx.length) list.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); A = {pos:[], nor:[], col:[], idx:[]}; };
-  return {
-    get A() { if (A.pos.length > 180000) flush(); return A; },
-    quad(a, b, c, d, col, n = [0, 1, 0], col2) { const B = this.A, o = B.pos.length / 3; [a, b, c, d].forEach((v, i) => { B.pos.push(...v); B.nor.push(...n); B.col.push(...(col2 && (i === 1 || i === 2) ? col2 : col)); }); B.idx.push(o, o + 1, o + 2, o, o + 2, o + 3); },
-    box(...a) { flAddBox(this.A, ...a); },
-    end:flush
-  };
-}
 /* Bodenhöhe: in der Nähe der Strecke etwas unter der Fahrbahn (der Rasenstreifen der Strecke liegt darüber), weiter weg sanfte Hügel.
    Gewichtet nach Abstand zu den Streckenpunkten, der nächste Streckenabschnitt zählt fast allein. */
 function rcGround(T, x, z) {
@@ -13805,256 +13793,309 @@ function rcGround(T, x, z) {
   const f = Math.max(0, Math.min(1, (Math.sqrt(dm) - (T.bar || T.hw + 4) - 6) / (T.map === 'at' ? 110 : 160))), e = f * f * (3 - 2 * f), ty = sy / sw - 1.4;
   return ty + (bg - ty) * e;
 }
-/* Strecke mit Höhen, Randsteine, Kiesbetten, Leitplanken, Tribünen mit Zuschauern, Boxengebäude, Startampel, Werbetafeln, Wälder, Berge */
-/* Berge rundherum als Höhenfeld (wie beim Klettern): Wald unten, Fels, Schnee auf den Gipfeln. In den Alpen höher und näher. */
-function rcMountains(G, T) {
-  const AT = T.map === 'at', cx = (T.x0 + T.x1) / 2, cz = (T.z0 + T.z1) / 2, Rin = Math.max(T.x1 - T.x0, T.z1 - T.z0) / 2 + (AT ? 520 : 780), NA = 220, NR = 70, pos = [], nor = [], col = [], idx = [];
-  const H = (x, z) => { const r = Math.hypot(x - cx, z - cz); if (r < Rin) return -6; let sm = 0, a = .5, f = 1 / 700; for (let o = 0; o < 5; o++) { sm += a * (1 - Math.abs(2 * lzN(x * f + o * 13.7 + T.seed % 97, z * f - o * 7.9) - 1)); a *= .5; f *= 2.1; }
-    const kk = Math.min(1, (r - Rin) / (AT ? 1700 : 2400)); return Math.pow(kk, 1.4) * ((AT ? 260 : 120) + (AT ? 3000 : 1900) * sm * sm) - 6; };
-  for (let i = 0; i <= NR; i++) { const r = Rin - 60 + 6500 * Math.pow(i / NR, 1.5);
-    for (let j = 0; j <= NA; j++) { const an = j / NA * 6.283, x = cx + Math.sin(an) * r, z = cz + Math.cos(an) * r, h = H(x, z), e = 3 + r * .004;
-      const nx = H(x - e, z) - H(x + e, z), nz = H(x, z - e) - H(x, z + e), l = Math.hypot(nx, 2 * e, nz), ny = 2 * e / l; pos.push(x, h, z); nor.push(nx / l, ny, nz / l);
-      const snow = (AT ? 1100 : 1300) + 300 * lzN(x * .004, z * .004), rk = Math.min(1, Math.max(0, (.86 - ny) * 4) + Math.max(0, (h - 850) / 400));
-      let c = h < 140 ? [.36, .56, .26] : h < 850 ? [.16, .32, .18] : [.42, .45, .32]; c = c.map((v, q) => v + ([.52, .5, .48][q] - v) * rk);
-      if (h > snow) { const sn = Math.min(1, (h - snow) / 140) * (ny > .55 ? 1 : .45); c = c.map(v => v + (.96 - v) * sn); } col.push(...c); } }
-  for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a2 = i * (NA + 1) + j, b2 = a2 + NA + 1; idx.push(a2, a2 + 1, b2, a2 + 1, b2 + 1, b2); }
-  return flMesh(G, pos, nor, col, idx);
+/* ----- 3D mit der Game Engine three.js (liegt im Repo unter lib/three, wird erst beim ersten Rennen geladen) -----
+   Echte Schatten (Sonne folgt dem eigenen Kart), Licht mit Tonwerten, Nebel, Texturen aus Canvas (Asphalt, Rasen, Randsteine, Schachbrett …),
+   Karts mit Fahrer, Item-Boxen, Partikel. Spielregeln, Items, Bots und Mehrspieler sind unverändert (rcStep, rcGhosts, rcSync …). */
+const RC3 = {T:null, load:null, err:false};
+function rc3Load() { return RC3.load || (RC3.load = import('./lib/three/three.module.js').then(m => { RC3.T = m; return m; }).catch(e => { console.error(e); RC3.err = true; })); }
+/* Textur aus einem Canvas; draw(ctx, w, h) malt, rep = Wiederholung */
+function rc3Tex(w, h, draw, rep) {
+  const TH = RC3.T, c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new TH.CanvasTexture(c); t.colorSpace = TH.SRGBColorSpace; t.wrapS = t.wrapT = TH.RepeatWrapping; t.anisotropy = 8; if (rep) t.repeat.set(rep[0], rep[1]); return t;
 }
-function rcScene(G, T) {
-  if (T.map === 'rb') return rcSpace(G, T);
-  const RC_HW = T.hw, RC_BAR = T.bar, GP = T.map === 'gp', AT = T.map === 'at';
-  const R = rngFrom(T.seed ^ 0x5bd1e995), out = {g:[], a:[], m:[], o:[], wd:[], met:[], stn:[], cl:[]}, g = rcBatch(G, out.g), a = rcBatch(G, out.a), m = rcBatch(G, out.m), o0 = rcBatch(G, out.o);
-  // Kisten bekommen je nach Farbe eine Oberfläche: braun = Holz, grau = Metall, große weiße Flächen = Putz/Stein, sonst Körnung
-  const wd = rcBatch(G, out.wd), met = rcBatch(G, out.met), stn = rcBatch(G, out.stn), cl = rcBatch(G, out.cl);
-  const route = (c, v) => { const [r1, g1, b1] = c, mx = Math.max(r1, g1, b1), mn = Math.min(r1, g1, b1); return r1 > g1 * 1.15 && g1 > b1 * 1.15 && r1 < .72 ? wd : mx - mn < .07 && mx > .28 && mx < .86 ? met : mn > .84 && v > 1.5 ? stn : o0; };
-  const o = {get A() { return o0.A; }, quad:(...q) => o0.quad(...q), box:(x, y, z, sx, sy, sz, c, ...r) => route(c, sx * sy * sz).box(x, y, z, sx, sy, sz, c, ...r), end:() => { for (const b of [o0, wd, met, stn, cl]) b.end(); }};
-  const N = T.N, P = T.P, pt = (q, lat, y) => [q.x + q.nx * lat, q.y + y, q.z + q.nz * lat];
-  const grassC = (x, z) => { const v = .9 + .12 * Math.sin(x * .013 + z * .007) * Math.sin(z * .011 - x * .005); return AT ? [.3 * v, .56 * v, .2 * v] : [.34 * v, .54 * v, .22 * v]; };
-  // Boden als Gitter (20 m), in Kacheln mit gemeinsamen Ecken
-  const cs = 20, gx0 = T.x0 - 900, gz0 = T.z0 - 900, nx = Math.ceil((T.x1 - T.x0 + 1800) / cs), nz = Math.ceil((T.z1 - T.z0 + 1800) / cs), W1 = nz + 1;
-  const Hh = new Float32Array((nx + 1) * W1); for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) Hh[i * W1 + j] = rcGround(T, gx0 + i * cs, gz0 + j * cs);
-  const hAt = (i, j) => Hh[Math.max(0, Math.min(nx, i)) * W1 + Math.max(0, Math.min(nz, j))];
-  for (let ti = 0; ti < nx; ti += 100) for (let tj = 0; tj < nz; tj += 100) {
-    const ie = Math.min(nx, ti + 100), je = Math.min(nz, tj + 100), pos = [], nor = [], col = [], idx = [], w = je - tj + 1;
-    for (let i = ti; i <= ie; i++) for (let j = tj; j <= je; j++) { const x = gx0 + i * cs, z = gz0 + j * cs, hx = hAt(i - 1, j) - hAt(i + 1, j), hz = hAt(i, j - 1) - hAt(i, j + 1), l = Math.hypot(hx, 2 * cs, hz);
-      pos.push(x, hAt(i, j), z); nor.push(hx / l, 2 * cs / l, hz / l); col.push(...grassC(x, z)); }
-    for (let i = 0; i < ie - ti; i++) for (let j = 0; j < je - tj; j++) { const p0 = i * w + j; idx.push(p0, p0 + w, p0 + 1, p0 + 1, p0 + w, p0 + w + 1); }
-    out.g.push(flMesh(G, pos, nor, col, idx));
+/* Pixelrauschen über eine Grundfarbe (für Asphalt, Rasen, Sand, Schnee) */
+function rc3Noise(ctx, w, h, base, amt, seed = 1) {
+  const R = rngFrom(seed), d = ctx.createImageData(w, h), a = d.data;
+  for (let i = 0; i < w * h; i++) { const n = (R() - .5) * amt, big = Math.sin((i % w) * .05 + seed) * Math.cos(Math.floor(i / w) * .04) * amt * .35; for (let k = 0; k < 3; k++) a[i * 4 + k] = Math.max(0, Math.min(255, base[k] + n + big)); a[i * 4 + 3] = 255; }
+  ctx.putImageData(d, 0, 0);
+}
+/* Streifen-Geometrie entlang der Mittellinie: von Versatz l0 bis l1, Höhe y0/y1 über der Strecke. v läuft mit der Strecke (vs = Meter je Wiederholung).
+   world = UV aus der Weltposition (für Rasen, damit er zum Boden passt) */
+function rc3Strip(T, l0, l1, y0, y1, vs, world) {
+  const TH = RC3.T, P = T.P, N = T.N, pos = [], uv = [], idx = [];
+  for (let i = 0; i <= N; i++) { const q = P[i % N], s = i * T.ds;
+    for (const [l, y, u] of [[l0, y0, 0], [l1, y1, 1]]) { const x = q.x + q.nx * l, z = q.z + q.nz * l; pos.push(x, q.y + y, z); uv.push(...(world ? [x / 12, z / 12] : [u, s / vs])); } }
+  for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new TH.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+/* Viele gleiche Teile auf einmal (InstancedMesh): list = [{x, y, z, ry, sx, sy, sz, c}] */
+function rc3Inst(geo, mat, list, shadow = true) {
+  const TH = RC3.T, m = new TH.InstancedMesh(geo, mat, Math.max(1, list.length)), o = new TH.Object3D(), col = new TH.Color();
+  list.forEach((p, i) => { o.position.set(p.x, p.y, p.z); o.rotation.set(p.rx || 0, p.ry || 0, p.rz || 0); o.scale.set(p.sx || 1, p.sy || p.sx || 1, p.sz || p.sx || 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (p.c) m.setColorAt(i, col.setRGB(...p.c)); });
+  m.count = list.length; m.castShadow = shadow; m.receiveShadow = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; return m;
+}
+/* Die ganze Strecke mit Umgebung bauen */
+function rc3World(T) {
+  const TH = RC3.T, W = new TH.Group(), R = rngFrom(T.seed ^ 0x5bd1e995), GP = T.map === 'gp', AT = T.map === 'at', RB = T.map === 'rb', P = T.P, N = T.N, hw = T.hw, bar = T.bar || hw + 4, touch = isTouch();
+  const std = o => new TH.MeshStandardMaterial({roughness:.85, metalness:0, ...o}), add = (m, cs = false, rs = true) => { m.castShadow = cs; m.receiveShadow = rs; W.add(m); return m; };
+  const far = (x, z, d) => { for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return true; };
+  // Texturen
+  const asphalt = rc3Tex(256, 256, (c, w, h) => { rc3Noise(c, w, h, RB ? [40, 30, 60] : AT ? [70, 72, 76] : [82, 84, 90], 34, 3);
+    if (!RB) { c.fillStyle = '#f2f2f2'; c.fillRect(6, 0, 7, h); c.fillRect(w - 13, 0, 7, h); if (AT) c.fillRect(w / 2 - 3, 0, 6, h / 2); }
+    c.globalAlpha = .12; for (let k = 0; k < 40; k++) { c.fillStyle = k % 2 ? '#000' : '#fff'; c.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 20, 1 + Math.random() * 3); } c.globalAlpha = 1; });
+  const grass = rc3Tex(256, 256, (c, w, h) => { rc3Noise(c, w, h, AT ? [86, 140, 62] : [84, 170, 64], 46, 5); c.globalAlpha = .14; c.fillStyle = '#e8ffb0'; for (let k = 0; k < 140; k++) c.fillRect(Math.random() * w, Math.random() * h, 1, 3 + Math.random() * 4); c.globalAlpha = 1; });
+  const kerb = rc3Tex(32, 64, (c, w, h) => { c.fillStyle = '#e8322b'; c.fillRect(0, 0, w, h / 2); c.fillStyle = '#f4f4f4'; c.fillRect(0, h / 2, w, h / 2); });
+  const sand = rc3Tex(128, 128, (c, w, h) => rc3Noise(c, w, h, [222, 196, 140], 40, 9));
+  const checker = rc3Tex(256, 32, (c, w, h) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#111' : '#fafafa'; c.fillRect(i * 16, j * 16, 16, 16); } });
+  // Boden mit Hügeln (Raster 16 m), weit draußen Berge mit Schnee
+  if (!RB) {
+    const cs = 20, gx0 = T.x0 - 700, gz0 = T.z0 - 700, nx = Math.ceil((T.x1 - T.x0 + 1400) / cs), nz = Math.ceil((T.z1 - T.z0 + 1400) / cs), pos = [], uv = [], idx = [];
+    for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { const x = gx0 + i * cs, z = gz0 + j * cs; pos.push(x, rcGround(T, x, z), z); uv.push(x / 12, z / 12); }
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = i * (nz + 1) + j, b = a + nz + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+    const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new TH.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    add(new TH.Mesh(g, std({map:grass})));
+    // Berge rundherum (wie vorher, als Höhenfeld mit Farben: Wiese, Wald, Fels, Schnee)
+    const cx = (T.x0 + T.x1) / 2, cz = (T.z0 + T.z1) / 2, Rin = Math.max(T.x1 - T.x0, T.z1 - T.z0) / 2 + (AT ? 420 : 600), NA = 180, NR = 50, mp = [], mc = [], mi = [];
+    const H = (x, z) => { const r = Math.hypot(x - cx, z - cz); if (r < Rin) return -6; let sm = 0, a = .5, f = 1 / 700; for (let o = 0; o < 5; o++) { sm += a * (1 - Math.abs(2 * lzN(x * f + o * 13.7 + T.seed % 97, z * f - o * 7.9) - 1)); a *= .5; f *= 2.1; }
+      const kk = Math.min(1, (r - Rin) / (AT ? 1500 : 2200)); return Math.pow(kk, 1.3) * ((AT ? 300 : 140) + (AT ? 2800 : 1500) * sm * sm) - 6; };
+    for (let i = 0; i <= NR; i++) { const r = Rin - 60 + 6000 * Math.pow(i / NR, 1.5);
+      for (let j = 0; j <= NA; j++) { const an = j / NA * 6.283, x = cx + Math.sin(an) * r, z = cz + Math.cos(an) * r, h = H(x, z); mp.push(x, h, z);
+        const snow = (AT ? 900 : 1150) + 260 * lzN(x * .004, z * .004); let c = h < 120 ? [.33, .6, .24] : h < 700 ? [.16, .36, .18] : [.5, .5, .48]; if (h > snow) c = [.95, .96, .98]; mc.push(...c); } }
+    for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a2 = i * (NA + 1) + j, b2 = a2 + NA + 1; mi.push(a2, a2 + 1, b2, a2 + 1, b2 + 1, b2); }
+    const mg = new TH.BufferGeometry(); mg.setAttribute('position', new TH.Float32BufferAttribute(mp, 3)); mg.setAttribute('color', new TH.Float32BufferAttribute(mc, 3)); mg.setIndex(mi); mg.computeVertexNormals();
+    add(new TH.Mesh(mg, std({vertexColors:true, roughness:1})), false, false);
   }
-  // Rasenstreifen entlang der Strecke (bis 3 m hinter die Leitplanke, dann schräg nach unten), Fahrbahn, Randlinien, Randsteine, Kiesbett
-  for (let i = 0; i < N; i++) {
-    const q = P[i], r = P[(i + 1) % N], tight = Math.abs(q.ks) > 1 / 170, outer = -Math.sign(q.ks), gc = grassC(q.x, q.z), B1 = RC_BAR + 3, B2 = RC_BAR + 6;
-    g.quad(pt(q, -B2, -1.8), pt(r, -B2, -1.8), pt(r, -B1, 0), pt(q, -B1, 0), gc); g.quad(pt(q, -B1, 0), pt(r, -B1, 0), pt(r, B1, 0), pt(q, B1, 0), gc); g.quad(pt(q, B1, 0), pt(r, B1, 0), pt(r, B2, -1.8), pt(q, B2, -1.8), gc);
-    a.quad(pt(q, RC_HW, .03), pt(r, RC_HW, .03), pt(r, -RC_HW, .03), pt(q, -RC_HW, .03), [.3, .3, .32]);
-    for (const sd of [1, -1]) m.quad(pt(q, sd * (RC_HW - .55), .05), pt(r, sd * (RC_HW - .55), .05), pt(r, sd * (RC_HW - .25), .05), pt(q, sd * (RC_HW - .25), .05), [.93, .93, .93]);
-    if (GP && tight) for (const sd of [1, -1]) { const cc = Math.floor(i / 2) % 2 ? [.95, .95, .95] : [.85, .12, .1]; m.quad(pt(q, sd * RC_HW, .05), pt(r, sd * RC_HW, .05), pt(r, sd * (RC_HW + RC_KERB), .13), pt(q, sd * (RC_HW + RC_KERB), .13), cc); }
-    if (AT && i % 6 < 3) m.quad(pt(q, -.12, .05), pt(r, -.12, .05), pt(r, .12, .05), pt(q, .12, .05), [.93, .93, .93]); // Mittellinie gestrichelt
-    if (GP && Math.abs(q.ks) > 1 / 110) o.quad(pt(q, outer * (RC_HW + RC_KERB + .4), .02), pt(r, outer * (RC_HW + RC_KERB + .4), .02), pt(r, outer * (RC_BAR - 1.5), .02), pt(q, outer * (RC_BAR - 1.5), .02), [.8, .72, .55]);
+  // Fahrbahn, Randsteine, Rasenstreifen, Kiesbetten
+  if (RB) {
+    const rain = rc3Tex(256, 64, (c, w, h) => { ['#ff3048', '#ff8c22', '#ffe92e', '#3df06a', '#35d6ff', '#4d6dff', '#b04dff'].forEach((col, i) => { c.fillStyle = col; c.fillRect(i * w / 7, 0, w / 7 + 1, h); }); c.globalAlpha = .25; c.fillStyle = '#fff'; c.fillRect(0, 0, w, 3); c.globalAlpha = 1; });
+    add(new TH.Mesh(rc3Strip(T, -hw, hw, .02, .02, 12), new TH.MeshBasicMaterial({map:rain, side:TH.DoubleSide})));
+    add(new TH.Mesh(rc3Strip(T, -hw, hw, -.7, -.7, 12), new TH.MeshBasicMaterial({color:0x140a26, side:TH.DoubleSide})));
+    for (const sd of [1, -1]) add(new TH.Mesh(rc3Strip(T, sd * hw, sd * hw, .05, -.7, 12), new TH.MeshBasicMaterial({color:0xf0f4ff, side:TH.DoubleSide})));
+  } else {
+    add(new TH.Mesh(rc3Strip(T, -hw, hw, .04, .04, 2 * hw), std({map:asphalt, roughness:.75, side:TH.DoubleSide})));
+    if (GP) for (const sd of [1, -1]) add(new TH.Mesh(rc3Strip(T, sd * hw, sd * (hw + RC_KERB), .05, .14, 4), std({map:kerb, roughness:.6, side:TH.DoubleSide})));
+    const k0 = GP ? hw + RC_KERB : hw, gm = std({map:grass, side:TH.DoubleSide});
+    for (const sd of [1, -1]) { add(new TH.Mesh(rc3Strip(T, sd * k0, sd * (bar + 3), sd === 1 ? .02 : .02, .0, 0, true), gm)); add(new TH.Mesh(rc3Strip(T, sd * (bar + 3), sd * (bar + 6), 0, -1.8, 0, true), gm)); }
+    if (GP) { const pos = [], uv = [], idx = []; // Kiesbett außen in engen Kurven
+      for (let i = 0; i < N; i++) { const q = P[i], r = P[(i + 1) % N]; if (Math.abs(q.ks) < 1 / 110) continue; const o = -Math.sign(q.ks), b0 = pos.length / 3;
+        for (const p2 of [q, r]) for (const l of [o * (hw + RC_KERB + .4), o * (bar - 1.5)]) { const x = p2.x + p2.nx * l, z = p2.z + p2.nz * l; pos.push(x, p2.y + .03, z); uv.push(x / 6, z / 6); }
+        idx.push(b0, b0 + 1, b0 + 2, b0 + 1, b0 + 3, b0 + 2); }
+      if (idx.length) { const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new TH.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); add(new TH.Mesh(g, std({map:sand, side:TH.DoubleSide}))); } }
   }
-  // Start/Ziel: Schachbrett über die ganze Breite, Startplätze mit weißen Strichen
-  { const q = P[0]; for (let c = 0; c < 2 * RC_HW; c++) for (let rr = 0; rr < 2; rr++) { const l0 = -RC_HW + c, s0 = -1 + rr, cc = (c + rr) % 2 ? [.08, .08, .08] : [.97, .97, .97], y = q.y + .055;
-      m.quad([q.x + q.nx * l0 + q.tx * s0, y, q.z + q.nz * l0 + q.tz * s0], [q.x + q.nx * (l0 + 1) + q.tx * s0, y, q.z + q.nz * (l0 + 1) + q.tz * s0], [q.x + q.nx * (l0 + 1) + q.tx * (s0 + 1), y, q.z + q.nz * (l0 + 1) + q.tz * (s0 + 1)], [q.x + q.nx * l0 + q.tx * (s0 + 1), y, q.z + q.nz * l0 + q.tz * (s0 + 1)], cc); }
-    for (let k = 0; k < 8; k++) { const p = rcAt(T, -9 - Math.floor(k / 2) * 9 + 2.6, (k % 2 ? -1 : 1) * Math.min(3.4, RC_HW - 1.7)); o.box(p.x, p.y + .06, p.z, 2.6, .02, .25, [.95, .95, .95], p.yw); }
-  }
-  // Leitplanken: Mauer mit Leiste oben, in Kurven rot-weiß; außen in engen Kurven Reifenstapel
-  for (let i = 0; i < N; i += 2) {
-    const q = P[i], r = P[(i + 2) % N], yw = Math.atan2(r.x - q.x, r.z - q.z), len = Math.hypot(r.x - q.x, r.z - q.z) + .15, tight = Math.abs(q.ks) > 1 / 130, y = (q.y + r.y) / 2, tl = Math.atan2(r.y - q.y, len);
-    for (const sd of [1, -1]) {
-      const cx = (q.x + r.x) / 2 + (q.nx + r.nx) / 2 * sd * RC_BAR, cz = (q.z + r.z) / 2 + (q.nz + r.nz) / 2 * sd * RC_BAR;
-      const wc = tight ? (Math.floor(i / 2) % 2 ? [.95, .95, .95] : [.86, .14, .12]) : [.72, .74, .78];
-      if (AT) { o.box(cx, y + .62, cz, .2, .34, len, [.78, .8, .83], yw); o.box(cx, y + .3, cz, .14, .9, .14, [.45, .45, .48], yw); }
-      else { o.box(cx, y + .45, cz, .45, 1.3, len, wc, yw); o.box(cx, y + 1.16, cz, .55, .12, len, tight ? [.2, .2, .22] : [.2, .38, .8], yw); }
-      if (GP && tight && sd === -Math.sign(q.ks) && i % 4 === 0) for (let h = 0; h < 3; h++) o.box(cx - q.nx * sd * .9, y + .25 + h * .5, cz - q.nz * sd * .9, 1.1, .45, 1.1, h % 2 ? [.12, .12, .13] : [.18, .18, .2], yw + h);
-    }
-  }
+  // Start/Ziel: Schachbrett auf der Fahrbahn, Startplätze, Torbogen mit Banner und Ampel
+  { const q = P[0], m = new TH.Mesh(new TH.PlaneGeometry(2 * hw, 2), std({map:checker, roughness:.6})); m.rotation.x = -Math.PI / 2; m.receiveShadow = true;
+    const o = new TH.Group(); o.add(m); o.position.set(q.x, q.y + .07, q.z); o.rotation.y = Math.atan2(q.tx, q.tz); W.add(o);
+    const lines = []; for (let k = 0; k < 12; k++) { const p = rcAt(T, -9 - Math.floor(k / 2) * 9 + 2.6, (k % 2 ? -1 : 1) * Math.min(3.4, hw - 1.7)); lines.push({x:p.x, y:p.y + .06, z:p.z, ry:p.yw, sx:2.6, sy:.02, sz:.25, c:[1, 1, 1]}); }
+    W.add(rc3Inst(new TH.BoxGeometry(1, 1, 1), std({color:0xffffff}), lines, false));
+    const p = rcAt(T, 6, 0), arch = new TH.Group(), pm = std({color:RB ? 0x9a7bff : AT ? 0x6b4226 : 0x30333a, emissive:RB ? 0x3a1a88 : 0, roughness:.5, metalness:.3});
+    for (const sd of [1, -1]) { const c = new TH.Mesh(new TH.CylinderGeometry(.45, .55, 9, 16), pm); c.position.set(sd * (hw + 2.2), 4.5, 0); c.castShadow = true; arch.add(c); }
+    const ban = rc3Tex(512, 96, (c, w, h) => { const g2 = c.createLinearGradient(0, 0, w, 0); g2.addColorStop(0, '#ff4d6d'); g2.addColorStop(.5, '#ffcf3f'); g2.addColorStop(1, '#4dd2ff'); c.fillStyle = g2; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#111'; for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) c.fillRect(i * 16, j * 8, 16, 8), c.fillRect(i * 16, h - 16 + j * 8, 16, 8);
+      c.fillStyle = '#fff'; c.font = '900 52px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 8; c.strokeStyle = '#1a1030'; c.strokeText('DARKIME GRAND PRIX', w / 2, h / 2 + 2); c.fillText('DARKIME GRAND PRIX', w / 2, h / 2 + 2); });
+    const bb = new TH.Mesh(new TH.BoxGeometry(2 * hw + 5, 2.4, .5), [pm, pm, pm, pm, std({map:ban, roughness:.5}), std({map:ban, roughness:.5})]); bb.position.set(0, 8.6, 0); bb.castShadow = true; arch.add(bb);
+    RC3.lamps = []; for (let i = 0; i < 5; i++) { const l = new TH.Mesh(new TH.SphereGeometry(.42, 16, 12), new TH.MeshStandardMaterial({color:0x220808, emissive:0x000000, roughness:.3})); l.position.set((i - 2) * 1.4, 7, -.3); arch.add(l); RC3.lamps.push(l); }
+    const box = new TH.Mesh(new TH.BoxGeometry(8, 1.2, .5), std({color:0x15151a})); box.position.set(0, 7, -.05); arch.add(box);
+    arch.position.set(p.x, p.y, p.z); arch.rotation.y = p.yw; W.add(arch); }
+  // Leitplanken / Mauern
+  { const segs = [], posts = [];
+    for (let i = 0; i < N; i += 2) { const q = P[i], r = P[(i + 2) % N], yw = Math.atan2(r.x - q.x, r.z - q.z), len = Math.hypot(r.x - q.x, r.z - q.z) + .1, y = (q.y + r.y) / 2, tight = Math.abs(q.ks) > 1 / 130;
+      if (RB && !T.rail[i]) continue;
+      for (const sd of [1, -1]) { const L = RB ? hw + .6 : bar, x = (q.x + r.x) / 2 + (q.nx + r.nx) / 2 * sd * L, z = (q.z + r.z) / 2 + (q.nz + r.nz) / 2 * sd * L;
+        if (RB) segs.push({x, y:y + .35, z, ry:yw, sx:.3, sy:.7, sz:len, c:Math.floor(i / 4) % 2 ? [1, .4, .9] : [.4, .9, 1]});
+        else if (AT) { segs.push({x, y:y + .62, z, ry:yw, sx:.12, sy:.32, sz:len, c:[.8, .82, .86]}); if (i % 4 === 0) posts.push({x, y:y + .35, z, ry:yw, sx:.14, sy:.7, sz:.14, c:[.4, .4, .44]}); }
+        else segs.push({x, y:y + .5, z, ry:yw, sx:.6, sy:1, sz:len, c:tight ? (Math.floor(i / 2) % 2 ? [.96, .96, .96] : [.9, .14, .12]) : (Math.floor(i / 6) % 2 ? [.2, .45, .95] : [.96, .96, .96])});
+      } }
+    W.add(rc3Inst(new TH.BoxGeometry(1, 1, 1), RB ? new TH.MeshBasicMaterial({color:0xffffff}) : std({color:0xffffff, roughness:.55, metalness:AT ? .6 : 0}), segs, !RB));
+    if (posts.length) W.add(rc3Inst(new TH.BoxGeometry(1, 1, 1), std({color:0xffffff, metalness:.4}), posts));
+    if (GP) { const tires = []; for (let i = 0; i < N; i += 4) { const q = P[i]; if (Math.abs(q.ks) < 1 / 130) continue; const sd = -Math.sign(q.ks); for (let h = 0; h < 3; h++) tires.push({x:q.x + q.nx * sd * (bar - .9), y:q.y + .25 + h * .5, z:q.z + q.nz * sd * (bar - .9), sx:1, sy:1, sz:1, c:[.12, .12, .13]}); }
+      W.add(rc3Inst(new TH.TorusGeometry(.42, .18, 8, 16).rotateX(Math.PI / 2), std({color:0xffffff, roughness:.9}), tires)); } }
+  // Tribünen mit Publikum, Werbetafeln (Grand Prix)
   if (GP) {
-  // Tribünen außen an der Start-Ziel-Geraden (Stufen, Sitze, Zuschauer, Dach)
-  const outS = -T.ins, crowd = [[.95, .3, .3], [.3, .55, .95], [.98, .85, .3], [.95, .95, .95], [.3, .8, .45], [.8, .45, .9], [.15, .15, .2], [.98, .6, .3]];
-  for (let st = 0; st < 3; st++) {
-    const s0 = -170 + st * 48;
-    for (let seg = 0; seg < 10; seg++) {
-      const p = rcAt(T, s0 + seg * 4, 0), q = T.P[p.i], y0 = p.y;
-      for (let row = 0; row < 7; row++) {
-        const lat = outS * (RC_BAR + 4 + row * 1.6), y = .6 + row * 1.1, c = rcAt(T, s0 + seg * 4 + 2, lat);
-        o.box(c.x, y0 + y / 2 - 1, c.z, 1.6, y + 2, 4.05, [.55, .57, .62], p.yw);
-        o.box(c.x, y0 + y + .25, c.z, 1, .35, 4, st === 1 ? [.2, .35, .75] : [.75, .2, .22], p.yw);
-        for (let k = 0; k < 5; k++) if (R() < .82) { const d = -1.6 + k * .8, px = c.x + q.tx * d, pz = c.z + q.tz * d, cc = crowd[Math.floor(R() * crowd.length)]; o.box(px, y0 + y + .72, pz, .42, .6, .42, cc, p.yw); o.box(px, y0 + y + 1.15, pz, .28, .28, .28, [.93, .76, .6], p.yw); }
-      }
-      const rf = rcAt(T, s0 + seg * 4 + 2, outS * (RC_BAR + 8.8));
-      o.box(rf.x, y0 + 10.6, rf.z, 12.5, .3, 4.1, [.88, .88, .9], p.yw);
-      if (seg % 3 === 0) { const pl = rcAt(T, s0 + seg * 4 + 2, outS * (RC_BAR + 14.5)); o.box(pl.x, y0 + 5, pl.z, .4, 11.2, .4, [.5, .5, .55], p.yw); }
+    const crowd = rc3Tex(256, 128, (c, w, h) => { c.fillStyle = '#5a5f6a'; c.fillRect(0, 0, w, h); const cols = ['#ff4d4d', '#4d8dff', '#ffd23f', '#fafafa', '#4ddc84', '#c77dff', '#222', '#ff9f43'];
+      for (let r = 0; r < 8; r++) for (let k = 0; k < 32; k++) if (Math.random() < .85) { const x = k * 8 + 4, y = r * 16 + 9; c.fillStyle = cols[Math.floor(Math.random() * cols.length)]; c.fillRect(x - 3, y - 2, 6, 7); c.fillStyle = '#f1c9a5'; c.beginPath(); c.arc(x, y - 5, 2.6, 0, 6.3); c.fill(); } });
+    const outS = -T.ins;
+    for (let st = 0; st < 3; st++) { const s0 = -160 + st * 46, p = rcAt(T, s0 + 20, outS * (bar + 9)), g = new TH.Group();
+      const ramp = new TH.Mesh(new TH.PlaneGeometry(40, 13), std({map:crowd, side:TH.DoubleSide})); ramp.rotation.x = -Math.PI / 2 + .62; ramp.position.set(0, 5, 0); g.add(ramp);
+      const base = new TH.Mesh(new TH.BoxGeometry(40, 9, 1), std({color:0x7a808c})); base.position.set(0, 4.5, -5); g.add(base);
+      const roof = new TH.Mesh(new TH.BoxGeometry(42, .4, 12), std({color:st === 1 ? 0x2f5fd0 : 0xd03a3a, roughness:.5})); roof.position.set(0, 11.5, -.5); roof.castShadow = true; g.add(roof);
+      for (const x of [-19, 0, 19]) { const c = new TH.Mesh(new TH.CylinderGeometry(.25, .25, 11.5, 10), std({color:0x9aa0aa, metalness:.5})); c.position.set(x, 5.75, -5.5); g.add(c); }
+      g.position.set(p.x, p.y, p.z); g.rotation.y = p.yw + (outS > 0 ? -Math.PI / 2 : Math.PI / 2); W.add(g); }
+    const ads = ['DARKIME', 'TURBO!', '★ KART ★', 'ALAN CUP', 'VOLLGAS'], adc = ['#ffcf3f', '#4dd2ff', '#ff4d6d', '#4ddc84', '#c77dff'];
+    for (let i = 40, k = 0; i < N - 40; i += 55) { const q = P[i]; if (Math.abs(q.ks) > 1 / 300) continue;
+      for (const sd of [1, -1]) { const c = rcAt(T, q.s, sd * (bar + 2.6)), n = k++ % ads.length, tx = rc3Tex(512, 128, (cc, w, h) => { cc.fillStyle = adc[n]; cc.fillRect(0, 0, w, h); cc.fillStyle = '#1a1030'; cc.font = '900 84px sans-serif'; cc.textAlign = 'center'; cc.textBaseline = 'middle'; cc.fillText(ads[n], w / 2, h / 2 + 4); });
+        const b = new TH.Mesh(new TH.BoxGeometry(.3, 3, 12), [std({map:tx}), std({map:tx}), std({color:0xeeeeee}), std({color:0xeeeeee}), std({color:0xeeeeee}), std({color:0xeeeeee})]); b.position.set(c.x, c.y + 2.6, c.z); b.rotation.y = c.yw; b.castShadow = true; W.add(b); } }
+  }
+  // Bäume, Riesenpilze, Büsche, Blumen (Grand Prix); Tannen und Hütten (Alpen); Weltraum: Sterne, Planeten, Felsbrocken
+  if (!RB) {
+    const trunks = [], crowns = [], pines = [], snowT = [], shrooms = [], caps = [], bush = [], flowers = [], X0 = T.x0 - 600, XW = T.x1 - T.x0 + 1200, Z0 = T.z0 - 600, ZW = T.z1 - T.z0 + 1200, mul = touch ? .55 : 1;
+    const tree = (x, z) => { if (!far(x, z, bar + 10)) return; const h = 6 + R() * 8, y0 = rcGround(T, x, z) - .3, ry = R() * 6.28;
+      if (AT || R() < .3) { trunks.push({x, y:y0 + h * .15, z, sx:.5, sy:h * .3, sz:.5, c:[.4, .27, .15]}); pines.push({x, y:y0 + h * .55, z, ry, sx:h * .42, sy:h * .85, sz:h * .42, c:[.1 + R() * .05, .32 + R() * .08, .16]}); if (AT && R() < .6) snowT.push({x, y:y0 + h * .88, z, ry, sx:h * .16, sy:h * .2, sz:h * .16, c:[.97, .98, 1]}); }
+      else { trunks.push({x, y:y0 + h * .25, z, sx:.6, sy:h * .5, sz:.6, c:[.42, .28, .16]}); const s = h * .32; crowns.push({x, y:y0 + h * .68, z, ry, sx:s, sy:s * .9, sz:s, c:[.22 + R() * .1, .5 + R() * .12, .2]}); if (R() < .5) crowns.push({x:x + s * .4, y:y0 + h * .55, z:z - s * .3, ry, sx:s * .7, sy:s * .65, sz:s * .7, c:[.28, .56, .22]}); } };
+    for (let c = 0; c < 40 * mul; c++) { const cx = X0 + R() * XW, cz = Z0 + R() * ZW, n = 20 + Math.floor(R() * 30); for (let k = 0; k < n; k++) { const a2 = R() * 6.283, rr = (40 + R() * 80) * Math.sqrt(-2 * Math.log(1 - R() * .98)) * .6; tree(cx + Math.cos(a2) * rr, cz + Math.sin(a2) * rr); } }
+    for (let i = 0; i < N; i += 4) for (const sd of [1, -1]) if (R() < .7 * mul) { const q = P[i], lat = sd * (bar + 12 + 200 * R() ** 1.7); tree(q.x + q.nx * lat, q.z + q.nz * lat); }
+    if (GP) {
+      for (let k = 0; k < 70; k++) { const q = P[Math.floor(R() * N)], sd = R() < .5 ? 1 : -1, lat = sd * (bar + 8 + R() * 60), x = q.x + q.nx * lat, z = q.z + q.nz * lat; if (!far(x, z, bar + 6)) continue;
+        const h = 3 + R() * 6, y0 = rcGround(T, x, z) - .2; shrooms.push({x, y:y0 + h / 2, z, sx:h * .22, sy:h, sz:h * .22, c:[.97, .95, .9]}); caps.push({x, y:y0 + h, z, ry:R() * 6, sx:h * .55, sy:h * .38, sz:h * .55, c:R() < .7 ? [.92, .16, .14] : [.2, .45, .95]}); }
+      for (let k = 0; k < 900 * mul; k++) { const q = P[Math.floor(R() * N)], lat = (R() < .5 ? 1 : -1) * (bar + 4 + R() * 30), x = q.x + q.nx * lat, z = q.z + q.nz * lat; if (!far(x, z, bar + 3)) continue; const y = rcGround(T, x, z);
+        if (k % 3) flowers.push({x, y:y + .2, z, sx:.22, c:[[1, .3, .4], [1, .85, .2], [.95, .95, 1], [.7, .4, 1]][k % 4]}); else bush.push({x, y:y + .4, z, sx:1.2 + R(), sy:.9, sz:1.2 + R(), c:[.2, .5 + R() * .1, .2]}); }
     }
+    const tm = std({color:0xffffff, roughness:.9});
+    W.add(rc3Inst(new TH.CylinderGeometry(.5, .6, 1, 8), tm, trunks)); W.add(rc3Inst(new TH.IcosahedronGeometry(1, 1), tm, crowns)); W.add(rc3Inst(new TH.ConeGeometry(1, 1, 9), tm, pines)); if (snowT.length) W.add(rc3Inst(new TH.ConeGeometry(1, 1, 9), tm, snowT));
+    if (shrooms.length) { // Riesenpilze: weißer Stiel, Hut mit weißen Punkten
+      W.add(rc3Inst(new TH.CylinderGeometry(.9, 1, 1, 14), std({color:0xffffff, roughness:.7}), shrooms));
+      const capG = new TH.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), dotsM = []; W.add(rc3Inst(capG, std({color:0xffffff, roughness:.5}), caps));
+      for (const c of caps) for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + c.ry, r = c.sx * .62; dotsM.push({x:c.x + Math.cos(a) * r, y:c.y + c.sy * .62, z:c.z + Math.sin(a) * r, sx:c.sx * .2, sy:c.sx * .08, sz:c.sx * .2, c:[1, 1, 1]}); }
+      W.add(rc3Inst(new TH.SphereGeometry(1, 10, 6), std({color:0xffffff}), dotsM)); }
+    if (bush.length) W.add(rc3Inst(new TH.IcosahedronGeometry(1, 1), tm, bush)); if (flowers.length) W.add(rc3Inst(new TH.IcosahedronGeometry(1, 0), std({color:0xffffff, emissive:0x111111}), flowers, false));
+    if (AT) { // Holzhütten mit weißem Sockel und dunklem Dach
+      for (let k = 0, made = 0; k < 80 && made < 28; k++) { const q = P[Math.floor(R() * N)], sd = R() < .5 ? 1 : -1, lat = sd * (bar + 14 + R() * 70), x = q.x + q.nx * lat, z = q.z + q.nz * lat; if (!far(x, z, bar + 10)) continue; made++;
+        const g = new TH.Group(), y0 = rcGround(T, x, z), w = 8 + R() * 3, d = 7 + R() * 2;
+        const lo = new TH.Mesh(new TH.BoxGeometry(w, 3, d), std({color:0xf3efe6})); lo.position.y = 1.2; const up = new TH.Mesh(new TH.BoxGeometry(w + .1, 2.6, d + .1), std({color:0x7a4a26})); up.position.y = 4;
+        const rf = new TH.Mesh(new TH.CylinderGeometry(0, w * .78, 3, 4, 1), std({color:0x3b2a20})); rf.rotation.y = Math.PI / 4; rf.scale.set(1, 1, d / w); rf.position.y = 6.8;
+        const bal = new TH.Mesh(new TH.BoxGeometry(w + .4, .9, .25), std({color:0x9a6234})); bal.position.set(0, 3.6, d / 2 + .5);
+        for (const m of [lo, up, rf, bal]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
+        g.position.set(x, y0, z); g.rotation.y = Math.atan2(-sd * q.nx, -sd * q.nz); W.add(g); }
+      const poles = []; for (let i = 0; i < N; i += 10) for (const sd of [1, -1]) { const c = rcAt(T, P[i].s, sd * (hw + .9)); poles.push({x:c.x, y:c.y + .9, z:c.z, sx:.09, sy:1.8, sz:.09, c:[1, .45, .05]}); }
+      W.add(rc3Inst(new TH.CylinderGeometry(1, 1, 1, 6), std({color:0xffffff}), poles)); }
+    // Wolken: weiche Kugelhaufen
+    const cl = []; for (let k = 0; k < 40; k++) { const cx = X0 + R() * XW, cz = Z0 + R() * ZW, y = 220 + R() * 200; for (let q = 0; q < 6; q++) cl.push({x:cx + (R() - .5) * 70, y:y + (R() - .5) * 14, z:cz + (R() - .5) * 50, sx:18 + R() * 22, sy:10 + R() * 8, sz:18 + R() * 20, c:[1, 1, 1]}); }
+    W.add(rc3Inst(new TH.IcosahedronGeometry(1, 1), new TH.MeshStandardMaterial({color:0xffffff, roughness:1, emissive:0x8899aa, emissiveIntensity:.35, flatShading:false}), cl, false));
+  } else {
+    const mx = (T.x0 + T.x1) / 2, mz = (T.z0 + T.z1) / 2, sp = [], sc = [];
+    for (let k = 0; k < 3000; k++) { const u = R() * 2 - 1, a = R() * 6.283, r = 3000 + R() * 600, s = Math.sqrt(1 - u * u); sp.push(mx + Math.cos(a) * s * r, u * r * .8, mz + Math.sin(a) * s * r); const c = R() < .2 ? [1, .85, .6] : R() < .3 ? [.6, .75, 1] : [1, 1, 1]; sc.push(...c); }
+    const sg = new TH.BufferGeometry(); sg.setAttribute('position', new TH.Float32BufferAttribute(sp, 3)); sg.setAttribute('color', new TH.Float32BufferAttribute(sc, 3)); W.add(new TH.Points(sg, new TH.PointsMaterial({size:2.2, sizeAttenuation:false, vertexColors:true, fog:false})));
+    const D = Math.max(T.x1 - T.x0, T.z1 - T.z0) / 2;
+    [['#d9743f', '#f5c07a', 420], ['#3f6fe0', '#8fd8ff', 260], ['#8a4bd8', '#e0a8ff', 330], ['#3fb27a', '#b4f0b8', 200], ['#e8cf8f', '#b08a5a', 520]].forEach(([c1, c2, rad], k) => {
+      const tx = rc3Tex(256, 128, (c, w, h) => { for (let y = 0; y < h; y++) { c.fillStyle = (Math.sin(y * .18 + Math.sin(y * .05) * 3) > 0) ? c1 : c2; c.fillRect(0, y, w, 1); } });
+      const a = k / 5 * 6.283 + R(), d = D + 1000 + R() * 800, m = new TH.Mesh(new TH.SphereGeometry(rad, 48, 32), new TH.MeshStandardMaterial({map:tx, roughness:.9, emissive:0x111122, fog:false}));
+      m.position.set(mx + Math.cos(a) * d, -150 + R() * 800, mz + Math.sin(a) * d); W.add(m);
+      if (k === 4) { const ring = new TH.Mesh(new TH.RingGeometry(rad * 1.35, rad * 2, 64), new TH.MeshStandardMaterial({color:0xe8d2a0, side:TH.DoubleSide, transparent:true, opacity:.75, fog:false})); ring.position.copy(m.position); ring.rotation.x = -Math.PI / 2 + .3; W.add(ring); } });
+    const rocks = []; for (let k = 0; k < 220; k++) { const q = P[Math.floor(R() * N)], lat = (R() < .5 ? 1 : -1) * (25 + R() * 380), x = q.x + q.nx * lat, z = q.z + q.nz * lat; if (!far(x, z, 22)) continue; const s = 2 + R() * 8; rocks.push({x, y:q.y + (R() - .4) * 110, z, rx:R() * 3, ry:R() * 3, sx:s, sy:s * .7, sz:s * .9, c:[.42 + R() * .1, .36, .46]}); }
+    W.add(rc3Inst(new TH.IcosahedronGeometry(1, 0), std({color:0xffffff, flatShading:true}), rocks));
   }
-  // Boxengebäude innen: Garagen mit Toren in Teamfarben, Fensterband, Dachkante
-  for (let seg = 0; seg < 22; seg++) {
-    const pg = -150 + seg * 8, c = rcAt(T, pg + 4, T.ins * (RC_BAR + 11)), door = rcAt(T, pg + 4, T.ins * (RC_BAR + 4.95)), y0 = c.y;
-    o.box(c.x, y0 + 3, c.z, 12, 10, 8.1, [.86, .87, .9], c.yw);
-    o.box(door.x, y0 + 2, door.z, .1, 3.6, 6, SS_OCOL.map(flHex)[seg % 8], c.yw);
-    const win = rcAt(T, pg + 4, T.ins * (RC_BAR + 4.94)); o.box(win.x, y0 + 6, win.z, .1, 1.4, 7.4, [.15, .22, .32], c.yw);
-    const rf = rcAt(T, pg + 4, T.ins * (RC_BAR + 10.5)); o.box(rf.x, y0 + 8.15, rf.z, 13.4, .3, 8.1, [.3, .32, .36], c.yw);
+  return W;
+}
+/* Kart mit Fahrer: Chassis, Seitenkästen, Stoßfänger, Motor mit Auspuff, Sitz, Lenkrad, große Hinterräder. +z = vorn */
+function rc3Kart(hex) {
+  const TH = RC3.T, g = new TH.Group(), col = new TH.Color(hex), body = new TH.MeshStandardMaterial({color:col, roughness:.32, metalness:.25}), dark = new TH.MeshStandardMaterial({color:0x1d1d22, roughness:.7});
+  const chrome = new TH.MeshStandardMaterial({color:0xd8dce4, roughness:.2, metalness:.9}), tire = new TH.MeshStandardMaterial({color:0x151517, roughness:.95}), skin = new TH.MeshStandardMaterial({color:0xf1c9a5, roughness:.7});
+  const M = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new TH.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  M(new TH.BoxGeometry(1.5, .16, 2.7), body, 0, .32, 0); M(new TH.BoxGeometry(1.3, .06, 2.4), dark, 0, .23, 0);
+  const nose = M(new TH.CapsuleGeometry(.36, 1.1, 6, 16), body, 0, .52, .75, Math.PI / 2); nose.scale.set(1.7, 1, .75);
+  for (const sx of [1, -1]) { M(new TH.BoxGeometry(.34, .34, 1.25), body, sx * .72, .52, -.15); M(new TH.BoxGeometry(.36, .06, 1.27), new TH.MeshStandardMaterial({color:0xffffff, roughness:.4}), sx * .72, .7, -.15); }
+  const bump = new TH.MeshStandardMaterial({color:col.clone().lerp(new TH.Color(0xffffff), .35), roughness:.3, metalness:.2}); M(new TH.CylinderGeometry(.12, .12, 1.9, 12), bump, 0, .42, 1.52, 0, 0, Math.PI / 2); M(new TH.CylinderGeometry(.12, .12, 1.9, 12), bump, 0, .46, -1.42, 0, 0, Math.PI / 2);
+  M(new TH.BoxGeometry(.78, .42, .55), new TH.MeshStandardMaterial({color:0x6c717c, roughness:.35, metalness:.7}), 0, .66, -1.0);
+  for (const sx of [.24, -.24]) M(new TH.CylinderGeometry(.075, .09, .5, 12), chrome, sx, .82, -1.38, Math.PI / 2.4);
+  M(new TH.BoxGeometry(.72, .16, .6), dark, 0, .52, -.45); M(new TH.BoxGeometry(.72, .7, .14), dark, 0, .9, -.75, -.15);
+  M(new TH.CylinderGeometry(.035, .035, .6, 8), dark, 0, .82, .42, -.9); M(new TH.TorusGeometry(.2, .035, 8, 20), dark, 0, 1.02, .22, -.9);
+  // Fahrer: Körper, Arme zum Lenkrad, Kopf mit Helm in der Spielerfarbe und Visier
+  const shirt = new TH.MeshStandardMaterial({color:col.clone().multiplyScalar(.7), roughness:.8});
+  M(new TH.CapsuleGeometry(.25, .32, 6, 12), shirt, 0, 1.07, -.48, -.12);
+  for (const sx of [1, -1]) M(new TH.CapsuleGeometry(.075, .42, 4, 8), shirt, sx * .25, 1.05, -.12, -1.1, 0, -sx * .25);
+  M(new TH.SphereGeometry(.2, 16, 12), skin, 0, 1.52, -.44);
+  const helmet = M(new TH.SphereGeometry(.27, 20, 14), body, 0, 1.58, -.46); helmet.scale.set(1, 1.02, 1.08);
+  M(new TH.SphereGeometry(.2, 16, 10, -Math.PI * .4, Math.PI * .8, Math.PI * .3, Math.PI * .35), new TH.MeshStandardMaterial({color:0x101828, roughness:.1, metalness:.6}), 0, 1.56, -.36);
+  // Räder: Reifen + Felge, vorn lenkbar
+  const wheels = [], steer = [];
+  for (const [x, z, r, w, front] of [[.86, -.88, .38, .36, false], [-.86, -.88, .38, .36, false], [.8, .95, .3, .28, true], [-.8, .95, .3, .28, true]]) {
+    const hub = new TH.Group(); hub.position.set(x, r, z); g.add(hub); const spin = new TH.Group(); hub.add(spin);
+    const t = new TH.Mesh(new TH.CylinderGeometry(r, r, w, 22), tire); t.rotation.z = Math.PI / 2; t.castShadow = true; spin.add(t);
+    const rim = new TH.Mesh(new TH.CylinderGeometry(r * .58, r * .58, w + .02, 16), chrome); rim.rotation.z = Math.PI / 2; spin.add(rim);
+    const sp = new TH.Mesh(new TH.BoxGeometry(w + .04, r * 1.05, .06), body); spin.add(sp);
+    wheels.push(spin); if (front) steer.push(hub); }
+  // Turbo-Flammen hinten (nur beim Boost sichtbar)
+  const fl = new TH.Group(); for (const sx of [.24, -.24]) { const f = new TH.Mesh(new TH.ConeGeometry(.12, .7, 10), new TH.MeshBasicMaterial({color:0xffa23a, transparent:true, opacity:.9})); f.rotation.x = -Math.PI / 2; f.position.set(sx, .82, -1.85); fl.add(f); } fl.visible = false; g.add(fl);
+  g.userData = {wheels, steer, flame:fl}; g.scale.setScalar(1.35);
+  return g;
+}
+/* Namensschild über anderen Karts */
+function rc3Tag(id) {
+  const TH = RC3.T, p = ghost(id), tx = rc3Tex(256, 64, (c, w, h) => { c.fillStyle = 'rgba(10,6,30,.72)'; c.beginPath(); c.roundRect(4, 8, w - 8, h - 16, 20); c.fill(); c.fillStyle = '#fff'; c.font = '800 30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${p.emoji || ''} ${p.name}`.trim().slice(0, 18), w / 2, h / 2 + 1); });
+  const s = new TH.Sprite(new TH.SpriteMaterial({map:tx, depthWrite:false, transparent:true})); s.scale.set(3.6, .9, 1); return s;
+}
+/* Szene, Licht und Kamera einmal anlegen; je Strecke die Welt austauschen */
+function rc3Setup(T) {
+  const TH = RC3.T, RB = T.map === 'rb', AT = T.map === 'at';
+  if (!rcc.scene) {
+    const sc = rcc.scene = new TH.Scene(); rcc.cam3 = new TH.PerspectiveCamera(68, 1, .3, 9000);
+    rcc.hemi = new TH.HemisphereLight(0xbfe3ff, 0x5a7a3a, 1.25); sc.add(rcc.hemi);
+    const sun = rcc.sun = new TH.DirectionalLight(0xfff1d6, 2.6); sun.castShadow = true; const sz = isTouch() ? 1024 : 2048; sun.shadow.mapSize.set(sz, sz);
+    Object.assign(sun.shadow.camera, {left:-55, right:55, top:55, bottom:-55, near:1, far:400}); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -.0004; sun.shadow.normalBias = .04; sc.add(sun); sc.add(sun.target);
+    rcc.karts = {}; rcc.tags = {}; rcc.itm = {};
+    const boxTex = rc3Tex(128, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, h); ['#ff4d6d', '#ffcf3f', '#4ddc84', '#4dd2ff', '#c77dff'].forEach((x, i) => g.addColorStop(i / 4, x)); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(10, 10, w - 20, h - 20); c.fillStyle = '#fff'; c.font = '900 84px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 8; c.strokeStyle = '#7a3cff'; c.strokeText('★', w / 2, h / 2 + 4); c.fillText('★', w / 2, h / 2 + 4); });
+    rcc.boxMat = new TH.MeshStandardMaterial({map:boxTex, transparent:true, opacity:.82, roughness:.15, metalness:.1, emissive:0xffffff, emissiveMap:boxTex, emissiveIntensity:.35});
+    rcc.boxGeo = new TH.BoxGeometry(1.4, 1.4, 1.4);
+    // Rauch und Funken (wiederverwendete Teilchen)
+    rcc.puff = new TH.InstancedMesh(new TH.IcosahedronGeometry(1, 1), new TH.MeshBasicMaterial({color:0xe8e8ee, transparent:true, opacity:.45, depthWrite:false}), 120); rcc.puff.count = 0; rcc.puff.frustumCulled = false; sc.add(rcc.puff);
+    rcc.spark = new TH.InstancedMesh(new TH.IcosahedronGeometry(1, 0), new TH.MeshBasicMaterial({color:0xffffff}), 120); rcc.spark.count = 0; rcc.spark.frustumCulled = false; sc.add(rcc.spark);
   }
-  // Startampel-Brücke über der Fahrbahn (die Lichter selbst werden je Bild gezeichnet)
-  { const p = rcAt(T, 6, 0); for (const sd of [1, -1]) { const c = rcAt(T, 6, sd * (RC_HW + 2.2)); o.box(c.x, p.y + 3.3, c.z, .7, 8.6, .7, [.25, .26, .3], p.yw); }
-    o.box(p.x, p.y + 7.4, p.z, 2 * RC_HW + 5, 1.2, .8, [.18, .19, .22], p.yw); o.box(p.x, p.y + 8.6, p.z, 2 * RC_HW + 3, 1.1, .3, [.9, .15, .15], p.yw); }
-  // Werbetafeln entlang der Geraden
-  const ads = [[.95, .78, .2], [.2, .55, .95], [.9, .2, .3], [.25, .8, .5], [.6, .3, .9], [1, .5, .15]];
-  for (let i = 40; i < N - 40; i += 55) { const q = P[i]; if (Math.abs(q.ks) > 1 / 300) continue;
-    for (const sd of [1, -1]) { const c = rcAt(T, q.s, sd * (RC_BAR + 2.5)), cc = ads[Math.floor(R() * ads.length)];
-      o.box(c.x, c.y + 2.6, c.z, .3, 2.8, 12, cc, c.yw); const st = rcAt(T, q.s, sd * (RC_BAR + 2.4)); o.box(st.x, c.y + 2.2, st.z, .32, .6, 11, [.97, .97, .97], c.yw);
-      for (const e of [-5, 5]) { const pp = rcAt(T, q.s + e, sd * (RC_BAR + 2.7)); o.box(pp.x, c.y + .4, pp.z, .2, 2, .2, [.4, .4, .45], c.yw); } } }
-  } else rcAlps(T, o, R);
-  // Wälder und einzelne Bäume überall um die Strecke (nicht zu nah an der Fahrbahn)
-  const far = (x, z, d) => { for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return true; };
-  const tree = (x, z) => {
-    if (!far(x, z, RC_BAR + 10)) return;
-    const h = 5 + R() * 8, ry = R() * 6.28, y0 = rcGround(T, x, z) - .4;
-    o.box(x, y0 + h * .2, z, .6, h * .4, .6, [.38, .25, .14], ry);
-    if (R() < (AT ? .85 : .55)) { for (let l = 0; l < 3; l++) { const s = (1.1 - l * .3) * h * .42; o.box(x, y0 + h * (.34 + l * .22), z, s, h * .26, s, [.12, .3 + l * .04, .16], ry + l * .5); } }
-    else { const s = h * .55; o.box(x, y0 + h * .62, z, s, s * .9, s, [.24, .45, .18], ry); o.box(x + s * .25, y0 + h * .78, z - s * .2, s * .7, s * .6, s * .7, [.3, .52, .2], ry + .5); o.box(x - s * .3, y0 + h * .55, z + s * .15, s * .6, s * .55, s * .6, [.2, .4, .15], ry + 1.1); }
+  if (rcc.world && rcc.worldT !== T) { rcc.scene.remove(rcc.world); rcc.world.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map) m.map.dispose(); m.dispose(); } }); rcc.world = null;
+    for (const b of rcc.boxes || []) rcc.scene.remove(b); rcc.boxes = null; }
+  if (!rcc.world) {
+    rcc.world = rc3World(T); rcc.worldT = T; rcc.scene.add(rcc.world);
+    rcc.boxes = T.boxes.map(b => { const m = new TH.Mesh(rcc.boxGeo, rcc.boxMat); const p = rcAt(T, b.s, b.lat); m.position.set(p.x, p.y + 1.4, p.z); m.castShadow = true; rcc.scene.add(m); return m; });
+    const sc = rcc.scene;
+    if (RB) { sc.background = new TH.Color(0x07031a); sc.fog = new TH.Fog(0x0c0626, 700, 5200); rcc.hemi.color.set(0xb8a8ff); rcc.hemi.groundColor.set(0x301050); rcc.hemi.intensity = .9; rcc.sun.intensity = 1.6; }
+    else { const top = AT ? '#3f7fe0' : '#3d86e6', hor = AT ? '#e6f2ff' : '#d8ecff';
+      sc.background = rc3Tex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, top); g.addColorStop(.55, '#9cc8f4'); g.addColorStop(1, hor); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+      sc.background.wrapS = sc.background.wrapT = TH.ClampToEdgeWrapping; sc.fog = new TH.Fog(new TH.Color(hor), 500, 5200); rcc.hemi.color.set(0xcfe8ff); rcc.hemi.groundColor.set(0x56703a); rcc.hemi.intensity = 1.2; rcc.sun.intensity = 2.6; }
+  }
+}
+function rc3KartOf(M, id) {
+  let k = rcc.karts[id]; const hex = rcCol(M, id);
+  if (k && k.userData.hex !== hex) { rcc.scene.remove(k); k = null; }
+  if (!k) { k = rcc.karts[id] = rc3Kart(hex); k.userData.hex = hex; k.rotation.order = 'YXZ'; rcc.scene.add(k); }
+  return k;
+}
+function rcResize() {
+  const st = rcc.cv.parentNode, w = st.clientWidth, h = st.clientHeight, dpr = Math.min(isTouch() ? 1.3 : 1.75, window.devicePixelRatio || 1);
+  if (w === rcc.W && h === rcc.H && dpr === rcc.dpr) return;
+  rcc.W = w; rcc.H = h; rcc.dpr = dpr; rcc.hud.width = Math.round(w * dpr); rcc.hud.height = Math.round(h * dpr);
+  if (rcc.R) { rcc.R.setPixelRatio(dpr); rcc.R.setSize(w, h, false); }
+}
+/* Ampel: 5 rote Lichter gehen nacheinander an, bei 0 alle grün */
+const rcLights = t => t >= 0 ? (t < 1.2 ? 'g' : '') : Math.max(0, Math.min(5, Math.floor(t + 6)));
+function rcRender(M, t, dt) {
+  const TH = RC3.T, T = rcc.T, now = performance.now(), me = myPid();
+  rc3Setup(T);
+  // Verfolgerkamera: hinter dem Kart, beim Boost weiter Blickwinkel
+  const fx = Math.sin(rcc.yw), fz = Math.cos(rcc.yw), boost = now - rcc.padAt < 1500, cd = isTouch() ? 5.6 : 6.6, want = [rcc.x - fx * cd, rcc.fall && rcc.cam ? rcc.cam[1] : rcc.y + (isTouch() ? 2.3 : 2.7), rcc.z - fz * cd];
+  if (!rcc.cam) rcc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 8); for (let i = 0; i < 3; i++) rcc.cam[i] += (want[i] - rcc.cam[i]) * k; }
+  const cam = rcc.cam3; cam.position.set(...rcc.cam); cam.lookAt(rcc.x + fx * 8, rcc.y + Math.tan(rcc.slope || 0) * 8 + 1.2, rcc.z + fz * 8);
+  const fov = 68 + Math.max(0, Math.min(14, (Math.abs(rcc.v) - 30) * .35)) + (boost ? 6 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); } cam.aspect = rcc.W / rcc.H; cam.updateProjectionMatrix();
+  // Sonne mit Schatten folgt dem eigenen Kart
+  rcc.sun.position.set(rcc.x - 60, rcc.y + 120, rcc.z + 50); rcc.sun.target.position.set(rcc.x, rcc.y, rcc.z); rcc.sun.target.updateMatrixWorld();
+  // Startampel
+  const lt = rcLights(t); RC3.lamps.forEach((l, i) => { const on = lt === 'g' || (typeof lt === 'number' && i < lt); l.material.emissive.setHex(lt === 'g' ? 0x22ff55 : on ? 0xff2018 : 0x000000); l.material.emissiveIntensity = on ? 2.2 : 0; });
+  // Karts: eigenes + andere (Bots aus dem Plan, Menschen vorhergesagt)
+  const ghosts = rcGhosts(M, t, dt), seen = new Set();
+  const place = (id, x, y, z, yw, v, st, pitch, roll, spinW, hop, boostOn) => {
+    const k = rc3KartOf(M, id); seen.add(id); k.visible = true; k.position.set(x, y + .02 + (hop || 0), z); k.rotation.set(-(pitch || 0), yw, roll || 0);
+    for (const w of k.userData.wheels) w.rotation.x = spinW; for (const h of k.userData.steer) h.rotation.y = -st * .45;
+    const fl = k.userData.flame; fl.visible = !!boostOn; if (boostOn) fl.scale.setScalar(.8 + Math.random() * .5);
+    return k;
   };
-  const X0 = T.x0 - 850, XW = T.x1 - T.x0 + 1700, Z0 = T.z0 - 850, ZW = T.z1 - T.z0 + 1700;
-  for (let c = 0; c < 45; c++) { const cx = X0 + R() * XW, cz = Z0 + R() * ZW, n = 25 + Math.floor(R() * 35), sp = 50 + R() * 90;
-    for (let k = 0; k < n; k++) { const a2 = R() * 6.283, rr = sp * Math.sqrt(-2 * Math.log(1 - R() * .98)) * .6; tree(cx + Math.cos(a2) * rr, cz + Math.sin(a2) * rr); } }
-  for (let k = 0; k < (AT ? 1500 : 900); k++) tree(X0 + R() * XW, Z0 + R() * ZW);
-  // dichter Baumgürtel links und rechts der Strecke (je näher an der Strecke, desto dichter)
-  for (let i = 0; i < N; i += 4) for (const sd of [1, -1]) if (R() < (AT ? .9 : .75)) { const q = P[i], lat = sd * (RC_BAR + 12 + 240 * R() ** 1.7), sh = (R() - .5) * 8; tree(q.x + q.nx * lat + q.tx * sh, q.z + q.nz * lat + q.tz * sh); }
-  // Wolken
-  for (let k = 0; k < 40; k++) { const cx = X0 + R() * XW, cz = Z0 + R() * ZW, y = 260 + R() * 260; for (let q = 0; q < 5; q++) cl.box(cx + (R() - .5) * 70, y + (R() - .5) * 12, cz + (R() - .5) * 70, 40 + R() * 50, 10 + R() * 12, 40 + R() * 50, [.98, .98, 1], R() * 3); }
-  out.mtn = [rcMountains(G, T)];
-  for (const x of [g, a, m, o]) x.end();
-  return out;
-}
-/* Alpen-Karte: Bauernhäuser (weißes Erdgeschoss, Holz oben, Balkon mit Blumen, flaches Satteldach), Dörfer mit Kirche (Zwiebelturm),
-   Kühe auf den Wiesen, Heustadel, Schneestangen an der Straße, rot-weiß-rote Fahnen und ein Banner am Start. */
-function rcAlps(T, o, R) {
-  const N = T.N, P = T.P, wood = [.42, .25, .13], woodL = [.58, .36, .18], white = [.95, .93, .88], roofC = [.3, .2, .15], red = [.84, .12, .16];
-  const far = (x, z, d) => { for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return true; };
-  // Punkt in Hauskoordinaten (lx nach rechts, lz nach vorn) in die Welt
-  const W = (x, z, ry, lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
-  const bx = (x, z, ry, y, lx, lz, sx, sy, sz, c, tl = 0) => { const [px, pz] = W(x, z, ry, lx, lz); o.box(px, y, pz, sx, sy, sz, c, ry, tl); };
-  const roof = (x, z, ry, y, w, d, c) => { const a = .42, hw = w / 2 + .7; for (const sd of [1, -1]) bx(x, z, ry, y + Math.tan(a) * hw / 2 - .1, sd * hw / 2, 0, hw / Math.cos(a) + .1, .28, d + 1.6, c, -sd * a);
-    for (let k = 0; k < 4; k++) { const f = 1 - (k + .5) / 4; for (const e of [1, -1]) bx(x, z, ry, y + Math.tan(a) * (w / 2) * (k + .5) / 4, 0, e * d / 2, w * f, Math.tan(a) * w / 8, .2, wood); } };
-  const house = (x, z, ry) => {
-    const y0 = rcGround(T, x, z) + 1.4, w = 8 + R() * 3, d = 7 + R() * 2.5;
-    bx(x, z, ry, y0 + .4, 0, 0, w, 5.2, d, white); // Erdgeschoss (reicht in den Hang)
-    bx(x, z, ry, y0 + 4.3, 0, 0, w + .1, 2.6, d + .1, wood); // Holz-Obergeschoss
-    for (const e of [1, -1]) for (const lx of [-w / 4, w / 4]) for (const yy of [y0 + 1.6, y0 + 4.3]) { // Fenster mit grünen Läden vorn und hinten
-      bx(x, z, ry, yy, lx, e * (d / 2 + .06), 1.1, 1.2, .08, [.15, .2, .28]); bx(x, z, ry, yy, lx, e * (d / 2 + .07), 1.3, .12, .08, white);
-      for (const s2 of [-1, 1]) bx(x, z, ry, yy, lx + s2 * .85, e * (d / 2 + .08), .45, 1.25, .08, [.18, .45, .25]); }
-    bx(x, z, ry, y0 + 3.15, 0, d / 2 + .55, w + .6, .2, 1.1, woodL); bx(x, z, ry, y0 + 3.7, 0, d / 2 + 1.05, w + .6, .9, .12, woodL); // Balkon
-    for (let k = -w / 2; k <= w / 2 - .6; k += 1.3) { bx(x, z, ry, y0 + 4.25, k + .5, d / 2 + 1.05, .9, .25, .3, [.35, .22, .1]); bx(x, z, ry, y0 + 4.48, k + .5, d / 2 + 1.05, .85, .25, .32, R() < .5 ? red : [.95, .45, .7]); }
-    bx(x, z, ry, y0 + 1.1, 0, d / 2 + .07, 1.2, 2.2, .1, wood); // Tür
-    roof(x, z, ry, y0 + 5.6, w, d, roofC); bx(x, z, ry, y0 + 8.3, w / 5, -d / 5, .7, 1.8, .7, [.55, .5, .48]); // Dach, Kamin
-  };
-  const church = (x, z, ry) => {
-    const y0 = rcGround(T, x, z) + 1.4;
-    bx(x, z, ry, y0 + 3, 0, 0, 9, 8, 18, white); roof(x, z, ry, y0 + 7, 9, 18, [.55, .2, .15]);
-    bx(x, z, ry, y0 + 9, 0, -11, 5, 20, 5, white); // Turm
-    bx(x, z, ry, y0 + 16, 0, -8.45, 2, 2, .1, [.97, .97, .97]); bx(x, z, ry, y0 + 16, 0, -8.38, .9, .9, .12, [.15, .15, .15]); // Uhr
-    [[4.4, 1, 19.6], [5.2, 1.6, 20.9], [3.6, 1.4, 22.4], [1.9, 1.2, 23.7], [.9, 1.6, 25]].forEach(([s2, h, y]) => bx(x, z, ry, y0 + y, 0, -11, s2, h, s2, [.33, .62, .52])); // Zwiebel
-    bx(x, z, ry, y0 + 26.6, 0, -11, .2, 1.8, .2, [.95, .8, .3]); bx(x, z, ry, y0 + 26.9, 0, -11, .9, .2, .2, [.95, .8, .3]); // Kreuz
-  };
-  const cow = (x, z, ry) => { const y0 = rcGround(T, x, z) - .2;
-    bx(x, z, ry, y0 + 1.1, 0, 0, .75, .8, 1.7, [.97, .97, .95]); bx(x, z, ry, y0 + 1.15, .1, .3, .78, .5, .6, [.1, .1, .1]); bx(x, z, ry, y0 + 1.25, -.05, -.45, .78, .45, .4, [.1, .1, .1]);
-    bx(x, z, ry, y0 + 1.35, 0, 1.05, .45, .45, .55, [.95, .92, .9]); bx(x, z, ry, y0 + 1.2, 0, 1.35, .35, .25, .1, [.95, .7, .7]);
-    for (const [lx, lz] of [[.25, .6], [-.25, .6], [.25, -.6], [-.25, -.6]]) bx(x, z, ry, y0 + .45, lx, lz, .16, .8, .16, [.9, .88, .85]); };
-  const shed = (x, z, ry) => { const y0 = rcGround(T, x, z) + .8; bx(x, z, ry, y0 + .6, 0, 0, 6, 4, 5, [.36, .22, .12]); roof(x, z, ry, y0 + 2.6, 6, 5, [.28, .18, .12]); };
-  // Dörfer: eins am Start (mit Kirche), drei weitere entlang der Strecke
-  const villages = [[-60, T.ins], [T.L * .27, R() < .5 ? 1 : -1], [T.L * .52, R() < .5 ? 1 : -1], [T.L * .78, R() < .5 ? 1 : -1]];
-  villages.forEach(([s0, side], vi) => {
-    for (let k = 0, made = 0; k < 40 && made < 11; k++) {
-      const s = s0 + (R() - .5) * 240, lat = side * (T.bar + 12 + R() * 75), p = rcAt(T, s, lat);
-      if (!far(p.x, p.z, T.bar + 10)) continue;
-      const q = T.P[p.i], ry = Math.atan2(-side * q.nx, -side * q.nz) + (R() - .5) * .3;
-      if (vi === 0 && made === 0) { const c = rcAt(T, s0, side * (T.bar + 40)); if (far(c.x, c.z, T.bar + 22)) church(c.x, c.z, ry); }
-      house(p.x, p.z, ry); made++;
-    }
-    for (let k = 0; k < 14; k++) { const p = rcAt(T, s0 + (R() - .5) * 400, side * (T.bar + 20 + R() * 140)); if (far(p.x, p.z, T.bar + 8)) cow(p.x, p.z, R() * 6.28); }
-  });
-  for (let k = 0; k < 30; k++) { const p = rcAt(T, R() * T.L, (R() < .5 ? 1 : -1) * (T.bar + 25 + R() * 200)); if (far(p.x, p.z, T.bar + 12)) shed(p.x, p.z, R() * 6.28); }
-  // Schneestangen (orange-schwarz) an beiden Straßenrändern
-  for (let i = 0; i < N; i += 10) for (const sd of [1, -1]) { const c = rcAt(T, P[i].s, sd * (T.hw + .9)); o.box(c.x, c.y + .5, c.z, .09, 1, .09, [.08, .08, .08], c.yw); o.box(c.x, c.y + 1.4, c.z, .09, .8, .09, [1, .45, .05], c.yw); }
-  // Start: Holzbogen mit rot-weiß-rotem Banner, Fahnen
-  { const p = rcAt(T, 6, 0); for (const sd of [1, -1]) { const c = rcAt(T, 6, sd * (T.hw + 1.6)); o.box(c.x, p.y + 2.8, c.z, .6, 7.6, .6, wood, p.yw); }
-    [[6.4, red], [5.7, [.97, .97, .97]], [5, red]].forEach(([y, c]) => o.box(p.x, p.y + y, p.z, 2 * T.hw + 3.6, .7, .2, c, p.yw));
-    for (let k = 0; k < 6; k++) { const c = rcAt(T, -20 - k * 12, -T.ins * (T.bar + 2.5)); o.box(c.x, c.y + 4, c.z, .15, 8, .15, [.7, .7, .72], c.yw);
-      [[7.4, red], [6.8, [.97, .97, .97]], [6.2, red]].forEach(([y, cc]) => { const f = rcAt(T, -20 - k * 12 - .9, -T.ins * (T.bar + 2.5)); o.box(f.x, c.y + y, f.z, .05, .6, 1.8, cc, c.yw); }); }
-  }
-}
-/* Regenbogen-Weltraum: leuchtende Regenbogen-Fahrbahn ohne Boden, Leitplanken nur in engen Kurven, Turbo-Felder,
-   Sterne, Planeten (einer mit Ring) und schwebende Felsbrocken. Leuchtendes kommt in out.e (wird mit Eigenleuchten gezeichnet). */
-function rcSpace(G, T) {
-  const R = rngFrom(T.seed ^ 0x2f6b3a91), out = {g:[], a:[], m:[], o:[], e:[], s:[]}, o = rcBatch(G, out.o), e = rcBatch(G, out.e), st = rcBatch(G, out.s);
-  const N = T.N, P = T.P, hw = T.hw, pt = (q, lat, y) => [q.x + q.nx * lat, q.y + y, q.z + q.nz * lat];
-  const rain = [[1, .2, .25], [1, .55, .15], [1, .92, .2], [.25, .95, .35], [.2, .85, 1], [.3, .45, 1], [.75, .3, 1]];
-  for (let i = 0; i < N; i++) {
-    const q = P[i], r = P[(i + 1) % N], w = 2 * hw / 7, pulse = Math.floor(i / 6) % 2 ? 1 : .82;
-    for (let b = 0; b < 7; b++) { const l0 = -hw + b * w, c = rain[b].map(v => v * pulse); e.quad(pt(q, l0, 0), pt(r, l0, 0), pt(r, l0 + w, 0), pt(q, l0 + w, 0), c); }
-    o.quad(pt(q, -hw, -.7), pt(r, -hw, -.7), pt(r, hw, -.7), pt(q, hw, -.7), [.08, .06, .15], [0, -1, 0]); // Unterseite
-    for (const sd of [1, -1]) { e.quad(pt(q, sd * hw, 0), pt(r, sd * hw, 0), pt(r, sd * hw, -.7), pt(q, sd * hw, -.7), [.95, .95, 1], [q.nx * sd, 0, q.nz * sd]); // leuchtende Kante
-      if (T.rail[i] && i % 2 === 0) { const c = rcAt(T, q.s + 1, sd * (hw + .6)); e.box(c.x, c.y + .35, c.z, .25, .7, 2.1, Math.floor(i / 4) % 2 ? [1, .4, .9] : [.4, .9, 1], c.yw); } }
-  }
-  // Start/Ziel: leuchtendes Schachbrett und ein Torbogen
-  { const q = P[0]; for (let c = 0; c < 2 * hw; c++) for (let rr = 0; rr < 2; rr++) { const l0 = -hw + c, s0 = -1 + rr, cc = (c + rr) % 2 ? [.1, .1, .15] : [1, 1, 1], y = q.y + .03;
-      e.quad([q.x + q.nx * l0 + q.tx * s0, y, q.z + q.nz * l0 + q.tz * s0], [q.x + q.nx * (l0 + 1) + q.tx * s0, y, q.z + q.nz * (l0 + 1) + q.tz * s0], [q.x + q.nx * (l0 + 1) + q.tx * (s0 + 1), y, q.z + q.nz * (l0 + 1) + q.tz * (s0 + 1)], [q.x + q.nx * l0 + q.tx * (s0 + 1), y, q.z + q.nz * l0 + q.tz * (s0 + 1)], cc); }
-    const p = rcAt(T, 6, 0); for (let k = 0; k <= 12; k++) { const a = k / 12 * Math.PI, c = rcAt(T, 6, Math.cos(a) * (hw + 2)); e.box(c.x, p.y + Math.sin(a) * (hw + 4), c.z, .8, .8, .8, rain[k % 7], p.yw); } }
-  // Sterne auf einer großen Kugel rund um die Strecke, Planeten, schwebende Felsbrocken
-  const mx = (T.x0 + T.x1) / 2, mz = (T.z0 + T.z1) / 2;
-  for (let k = 0; k < 2600; k++) { const u = R() * 2 - 1, a = R() * 6.283, r = 3300 + R() * 500, s = Math.sqrt(1 - u * u), sz = 2 + R() * 6; st.box(mx + Math.cos(a) * s * r, u * r * .8, mz + Math.sin(a) * s * r, sz, sz, sz, R() < .2 ? [1, .85, .6] : R() < .3 ? [.6, .75, 1] : [1, 1, 1], R() * 3); }
-  const sphere = (cx, cy, cz, rad, c1, c2) => { const A = o.A, b = A.pos.length / 3, nU = 22, nV = 14;
-    for (let v = 0; v <= nV; v++) for (let u = 0; u <= nU; u++) { const th = v / nV * Math.PI, ph = u / nU * 6.283, nx = Math.sin(th) * Math.cos(ph), ny = Math.cos(th), nz = Math.sin(th) * Math.sin(ph), band = .5 + .5 * Math.sin(ny * 9 + Math.sin(ph * 3));
-      A.pos.push(cx + nx * rad, cy + ny * rad, cz + nz * rad); A.nor.push(nx, ny, nz); A.col.push(...c1.map((v1, i) => v1 + (c2[i] - v1) * band)); }
-    for (let v = 0; v < nV; v++) for (let u = 0; u < nU; u++) { const p0 = b + v * (nU + 1) + u, p1 = p0 + nU + 1; A.idx.push(p0, p1, p0 + 1, p0 + 1, p1, p1 + 1); } };
-  const D = Math.max(T.x1 - T.x0, T.z1 - T.z0) / 2;
-  [[[.85, .45, .25], [.98, .75, .5], 420], [[.25, .45, .95], [.55, .85, 1], 260], [[.6, .3, .85], [.9, .6, 1], 330], [[.3, .75, .5], [.7, .95, .7], 200], [[.95, .85, .6], [.8, .6, .4], 520]].forEach(([c1, c2, rad], k) => {
-    const a = k / 5 * 6.283 + R(), d = D + 1100 + R() * 900, cx = mx + Math.cos(a) * d, cz = mz + Math.sin(a) * d, cy = -200 + R() * 900; sphere(cx, cy, cz, rad, c1, c2);
-    if (k === 4) { const A = o.A, b = A.pos.length / 3; for (let u = 0; u <= 40; u++) { const ph = u / 40 * 6.283; for (const rr of [rad * 1.35, rad * 2]) { A.pos.push(cx + Math.cos(ph) * rr, cy + Math.sin(ph) * rr * .25, cz + Math.sin(ph) * rr); A.nor.push(0, 1, 0); A.col.push(.9, .8, .6); } }
-      for (let u = 0; u < 40; u++) { const p0 = b + u * 2; A.idx.push(p0, p0 + 2, p0 + 1, p0 + 1, p0 + 2, p0 + 3); } } });
-  const farT = (x, z, d) => { for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return true; };
-  for (let k = 0; k < 260; k++) { const q = P[Math.floor(R() * N)], lat = (R() < .5 ? 1 : -1) * (25 + R() * 400), x = q.x + q.nx * lat, z = q.z + q.nz * lat; if (!farT(x, z, 22)) continue;
-    const s = 2 + R() * 9, y = q.y + (R() - .4) * 120; for (let j = 0; j < 3; j++) o.box(x + (R() - .5) * s, y + (R() - .5) * s * .6, z + (R() - .5) * s, s * (.6 + R() * .5), s * (.5 + R() * .4), s * (.6 + R() * .5), [.38 + R() * .1, .33, .36], R() * 6.28, R() * 3); }
-  for (const x of [o, e, st]) x.end();
-  return out;
-}
-/* Rennwagen: gleiche Maße für alle (4,7 m lang, 2 m breit), Farbe = Spielerfarbe. +z = vorn, Räder werden extra gezeichnet. */
-function rcCarMesh(G, hex) {
-  const c = flHex(hex), d = c.map(v => v * .5), w = [.95, .95, .97], k = [.06, .06, .07], cb = [.13, .13, .15], gl2 = [.08, .11, .16], list = [], lights = [], B = rcBatch(G, list), E = rcBatch(G, lights);
-  const loft = (S, top, belly, N = 24, xc = 0) => { const A = B.A, o = A.pos.length / 3;
-    for (const [z, rx, ry, yc] of S) for (let i = 0; i <= N; i++) { const an = i / N * 6.283, ca = Math.cos(an), sa = Math.sin(an), l = Math.hypot(ca / rx, sa / ry) || 1;
-      A.pos.push(xc + ca * rx, yc + sa * ry, z); A.nor.push(ca / rx / l, sa / ry / l, 0); A.col.push(...(sa < -.25 ? belly : top)); }
-    for (let j = 0; j < S.length - 1; j++) for (let i = 0; i < N; i++) { const a2 = o + j * (N + 1) + i, b2 = a2 + N + 1; A.idx.push(a2, b2, a2 + 1, a2 + 1, b2, b2 + 1); } };
-  // Karosserie: flache Schnauze, breite Mitte, kurzes Heck
-  loft([[2.44, .45, .08, .38], [2.34, .74, .17, .41], [2.08, .9, .25, .46], [1.5, .96, .3, .51], [.7, .98, .34, .55], [-.2, 1, .37, .58], [-1.1, 1, .38, .59], [-1.75, .98, .36, .59], [-2.18, .9, .31, .57], [-2.38, .72, .2, .55], [-2.42, .4, .08, .55]], c, d, 28);
-  for (const sx of [1, -1]) { // ausgestellte Kotflügel über den Rädern
-    loft([[2.1, .1, .08, .6], [1.9, .19, .19, .65], [1.45, .22, .26, .67], [1.0, .19, .19, .65], [.8, .1, .08, .6]], c, d, 14, sx * .82);
-    loft([[-.8, .1, .08, .61], [-1.0, .2, .2, .66], [-1.45, .24, .28, .69], [-1.9, .2, .2, .66], [-2.1, .1, .08, .61]], c, d, 14, sx * .82); }
-  loft([[1.08, .02, .02, .9], [.8, .6, .29, .92], [.2, .66, .34, .95], [-.5, .66, .34, .95], [-1.15, .52, .25, .9], [-1.42, .05, .05, .85]], gl2, gl2, 16); // Glaskanzel
-  B.box(0, 1.27, -.3, .9, .06, 1.1, c); B.box(0, 1.25, -.25, .36, .07, 1.14, w); B.box(0, .85, 1.65, .34, .03, 1.2, w); // Dach, Streifen
-  B.box(.27, 1.05, -.25, .34, .34, .36, [.96, .85, .2]); B.box(.27, 1.07, -.08, .28, .1, .03, k); // Fahrerhelm mit Visier
-  B.box(0, .22, 2.42, 1.9, .06, .38, k); B.box(0, .42, 2.39, .9, .15, .05, cb); B.box(0, .3, -2.32, 1.8, .22, .3, k); // Frontsplitter, Grill, Diffusor
-  for (const sx of [1, -1]) {
-    B.box(sx * .28, .88, 1.55, .26, .02, .55, cb); // Hutzen auf der Haube
-    B.box(sx * 1.0, .62, .35, .02, .46, .03, k); B.box(sx * 1.0, .62, -.95, .02, .46, .03, k); B.box(sx * .995, .56, -1.2, .04, .22, .55, k); // Türfugen, Lufteinlass
-    B.box(sx * 1.005, .66, -.3, .02, .44, .44, w); B.box(sx * 1.01, .66, -.3, .02, .3, .3, c); // Startnummer-Feld
-    B.box(sx * .93, .98, .7, .22, .1, .14, c); B.box(sx * 1.01, .52, 0, .04, .06, 2.6, w); B.box(sx * .98, .24, -.2, .06, .08, 2.2, k); // Spiegel, Seitenstreifen, Schweller
-    B.box(sx * .55, 1.05, -2.1, .06, .5, .1, k); B.box(sx * .98, 1.25, -2.12, .05, .34, .52, c); // Flügelstützen, Endplatten
-    B.box(sx * .35, .32, -2.4, .12, .12, .14, [.55, .55, .6]); // Auspuff
-    E.box(sx * .62, .55, 2.33, .4, .12, .06, [1, .97, .82]); E.box(sx * .62, .47, 2.33, .4, .03, .05, [.75, .9, 1]); E.box(sx * .62, .62, -2.36, .44, .1, .05, [1, .08, .06]); // Scheinwerfer, Tagfahrlicht, Rücklichter
-  }
-  B.box(0, 1.33, -2.12, 1.95, .06, .52, k); E.box(0, .62, -2.37, .5, .04, .04, [1, .1, .08]); // Heckflügel, Bremslicht-Band
-  B.end(); E.end(); return {b:list, l:lights};
-}
-/* Rad: Reifen mit Lauffläche, Felge mit 5 Speichen. Achse = x */
-function rcWheelMesh(G) {
-  const list = [], B = rcBatch(G, list), A = B.A, Nn = 28, r = .36, wd = .3, o = A.pos.length / 3, tire = [.07, .07, .08];
-  for (let i = 0; i <= Nn; i++) { const an = i / Nn * 6.283, cy = Math.cos(an), sz = Math.sin(an), tc = i % 2 ? tire : [.1, .1, .11]; for (const x of [-wd / 2, wd / 2]) { A.pos.push(x, cy * r, sz * r); A.nor.push(0, cy, sz); A.col.push(...tc); } }
-  for (let i = 0; i < Nn; i++) { const a2 = o + i * 2; A.idx.push(a2, a2 + 2, a2 + 1, a2 + 1, a2 + 2, a2 + 3); }
-  const disk = (x, rad, col, nx) => { const c0 = A.pos.length / 3; A.pos.push(x, 0, 0); A.nor.push(nx, 0, 0); A.col.push(...col); for (let i = 0; i <= Nn; i++) { const an = i / Nn * 6.283; A.pos.push(x, Math.cos(an) * rad, Math.sin(an) * rad); A.nor.push(nx, 0, 0); A.col.push(...col); } for (let i = 0; i < Nn; i++) A.idx.push(c0, c0 + 1 + i, c0 + 2 + i); };
-  for (const sx of [1, -1]) { disk(sx * wd / 2, r, tire, sx); disk(sx * (wd / 2 + .005), .25, [.32, .33, .36], sx); disk(sx * (wd / 2 + .006), .21, [.18, .18, .2], sx);
-    for (let k = 0; k < 5; k++) { const a1 = k / 5 * 6.283, ca = Math.cos(a1), sa = Math.sin(a1), px = -sa * .035, pz = ca * .035, x = sx * (wd / 2 + .012); // Speiche
-      B.quad([x, -px, -pz], [x, ca * .23 - px, sa * .23 - pz], [x, ca * .23 + px, sa * .23 + pz], [x, px, pz], [.88, .89, .92], [sx, 0, 0]); }
-    disk(sx * (wd / 2 + .014), .06, [.6, .6, .65], sx); }
-  B.end(); return list[0];
+  for (const g of ghosts) { const gh = rcc.gh[g.id]; const sp = (gh && gh.spin || 0) + (g.v || 0) * dt / .36; if (gh) gh.spin = sp;
+    const k = place(g.id, g.x, g.y || 0, g.z, g.yw, g.v, g.st || 0, g.pt || 0, 0, sp, 0, false);
+    let tag = rcc.tags[g.id]; if (!tag) { tag = rcc.tags[g.id] = rc3Tag(g.id); rcc.scene.add(tag); } tag.visible = true; tag.position.set(k.position.x, k.position.y + 2.5, k.position.z); }
+  if (rcIn() && (rcc.wait <= 0 || rcc.fall)) { if (rcc.drift > .3 && !rcc.hopDone) { rcc.hopAt = now; rcc.hopDone = true; } if (rcc.drift <= .05) rcc.hopDone = false;
+    const hop = Math.max(0, Math.sin(Math.min(1, (now - (rcc.hopAt || 0)) / 260) * Math.PI)) * .35;
+    place(me, rcc.x, rcc.y, rcc.z, rcc.yw + (rcc.spinA || 0) + rcc.drift * Math.sign(rcc.steer) * -.35, rcc.v, rcc.steer, rcc.pitch + (rcc.slope || 0), rcc.roll * 2, rcc.spin, hop, boost); }
+  for (const id in rcc.karts) if (!seen.has(id)) rcc.karts[id].visible = false;
+  for (const id in rcc.tags) if (!seen.has(id) || id === me) rcc.tags[id].visible = false;
+  // Item-Boxen drehen sich und schweben; eingesammelte sind kurz weg
+  (rcc.boxes || []).forEach((m, i) => { const b = T.boxes[i]; m.visible = (rcc.boxGone[b.id] || 0) <= now; m.rotation.set(now / 900 + i, now / 700 + i, 0); const p = rcAt(T, b.s, b.lat); m.position.y = p.y + 1.4 + Math.sin(now / 300 + i) * .15; });
+  rcc.boxMat.emissive.setHSL((now / 3000) % 1, .8, .5);
+  // Bananen und Panzer
+  const live = new Set();
+  for (const [id, q] of Object.entries(M.it)) { const p = rcItemPos(T, id, q); if (!p.live) continue; live.add(id); let o = rcc.itm[id];
+    if (!o) { o = new TH.Group();
+      if (q.k === 'b') { const ban = new TH.Mesh(new TH.TorusGeometry(.32, .12, 10, 18, Math.PI * 1.1), new TH.MeshStandardMaterial({color:0xffd92e, roughness:.45})); ban.rotation.set(Math.PI / 2, 0, .4); ban.position.y = .2; ban.castShadow = true; o.add(ban);
+        const tip = new TH.Mesh(new TH.SphereGeometry(.07, 8, 6), new TH.MeshStandardMaterial({color:0x5a3b1a})); tip.position.set(.32, .2, 0); o.add(tip); }
+      else { const orb = new TH.Mesh(new TH.SphereGeometry(.45, 20, 14), new TH.MeshStandardMaterial({color:0x2ee86a, emissive:0x0d8a35, roughness:.25, metalness:.2})); orb.position.y = .5; orb.castShadow = true; o.add(orb);
+        const ring = new TH.Mesh(new TH.TorusGeometry(.55, .07, 8, 24), new TH.MeshStandardMaterial({color:0xffffff, emissive:0x88ffbb})); ring.rotation.x = Math.PI / 2; ring.position.y = .5; o.add(ring); }
+      rcc.itm[id] = o; rcc.scene.add(o); }
+    const y = p.y != null ? p.y : rcNear(T, p.x, p.z, 0, T.N).y; o.position.set(p.x, y, p.z); o.rotation.y = q.k === 'b' ? q.yw : now / 150; }
+  for (const id in rcc.itm) if (!live.has(id)) { rcc.scene.remove(rcc.itm[id]); rcc.itm[id].traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); delete rcc.itm[id]; }
+  // Rauch beim Driften (grau, wird größer) und Funken (blau/orange beim Mini-Turbo)
+  rcc.smoke = rcc.smoke.filter(p2 => now - p2.t < 1200);
+  { const o = new TH.Object3D(), col = new TH.Color(); let np = 0, ns = 0;
+    for (const p2 of rcc.smoke) { const a = (now - p2.t) / 1200;
+      if (p2.c) { if (ns >= 120 || a > .45) continue; o.position.set(p2.x + (Math.random() - .5) * .3, p2.y + a * 1.2, p2.z); o.scale.setScalar(.12 * (1 - a * 1.5) + .03); o.updateMatrix(); rcc.spark.setMatrixAt(ns, o.matrix); rcc.spark.setColorAt(ns, col.setRGB(...p2.c)); ns++; }
+      else { if (np >= 120) continue; o.position.set(p2.x, p2.y + a * 1.3, p2.z); o.scale.setScalar(.35 + a * 1.6); o.updateMatrix(); rcc.puff.setMatrixAt(np, o.matrix); np++; } }
+    rcc.puff.count = np; rcc.spark.count = ns; rcc.puff.instanceMatrix.needsUpdate = true; rcc.spark.instanceMatrix.needsUpdate = true; if (rcc.spark.instanceColor) rcc.spark.instanceColor.needsUpdate = true; }
+  rcc.R.render(rcc.scene, cam);
 }
 
 /* ----- Fahren (eigenes Gerät) ----- */
@@ -14062,7 +14103,6 @@ const rcc = {padAt:0, fall:false, fy:0, slip:0, y:0, slope:0, vd:0, drift:0, dri
   keys:{}, joy:null, jx:0, jy:0, cam:null, gh:{}, bots:{}, syncAt:0, syncDue:false, lastF:0, W:0, H:0, dpr:1, eng:null, endSnd:'', preT:'', tickN:-1, msg:'', msgAt:0, meshes:null};
 function rcReset(M) {
   const T = rcTrackOf(M), q = M.p[myPid()], g = rcGrid(M, myPid()), p = rcAt(T, g.pg, g.lat);
-  if (rcc.meshes && rcc.T !== T) { const ms = rcc.meshes; for (const x of Object.values(ms.scene).flat()) flFree(rcc.G, x); rcc.meshes = null; } // alte Strecke freigeben
   Object.assign(rcc, {items:[], rollAt:0, boxGone:{}, spinT:0, spinA:0, itSeen:{}, itMine:{}, itHit:{}, padAt:0, fall:false, slip:0, slope:0, drift:0, driftT:0, smoke:[], sPrev:undefined, gid:M.id, T, x:p.x, y:p.y, z:p.z, yw:p.yw, vd:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
   if (q && q.ts) { const r = rcNear(T, q.x, q.z, 0, T.N); Object.assign(rcc, {x:q.x, z:q.z, yw:q.yw, vd:q.yw, pg:q.pg, li:r.i, done:Math.max(0, Math.floor(q.pg / T.L)), bl:q.bl, fin:q.fin, ft:q.ft}); }
   if (!q) setTimeout(() => rcSync(true), 0);
@@ -14246,76 +14286,6 @@ function rcGhosts(M, t, dt) {
   }
   return out;
 }
-function rcResize() {
-  const st = rcc.cv.parentNode, w = st.clientWidth, h = st.clientHeight, dpr = Math.min(1.5, window.devicePixelRatio || 1);
-  if (w === rcc.W && h === rcc.H && dpr === rcc.dpr) return;
-  rcc.W = w; rcc.H = h; rcc.dpr = dpr; for (const c of [rcc.cv, rcc.hud]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-}
-/* Ampel: 5 rote Lichter gehen nacheinander an, bei 0 alle grün */
-const rcLights = t => t >= 0 ? (t < 1.2 ? 'g' : '') : Math.max(0, Math.min(5, Math.floor(t + 6)));
-function rcRender(M, t, dt) {
-  const G = rcc.G, gl = G.gl, T = rcc.T, now = performance.now();
-  if (!rcc.meshes) rcc.meshes = {scene:rcScene(G, T), wheel:rcWheelMesh(G), disk:flDisk(G), lamp:flBoxes(G, [[0, 0, 0, .9, .9, .25, [1, 1, 1]]]), unit:flBoxes(G, [[0, 0, 0, 1, 1, 1, [1, 1, 1]]]), sun:flSun(G), cars:{}};
-  const ms = rcc.meshes, car = hex => ms.cars[hex] || (ms.cars[hex] = rcCarMesh(G, hex));
-  // Verfolgerkamera (hinter dem Wagen, etwas erhöht)
-  const fx = Math.sin(rcc.yw), fz = Math.cos(rcc.yw), cd = isTouch() ? 6.3 : 8.5, want = [rcc.x - fx * cd, rcc.fall && rcc.cam ? rcc.cam[1] : rcc.y + (isTouch() ? 2.5 : 3.1), rcc.z - fz * cd], space = T.map === 'rb', FR = space ? [1800, 7000] : [1100, 6500];
-  if (!rcc.cam) rcc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 7); for (let i = 0; i < 3; i++) rcc.cam[i] += (want[i] - rcc.cam[i]) * k; }
-  const tgt = [rcc.x + fx * 9, rcc.y + Math.tan(rcc.slope || 0) * 9 + 1.1, rcc.z + fz * 9];
-  gl.viewport(0, 0, rcc.cv.width, rcc.cv.height); if (space) gl.clearColor(.01, .005, .04, 1); else gl.clearColor(.97, .8, .62, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  if (!space) { gl.disable(gl.DEPTH_TEST); gl.useProgram(G.K); gl.bindBuffer(gl.ARRAY_BUFFER, G.sky); gl.enableVertexAttribArray(G.kP); gl.vertexAttribPointer(G.kP, 2, gl.FLOAT, false, 0, 0);
-  gl.uniform1f(G.k.uH, -.05); gl.uniform3fv(G.k.uS0, [.97, .8, .62]); gl.uniform3fv(G.k.uS1, [.36, .6, .88]); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(G.kP); }
-  gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
-  const VP = FLM.mul(FLM.persp(1.0, rcc.W / rcc.H, .4, 9000), FLM.look(rcc.cam, tgt, [0, 1, 0]));
-  gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, space ? [.03, .01, .08] : [.97, .8, .62]); gl.uniform3fv(G.u.uCam, rcc.cam); gl.uniform2fv(G.u.uFR, FR);
-  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], TX = v => gl.uniform1f(G.u.uTex, v);
-  gl.uniform1f(G.u.uTime, (now / 1000) % 1000);
-  { const sd = [-.42, .3, .86], sp = [rcc.cam[0] + sd[0] * 4000, rcc.cam[1] + sd[1] * 4000, rcc.cam[2] + sd[2] * 4000], yw = Math.atan2(-sd[0], -sd[2]), pt = Math.asin(-sd[1]);
-    TX(0); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.uniform2fv(G.u.uFR, [1e5, 2e5]);
-    flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 460), [1, .9, .6], 1, .18); flDraw(G, ms.sun, FLM.model(sp[0], sp[1], sp[2], yw, pt, 0, 170), [1, .97, .8], 1, 1);
-    gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2fv(G.u.uFR, FR); }
-  TX(5); for (const x of ms.scene.g) flDraw(G, x, I);
-  TX(2); for (const x of ms.scene.o) flDraw(G, x, I);
-  if (ms.scene.mtn) { TX(1); for (const x of ms.scene.mtn) flDraw(G, x, I); TX(6); for (const x of ms.scene.wd) flDraw(G, x, I); TX(7); for (const x of ms.scene.met) flDraw(G, x, I); TX(8); for (const x of ms.scene.stn) flDraw(G, x, I); TX(9); for (const x of ms.scene.cl) flDraw(G, x, I); }
-  TX(4); for (const x of ms.scene.a) flDraw(G, x, I);
-  TX(0); for (const x of ms.scene.m) flDraw(G, x, I);
-  if (ms.scene.e) { for (const x of ms.scene.e) flDraw(G, x, I, [1, 1, 1], .6); gl.uniform2fv(G.u.uFR, [1e5, 2e5]); for (const x of ms.scene.s) flDraw(G, x, I, [1, 1, 1], 1); gl.uniform2fv(G.u.uFR, FR); } // Regenbogen leuchtet, Sterne ohne Nebel
-  // Startampel
-  const lt = rcLights(t), lp = rcAt(T, 6, 0);
-  for (let i = 0; i < 5; i++) for (const side of [-1, 1]) { const off = (i - 2) * 1.6, x = lp.x + T.P[lp.i].nx * off - T.P[lp.i].tx * .45 * side, z = lp.z + T.P[lp.i].nz * off - T.P[lp.i].tz * .45 * side, on = lt === 'g' || (typeof lt === 'number' && i < lt);
-    flDraw(G, ms.lamp, FLM.model(x, lp.y + 7.4, z, lp.yw), lt === 'g' ? [.2, 1, .35] : on ? [1, .12, .1] : [.15, .12, .12], on ? 1 : 0, 1); }
-  // Wagen: Karosserie plus vier Räder (vorne mit Lenkeinschlag, alle drehen sich)
-  const drawCar = (id, x, y, z, yw, v, st, pitch = 0, roll = 0, spin = 0) => {
-    const Mc = FLM.model(x, y + .02, z, yw, pitch, roll), cm = car(rcCol(M, id)); TX(11); for (const x2 of cm.b) flDraw(G, x2, Mc); TX(0); for (const x2 of cm.l) flDraw(G, x2, Mc, [1, 1, 1], .85);
-    for (const [wx, wz] of [[.92, 1.45], [-.92, 1.45], [.92, -1.45], [-.92, -1.45]]) flDraw(G, ms.wheel, FLM.mul(Mc, FLM.model(wx, .36, wz, wz > 0 ? -st * .4 : 0, -spin)));
-  };
-  const ghosts = rcGhosts(M, t, dt), me = myPid();
-  for (const g of ghosts) { const sp = (rcc.gh[g.id] && rcc.gh[g.id].spin || 0) + (g.v || 0) * dt / .36; if (rcc.gh[g.id]) rcc.gh[g.id].spin = sp; drawCar(g.id, g.x, g.y || 0, g.z, g.yw, g.v, g.st || 0, g.pt || 0, 0, sp); }
-  if (rcIn() && (rcc.wait <= 0 || rcc.fall)) drawCar(me, rcc.x, rcc.y, rcc.z, rcc.yw + (rcc.spinA || 0), rcc.v, rcc.steer, rcc.pitch + (rcc.slope || 0), rcc.roll, rcc.spin);
-  // Item-Boxen (bunte, drehende Würfel), Bananen und Panzer
-  { const hue = h => [.5 + .5 * Math.sin(h), .5 + .5 * Math.sin(h + 2.1), .5 + .5 * Math.sin(h + 4.2)];
-    for (const b of T.boxes) { if ((rcc.boxGone[b.id] || 0) > now) continue; const p = rcAt(T, b.s, b.lat), a = now / 600 + b.id;
-      flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, p.y + 1.3 + Math.sin(now / 300 + b.id) * .15, p.z, a, .6, .3), [1.3, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 1.3, 0, 0, 0, 0, 1]), hue(now / 400 + b.id), 1, 1); }
-    for (const [id, q] of Object.entries(M.it)) { const p = rcItemPos(T, id, q); if (!p.live) continue; const y = p.y != null ? p.y : rcNear(T, p.x, p.z, 0, T.N).y;
-      if (q.k === 'b') { flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, y + .35, p.z, q.yw + .5), [.5, 0, 0, 0, 0, .7, 0, 0, 0, 0, .5, 0, 0, 0, 0, 1]), [1, .88, .15], 1, 1); flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, y + .2, p.z, q.yw), [1.1, 0, 0, 0, 0, .25, 0, 0, 0, 0, .35, 0, 0, 0, 0, 1]), [.95, .8, .1], 1, 1); }
-      else { flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, y + .45, p.z, now / 120), [1, 0, 0, 0, 0, .6, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), [.2, .85, .3], 1, 1); flDraw(G, ms.unit, FLM.mul(FLM.model(p.x, y + .2, p.z, now / 120), [1.25, 0, 0, 0, 0, .2, 0, 0, 0, 0, 1.25, 0, 0, 0, 0, 1]), [1, 1, .95], 1, 1); } } }
-  // Schatten unter den Wagen
-  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-  const shadow = (x, y, z, yw, pt) => { const Mm = FLM.model(x, y + .1, z, yw, pt); for (let i = 0; i < 3; i++) { Mm[i] *= 1.25; Mm[8 + i] *= 2.6; } flDraw(G, ms.disk, Mm, [1, 1, 1], 1, .3); };
-  for (const g of ghosts) shadow(g.x, g.y || 0, g.z, g.yw, g.pt || 0); if (rcIn()) shadow(rcc.x, rcc.y, rcc.z, rcc.yw, rcc.slope || 0);
-  // Reifenqualm (wird größer, steigt auf und verblasst)
-  rcc.smoke = rcc.smoke.filter(p2 => now - p2.t < 1200);
-  for (const p2 of rcc.smoke) { const a = (now - p2.t) / 1200, sz = p2.c ? .35 * (1 - a) + .1 : .5 + a * 2.4; flDraw(G, ms.unit, [sz, 0, 0, 0, 0, sz * .8, 0, 0, 0, 0, sz, 0, p2.x, p2.y + a * 1.3, p2.z, 1], p2.c || [.9, .9, .92], p2.c ? 1 : .7, (p2.c ? .9 : .45) * (1 - a)); }
-  // Windschatten sichtbar: ab 140 km/h ziehen hinter jedem anderen Auto links und rechts weiße Luftlinien (so lang wie die Windschatten-Zone)
-  const ph = now / 1000;
-  for (const g of ghosts) { const f = Math.max(0, Math.min(1, ((g.v || 0) - RC_SLIPV) / 6)); if (f <= 0) continue;
-    const Mc = FLM.model(g.x, (g.y || 0) + .02, g.z, g.yw, g.pt || 0);
-    for (const sx of [-1, 1]) for (const yy of [.55, 1.15]) for (let k = 0; k < 7; k++) {
-      const d = 3 + ((k * 2.6 + ph * 9 + (yy > 1 ? 1.3 : 0)) % (RC_SLIPL - 3)), al = .55 * f * (1 - d / (RC_SLIPL + 2)), wx = sx * (1.02 + d * .012);
-      flDraw(G, ms.unit, FLM.mul(Mc, [.05, 0, 0, 0, 0, .035, 0, 0, 0, 0, 3.2, 0, wx, yy, -d, 1]), [1, 1, 1], 1, al);
-    } }
-  gl.disable(gl.BLEND); gl.depthMask(true);
-  return {VP};
-}
 function rcHud(M, t) {
   const c = rcc.hud.getContext('2d'), W = rcc.W, H = rcc.H, T = rcc.T, m = Math.min(W, H), fs = Math.max(13, Math.min(22, m * .045)), fd = cssFont('display');
   c.setTransform(rcc.dpr, 0, 0, rcc.dpr, 0, 0); c.clearRect(0, 0, W, H); c.textBaseline = 'middle';
@@ -14371,7 +14341,7 @@ function rcLoop() {
   const M = S.rc;
   if (!M || M.status !== 'running' || S.tab !== 'rc' || !rcc.cv || !rcc.cv.isConnected) { rcEngine(false); return; }
   rcc.raf = requestAnimationFrame(rcLoop);
-  rcResize(); if (!rcc.W || !rcc.G) return;
+  rcResize(); if (!rcc.W || !rcc.R) return;
   const now = performance.now(), dt = Math.min(.25, (now - (rcc.lastF || now)) / 1000), t = rcT(M), mine = rcIn();
   rcc.lastF = now;
   if (mine) {
@@ -14392,7 +14362,10 @@ function rcEnsure() {
   if (rcc.cv) return;
   const cv = document.createElement('canvas'), hud = document.createElement('canvas');
   cv.className = 'fl-cv'; hud.className = 'fl-hud'; cv.setAttribute('aria-label', 'Autorennen'); rcc.cv = cv; rcc.hud = hud;
-  try { rcc.G = flGL(cv); } catch (e) { console.error(e); rcc.G = null; }
+  rc3Load().then(TH => { if (!TH) { render(); return; }
+    try { const R = rcc.R = new TH.WebGLRenderer({canvas:cv, antialias:true, powerPreference:'high-performance'}); R.shadowMap.enabled = true; R.shadowMap.type = TH.PCFSoftShadowMap; R.toneMapping = TH.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; rcc.W = 0; }
+    catch (e) { console.error(e); RC3.err = true; }
+    render(); });
   hud.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || !rcIn()) return; ensureAudio(); e.preventDefault(); try { hud.setPointerCapture(e.pointerId); } catch (_) {} const r = hud.getBoundingClientRect(); rcc.joy = {id:e.pointerId, ox:e.clientX - r.left, oy:e.clientY - r.top}; });
   hud.addEventListener('pointermove', e => { const j = rcc.joy; if (!j || j.id !== e.pointerId) return; e.preventDefault(); const r = hud.getBoundingClientRect(); rcc.jx = Math.max(-1, Math.min(1, (e.clientX - r.left - j.ox) / 60)); rcc.jy = Math.max(-1, Math.min(1, -(e.clientY - r.top - j.oy) / 60)); });
   const up = e => { if (rcc.joy && rcc.joy.id === e.pointerId) { rcc.joy = null; rcc.jx = 0; rcc.jy = 0; } };
@@ -14419,7 +14392,8 @@ const rcActions = {
 const rcRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird gefahren</summary><ul>
   <li><b>Ziel:</b> Wer die eingestellten Runden zuerst schafft, gewinnt. Ist die Zeit um, zählt, wer am weitesten gekommen ist.</li>
   <li><b>Start:</b> Alle stehen in der Startaufstellung. Die 5 roten Lichter der Ampel gehen nacheinander an, bei Grün geht es los.</li>
-  <li><b>Karten:</b> 🏁 Grand Prix (Rennstrecke, schnell), 🏔️ Alpen (schmale Bergstraße mit Serpentinen, steil, Leitplanke direkt am Rand), 🌈 Regenbogen-Weltraum (rutschig, Leitplanken nur in engen Kurven: wer über den Rand fährt, fällt runter und startet neu; Turbo-Pfeile geben Tempo).</li>
+  <li><b>Karten:</b> 🏁 Grand Prix (Rennstrecke, schnell), 🏔️ Alpen (schmale Bergstraße mit Serpentinen, steil, Leitplanke direkt am Rand), 🌈 Regenbogen-Weltraum (rutschig, Leitplanken nur in engen Kurven: wer über den Rand fährt, fällt runter und startet neu).</li>
+  <li><b>Items:</b> Durch die bunten ★-Boxen fahren: Du bekommst 🍄 Turbo-Pilz, 🍌 Banane oder 🟢 Panzer (bis zu 2 gleichzeitig). PC: Leertaste, Handy: 🎁. Wer getroffen wird, schleudert kurz.</li>
   <li><b>Strecke:</b> Jedes Rennen hat eine neue Rundstrecke mit vielen Kurven, ein paar engen Haarnadelkurven, bergauf und bergab. Bergauf wirst du langsamer, bergab schneller. Neben der Fahrbahn bremst der Rasen, in engen Kurven liegt außen ein Kiesbett. Die Leitplanke bremst dich ab, explodieren kannst du nicht.</li>
   <li><b>PC:</b> W = Gas, S = Bremse (im Stand rückwärts), A/D = lenken (Pfeiltasten gehen auch), <b>Shift halten = Drift</b>, R = zurück auf die Strecke.</li>
   <li><b>Drift:</b> Ab 50 km/h beim Lenken Shift (Handy: Knopf 🌀 Drift) halten: Das Heck bricht aus, Reifen qualmen, du kommst enger um die Kurve, wirst aber etwas langsamer. Driftest du länger als 1 Sekunde, gibt es beim Loslassen einen Drift-Boost.</li>
@@ -14437,7 +14411,7 @@ function rcSetupHTML() {
   const c = rcNormCfg(D.rccfg || (S.rc && S.rc.cfg) || {}), mem = roomMembers(L), n = mem.filter(id => !isBot(id)).length, nb = mem.length - n;
   return `<section class="section tsec"><div class="card k-setup">
     <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🏎️ Autorennen</h2>
-    <p class="muted">Ein Autorennen in 3D, alle fahren gleichzeitig. Drei Karten, jede fährt sich anders. Jedes Rennen hat eine neue Strecke.</p>
+    <p class="muted">Kart-Rennen in 3D wie Mario Kart, mit echter 3D-Engine (three.js): Schatten, Licht, Items. Alle fahren gleichzeitig, drei Karten, jedes Rennen hat eine neue Strecke.</p>
     <div class="field"><span class="lbl">Welche Strecke?</span><div class="chips">${Object.entries(RC_MAPS).map(([k, m]) => `<button class="chip" type="button" data-act="rc-cfg" data-k="map" data-v="${k}" aria-pressed="${c.map === k}">${m.i} ${m.n}</button>`).join('')}</div><p class="muted">${esc(RC_MAPS[c.map].d)}</p></div>
     <div class="field"><span class="lbl">Wie viele Runden?</span><div class="chips">${RC_LAPS.map(l => `<button class="chip" type="button" data-act="rc-cfg" data-v="${l}" aria-pressed="${c.laps === l}">${l} ${l === 1 ? 'Runde' : 'Runden'}</button>`).join('')}</div></div>
     <button class="btn btn-gold btn-big" type="button" data-act="rc-start" ${n ? '' : 'disabled'}>Rennen starten · ${RC_MAPS[c.map].i} ${RC_MAPS[c.map].n} · ${c.laps} ${c.laps === 1 ? 'Runde' : 'Runden'} · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
@@ -14478,7 +14452,9 @@ function rcMount() {
   if (M && M.status === 'finished' && S.tab === 'rc' && rcc.endSnd !== M.id) { rcc.endSnd = M.id; rcEngine(false); if (M.players.includes(myPid())) { const r = rcRank(M); kSnd(r[0] && r[0].id === myPid() ? 'win' : 'lose', .3); } }
   const stage = document.getElementById('rc-stage'); if (!stage || !M || M.status !== 'running') { rcEngine(false); return; }
   rcEnsure();
-  if (!rcc.G) { if (!stage.querySelector('.fl-nogl')) stage.insertAdjacentHTML('beforeend', '<p class="fl-nogl">Dein Gerät oder Browser kann leider kein 3D (WebGL). Probier einen anderen Browser.</p>'); return; }
+  if (RC3.err) { if (!stage.querySelector('.fl-nogl')) stage.insertAdjacentHTML('beforeend', '<p class="fl-nogl">Dein Gerät oder Browser kann leider kein 3D (WebGL). Probier einen anderen Browser.</p>'); return; }
+  if (!rcc.R) { if (!stage.querySelector('.fl-nogl')) stage.insertAdjacentHTML('beforeend', '<p class="fl-nogl">🏎️ 3D-Grafik wird geladen …</p>'); return; }
+  stage.querySelector('.fl-nogl')?.remove();
   if (rcc.gid !== M.id) rcReset(M);
   if (rcc.cv.parentNode !== stage) { stage.prepend(rcc.hud); stage.prepend(rcc.cv); }
   const db = stage.querySelector('.rc-drift');
