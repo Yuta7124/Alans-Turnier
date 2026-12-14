@@ -630,3 +630,9 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Kanalisation 2,5 × so lang: 890 m Abschnitt, 750 m Röhre (passt das nirgends: 640 bzw. 440 m).
 - Brückenschleife (`T.xing = {i1, i2}`): zwischen zwei Haarnadeln fährt man geradeaus weiter, macht eine 270°-Schleife nach außen (Radius 70 m, Alpen 60 m) und unterquert dann fast rechtwinklig den eigenen Anfang. Oben mindestens 9,5 m höher (je 150 m sanfte Rampe). `q.yg` = Geländehöhe (an der Brücke auf Höhe der unteren Straße); Brücke mit Unterseite, Kante und Seitenwänden bis zum Boden, offen über der unteren Straße.
 - Suchen nach dem nächsten Streckenpunkt starten jetzt an der gefahrenen Strecke (`rcIdx`), damit oben und unten nicht verwechselt werden; Zusammenstöße, Windschatten und Item-Treffer nur bei ähnlicher Höhe (unter 3 m).
+
+### Autorennen: Brücke in der Rundenmitte, Mini-Turbo-Farben (Dezember 2026)
+- Start wird so gewählt, dass die Brückenkreuzung bei 40–60 % der Runde liegt (nicht mehr direkt nach dem Start).
+- Brücke: Strecken, bei denen ein erhöhtes Stück weniger als 6 m über einer anderen Straße liegt, werden verworfen; die Brückenkante ragt nicht mehr über die Fahrbahn (kein „Huckel“).
+- Hügel-Tunnel 15 % länger (276 m Abschnitt); die Kanalisation heißt jetzt „Tunnel“ (Länge bleibt).
+- Mini-Turbo: 2 s lang +10 km/h Höchsttempo (Super-Mini-Turbo 3 s), Turbo-Flammen solange. Beim Driften leuchten die Hinterräder blau (Mini-Turbo bereit) bzw. orange (Super), Funken größer.

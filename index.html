@@ -13706,7 +13706,8 @@ function rcTry(seed, force, map = 'gp', loop = true) {
   if (!force) for (let i = 0; i < N; i += 3) for (let k = i + 3; k < N; k += 3) { if (Math.min(k - i, N - (k - i)) * ds < 160 || (nearX(i) && nearX(k))) continue; if (Math.hypot(P[i].x - P[k].x, P[i].z - P[k].z) < 2 * RC_BAR + 14) return null; }
   // Start/Ziel auf dem geradesten Stück (dahinter Platz für die Startaufstellung)
   let best = 0, bs = 1e9;
-  for (let i = 0; i < N; i += 2) { let sm = 0; for (let d = -70; d <= 30; d++) sm += Math.abs(P[(i + d + N) % N].ks); if (sm < bs) { bs = sm; best = i; } }
+  for (let i = 0; i < N; i += 2) { if (X && Math.abs(((X.i - i + N) % N) / N - .5) > .1) continue; // Brücke etwa in der Mitte der Runde (40–60 %)
+    let sm = 0; for (let d = -70; d <= 30; d++) sm += Math.abs(P[(i + d + N) % N].ks); if (sm < bs) { bs = sm; best = i; } }
   const Q = P.slice(best).concat(P.slice(0, best)); Q.forEach((q, i) => { q.s = i * ds; });
   // Bergauf und bergab: Summe von Wellen, die über eine Runde aufgehen (bis etwa ±30 m, Steigung höchstens etwa 7 %)
   const hp = [R() * 6.28, R() * 6.28, R() * 6.28, R() * 6.28], hk = [[1, 7], [2, 5], [3, 3], [5, 2]]; // kürzere Runde: flachere Wellen
@@ -13716,11 +13717,11 @@ function rcTry(seed, force, map = 'gp', loop = true) {
   if (xg) { const need = 9.5 - (Q[xg.i1].y - Q[xg.i2].y); if (need > 20) return null; if (need > 0) Q.forEach((q, i) => { q.y += need * .6 * XB(i, xg.i1) - need * .4 * XB(i, xg.i2); }); }
   /* Kanalisation und Tunnel: zwei möglichst gerade Abschnitte (nicht am Start, weit weg von anderen Teilen der Strecke).
      Kanalisation: 890 m, die Straße senkt sich 12 m (je 120 m Rampe), der tiefe Teil (750 m) liegt in einer Röhre unter einem Hügel (passt das nirgends: 640 bzw. 440 m).
-     Tunnel: 240 m ebene Strecke durch einen Hügel. tun = [{k, a, b}] (Indexbereich der Röhre) */
+     Tunnel: 276 m ebene Strecke durch einen Hügel. tun = [{k, a, b}] (Indexbereich der Röhre) */
   const tun = [];
   if (!force) {
     const room = (a, b) => { for (let i = a; i <= b; i += 3) for (let k = 0; k < N; k += 3) { if (Math.min(Math.abs(k - i), N - Math.abs(k - i)) * ds < 220) continue; if (Math.hypot(Q[i].x - Q[k].x, Q[i].z - Q[k].z) < 2 * RC_BAR + 90) return false; } return true; };
-    for (const [k, len, c0, c1] of [['sewer', 890, 70, 820], ['sewer', 640, 70, 570], ['sewer', 440, 70, 370], ['hill', 240, 10, 230]]) {
+    for (const [k, len, c0, c1] of [['sewer', 890, 70, 820], ['sewer', 640, 70, 570], ['sewer', 440, 70, 370], ['hill', 276, 10, 263]]) {
       if (tun.some(t => t.k === k)) continue; const cand = [];
       for (let s0 = 260; s0 + len < tot - 220; s0 += 30) { const a = Math.round(s0 / ds), b = Math.round((s0 + len) / ds); if (tun.some(t => a < t.e + 150 / ds && b > t.s - 150 / ds)) continue;
         let km = 0; for (let i = a; i <= b; i++) km = Math.max(km, Math.abs(Q[i].ks)); cand.push({a, b, km}); }
@@ -13732,7 +13733,10 @@ function rcTry(seed, force, map = 'gp', loop = true) {
   }
   Q.forEach((q, i) => { q.g = (Q[(i + 1) % N].y - Q[(i - 1 + N) % N].y) / (2 * ds); });
   // yg = Höhe für das Gelände: an der Brücke liegt der Boden auf Höhe der unteren Straße, die obere steht auf der Brücke
-  Q.forEach(q => { q.yg = q.y; }); if (xg) { const e0 = Q[xg.i1].y - Q[xg.i2].y; Q.forEach((q, i) => { q.yg -= e0 * XB(i, xg.i1); }); }
+  Q.forEach(q => { q.yg = q.y; }); if (xg) { const e0 = Q[xg.i1].y - Q[xg.i2].y; Q.forEach((q, i) => { q.yg -= e0 * XB(i, xg.i1); });
+    const wd = RC_BAR + .6; for (let i = 0; i < N; i++) { const q = Q[i]; if (q.y - q.yg < .6) continue;
+      for (let k = 0; k < N; k += 2) { if (Math.min(Math.abs(k - i), N - Math.abs(k - i)) * ds < 100) continue; const o = Q[k];
+        if (Math.hypot(q.x - o.x, q.z - o.z) < wd + RC_HW + 3 && Math.abs(q.y - o.y) < 6) return null; } } }
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, cx = 0, cz = 0;
   for (const q of Q) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); cx += q.x / N; cz += q.z / N; }
   // Seite des Innenfelds an der Startlinie (für Boxengebäude innen, Tribünen außen)
@@ -13961,7 +13965,7 @@ function rc3World(T) {
     const pos = [], idx = [], v = (p, l, h) => { pos.push(p.x + p.nx * l, p.y + h, p.z + p.nz * l); return pos.length / 3 - 1; };
     for (let i = 0; i < N; i++) { const q = P[i], r = P[(i + 1) % N]; if (!up(q) || !up(r)) continue;
       const a = v(q, -wd, -1.1), b = v(q, wd, -1.1), c = v(r, -wd, -1.1), d = v(r, wd, -1.1); idx.push(a, b, c, b, d, c);
-      for (const sd of [1, -1]) { const L = sd * wd, t1 = v(q, L, .4), t2 = v(r, L, .4), b1 = v(q, L, -1.1), b2 = v(r, L, -1.1); idx.push(t1, b1, t2, b1, b2, t2);
+      for (const sd of [1, -1]) { const L = sd * wd, t1 = v(q, L, -.05), t2 = v(r, L, -.05), b1 = v(q, L, -1.1), b2 = v(r, L, -1.1); idx.push(t1, b1, t2, b1, b2, t2);
         const xq = q.x + q.nx * L, zq = q.z + q.nz * L, xr = r.x + r.nx * L, zr = r.z + r.nz * L;
         if (!RB && !open(xq, zq) && !open(xr, zr)) { pos.push(xq, gY(xq, zq) - 1, zq, xr, gY(xr, zr) - 1, zr); const g1 = pos.length / 3 - 2, g2 = g1 + 1; idx.push(b1, g1, b2, g1, g2, b2); } } }
     if (idx.length) { const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
@@ -13996,7 +14000,7 @@ function rc3World(T) {
         const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(pos, 3)); g.setIndex(tri.flat()); g.computeVertexNormals(); const m = new TH.Mesh(g, mat); m.castShadow = !RB; m.receiveShadow = true; W.add(m); };
       if (!RB) face([new V(-W2, gh(-W2) - 2.5), new V(-w - 8, top + 3.5), new V(w + 8, top + 3.5), new V(W2, gh(W2) - 2.5), new V(W2, -6), new V(-W2, -6)], std({color:AT ? 0x5f8446 : 0x58a042, side:TH.DoubleSide}), 0);
       face(ring, std({color:SW ? 0x6d5a4a : RB ? 0x3a1a7a : 0x9a9aa0, side:TH.DoubleSide, ...(RB ? {emissive:0x6a2aff, emissiveIntensity:.6} : {})}), .25);
-      if (i === tu.a) { const tx = rc3Tex(512, 96, (c, w2, h2) => { c.fillStyle = SW ? '#1f5a3a' : RB ? '#2a0a5a' : '#ffcf3f'; c.fillRect(0, 0, w2, h2); c.fillStyle = SW || RB ? '#fff' : '#1a1030'; c.font = '900 58px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(SW ? '🐀 KANALISATION' : RB ? (tu.k === 'sewer' ? '🌀 WURMLOCH' : '✨ STERNENTUNNEL') : '⛰ TUNNEL', w2 / 2, h2 / 2 + 3); });
+      if (i === tu.a) { const tx = rc3Tex(512, 96, (c, w2, h2) => { c.fillStyle = SW ? '#1f5a3a' : RB ? '#2a0a5a' : '#ffcf3f'; c.fillRect(0, 0, w2, h2); c.fillStyle = SW || RB ? '#fff' : '#1a1030'; c.font = '900 58px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(SW ? '⬇ TUNNEL' : RB ? (tu.k === 'sewer' ? '🌀 WURMLOCH' : '✨ STERNENTUNNEL') : '⛰ TUNNEL', w2 / 2, h2 / 2 + 3); });
         const sg = new TH.Mesh(new TH.PlaneGeometry(13, 2.4), new TH.MeshStandardMaterial({map:tx, emissive:0xffffff, emissiveMap:tx, emissiveIntensity:.35, side:TH.DoubleSide})); sg.position.set(q.x - q.tx * .25, q.y + top + 1.6, q.z - q.tz * .25); sg.rotation.y = Math.atan2(-q.tx, -q.tz); W.add(sg); } }
   }
   // Tribünen mit Publikum, Werbetafeln (Grand Prix)
@@ -14131,7 +14135,8 @@ function rc3Kart(hex) {
   for (const sx of [.42, -.42]) { M(new TH.SphereGeometry(.09, 10, 8), new TH.MeshStandardMaterial({color:0xffffff, emissive:0xfff4d0, emissiveIntensity:3}), sx, .55, 1.62); M(new TH.BoxGeometry(.18, .08, .04), new TH.MeshStandardMaterial({color:0xff2a2a, emissive:0xff1a1a, emissiveIntensity:2.5}), sx * 1.4, .55, -1.55); }
   // Turbo-Flammen hinten (nur beim Boost sichtbar)
   const fl = new TH.Group(); for (const sx of [.24, -.24]) { const f = new TH.Mesh(new TH.ConeGeometry(.14, .9, 10), new TH.MeshBasicMaterial({color:new TH.Color(2.4, 1.1, .3), transparent:true, opacity:.95})); f.rotation.x = -Math.PI / 2; f.position.set(sx, .82, -1.85); fl.add(f); } fl.visible = false; g.add(fl);
-  g.userData = {wheels, steer, flame:fl, body}; g.scale.setScalar(1.35);
+  const glow = []; for (const sx of [.86, -.86]) { const gm = new TH.Mesh(new TH.SphereGeometry(.42, 12, 10), new TH.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.9, depthWrite:false, toneMapped:false})); gm.position.set(sx, .38, -.88); gm.visible = false; g.add(gm); glow.push(gm); }
+  g.userData = {wheels, steer, flame:fl, body, glow}; g.scale.setScalar(1.35);
   return g;
 }
 /* Item-Modelle: Banane (gebogen, braune Enden), Panzer als facettierte Kuppel mit Rand und leuchtendem Band; rot mit Flossen, blau mit Flügeln und Stacheln */
@@ -14226,7 +14231,7 @@ function rcRender(M, t, dt) {
   rc3Setup(T);
   for (const b of (rcc.world && rcc.world.userData.spin) || []) b.rotation.z += dt * .9; // Windräder
   // Verfolgerkamera: hinter dem Kart, beim Boost weiter Blickwinkel
-  const fx = Math.sin(rcc.yw), fz = Math.cos(rcc.yw), boost = now - rcc.padAt < 1500 || rcStar(), back = rcIn() && rcLook(), bs = back ? -1 : 1, cd = (isTouch() ? 5.6 : 6.6) * bs, want = [rcc.x - fx * cd, rcc.fall && rcc.cam ? rcc.cam[1] : rcc.y + (isTouch() ? 2.3 : 2.7), rcc.z - fz * cd];
+  const fx = Math.sin(rcc.yw), fz = Math.cos(rcc.yw), boost = now - rcc.padAt < 1500 || rcStar() || now < (rcc.mtUntil || 0), back = rcIn() && rcLook(), bs = back ? -1 : 1, cd = (isTouch() ? 5.6 : 6.6) * bs, want = [rcc.x - fx * cd, rcc.fall && rcc.cam ? rcc.cam[1] : rcc.y + (isTouch() ? 2.3 : 2.7), rcc.z - fz * cd];
   if (!rcc.cam || back !== rcc.camBack) { rcc.cam = want.slice(); rcc.camBack = back; } else { const k = 1 - Math.exp(-dt * 8); for (let i = 0; i < 3; i++) rcc.cam[i] += (want[i] - rcc.cam[i]) * k; }
   const cam = rcc.cam3; cam.position.set(...rcc.cam); cam.lookAt(rcc.x + fx * 8 * bs, rcc.y + Math.tan(rcc.slope || 0) * 8 * bs + 1.2, rcc.z + fz * 8 * bs);
   const fov = 68 + Math.max(0, Math.min(14, (Math.abs(rcc.v) - 30) * .35)) + (boost ? 6 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); } cam.aspect = rcc.W / rcc.H; cam.updateProjectionMatrix();
@@ -14240,6 +14245,7 @@ function rcRender(M, t, dt) {
     const k = rc3KartOf(M, id); k.userData.body.emissive.setHSL((now / 250) % 1, 1, .5); k.userData.body.emissiveIntensity = star ? 1.4 : 0; seen.add(id); k.visible = true; k.position.set(x, y + .02 + (hop || 0), z); k.rotation.set(-(pitch || 0), yw, roll || 0);
     for (const w of k.userData.wheels) w.rotation.x = spinW; for (const h of k.userData.steer) h.rotation.y = -st * .45;
     const fl = k.userData.flame; fl.visible = !!boostOn; if (boostOn) fl.scale.setScalar(.8 + Math.random() * .5);
+    for (const gm of k.userData.glow) gm.visible = false;
     return k;
   };
   for (const g of ghosts) { const gh = rcc.gh[g.id]; const sp = (gh && gh.spin || 0) + (g.v || 0) * dt / .36; if (gh) gh.spin = sp;
@@ -14248,7 +14254,9 @@ function rcRender(M, t, dt) {
     let tag = rcc.tags[g.id]; if (!tag) { tag = rcc.tags[g.id] = rc3Tag(g.id); rcc.scene.add(tag); } tag.visible = true; tag.position.set(k.position.x, k.position.y + 2.5, k.position.z); }
   if (rcIn() && (rcc.wait <= 0 || rcc.fall)) { if (rcc.drift > .3 && !rcc.hopDone) { rcc.hopAt = now; rcc.hopDone = true; } if (rcc.drift <= .05) rcc.hopDone = false;
     const hop = Math.max(0, Math.sin(Math.min(1, (now - (rcc.hopAt || 0)) / 260) * Math.PI)) * .35;
-    place(me, rcc.x, rcc.y, rcc.z, rcc.yw + (rcc.spinA || 0) + rcc.drift * Math.sign(rcc.steer) * -.35, rcc.v, rcc.steer, rcc.pitch + (rcc.slope || 0), rcc.roll * 2, rcc.spin, hop, boost, rcStar()); }
+    const dk = rcc.drift > .3 && rcc.driftT > .8 ? (rcc.driftT > 1.8 ? [1, .42, .04] : [.15, .55, 1]) : null; // Drift-Stufe als Farbe
+    const mk = place(me, rcc.x, rcc.y, rcc.z, rcc.yw + (rcc.spinA || 0) + rcc.drift * Math.sign(rcc.steer) * -.35, rcc.v, rcc.steer, rcc.pitch + (rcc.slope || 0), rcc.roll * 2, rcc.spin, hop, boost, rcStar());
+    if (dk) for (const gm of mk.userData.glow) { gm.visible = true; gm.material.color.setRGB(...dk); gm.scale.setScalar(.8 + Math.random() * .45); } }
   for (const id in rcc.karts) if (!seen.has(id)) rcc.karts[id].visible = false;
   for (const id in rcc.tags) if (!seen.has(id) || id === me) rcc.tags[id].visible = false;
   // Item-Boxen drehen sich und schweben; eingesammelte sind kurz weg
@@ -14276,7 +14284,7 @@ function rcRender(M, t, dt) {
   rcc.smoke = rcc.smoke.filter(p2 => now - p2.t < 1200);
   { const o = new TH.Object3D(), col = new TH.Color(); let np = 0, ns = 0;
     for (const p2 of rcc.smoke) { const a = (now - p2.t) / 1200;
-      if (p2.c) { if (ns >= 120 || a > .45) continue; o.position.set(p2.x + (Math.random() - .5) * .3, p2.y + a * 1.2, p2.z); o.scale.setScalar(.12 * (1 - a * 1.5) + .03); o.updateMatrix(); rcc.spark.setMatrixAt(ns, o.matrix); rcc.spark.setColorAt(ns, col.setRGB(...p2.c)); ns++; }
+      if (p2.c) { if (ns >= 120 || a > .45) continue; o.position.set(p2.x + (Math.random() - .5) * .3, p2.y + a * 1.2, p2.z); o.scale.setScalar(.22 * (1 - a * 1.5) + .05); o.updateMatrix(); rcc.spark.setMatrixAt(ns, o.matrix); rcc.spark.setColorAt(ns, col.setRGB(...p2.c)); ns++; }
       else { if (np >= 120) continue; o.position.set(p2.x, p2.y + a * 1.3, p2.z); o.scale.setScalar(.35 + a * 1.6); o.updateMatrix(); rcc.puff.setMatrixAt(np, o.matrix); np++; } }
     rcc.puff.count = np; rcc.spark.count = ns; rcc.puff.instanceMatrix.needsUpdate = true; rcc.spark.instanceMatrix.needsUpdate = true; if (rcc.spark.instanceColor) rcc.spark.instanceColor.needsUpdate = true; }
   if (rcHi() && rcc.comp) rcc.comp.render(); else rcc.R.render(rcc.scene, cam);
@@ -14460,7 +14468,7 @@ function rcStep(M, dt, t) {
     if (f > 4 && f < RC_SLIPL && Math.abs(lat) < 2.6 && Math.cos(g.yw - rcc.yw) > .8) sl = Math.max(sl, 1 - (f - 4) / (RC_SLIPL - 4)); }
   sl *= Math.max(0, Math.min(1, (rcc.v - RC_SLIPV) / 6)); // erst ab etwa 115 km/h
   rcc.slip += (sl - rcc.slip) * Math.min(1, dt * 4);
-  const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = T.map !== 'rb' && Math.abs(n0.lat) > T.hw + (T.map === 'gp' ? RC_KERB : 0) + .3, padOn = performance.now() - rcc.padAt < 1500, cb = Math.floor(rcc.coins / 10) * 5 / 3.6 + (rcStar() ? 25 / 3.6 : 0), vmax = off ? RC_GRASS : RC_VMAX + cb + 8 * rcc.slip + (padOn ? 10 : 0), v0 = rcc.v;
+  const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = T.map !== 'rb' && Math.abs(n0.lat) > T.hw + (T.map === 'gp' ? RC_KERB : 0) + .3, padOn = performance.now() - rcc.padAt < 1500, cb = Math.floor(rcc.coins / 10) * 5 / 3.6 + (rcStar() ? 25 / 3.6 : 0) + (performance.now() < (rcc.mtUntil || 0) ? 10 / 3.6 : 0), vmax = off ? RC_GRASS : RC_VMAX + cb + 8 * rcc.slip + (padOn ? 10 : 0), v0 = rcc.v;
   if (brake) rcc.v = rcc.v > .5 ? rcc.v - RC_BRAKE * dt : Math.max(-9, rcc.v - 7 * dt);
   else if (gas) rcc.v += (rcc.v < 0 ? RC_BRAKE : RC_ACC * (1 + .4 * rcc.slip) * (1 - .55 * Math.max(0, rcc.v) / (RC_VMAX + cb + 8 * rcc.slip))) * dt;
   else rcc.v -= Math.sign(rcc.v) * Math.min(Math.abs(rcc.v), (2 + .012 * rcc.v * rcc.v) * dt);
@@ -14470,7 +14478,7 @@ function rcStep(M, dt, t) {
      Loslassen einen kleinen Schub (Drift-Boost). */
   const av = Math.abs(rcc.v), dIn = !!(k.ShiftLeft || k.ShiftRight || rcc.dBtn) && av > 14 && !off && Math.abs(st) > .2 && !rcc.fin && rcc.v > 0;
   if (dIn) { rcc.drift = Math.min(1, rcc.drift + dt * 4); rcc.driftT += dt; }
-  else { if (rcc.driftT > .8 && rcc.drift > .5) { const big = rcc.driftT > 1.8; rcc.v += big ? 8 : 4.5; rcc.padAt = performance.now() - (big ? 700 : 1100); rcMsg(big ? '🟠 Super-Mini-Turbo!' : '🔵 Mini-Turbo!'); rcSnd('lap'); } rcc.driftT = 0; rcc.drift = Math.max(0, rcc.drift - dt * 3); }
+  else { if (rcc.driftT > .8 && rcc.drift > .5) { const big = rcc.driftT > 1.8; rcc.mtUntil = performance.now() + (big ? 3000 : 2000); rcc.v = Math.min(rcc.v + 10 / 3.6, RC_VMAX + 10 / 3.6 + Math.floor(rcc.coins / 10) * 5 / 3.6); rcMsg(big ? '🟠 Super-Mini-Turbo!' : '🔵 Mini-Turbo!'); rcSnd('lap'); } rcc.driftT = 0; rcc.drift = Math.max(0, rcc.drift - dt * 3); }
   // Lenken wirkt erst mit Tempo und wird bei hohem Tempo weniger. +x liegt links im Bild: rechts lenken = Kurswinkel kleiner.
   const wr = st * 1.75 * (1 + .6 * rcc.drift) * Math.min(1, av / 9) * (1 - .5 * Math.min(1, av / RC_VMAX)) * (rcc.v < 0 ? -1 : 1) * (off ? .8 : 1);
   rcc.yw -= wr * dt; rcc.steer += (st - rcc.steer) * Math.min(1, dt * 8);
@@ -14659,7 +14667,7 @@ const rcRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Zusammenstöße:</b> Autos prallen voneinander ab. Wer auffährt, wird langsamer, wer angeschoben wird, schneller.</li>
   <li><b>Handy:</b> Gas gibt das Auto von selbst. Finger aufs Bild legen und nach links oder rechts ziehen = lenken, nach unten ziehen = bremsen. Quer halten gibt ein größeres Bild. Knopf <b>🌀 Drift</b> rechts halten = driften. Knopf <b>↺ Reset</b> = zurück auf die Strecke.</li>
   <li><b>Tempo:</b> Ohne Münzen fährst du höchstens 170 km/h.</li>
-  <li><b>Kanalisation und Tunnel:</b> Jede Strecke hat eine lange Kanalisation (die Straße geht 12 m runter, 750 m durch eine Röhre und wieder hoch) und einen Tunnel durch einen Hügel. Auf der Minikarte gestrichelt.</li>
+  <li><b>Tunnel:</b> Jede Strecke hat zwei Tunnel: einen langen, in dem die Straße 12 m runtergeht (750 m Röhre mit grünem Licht) und wieder hoch, und einen durch einen Hügel. Auf der Minikarte gestrichelt.</li>
   <li><b>Brücke:</b> Jede Strecke hat eine Schleife: Du fährst hoch auf eine Brücke, drehst eine große Kurve und fährst dann unter derselben Brücke durch.</li>
   <li><b>Windschatten:</b> Ab 115 km/h ziehen hinter jedem Auto weiße Luftlinien. Fährst du da dicht hinterher, wirst du schneller (bis zu 29 km/h mehr) und beschleunigst besser. Rechts unten erscheint dann „💨 Windschatten“. Perfekt zum Überholen auf der Geraden.</li>
   <li><b>Tipp:</b> Vor engen Kurven bremsen. Unten links siehst du die Karte mit allen Autos, unten rechts dein Tempo. Deine schnellste Runde bekommt einen ⭐.</li>
