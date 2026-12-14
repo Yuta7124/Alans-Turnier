@@ -519,6 +519,14 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Schubsen (F / Knopf 👊, 1,5 s Pause): trifft den nächsten echten Spieler im Umkreis von 2,3 m. Der Schubser schreibt `ps = {to, at, x, z}` in seinen eigenen Stand, das Gerät des Getroffenen wendet den Stoß einmal an (10,5 m/s weg, 5,5 m/s hoch, kurz kaum Kontrolle). Bots kann man nicht schubsen.
 - Jedes Gerät schreibt nur seinen Stand `uno.p.{id}` = `{x, y, z, yw, b, fin, ft, sx, ps, ts}` (alle 0,7 s).
 
+### Autorennen: Münzen, neue Items, gute Grafik (Dezember 2026)
+- **Grafik je Gerät** (`rc-gfx` in localStorage, Knopf „✨ Gute Grafik / ⚡ Einfache Grafik“ im Rennen und in der Einstellung). Gut (Standard): Leuchten (`UnrealBloomPass`), Vignette, Spiegel-Umgebung (`RoomEnvironment`), Schattenkarte 4096 (Handy 2048) über ±85 m, volle Baumdichte, höhere Auflösung. Einfach: ohne Leuchten/Spiegel, Schatten 1024, weniger Bäume, Auflösung 1. Zusätze liegen unter `lib/three/addons/` und laden über die Import-Map (`three` → `lib/three/three.module.js`).
+- Licht: Grand Prix im Abendrot (tiefe Sonne, lange Schatten, leuchtende Laternen), Alpen am Tag, Sonne als leuchtende Scheibe; Karts mit Scheinwerfern und Rücklichtern, Laternen entlang aller Strecken.
+- Strecken 20 % länger (`rad` × 1,2), 6 Reihen Geschenk-Boxen pro Runde statt 3.
+- **Münzen** (`T.coins`, Reihen zu 5 alle 55 m, für alle gleich, jeder sammelt seine eigenen, kommen nach 12 s wieder), höchstens 100. Je 10 Münzen +5 km/h Höchsttempo. Getroffen werden, runterfallen oder hart gegen die Leitplanke fahren kostet 10 (`rcCoinLose`). Aus Geschenk-Boxen: Platz 1 keine, Letzter 5 (linear).
+- **Items je Platz** (`rcItemOdds`): 🍄 Pilz (vorne 8 %, hinten viel), 🍌 Banane, 🟢 Grüner Panzer (prallt bis zu 3× ab, `rcShellSim`), 🔴 Roter Panzer (verfolgt den Fahrer direkt davor, als Erster geradeaus ohne Abprallen), 🔵 Blauer Panzer (Platz 1: 0 %, Platz 2: 5 %, Letzter ~40 %; fliegt hoch zum Ersten, Explosion). Rot/Blau fahren die Strecke entlang (`pg`) und treffen, wenn sie das Ziel einholen; das Ziel-Gerät prüft selbst.
+- **Bots** können jetzt getroffen werden: das werfende Gerät schreibt eine Zeitstrafe `uno.bh.{bot}` (+1,6 s, Blau +2,5 s); `rcBot` rechnet mit `t − Strafe`, der Bot dreht sich kurz.
+
 ### Autorennen mit Game Engine three.js (Dezember 2026)
 - Das Autorennen zeichnet jetzt mit **three.js** (r187, MIT-Lizenz) statt mit dem selbst geschriebenen WebGL. Die Dateien liegen im Repo unter `lib/three/` (`three.module.js`, `three.core.js`, `LICENSE`) und werden erst beim ersten Rennen per `import()` geladen (`rc3Load`), andere Spiele laden sie nicht.
 - Geblieben sind Spielregeln, Strecken-Erzeugung (`rcTry`), Fahrphysik (`rcStep`), Items, Bots, Mehrspieler-Sync, HUD (2D-Canvas darüber) und Punkte.

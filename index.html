@@ -16,6 +16,7 @@
 <meta property="og:description" content="Turnier, Minispiele und Spieler-Profile. Klick auf den Link und du bist direkt dabei.">
 <meta property="og:image" content="https://yuta7124.github.io/Alans-Turnier/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.js"}}</script>
 <script>try{document.documentElement.dataset.design=localStorage.getItem('turnier-design')||'neon'}catch(e){document.documentElement.dataset.design='neon'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13636,9 +13637,9 @@ const RC_BOT = {e:{v:46, a:18}, m:{v:52, a:26}, h:{v:57, a:34}}; // Bots: Höchs
 /* Drei Karten, jede fährt sich anders. hw = halbe Fahrbahn, bar = Leitplanke (0 = keine, man kann runterfallen), pts/rad = Anzahl und Abstand
    der Streckenpunkte, pin = Haarnadeln [mind., zusätzlich, Zug nach innen, Streuung], kmin = engster Kurvenradius, hills = Höhe, grip = Haftung */
 const RC_MAPS = {
-  gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Breite Fahrbahn, kurze Runde, Item-Boxen und Turbo-Felder.', hw:8.9, bar:17, pts:[16, 4], rad:[363, 143], pin:[2, 1, .55, .15], kmin:24, hills:.6, grip:12},
-  at:{n:'Alpen', i:'🏔️', d:'Bergstraße in Österreich: Serpentinen, bergauf und bergab, Leitplanke neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:7.35, bar:11, pts:[16, 4], rad:[319, 154], pin:[3, 1, .45, .15], kmin:18, hills:1.6, grip:11},
-  rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig.', hw:8.9, bar:0, pts:[15, 4], rad:[341, 176], pin:[2, 1, .5, .15], kmin:22, hills:1.2, grip:6.5}
+  gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Breite Fahrbahn, kurze Runde, Item-Boxen und Turbo-Felder.', hw:8.9, bar:17, pts:[16, 4], rad:[436, 172], pin:[2, 1, .55, .15], kmin:24, hills:.6, grip:12},
+  at:{n:'Alpen', i:'🏔️', d:'Bergstraße in Österreich: Serpentinen, bergauf und bergab, Leitplanke neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:7.35, bar:11, pts:[16, 4], rad:[383, 185], pin:[3, 1, .45, .15], kmin:18, hills:1.6, grip:11},
+  rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig.', hw:8.9, bar:0, pts:[15, 4], rad:[409, 211], pin:[2, 1, .5, .15], kmin:22, hills:1.2, grip:6.5}
 };
 const RC_TOUR = [10, 7, 5, 3, 2, 1], RC_SLIPV = 39, RC_SLIPL = 20; // Windschatten ab 39 m/s (140 km/h), voll ab 45 m/s; Zone bis 20 m hinter dem Auto
 function rcNormCfg(c) { const l = Math.round(Number(c && c.laps)), m = c && c.map; return {laps:RC_LAPS.includes(l) ? l : 3, map:RC_MAPS[m] ? m : 'gp'}; }
@@ -13648,8 +13649,9 @@ function rcNorm(x) {
   const p = {}, n = v => Number(v) || 0;
   for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {pg:n(q.pg), fin:q.fin === true, ft:Math.max(0, n(q.ft)), bl:Math.max(0, n(q.bl)), x:n(q.x), z:n(q.z), yw:n(q.yw), vd:Number.isFinite(+q.vd) ? +q.vd : n(q.yw), v:n(q.v), ts:n(q.ts)}; }
   // Items auf der Strecke: Bananen (k:'b') liegen, Panzer (k:'s') fliegen geradeaus; null = weg
-  const it = {}; for (const [k, v] of Object.entries(x.it && typeof x.it === 'object' ? x.it : {})) if (v && (v.k === 'b' || v.k === 's')) it[k] = {k:v.k, x:n(v.x), z:n(v.z), yw:n(v.yw), by:str(v.by, 40), ts:n(v.ts)};
-  return {g:'rc', id:str(x.id, 40), status:x.status, cfg:rcNormCfg(x.cfg), players, startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, it, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
+  const it = {}; for (const [k, v] of Object.entries(x.it && typeof x.it === 'object' ? x.it : {})) if (v && ['b', 'g', 'r', 'u'].includes(v.k)) it[k] = {k:v.k, x:n(v.x), z:n(v.z), yw:n(v.yw), by:str(v.by, 40), ts:n(v.ts), pg:n(v.pg), lat:n(v.lat), tgt:str(v.tgt || '', 40)};
+  const bh = {}; for (const [k, v] of Object.entries(x.bh && typeof x.bh === 'object' ? x.bh : {})) if (players.includes(k)) bh[k] = Math.max(0, Math.min(120, n(v))); // Zeitstrafen für Bots (s), wenn sie getroffen werden
+  return {g:'rc', id:str(x.id, 40), status:x.status, cfg:rcNormCfg(x.cfg), players, startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, it, bh, transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
 }
 const rcIn = () => { const M = S.rc, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
 const rcLimit = M => (M.cfg.laps * rcTrackOf(M).L / 18 + 60) * 1000;
@@ -13666,7 +13668,7 @@ function rcTry(seed, force, map = 'gp') {
   for (let i = 0; i < n; i++) { const a = (i + (R() - .5) * .5) / n * 6.2832, r = Mp.rad[0] + R() * Mp.rad[1]; C.push([Math.cos(a) * r * sx, Math.sin(a) * r]); } // Runde etwa doppelt so lang wie früher
   // Ein paar starke, enge Kurven: 2 bis 3 Punkte weit nach innen ziehen (gibt eine Haarnadel mit zwei engen Ecken)
   { const hn = Mp.pin[0] + Math.floor(R() * Mp.pin[1]), o0 = Math.floor(R() * n); for (let h = 0; h < hn; h++) { const i = (o0 + Math.floor(h * n / hn)) % n, f = Mp.pin[2] + R() * Mp.pin[3]; C[i] = [C[i][0] * f, C[i][1] * f]; } }
-  if (force) C.splice(0, C.length, ...Array.from({length:8}, (_, i) => [Math.cos(i / 8 * 6.2832) * 462, Math.sin(i / 8 * 6.2832) * 319]));
+  if (force) C.splice(0, C.length, ...Array.from({length:8}, (_, i) => [Math.cos(i / 8 * 6.2832) * 554, Math.sin(i / 8 * 6.2832) * 383]));
   // Catmull-Rom (geschlossen), fein abgetastet, dann in gleichen Abständen neu verteilt
   const F = [];
   for (let i = 0; i < C.length; i++) {
@@ -13699,10 +13701,11 @@ function rcTry(seed, force, map = 'gp') {
   const ins = Math.sign((cx - Q[0].x) * Q[0].nx + (cz - Q[0].z) * Q[0].nz) || 1;
   // Regenbogen: Leitplanken nur in engen Kurven, Turbo-Felder alle 350 m (nicht am Start)
   const rail = Q.map(q => Math.abs(q.ks) > 1 / 120);
-  // Item-Boxen in 3 Reihen pro Runde quer über die Fahrbahn
-  const boxes = [];
-  for (const f of [.27, .58, .86]) { const i = Math.round(f * tot / ds) % N; for (const l of [-.62, -.21, .21, .62]) boxes.push({id:boxes.length, s:i * ds, lat:l * Mp.hw}); }
-  return {P:Q, N, ds, L:tot, x0, x1, z0, z1, cx, cz, ins, seed, map, hw:Mp.hw, bar:Mp.bar, grip:Mp.grip, rail, boxes};
+  // Geschenk-Boxen in 6 Reihen pro Runde quer über die Fahrbahn; Münzen in Reihen zu 5 alle 55 m (nicht direkt bei den Boxen)
+  const boxes = [], coins = [];
+  for (const f of [.12, .27, .42, .58, .72, .86]) { const i = Math.round(f * tot / ds) % N; for (const l of [-.62, -.21, .21, .62]) boxes.push({id:boxes.length, s:i * ds, lat:l * Mp.hw}); }
+    for (let s0 = 70; s0 < tot - 60; s0 += 55) { if (boxes.some(b => Math.abs(b.s - s0) < 14)) continue; const lat = Math.sin(s0 * .011 + seed % 7) * Mp.hw * .6; for (let k = 0; k < 5; k++) coins.push({id:coins.length, s:s0 + k * 3, lat}); }
+  return {P:Q, N, ds, L:tot, x0, x1, z0, z1, cx, cz, ins, seed, map, hw:Mp.hw, bar:Mp.bar, grip:Mp.grip, rail, boxes, coins};
 }
 /* Nächster Punkt der Mittellinie (lokale Suche um den letzten Index): Index, Abstand seitlich (lat, + = links) und Strecke s */
 function rcNear(T, x, z, i0, w = 40) {
@@ -13739,12 +13742,13 @@ function rcBotPlan(M, id) {
   return (rcc.bots[key] = {arr, ft, g, off:((h >> 4) % 3 - 1) * 1.3});
 }
 function rcBot(M, id, t) {
+  const pen = (M.bh && M.bh[id]) || 0; t = Math.max(0, t - pen); // getroffen: fährt ein Stück zurückversetzt weiter
   const T = rcTrackOf(M), B = rcBotPlan(M, id), k = Math.max(0, t) / .1, i = Math.min(B.arr.length - 2, Math.floor(k)), pg = B.arr[i] + (B.arr[i + 1] - B.arr[i]) * Math.min(1, k - i);
   const end = M.cfg.laps * T.L, fin = !!B.ft && t * 1000 >= B.ft;
   // Ideallinie: in Kurven innen, am Start aus der eigenen Spalte langsam in die Linie
   const q = T.P[Math.floor((((pg % T.L) + T.L) % T.L) / T.ds) % T.N], fade = Math.max(0, Math.min(1, 1 - (pg - B.g.pg) / 250));
   const lat = B.g.lat * fade + Math.max(-T.hw + 1.4, Math.min(T.hw - 1.4, Math.sign(q.ks) * Math.min(4.5, Math.abs(q.ks) * 260) + B.off * T.hw / 7)) * (1 - fade), p = rcAt(T, pg, lat);
-  return {pg:Math.min(pg, end + 400), fin, ft:fin ? B.ft : 0, bl:0, x:p.x, y:p.y, z:p.z, yw:p.yw, pt:Math.atan(q.g), v:Math.max(0, (B.arr[i + 1] - B.arr[i]) * 10)};
+  return {pg:Math.min(pg, end + 400), fin, ft:fin ? B.ft + Math.round(pen * 1000) : 0, bl:0, x:p.x, y:p.y, z:p.z, yw:p.yw, pt:Math.atan(q.g), v:Math.max(0, (B.arr[i + 1] - B.arr[i]) * 10)};
 }
 
 /* ----- Host ----- */
@@ -13797,7 +13801,13 @@ function rcGround(T, x, z) {
    Echte Schatten (Sonne folgt dem eigenen Kart), Licht mit Tonwerten, Nebel, Texturen aus Canvas (Asphalt, Rasen, Randsteine, Schachbrett …),
    Karts mit Fahrer, Item-Boxen, Partikel. Spielregeln, Items, Bots und Mehrspieler sind unverändert (rcStep, rcGhosts, rcSync …). */
 const RC3 = {T:null, load:null, err:false};
-function rc3Load() { return RC3.load || (RC3.load = import('./lib/three/three.module.js').then(m => { RC3.T = m; return m; }).catch(e => { console.error(e); RC3.err = true; })); }
+function rc3Load() {
+  return RC3.load || (RC3.load = Promise.all(['three.module.js', 'addons/postprocessing/EffectComposer.js', 'addons/postprocessing/RenderPass.js', 'addons/postprocessing/UnrealBloomPass.js', 'addons/postprocessing/OutputPass.js', 'addons/postprocessing/ShaderPass.js', 'addons/environments/RoomEnvironment.js'].map(f => import('./lib/three/' + f)))
+    .then(([m, ...x]) => { RC3.T = m; RC3.X = Object.assign({}, ...x); return m; }).catch(e => { console.error(e); RC3.err = true; }));
+}
+const rcHi = () => lsGet('rc-gfx', 'hi') !== 'lo'; // Grafik je Gerät: gut (Standard) oder einfach
+/* Sonne je Karte: Grand Prix im Abendlicht (tief, lange Schatten), Alpen am Tag, Weltraum von schräg oben */
+const rcSunDir = T => T.map === 'gp' ? [-.62, .24, .75] : T.map === 'at' ? [-.5, .64, .58] : [-.4, .7, .6];
 /* Textur aus einem Canvas; draw(ctx, w, h) malt, rep = Wiederholung */
 function rc3Tex(w, h, draw, rep) {
   const TH = RC3.T, c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
@@ -13917,7 +13927,7 @@ function rc3World(T) {
   }
   // Bäume, Riesenpilze, Büsche, Blumen (Grand Prix); Tannen und Hütten (Alpen); Weltraum: Sterne, Planeten, Felsbrocken
   if (!RB) {
-    const trunks = [], crowns = [], pines = [], snowT = [], shrooms = [], caps = [], bush = [], flowers = [], X0 = T.x0 - 600, XW = T.x1 - T.x0 + 1200, Z0 = T.z0 - 600, ZW = T.z1 - T.z0 + 1200, mul = touch ? .55 : 1;
+    const trunks = [], crowns = [], pines = [], snowT = [], shrooms = [], caps = [], bush = [], flowers = [], X0 = T.x0 - 600, XW = T.x1 - T.x0 + 1200, Z0 = T.z0 - 600, ZW = T.z1 - T.z0 + 1200, mul = rcHi() ? (touch ? .8 : 1) : .45;
     const tree = (x, z) => { if (!far(x, z, bar + 10)) return; const h = 6 + R() * 8, y0 = rcGround(T, x, z) - .3, ry = R() * 6.28;
       if (AT || R() < .3) { trunks.push({x, y:y0 + h * .15, z, sx:.5, sy:h * .3, sz:.5, c:[.4, .27, .15]}); pines.push({x, y:y0 + h * .55, z, ry, sx:h * .42, sy:h * .85, sz:h * .42, c:[.1 + R() * .05, .32 + R() * .08, .16]}); if (AT && R() < .6) snowT.push({x, y:y0 + h * .88, z, ry, sx:h * .16, sy:h * .2, sz:h * .16, c:[.97, .98, 1]}); }
       else { trunks.push({x, y:y0 + h * .25, z, sx:.6, sy:h * .5, sz:.6, c:[.42, .28, .16]}); const s = h * .32; crowns.push({x, y:y0 + h * .68, z, ry, sx:s, sy:s * .9, sz:s, c:[.22 + R() * .1, .5 + R() * .12, .2]}); if (R() < .5) crowns.push({x:x + s * .4, y:y0 + h * .55, z:z - s * .3, ry, sx:s * .7, sy:s * .65, sz:s * .7, c:[.28, .56, .22]}); } };
@@ -13947,6 +13957,10 @@ function rc3World(T) {
         g.position.set(x, y0, z); g.rotation.y = Math.atan2(-sd * q.nx, -sd * q.nz); W.add(g); }
       const poles = []; for (let i = 0; i < N; i += 10) for (const sd of [1, -1]) { const c = rcAt(T, P[i].s, sd * (hw + .9)); poles.push({x:c.x, y:c.y + .9, z:c.z, sx:.09, sy:1.8, sz:.09, c:[1, .45, .05]}); }
       W.add(rc3Inst(new TH.CylinderGeometry(1, 1, 1, 6), std({color:0xffffff}), poles)); }
+    // Laternen entlang der Strecke (leuchten, mit guter Grafik mit Glanz)
+    { const poles = [], heads = []; for (let i = 20, k = 0; i < N; i += 45, k++) { const q = P[i], sd = k % 2 ? 1 : -1, c = rcAt(T, q.s, sd * (bar + 1.6)), a = rcAt(T, q.s, sd * (bar - .6));
+        poles.push({x:c.x, y:c.y + 3.5, z:c.z, sx:.16, sy:7, sz:.16, c:[.22, .23, .27]}); poles.push({x:(c.x + a.x) / 2, y:c.y + 6.9, z:(c.z + a.z) / 2, ry:Math.atan2(a.x - c.x, a.z - c.z), rx:Math.PI / 2, sx:.1, sy:2.3, sz:.1, c:[.22, .23, .27]}); heads.push({x:a.x, y:a.y + 6.7, z:a.z, sx:.38, sy:.28, sz:.38, c:[1, 1, 1]}); }
+      W.add(rc3Inst(new TH.CylinderGeometry(1, 1, 1, 8), std({color:0xffffff, metalness:.6, roughness:.4}), poles)); W.add(rc3Inst(new TH.SphereGeometry(1, 14, 10), new TH.MeshStandardMaterial({color:0xffffff, emissive:GP ? 0xffc27a : 0xfff0cf, emissiveIntensity:GP ? 4 : 2.2}), heads, false)); }
     // Wolken: weiche Kugelhaufen
     const cl = []; for (let k = 0; k < 40; k++) { const cx = X0 + R() * XW, cz = Z0 + R() * ZW, y = 220 + R() * 200; for (let q = 0; q < 6; q++) cl.push({x:cx + (R() - .5) * 70, y:y + (R() - .5) * 14, z:cz + (R() - .5) * 50, sx:18 + R() * 22, sy:10 + R() * 8, sz:18 + R() * 20, c:[1, 1, 1]}); }
     W.add(rc3Inst(new TH.IcosahedronGeometry(1, 1), new TH.MeshStandardMaterial({color:0xffffff, roughness:1, emissive:0x8899aa, emissiveIntensity:.35, flatShading:false}), cl, false));
@@ -13993,9 +14007,29 @@ function rc3Kart(hex) {
     const rim = new TH.Mesh(new TH.CylinderGeometry(r * .58, r * .58, w + .02, 16), chrome); rim.rotation.z = Math.PI / 2; spin.add(rim);
     const sp = new TH.Mesh(new TH.BoxGeometry(w + .04, r * 1.05, .06), body); spin.add(sp);
     wheels.push(spin); if (front) steer.push(hub); }
+  for (const sx of [.42, -.42]) { M(new TH.SphereGeometry(.09, 10, 8), new TH.MeshStandardMaterial({color:0xffffff, emissive:0xfff4d0, emissiveIntensity:3}), sx, .55, 1.62); M(new TH.BoxGeometry(.18, .08, .04), new TH.MeshStandardMaterial({color:0xff2a2a, emissive:0xff1a1a, emissiveIntensity:2.5}), sx * 1.4, .55, -1.55); }
   // Turbo-Flammen hinten (nur beim Boost sichtbar)
-  const fl = new TH.Group(); for (const sx of [.24, -.24]) { const f = new TH.Mesh(new TH.ConeGeometry(.12, .7, 10), new TH.MeshBasicMaterial({color:0xffa23a, transparent:true, opacity:.9})); f.rotation.x = -Math.PI / 2; f.position.set(sx, .82, -1.85); fl.add(f); } fl.visible = false; g.add(fl);
+  const fl = new TH.Group(); for (const sx of [.24, -.24]) { const f = new TH.Mesh(new TH.ConeGeometry(.14, .9, 10), new TH.MeshBasicMaterial({color:new TH.Color(2.4, 1.1, .3), transparent:true, opacity:.95})); f.rotation.x = -Math.PI / 2; f.position.set(sx, .82, -1.85); fl.add(f); } fl.visible = false; g.add(fl);
   g.userData = {wheels, steer, flame:fl}; g.scale.setScalar(1.35);
+  return g;
+}
+/* Item-Modelle: Banane (gebogen, braune Enden), Panzer als facettierte Kuppel mit Rand und leuchtendem Band; rot mit Flossen, blau mit Flügeln und Stacheln */
+function rc3Item(k) {
+  const TH = RC3.T, g = new TH.Group(), mk = (geo, mat, x = 0, y = 0, z = 0) => { const m = new TH.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+  if (k === 'b') {
+    const curve = new TH.CatmullRomCurve3([[-.42, .22, 0], [-.22, .11, 0], [0, .08, 0], [.22, .11, 0], [.42, .24, 0]].map(p => new TH.Vector3(...p)));
+    mk(new TH.TubeGeometry(curve, 24, .12, 12, false), new TH.MeshStandardMaterial({color:0xffd93a, roughness:.35}));
+    mk(new TH.SphereGeometry(.07, 10, 8), new TH.MeshStandardMaterial({color:0x5a3b1a}), .44, .25, 0); mk(new TH.CylinderGeometry(.04, .06, .14, 8), new TH.MeshStandardMaterial({color:0x6b8a2a}), -.46, .28, 0).rotation.z = .8;
+    return g; }
+  const col = k === 'g' ? 0x22c55e : k === 'r' ? 0xe53935 : 0x2f6bff, glow = k === 'g' ? 0x4dff8a : k === 'r' ? 0xff6a4a : 0x6ad8ff, y0 = k === 'u' ? 0 : .1;
+  const dome = mk(new TH.IcosahedronGeometry(.55, 1), new TH.MeshStandardMaterial({color:col, roughness:.3, metalness:.15, flatShading:true}), 0, .32 + y0, 0); dome.scale.set(1, .72, 1);
+  mk(new TH.TorusGeometry(.55, .11, 10, 28), new TH.MeshStandardMaterial({color:0xfaf6ea, roughness:.4}), 0, .24 + y0, 0).rotation.x = Math.PI / 2;
+  mk(new TH.TorusGeometry(.5, .035, 6, 28), new TH.MeshStandardMaterial({color:glow, emissive:glow, emissiveIntensity:2.2}), 0, .38 + y0, 0).rotation.x = Math.PI / 2;
+  mk(new TH.CylinderGeometry(.5, .45, .14, 20), new TH.MeshStandardMaterial({color:0xf1e6c8, roughness:.6}), 0, .14 + y0, 0);
+  if (k === 'r') for (let i = 0; i < 3; i++) { const f = mk(new TH.ConeGeometry(.09, .3, 8), new TH.MeshStandardMaterial({color:0xfaf6ea}), Math.cos(i * 2.09) * .25, .62, Math.sin(i * 2.09) * .25); f.rotation.z = Math.cos(i * 2.09) * -.5; f.rotation.x = Math.sin(i * 2.09) * .5; }
+  if (k === 'u') { for (const sx of [1, -1]) { const w = mk(new TH.BoxGeometry(.9, .04, .4), new TH.MeshStandardMaterial({color:0xffffff, emissive:0x9fdcff, emissiveIntensity:1.2}), sx * .75, .45, -.05); w.rotation.z = sx * .35; }
+    for (let i = 0; i < 5; i++) mk(new TH.ConeGeometry(.08, .28, 8), new TH.MeshStandardMaterial({color:0xffffff}), Math.cos(i * 1.257) * .22, .7, Math.sin(i * 1.257) * .22);
+    g.add(new TH.PointLight(0x6ad8ff, 6, 12)); }
   return g;
 }
 /* Namensschild über anderen Karts */
@@ -14009,8 +14043,7 @@ function rc3Setup(T) {
   if (!rcc.scene) {
     const sc = rcc.scene = new TH.Scene(); rcc.cam3 = new TH.PerspectiveCamera(68, 1, .3, 9000);
     rcc.hemi = new TH.HemisphereLight(0xbfe3ff, 0x5a7a3a, 1.25); sc.add(rcc.hemi);
-    const sun = rcc.sun = new TH.DirectionalLight(0xfff1d6, 2.6); sun.castShadow = true; const sz = isTouch() ? 1024 : 2048; sun.shadow.mapSize.set(sz, sz);
-    Object.assign(sun.shadow.camera, {left:-55, right:55, top:55, bottom:-55, near:1, far:400}); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -.0004; sun.shadow.normalBias = .04; sc.add(sun); sc.add(sun.target);
+    const sun = rcc.sun = new TH.DirectionalLight(0xfff1d6, 2.6); sun.castShadow = true; Object.assign(sun.shadow.camera, {near:1, far:600}); sun.shadow.bias = -.0004; sun.shadow.normalBias = .05; sc.add(sun); sc.add(sun.target);
     rcc.karts = {}; rcc.tags = {}; rcc.itm = {};
     const boxTex = rc3Tex(128, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, h); ['#ff4d6d', '#ffcf3f', '#4ddc84', '#4dd2ff', '#c77dff'].forEach((x, i) => g.addColorStop(i / 4, x)); c.fillStyle = g; c.fillRect(0, 0, w, h);
       c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(10, 10, w - 20, h - 20); c.fillStyle = '#fff'; c.font = '900 84px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 8; c.strokeStyle = '#7a3cff'; c.strokeText('★', w / 2, h / 2 + 4); c.fillText('★', w / 2, h / 2 + 4); });
@@ -14019,18 +14052,39 @@ function rc3Setup(T) {
     // Rauch und Funken (wiederverwendete Teilchen)
     rcc.puff = new TH.InstancedMesh(new TH.IcosahedronGeometry(1, 1), new TH.MeshBasicMaterial({color:0xe8e8ee, transparent:true, opacity:.45, depthWrite:false}), 120); rcc.puff.count = 0; rcc.puff.frustumCulled = false; sc.add(rcc.puff);
     rcc.spark = new TH.InstancedMesh(new TH.IcosahedronGeometry(1, 0), new TH.MeshBasicMaterial({color:0xffffff}), 120); rcc.spark.count = 0; rcc.spark.frustumCulled = false; sc.add(rcc.spark);
+    rcc.coinGeo = new TH.CylinderGeometry(.55, .55, .12, 28).rotateX(Math.PI / 2); rcc.coinMat = new TH.MeshStandardMaterial({color:0xffc82e, metalness:1, roughness:.22, emissive:0xb07800, emissiveIntensity:.55});
+    rc3Gfx();
   }
   if (rcc.world && rcc.worldT !== T) { rcc.scene.remove(rcc.world); rcc.world.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map) m.map.dispose(); m.dispose(); } }); rcc.world = null;
-    for (const b of rcc.boxes || []) rcc.scene.remove(b); rcc.boxes = null; }
+    for (const b of rcc.boxes || []) rcc.scene.remove(b); rcc.boxes = null; if (rcc.coinMesh) { rcc.scene.remove(rcc.coinMesh); rcc.coinMesh = null; } if (rcc.sky) { rcc.scene.remove(rcc.sky); rcc.sky = null; } }
   if (!rcc.world) {
     rcc.world = rc3World(T); rcc.worldT = T; rcc.scene.add(rcc.world);
     rcc.boxes = T.boxes.map(b => { const m = new TH.Mesh(rcc.boxGeo, rcc.boxMat); const p = rcAt(T, b.s, b.lat); m.position.set(p.x, p.y + 1.4, p.z); m.castShadow = true; rcc.scene.add(m); return m; });
-    const sc = rcc.scene;
-    if (RB) { sc.background = new TH.Color(0x07031a); sc.fog = new TH.Fog(0x0c0626, 700, 5200); rcc.hemi.color.set(0xb8a8ff); rcc.hemi.groundColor.set(0x301050); rcc.hemi.intensity = .9; rcc.sun.intensity = 1.6; }
-    else { const top = AT ? '#3f7fe0' : '#3d86e6', hor = AT ? '#e6f2ff' : '#d8ecff';
-      sc.background = rc3Tex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, top); g.addColorStop(.55, '#9cc8f4'); g.addColorStop(1, hor); c.fillStyle = g; c.fillRect(0, 0, w, h); });
-      sc.background.wrapS = sc.background.wrapT = TH.ClampToEdgeWrapping; sc.fog = new TH.Fog(new TH.Color(hor), 500, 5200); rcc.hemi.color.set(0xcfe8ff); rcc.hemi.groundColor.set(0x56703a); rcc.hemi.intensity = 1.2; rcc.sun.intensity = 2.6; }
+    rcc.coinPos = T.coins.map(c => rcAt(T, c.s, c.lat)); rcc.coinMesh = new TH.InstancedMesh(rcc.coinGeo, rcc.coinMat, T.coins.length); rcc.coinMesh.castShadow = true; rcc.scene.add(rcc.coinMesh);
+    const sc = rcc.scene, sd = new TH.Vector3(...rcSunDir(T)).normalize();
+    if (RB) { sc.background = new TH.Color(0x07031a); sc.fog = new TH.Fog(0x0c0626, 700, 5200); rcc.hemi.color.set(0xb8a8ff); rcc.hemi.groundColor.set(0x301050); rcc.hemi.intensity = .9; rcc.sun.color.set(0xd8ccff); rcc.sun.intensity = 1.8; }
+    else { // Himmelsverlauf (Abendrot beim Grand Prix) und eine leuchtende Sonne
+      const st = AT ? ['#1f5fcc', '#6fa8ea', '#d8ebff'] : ['#28307a', '#c8608a', '#ffb36b'];
+      sc.background = rc3Tex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, st[0]); g.addColorStop(.45, st[1]); g.addColorStop(1, st[2]); c.fillStyle = g; c.fillRect(0, 0, w, h); }); sc.background.wrapS = sc.background.wrapT = TH.ClampToEdgeWrapping;
+      const sun = rcc.sky = new TH.Sprite(new TH.SpriteMaterial({map:rc3Tex(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(.18, AT ? '#fffbe8' : '#fff1c0'); g.addColorStop(.4, AT ? 'rgba(255,250,220,.35)' : 'rgba(255,170,90,.45)'); g.addColorStop(1, 'rgba(255,160,80,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }), color:new TH.Color(3, 2.6, 2), fog:false, depthWrite:false, blending:TH.AdditiveBlending}));
+      sun.scale.setScalar(AT ? 700 : 1100); sun.userData.dir = sd; sc.add(sun);
+      sc.fog = new TH.Fog(AT ? 0xcfe2f5 : 0xf2a878, 450, 4800); rcc.hemi.color.set(AT ? 0xcfe8ff : 0xffd2a8); rcc.hemi.groundColor.set(AT ? 0x56703a : 0x5a5230); rcc.hemi.intensity = AT ? 1.05 : .75;
+      rcc.sun.color.set(AT ? 0xfff4e0 : 0xffb26b); rcc.sun.intensity = AT ? 2.8 : 3.2; rcc.R.toneMappingExposure = AT ? 1 : .95; }
   }
+}
+function rc3Gfx() {
+  const TH = RC3.T, X = RC3.X, hi = rcHi(), R = rcc.R, sun = rcc.sun, sz = hi ? (isTouch() ? 2048 : 4096) : 1024, ext = hi ? 85 : 50;
+  sun.shadow.mapSize.set(sz, sz); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  Object.assign(sun.shadow.camera, {left:-ext, right:ext, top:ext, bottom:-ext}); sun.shadow.camera.updateProjectionMatrix();
+  if (hi && !rcc.envTex) { const pm = new TH.PMREMGenerator(R); rcc.envTex = pm.fromScene(new X.RoomEnvironment(), .04).texture; pm.dispose(); }
+  rcc.scene.environment = hi ? rcc.envTex : null; rcc.scene.environmentIntensity = .28;
+  if (hi && !rcc.comp) {
+    const C = rcc.comp = new X.EffectComposer(R, new TH.WebGLRenderTarget(4, 4, {type:TH.HalfFloatType, samples:4}));
+    C.addPass(new X.RenderPass(rcc.scene, rcc.cam3)); C.addPass(rcc.bloom = new X.UnrealBloomPass(new TH.Vector2(256, 256), .55, .35, 1.5));
+    C.addPass(new X.ShaderPass({uniforms:{tDiffuse:{value:null}, uV:{value:.38}}, vertexShader:'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader:'uniform sampler2D tDiffuse; uniform float uV; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); c.rgb *= 1.0 - uV * smoothstep(.4, .95, distance(vUv, vec2(.5))); gl_FragColor = c; }'}));
+    C.addPass(new X.OutputPass()); }
+  rcc.W = 0; rcc.worldT = null; // Größe und Welt (Baumdichte) neu
 }
 function rc3KartOf(M, id) {
   let k = rcc.karts[id]; const hex = rcCol(M, id);
@@ -14039,10 +14093,10 @@ function rc3KartOf(M, id) {
   return k;
 }
 function rcResize() {
-  const st = rcc.cv.parentNode, w = st.clientWidth, h = st.clientHeight, dpr = Math.min(isTouch() ? 1.3 : 1.75, window.devicePixelRatio || 1);
+  const st = rcc.cv.parentNode, w = st.clientWidth, h = st.clientHeight, dpr = Math.min(rcHi() ? (isTouch() ? 1.5 : 2) : 1, window.devicePixelRatio || 1);
   if (w === rcc.W && h === rcc.H && dpr === rcc.dpr) return;
   rcc.W = w; rcc.H = h; rcc.dpr = dpr; rcc.hud.width = Math.round(w * dpr); rcc.hud.height = Math.round(h * dpr);
-  if (rcc.R) { rcc.R.setPixelRatio(dpr); rcc.R.setSize(w, h, false); }
+  if (rcc.R) { rcc.R.setPixelRatio(dpr); rcc.R.setSize(w, h, false); if (rcc.comp) { rcc.comp.setPixelRatio(dpr); rcc.comp.setSize(w, h); } }
 }
 /* Ampel: 5 rote Lichter gehen nacheinander an, bei 0 alle grün */
 const rcLights = t => t >= 0 ? (t < 1.2 ? 'g' : '') : Math.max(0, Math.min(5, Math.floor(t + 6)));
@@ -14055,7 +14109,7 @@ function rcRender(M, t, dt) {
   const cam = rcc.cam3; cam.position.set(...rcc.cam); cam.lookAt(rcc.x + fx * 8, rcc.y + Math.tan(rcc.slope || 0) * 8 + 1.2, rcc.z + fz * 8);
   const fov = 68 + Math.max(0, Math.min(14, (Math.abs(rcc.v) - 30) * .35)) + (boost ? 6 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); } cam.aspect = rcc.W / rcc.H; cam.updateProjectionMatrix();
   // Sonne mit Schatten folgt dem eigenen Kart
-  rcc.sun.position.set(rcc.x - 60, rcc.y + 120, rcc.z + 50); rcc.sun.target.position.set(rcc.x, rcc.y, rcc.z); rcc.sun.target.updateMatrixWorld();
+  { const sd = rcSunDir(T), cx = rcc.x + fx * 30, cz = rcc.z + fz * 30; rcc.sun.position.set(cx + sd[0] * 250, rcc.y + sd[1] * 250, cz + sd[2] * 250); rcc.sun.target.position.set(cx, rcc.y, cz); rcc.sun.target.updateMatrixWorld(); if (rcc.sky) rcc.sky.position.copy(cam.position).addScaledVector(rcc.sky.userData.dir, 4200); }
   // Startampel
   const lt = rcLights(t); RC3.lamps.forEach((l, i) => { const on = lt === 'g' || (typeof lt === 'number' && i < lt); l.material.emissive.setHex(lt === 'g' ? 0x22ff55 : on ? 0xff2018 : 0x000000); l.material.emissiveIntensity = on ? 2.2 : 0; });
   // Karts: eigenes + andere (Bots aus dem Plan, Menschen vorhergesagt)
@@ -14067,7 +14121,8 @@ function rcRender(M, t, dt) {
     return k;
   };
   for (const g of ghosts) { const gh = rcc.gh[g.id]; const sp = (gh && gh.spin || 0) + (g.v || 0) * dt / .36; if (gh) gh.spin = sp;
-    const k = place(g.id, g.x, g.y || 0, g.z, g.yw, g.v, g.st || 0, g.pt || 0, 0, sp, 0, false);
+    const bh = (M.bh && M.bh[g.id]) || 0; if (bh > (rcc.bhSeen[g.id] || 0)) { rcc.bhSeen[g.id] = bh; rcc.botSpin[g.id] = now; } const sa = now - (rcc.botSpin[g.id] || 0) < 1300 ? (now - rcc.botSpin[g.id]) / 1300 * 12.57 : 0;
+    const k = place(g.id, g.x, g.y || 0, g.z, g.yw + sa, g.v, g.st || 0, g.pt || 0, 0, sp, 0, false);
     let tag = rcc.tags[g.id]; if (!tag) { tag = rcc.tags[g.id] = rc3Tag(g.id); rcc.scene.add(tag); } tag.visible = true; tag.position.set(k.position.x, k.position.y + 2.5, k.position.z); }
   if (rcIn() && (rcc.wait <= 0 || rcc.fall)) { if (rcc.drift > .3 && !rcc.hopDone) { rcc.hopAt = now; rcc.hopDone = true; } if (rcc.drift <= .05) rcc.hopDone = false;
     const hop = Math.max(0, Math.sin(Math.min(1, (now - (rcc.hopAt || 0)) / 260) * Math.PI)) * .35;
@@ -14077,17 +14132,24 @@ function rcRender(M, t, dt) {
   // Item-Boxen drehen sich und schweben; eingesammelte sind kurz weg
   (rcc.boxes || []).forEach((m, i) => { const b = T.boxes[i]; m.visible = (rcc.boxGone[b.id] || 0) <= now; m.rotation.set(now / 900 + i, now / 700 + i, 0); const p = rcAt(T, b.s, b.lat); m.position.y = p.y + 1.4 + Math.sin(now / 300 + i) * .15; });
   rcc.boxMat.emissive.setHSL((now / 3000) % 1, .8, .5);
+  // Münzen auf der Strecke (drehen sich, eingesammelte sind kurz weg)
+  if (rcc.coinMesh) { const o = new TH.Object3D(); rcc.coinPos.forEach((p, i) => { const gone = (rcc.coinGone[T.coins[i].id] || 0) > now; o.position.set(p.x, p.y + 1 + Math.sin(now / 350 + i * .7) * .12, p.z); o.rotation.set(0, now / 380 + i * .3, 0); o.scale.setScalar(gone ? 0 : 1); o.updateMatrix(); rcc.coinMesh.setMatrixAt(i, o.matrix); }); rcc.coinMesh.instanceMatrix.needsUpdate = true; }
   // Bananen und Panzer
   const live = new Set();
-  for (const [id, q] of Object.entries(M.it)) { const p = rcItemPos(T, id, q); if (!p.live) continue; live.add(id); let o = rcc.itm[id];
-    if (!o) { o = new TH.Group();
-      if (q.k === 'b') { const ban = new TH.Mesh(new TH.TorusGeometry(.32, .12, 10, 18, Math.PI * 1.1), new TH.MeshStandardMaterial({color:0xffd92e, roughness:.45})); ban.rotation.set(Math.PI / 2, 0, .4); ban.position.y = .2; ban.castShadow = true; o.add(ban);
-        const tip = new TH.Mesh(new TH.SphereGeometry(.07, 8, 6), new TH.MeshStandardMaterial({color:0x5a3b1a})); tip.position.set(.32, .2, 0); o.add(tip); }
-      else { const orb = new TH.Mesh(new TH.SphereGeometry(.45, 20, 14), new TH.MeshStandardMaterial({color:0x2ee86a, emissive:0x0d8a35, roughness:.25, metalness:.2})); orb.position.y = .5; orb.castShadow = true; o.add(orb);
-        const ring = new TH.Mesh(new TH.TorusGeometry(.55, .07, 8, 24), new TH.MeshStandardMaterial({color:0xffffff, emissive:0x88ffbb})); ring.rotation.x = Math.PI / 2; ring.position.y = .5; o.add(ring); }
-      rcc.itm[id] = o; rcc.scene.add(o); }
+  for (const [id, q] of Object.entries(M.it)) { const p = rcItemPos(M, T, id, q);
+    if (p.hit && q.k === 'u' && !rcc.fxDone[id]) { rcc.fxDone[id] = 1; rcc.fx.push({k:'boom', x:p.tx, y:p.ty, z:p.tz, at:now}); }
+    if (!p.live) continue; live.add(id); let o = rcc.itm[id];
+    if (!o) { rcc.scene.add(o = rcc.itm[id] = rc3Item(q.k)); }
     const y = p.y != null ? p.y : rcNear(T, p.x, p.z, 0, T.N).y; o.position.set(p.x, y, p.z); o.rotation.y = q.k === 'b' ? q.yw : now / 150; }
   for (const id in rcc.itm) if (!live.has(id)) { rcc.scene.remove(rcc.itm[id]); rcc.itm[id].traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); delete rcc.itm[id]; }
+  // Effekte: Explosion (blauer Panzer), verlorene Münzen fliegen weg
+  rcc.fx = rcc.fx.filter(f => now - f.at < (f.k === 'boom' ? 800 : 900));
+  if (!rcc.fxPool) rcc.fxPool = [];
+  rcc.fxPool.forEach(m => { m.visible = false; });
+  rcc.fx.forEach((f, i) => { let m = rcc.fxPool[i]; if (!m) { m = rcc.fxPool[i] = new TH.Mesh(new TH.SphereGeometry(1, 20, 14), new TH.MeshBasicMaterial({color:0x7ab8ff, transparent:true, depthWrite:false, blending:TH.AdditiveBlending})); m.userData.coin = new TH.Mesh(rcc.coinGeo, rcc.coinMat); m.add(m.userData.coin); rcc.scene.add(m); }
+    const a = (now - f.at) / 1000; m.visible = true;
+    if (f.k === 'boom') { m.material.visible = true; m.userData.coin.visible = false; m.position.set(f.x, f.y + 1, f.z); m.scale.setScalar(1 + a * 16); m.material.opacity = Math.max(0, 1 - a / .8); m.material.color.setHSL(.6, 1, .5 + .3 * (1 - a)); }
+    else { m.material.visible = false; m.userData.coin.visible = true; m.scale.setScalar(.6); m.position.set(f.x + f.vx * a, f.y + f.vy * a - 9 * a * a, f.z + f.vz * a); m.rotation.y = a * 12; } });
   // Rauch beim Driften (grau, wird größer) und Funken (blau/orange beim Mini-Turbo)
   rcc.smoke = rcc.smoke.filter(p2 => now - p2.t < 1200);
   { const o = new TH.Object3D(), col = new TH.Color(); let np = 0, ns = 0;
@@ -14095,7 +14157,7 @@ function rcRender(M, t, dt) {
       if (p2.c) { if (ns >= 120 || a > .45) continue; o.position.set(p2.x + (Math.random() - .5) * .3, p2.y + a * 1.2, p2.z); o.scale.setScalar(.12 * (1 - a * 1.5) + .03); o.updateMatrix(); rcc.spark.setMatrixAt(ns, o.matrix); rcc.spark.setColorAt(ns, col.setRGB(...p2.c)); ns++; }
       else { if (np >= 120) continue; o.position.set(p2.x, p2.y + a * 1.3, p2.z); o.scale.setScalar(.35 + a * 1.6); o.updateMatrix(); rcc.puff.setMatrixAt(np, o.matrix); np++; } }
     rcc.puff.count = np; rcc.spark.count = ns; rcc.puff.instanceMatrix.needsUpdate = true; rcc.spark.instanceMatrix.needsUpdate = true; if (rcc.spark.instanceColor) rcc.spark.instanceColor.needsUpdate = true; }
-  rcc.R.render(rcc.scene, cam);
+  if (rcHi() && rcc.comp) rcc.comp.render(); else rcc.R.render(rcc.scene, cam);
 }
 
 /* ----- Fahren (eigenes Gerät) ----- */
@@ -14103,7 +14165,7 @@ const rcc = {padAt:0, fall:false, fy:0, slip:0, y:0, slope:0, vd:0, drift:0, dri
   keys:{}, joy:null, jx:0, jy:0, cam:null, gh:{}, bots:{}, syncAt:0, syncDue:false, lastF:0, W:0, H:0, dpr:1, eng:null, endSnd:'', preT:'', tickN:-1, msg:'', msgAt:0, meshes:null};
 function rcReset(M) {
   const T = rcTrackOf(M), q = M.p[myPid()], g = rcGrid(M, myPid()), p = rcAt(T, g.pg, g.lat);
-  Object.assign(rcc, {items:[], rollAt:0, boxGone:{}, spinT:0, spinA:0, itSeen:{}, itMine:{}, itHit:{}, padAt:0, fall:false, slip:0, slope:0, drift:0, driftT:0, smoke:[], sPrev:undefined, gid:M.id, T, x:p.x, y:p.y, z:p.z, yw:p.yw, vd:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
+  Object.assign(rcc, {coins:0, coinGone:{}, shSim:{}, fx:[], fxDone:{}, bhSeen:{}, botSpin:{}, rows:[], items:[], rollAt:0, boxGone:{}, spinT:0, spinA:0, itSeen:{}, itMine:{}, itHit:{}, padAt:0, fall:false, slip:0, slope:0, drift:0, driftT:0, smoke:[], sPrev:undefined, gid:M.id, T, x:p.x, y:p.y, z:p.z, yw:p.yw, vd:p.yw, v:0, steer:0, pg:g.pg, li:p.i, done:0, lapAt:0, bl:0, fin:false, ft:0, wait:0, cam:null, gh:{}, syncDue:false, tickN:-1, msg:'', bots:{}});
   if (q && q.ts) { const r = rcNear(T, q.x, q.z, 0, T.N); Object.assign(rcc, {x:q.x, z:q.z, yw:q.yw, vd:q.yw, pg:q.pg, li:r.i, done:Math.max(0, Math.floor(q.pg / T.L)), bl:q.bl, fin:q.fin, ft:q.ft}); }
   if (!q) setTimeout(() => rcSync(true), 0);
 }
@@ -14149,47 +14211,95 @@ function rcEngine(on, v, gas, drift = 0) {
     } else if (rcc.eng) { const e = rcc.eng; rcc.eng = null; e.g.gain.setTargetAtTime(0, actx.currentTime, .1); e.sg.gain.setTargetAtTime(0, actx.currentTime, .05); setTimeout(() => { try { for (const x of [e.o, e.o2, e.o3, e.lfo, e.ns]) x.stop(); } catch (_) {} }, 500); }
   } catch (e) {}
 }
-/* ----- Items wie bei Mario Kart: Item-Box durchfahren gibt nach kurzem Würfeln 🍄 Turbo-Pilz, 🍌 Banane oder 🟢 Panzer.
-   Wer weiter hinten liegt, bekommt öfter den Pilz. Bananen und Panzer stehen im Raum (uno.it), jedes Gerät prüft nur sein eigenes Auto. ----- */
-const RC_IT = {m:['🍄', 'Turbo-Pilz'], b:['🍌', 'Banane'], s:['🟢', 'Panzer']}, RC_SHELL_V = 70, RC_SHELL_T = 3.5;
-function rcItemRoll(M) {
-  const rows = rcRank(M), i = rows.findIndex(r => r.id === myPid()), f = rows.length > 1 ? Math.max(0, i) / (rows.length - 1) : .5, r = Math.random();
-  return r < .15 + .45 * f ? 'm' : r < .5 + .3 * f ? 's' : 'b';
+/* ----- Items wie bei Mario Kart. Geschenk-Box durchfahren gibt nach kurzem Würfeln ein Item, je nach Platz:
+   🍄 Turbo-Pilz (vorne selten, hinten oft), 🍌 Banane, 🟢 Grüner Panzer (prallt bis zu 3× von der Wand ab), 🔴 Roter Panzer (verfolgt den
+   Nächsten vor dir; als Erster fliegt er nur geradeaus), 🔵 Blauer Panzer (nie für Platz 1, für Platz 2 mit 5 %, hinten oft; trifft den Ersten).
+   Dazu Münzen aus der Box: Platz 1 keine, je weiter hinten, desto mehr. Bananen und Panzer stehen im Raum (uno.it); jedes Gerät prüft nur sein
+   eigenes Kart, Treffer auf Bots prüft das Gerät, das das Item geworfen hat, und schreibt eine Zeitstrafe (uno.bh). ----- */
+const RC_IT = {m:['🍄', 'Turbo-Pilz'], b:['🍌', 'Banane'], g:['🟢', 'Grüner Panzer'], r:['🔴', 'Roter Panzer'], u:['🔵', 'Blauer Panzer']};
+const RC_SHELL_V = 70, RC_RED_V = 78, RC_BLUE_V = 95, RC_COIN_MAX = 100;
+/* Wahrscheinlichkeiten je Platz: i = Platz-Index (0 = Erster), n = Anzahl Fahrer */
+function rcItemOdds(i, n) {
+  const f = n > 1 ? i / (n - 1) : .5, blue = i === 0 ? 0 : n <= 2 ? .2 : .05 + .35 * (i - 1) / (n - 2);
+  const w = {b:.42 - .3 * f, g:.35 - .15 * f, r:.15 + .15 * f, m:.08 + .37 * f}, s = Object.values(w).reduce((a, v) => a + v, 0);
+  const out = {}; for (const k in w) out[k] = w[k] / s * (1 - blue); out.u = blue; return out;
 }
+function rcItemRoll(M) {
+  const rows = rcRank(M), i = Math.max(0, rows.findIndex(r => r.id === myPid())), o = rcItemOdds(i, rows.length); let r = Math.random();
+  for (const k of ['u', 'm', 'r', 'g', 'b']) { if (r < o[k]) return k; r -= o[k]; } return 'b';
+}
+function rcCoinAdd(n) { const c0 = rcc.coins; rcc.coins = Math.max(0, Math.min(RC_COIN_MAX, rcc.coins + n)); return rcc.coins - c0; }
+function rcCoinLose() { const lost = -rcCoinAdd(-10); if (!lost) return; rcMsg(`−${lost} 🪙`); for (let k = 0; k < Math.min(10, lost); k++) rcc.fx.push({k:'coin', x:rcc.x, y:rcc.y + 1, z:rcc.z, vx:(Math.random() - .5) * 8, vy:4 + Math.random() * 4, vz:(Math.random() - .5) * 8, at:performance.now()}); }
 function rcUse() {
   const M = S.rc; if (!M || !rcIn() || !rcc.items.length || rcc.fin || rcc.wait > 0 || rcT(M) < 0) return;
-  const k = rcc.items.shift();
+  const k = rcc.items.shift(), T = rcc.T, me = myPid(), r1 = v => Math.round(v * 10) / 10;
   if (k === 'm') { rcc.padAt = performance.now(); rcc.v = Math.max(rcc.v, RC_VMAX + 14); rcSnd('go'); rcMsg('🍄 Turbo!'); return; }
-  const id = myPid() + '_' + Date.now().toString(36), sd = k === 'b' ? -3.2 : 3.4;
-  const v = {k, x:Math.round((rcc.x + Math.sin(rcc.yw) * sd) * 10) / 10, z:Math.round((rcc.z + Math.cos(rcc.yw) * sd) * 10) / 10, yw:Math.round(rcc.yw * 100) / 100, by:myPid(), ts:Date.now()};
+  const rows = rcRank(M), i = rows.findIndex(r => r.id === me), n = rcNear(T, rcc.x, rcc.z, rcc.li), id = me + '_' + Date.now().toString(36), sd = k === 'b' ? -3.2 : 3.4;
+  const v = {k, x:r1(rcc.x + Math.sin(rcc.yw) * sd), z:r1(rcc.z + Math.cos(rcc.yw) * sd), yw:Math.round(rcc.yw * 100) / 100, by:me, ts:Date.now(), pg:r1(rcc.pg + 3), lat:r1(n.lat), tgt:''};
+  if (k === 'r' && i > 0) v.tgt = rows[i - 1].id; // als Erster: kein Ziel, fliegt geradeaus
+  if (k === 'u') { v.tgt = rows[0].id; if (v.tgt === me) v.tgt = ''; }
   M.it[id] = v; rcc.itSeen[id] = performance.now(); roomWrite({['uno.it.' + id]:v}); rcSnd('red');
+  if (k === 'u') rcMsg('🔵 Blauer Panzer fliegt zum Ersten!'); else if (k === 'r' && v.tgt) rcMsg(`🔴 Verfolgt ${ghost(v.tgt).name}!`);
 }
-/* Wo ist ein Item gerade? Panzer fliegen ab dem Moment, in dem dieses Gerät sie zuerst sah, geradeaus und verschwinden neben der Strecke. */
-function rcItemPos(T, id, q) {
+/* Grüner (und ziel­loser roter) Panzer: fliegt geradeaus, prallt an Leitplanken ab (grün bis zu 3×, rot gar nicht), sonst neben der Strecke weg.
+   Wird schrittweise nachgerechnet (gleiche Bahn auf allen Geräten, ab dem Moment, in dem das Gerät ihn zuerst sah). */
+function rcShellSim(T, id, q, age) {
+  let s = rcc.shSim[id]; if (!s) s = rcc.shSim[id] = {t:0, x:q.x, z:q.z, dx:Math.sin(q.yw), dz:Math.cos(q.yw), li:rcNear(T, q.x, q.z, 0, T.N).i, b:0, dead:false};
+  const maxB = q.k === 'g' ? 3 : 0;
+  while (!s.dead && s.t < age) { const h = Math.min(.04, age - s.t); s.t += h; s.x += s.dx * RC_SHELL_V * h; s.z += s.dz * RC_SHELL_V * h;
+    const n = rcNear(T, s.x, s.z, s.li); s.li = n.i; s.y = n.y; const q2 = T.P[n.i], wall = T.bar || T.rail[n.i], lim = T.bar ? T.bar - .7 : T.hw + .4;
+    if (!wall && Math.abs(n.lat) > T.hw + 1.2) { s.dead = true; break; }
+    if (wall && Math.abs(n.lat) > lim) { if (s.b >= maxB) { s.dead = true; break; } s.b++; const sg = Math.sign(n.lat), nx = q2.nx * sg, nz = q2.nz * sg, dn = s.dx * nx + s.dz * nz;
+      if (dn > 0) { s.dx -= 2 * dn * nx; s.dz -= 2 * dn * nz; } s.x -= nx * (Math.abs(n.lat) - lim + .05); s.z -= nz * (Math.abs(n.lat) - lim + .05); }
+    if (s.t > 9) s.dead = true; }
+  return s;
+}
+/* Strecke/Seite eines Fahrers auf diesem Gerät (für rote und blaue Panzer) */
+function rcWhere(M, id) {
+  const T = rcc.T; if (id === myPid() && rcIn()) return {pg:rcc.pg, x:rcc.x, z:rcc.z, y:rcc.y};
+  const g = rcc.gh[id], r = (rcc.rows || []).find(x => x.id === id); if (!g || g.x == null || !r) return null; return {pg:r.pg, x:g.x, z:g.z, y:g.y || 0};
+}
+/* Wo ist ein Item gerade? live = sichtbar, hit = hat sein Ziel erreicht (rote/blaue) */
+function rcItemPos(M, T, id, q) {
   const now = performance.now(); if (rcc.itSeen[id] == null) rcc.itSeen[id] = now;
+  const age = (now - rcc.itSeen[id]) / 1000;
   if (q.k === 'b') return {x:q.x, z:q.z, live:true};
-  const age = (now - rcc.itSeen[id]) / 1000, x = q.x + Math.sin(q.yw) * RC_SHELL_V * age, z = q.z + Math.cos(q.yw) * RC_SHELL_V * age;
-  if (age > RC_SHELL_T) return {x, z, live:false};
-  const nn = rcNear(T, x, z, rcc.itLi && rcc.itLi[id] || 0, rcc.itLi && rcc.itLi[id] != null ? 40 : T.N); (rcc.itLi = rcc.itLi || {})[id] = nn.i;
-  return {x, z, y:nn.y, live:Math.abs(nn.lat) < (T.bar ? T.bar - .5 : T.hw + 1)};
+  if (q.k === 'g' || (q.k === 'r' && !q.tgt)) { const s = rcShellSim(T, id, q, age); return {x:s.x, z:s.z, y:s.y, live:!s.dead}; }
+  // Rot/Blau: fährt die Strecke entlang (pg wächst), seitlich zum Ziel hin; blau fliegt hoch und stürzt am Ziel herab
+  const w = rcWhere(M, q.tgt), pg = q.pg + (q.k === 'u' ? RC_BLUE_V : RC_RED_V) * age, life = q.k === 'u' ? 40 : 20;
+  if (!w || age > life) return {live:false};
+  const nt = rcNear(T, w.x, w.z, 0, T.N), k = Math.min(1, age / 1.4), lat = q.lat + (nt.lat - q.lat) * k, reach = pg >= w.pg - 1.2, p = rcAt(T, Math.min(pg, w.pg), reach ? nt.lat : lat);
+  return {x:reach ? w.x : p.x, z:reach ? w.z : p.z, y:p.y + (q.k === 'u' ? (reach ? 1 : 7) : 0), live:!reach, hit:reach, tx:w.x, ty:w.y, tz:w.z};
 }
 function rcItemsStep(M, T, n2) {
-  const now = performance.now();
-  // Item-Boxen (kommen nach 2,5 s wieder)
+  const now = performance.now(), me = myPid();
+  // Geschenk-Boxen (kommen nach 2,5 s wieder): Item würfeln, dazu Münzen je nach Platz
   for (const b of T.boxes) { if ((rcc.boxGone[b.id] || 0) > now) continue; let d2 = n2.s - b.s; if (d2 < -T.L / 2) d2 += T.L; if (d2 > T.L / 2) d2 -= T.L;
-    if (Math.abs(d2) < 1.8 && Math.abs(n2.lat - b.lat) < 1.8) { rcc.boxGone[b.id] = now + 2500; if (rcc.items.length < 2 && !rcc.rollAt) { rcc.rollAt = now; tone(1200, .05, 'square', .04); } } }
+    if (Math.abs(d2) < 1.8 && Math.abs(n2.lat - b.lat) < 1.8) { rcc.boxGone[b.id] = now + 2500;
+      const rows = rcRank(M), i = Math.max(0, rows.findIndex(r => r.id === me)), c = Math.round((rows.length > 1 ? i / (rows.length - 1) : 0) * 5), got = c ? rcCoinAdd(c) : 0;
+      if (got) { rcMsg(`+${got} 🪙`); tone(1568, .08, 'square', .04); }
+      if (rcc.items.length < 2 && !rcc.rollAt) { rcc.rollAt = now; tone(1200, .05, 'square', .04); } } }
   if (rcc.rollAt && now - rcc.rollAt > 900) { rcc.rollAt = 0; const k = rcItemRoll(M); rcc.items.push(k); rcMsg(`${RC_IT[k][0]} ${RC_IT[k][1]}!`); rcSnd('lap'); }
-  // Eigene Panzer nach dem Flug aus dem Raum löschen, damit sich nichts ansammelt
-  for (const [id, q] of Object.entries(M.it)) if (q.k === 's' && q.by === myPid() && !rcc.itMine[id] && rcc.itSeen[id] != null && (now - rcc.itSeen[id]) / 1000 > RC_SHELL_T + 1) { rcc.itMine[id] = 1; roomWrite({['uno.it.' + id]:null}); }
-  // Getroffen? Banane: nicht die eigene in der ersten Sekunde. Panzer: nicht der eigene in den ersten 0,6 s.
+  // Münzen auf der Strecke (für alle an denselben Stellen, jeder sammelt seine eigenen, kommen nach 12 s wieder)
+  for (const c of T.coins) { let d2 = n2.s - c.s; if (d2 < -T.L / 2) d2 += T.L; if (d2 > T.L / 2) d2 -= T.L; if (Math.abs(d2) > 2 || Math.abs(n2.lat - c.lat) > 1.9 || (rcc.coinGone[c.id] || 0) > now) continue;
+    rcc.coinGone[c.id] = now + 12000; if (rcCoinAdd(1)) tone(1976, .06, 'square', .035); }
+  // Eigene Items nach dem Flug aus dem Raum löschen; Treffer auf Bots prüft das Gerät, das geworfen hat
+  for (const [id, q] of Object.entries(M.it)) { if (q.by !== me || rcc.itMine[id]) continue; const p = rcItemPos(M, T, id, q);
+    if (q.k !== 'b' && !p.live && !p.hit) { rcc.itMine[id] = 1; roomWrite({['uno.it.' + id]:null}); continue; }
+    for (const bid of M.players) { if (!isBot(bid)) continue; const g = rcc.gh[bid]; if (!g || g.x == null) continue;
+      const hitBot = (q.k === 'r' || q.k === 'u') && q.tgt ? (q.tgt === bid && p.hit) : p.live && Math.hypot(p.x - g.x, p.z - g.z) < 2.1;
+      if (hitBot) { rcc.itMine[id] = 1; const v = Math.round(((M.bh && M.bh[bid]) || 0) * 10 + (q.k === 'u' ? 25 : 16)) / 10; roomWrite({['uno.it.' + id]:null, ['uno.bh.' + bid]:v}); if (q.k === 'u') rcc.fx.push({k:'boom', x:g.x, y:g.y || 0, z:g.z, at:now}); break; } } }
+  // Getroffen? Banane: nicht die eigene in der ersten Sekunde. Grün: nicht der eigene in den ersten 0,6 s. Rot/Blau: nur, wenn ich das Ziel bin.
   if (rcc.spinT > 0 || rcc.wait > 0) return;
   for (const [id, q] of Object.entries(M.it)) {
-    if (rcc.itHit[id]) continue; const p = rcItemPos(T, id, q); if (!p.live) continue;
-    const age = (now - rcc.itSeen[id]) / 1000; if (q.by === myPid() && age < (q.k === 'b' ? 1 : .6)) continue;
-    if (Math.hypot(p.x - rcc.x, p.z - rcc.z) < (q.k === 'b' ? 1.7 : 2)) {
-      rcc.itHit[id] = 1; rcc.spinT = 1.3; rcc.drift = 0; rcc.v *= .35; rcSnd('bump'); rcMsg(q.k === 'b' ? '🍌 Ausgerutscht!' : '🟢 Getroffen!');
-      delete M.it[id]; roomWrite({['uno.it.' + id]:null}); break;
-    }
+    if (rcc.itHit[id]) continue; const p = rcItemPos(M, T, id, q), age = (now - rcc.itSeen[id]) / 1000;
+    let hit;
+    if ((q.k === 'r' || q.k === 'u') && q.tgt) hit = q.tgt === me && p.hit;
+    else { if (!p.live || (q.by === me && age < (q.k === 'b' ? 1 : .6))) continue; hit = Math.hypot(p.x - rcc.x, p.z - rcc.z) < (q.k === 'b' ? 1.7 : 2); }
+    if (!hit) continue;
+    const blue = q.k === 'u'; rcc.itHit[id] = 1; rcc.spinT = blue ? 2.2 : 1.3; rcc.drift = 0; rcc.v *= blue ? .1 : .35; rcSnd('bump'); rcCoinLose();
+    rcMsg(q.k === 'b' ? '🍌 Ausgerutscht!' : blue ? '🔵 Vom Blauen Panzer getroffen!' : '💥 Getroffen!'); if (blue) rcc.fx.push({k:'boom', x:rcc.x, y:rcc.y, z:rcc.z, at:now});
+    delete M.it[id]; roomWrite({['uno.it.' + id]:null}); break;
   }
 }
 function rcStep(M, dt, t) {
@@ -14209,9 +14319,9 @@ function rcStep(M, dt, t) {
     if (f > 4 && f < RC_SLIPL && Math.abs(lat) < 2.6 && Math.cos(g.yw - rcc.yw) > .8) sl = Math.max(sl, 1 - (f - 4) / (RC_SLIPL - 4)); }
   sl *= Math.max(0, Math.min(1, (rcc.v - RC_SLIPV) / 6)); // erst ab etwa 140 km/h
   rcc.slip += (sl - rcc.slip) * Math.min(1, dt * 4);
-  const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = T.map !== 'rb' && Math.abs(n0.lat) > T.hw + (T.map === 'gp' ? RC_KERB : 0) + .3, padOn = performance.now() - rcc.padAt < 1500, vmax = off ? RC_GRASS : RC_VMAX + 8 * rcc.slip + (padOn ? 12 : 0), v0 = rcc.v;
+  const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = T.map !== 'rb' && Math.abs(n0.lat) > T.hw + (T.map === 'gp' ? RC_KERB : 0) + .3, padOn = performance.now() - rcc.padAt < 1500, cb = Math.floor(rcc.coins / 10) * 5 / 3.6, vmax = off ? RC_GRASS : RC_VMAX + cb + 8 * rcc.slip + (padOn ? 12 : 0), v0 = rcc.v;
   if (brake) rcc.v = rcc.v > .5 ? rcc.v - RC_BRAKE * dt : Math.max(-9, rcc.v - 7 * dt);
-  else if (gas) rcc.v += (rcc.v < 0 ? RC_BRAKE : RC_ACC * (1 + .4 * rcc.slip) * (1 - .55 * Math.max(0, rcc.v) / (RC_VMAX + 8 * rcc.slip))) * dt;
+  else if (gas) rcc.v += (rcc.v < 0 ? RC_BRAKE : RC_ACC * (1 + .4 * rcc.slip) * (1 - .55 * Math.max(0, rcc.v) / (RC_VMAX + cb + 8 * rcc.slip))) * dt;
   else rcc.v -= Math.sign(rcc.v) * Math.min(Math.abs(rcc.v), (2 + .012 * rcc.v * rcc.v) * dt);
   if (rcc.v > vmax) rcc.v = Math.max(vmax, rcc.v - (off ? 26 : 10) * dt);
   /* Drift: Shift (PC) bzw. Drift-Knopf (Handy) halten und lenken, ab 50 km/h. Das Heck bricht aus: Die Fahrtrichtung (vd) folgt dem Wagen
@@ -14235,11 +14345,11 @@ function rcStep(M, dt, t) {
   // Leitplanke: zurückschieben, an der Wand entlang ablenken, kostet Tempo
   const n = rcNear(T, rcc.x, rcc.z, n0.i), lim = T.bar ? T.bar - 1.3 : T.hw + .4;
   // Regenbogen: ohne Leitplanke fällt man über den Rand
-  if (!T.bar && !T.rail[n.i] && Math.abs(n.lat) > T.hw + 1.2) { rcc.fall = true; rcc.fy = 0; rcc.wait = 1.6; rcc.drift = 0; rcSnd('bump'); rcMsg('🌌 Runtergefallen!'); return; }
+  if (!T.bar && !T.rail[n.i] && Math.abs(n.lat) > T.hw + 1.2) { rcc.fall = true; rcc.fy = 0; rcc.wait = 1.6; rcc.drift = 0; rcSnd('bump'); rcMsg('🌌 Runtergefallen!'); rcCoinLose(); return; }
   if ((T.bar || T.rail[n.i]) && Math.abs(n.lat) > lim) {
     const q = T.P[n.i], sg = Math.sign(n.lat), over = Math.abs(n.lat) - lim, hx = Math.sin(rcc.vd), hz = Math.cos(rcc.vd), hn = (hx * q.nx + hz * q.nz) * sg * Math.sign(rcc.v || 1);
     rcc.x -= q.nx * sg * over; rcc.z -= q.nz * sg * over;
-    if (hn > 0) { const s2 = Math.sign(rcc.v || 1), nx2 = hx - 1.6 * hn * q.nx * sg * s2, nz2 = hz - 1.6 * hn * q.nz * sg * s2, ny = Math.atan2(nx2, nz2); rcc.yw += ny - rcc.vd; rcc.vd = ny; rcc.v *= 1 - .55 * hn; rcc.drift *= .5; if (av > 6 && performance.now() - rcc.bumpAt > 400) { rcc.bumpAt = performance.now(); rcSnd('bump'); } }
+    if (hn > 0) { const s2 = Math.sign(rcc.v || 1), nx2 = hx - 1.6 * hn * q.nx * sg * s2, nz2 = hz - 1.6 * hn * q.nz * sg * s2, ny = Math.atan2(nx2, nz2); rcc.yw += ny - rcc.vd; rcc.vd = ny; rcc.v *= 1 - .55 * hn; rcc.drift *= .5; if (av > 6 && performance.now() - rcc.bumpAt > 400) { rcc.bumpAt = performance.now(); rcSnd('bump'); if (hn > .25 && av > 12 && performance.now() - (rcc.wallLoss || 0) > 1500) { rcc.wallLoss = performance.now(); rcCoinLose(); } } }
   }
   /* Zusammenstöße mit anderen Autos: je Auto zwei Kreise (vorn und hinten, Radius 1,05 m). Man wird aus dem anderen Auto herausgeschoben,
      wer auffährt, wird langsamer, wer angeschoben wird, schneller. Jedes Gerät rechnet das für sein eigenes Auto (Bots fahren ihren Plan). */
@@ -14307,9 +14417,10 @@ function rcHud(M, t) {
     }
     { const sz = fs * 2.6, x = W / 2 - sz - 4, y = 14 + fs * 1.9, sl = [...rcc.items]; if (rcc.rollAt) sl.push('?');
       for (let i = 0; i < 2; i++) { const z = i ? sz * .78 : sz, xx = i ? x + sz + 8 : x, yy = y + (sz - z) / 2; c.fillStyle = 'rgba(10,6,30,.62)'; c.fillRect(xx, yy, z, z); c.strokeStyle = i ? 'rgba(255,255,255,.45)' : '#ffcf3f'; c.lineWidth = i ? 2 : 3; c.strokeRect(xx, yy, z, z);
-        const k = sl[i]; if (!k) continue; const e = k === '?' ? RC_IT['mbs'[Math.floor(performance.now() / 90) % 3]][0] : RC_IT[k][0]; c.textAlign = 'center'; c.font = `${z * .62}px sans-serif`; c.fillText(e, xx + z / 2, yy + z / 2 + 2); }
+        const k = sl[i]; if (!k) continue; const e = k === '?' ? RC_IT['mbgru'[Math.floor(performance.now() / 90) % 5]][0] : RC_IT[k][0]; c.textAlign = 'center'; c.font = `${z * .62}px sans-serif`; c.fillText(e, xx + z / 2, yy + z / 2 + 2); }
       if (rcc.items.length && !isTouch()) { c.font = `700 ${fs * .6}px ${cssFont('body')}`; c.fillStyle = '#fff'; c.fillText('Leertaste', x + sz / 2, y + sz + fs * .55); } }
     if (rcc.bl) { c.textAlign = 'left'; c.font = `700 ${fs * .7}px ${cssFont('body')}`; c.fillStyle = '#fff'; box(10, 10 + fs * 2.2, fs * 6.2, fs * 1.3); c.fillText(`⭐ ${rcTime(rcc.bl)}`, 18, 10 + fs * 2.85); }
+    { const y = 10 + fs * (rcc.bl ? 3.7 : 2.2), bw = fs * 6.2; box(10, y, bw, fs * 1.6); c.fillStyle = 'rgba(255,207,63,.3)'; c.fillRect(10, y, bw * rcc.coins / RC_COIN_MAX, fs * 1.6); c.textAlign = 'left'; c.font = `900 ${fs * .95}px ${fd}`; c.fillStyle = '#ffcf3f'; c.fillText(`🪙 ${rcc.coins}`, 18, y + fs * .8); const b2 = Math.floor(rcc.coins / 10) * 5; if (b2) { c.textAlign = 'right'; c.font = `800 ${fs * .62}px ${cssFont('body')}`; c.fillStyle = '#fff'; c.fillText(`+${b2} km/h`, 10 + bw - 8, y + fs * .8); } }
   }
   // Mini-Karte (PC unten links, Handy Mitte links): Strecke, alle Wagen als Punkte
   { const sz = Math.min(150, m * .3), x0 = 10, y0 = isTouch() ? Math.max(100, H * .4 - sz / 2) : H - 10 - sz, sc = (sz - 16) / Math.max(T.x1 - T.x0, T.z1 - T.z0), ox = x0 + sz / 2, oy = y0 + sz / 2, mx = (T.x0 + T.x1) / 2, mz = (T.z0 + T.z1) / 2;
@@ -14355,6 +14466,7 @@ function rcLoop() {
     const r = rcRank(M)[0], g = r && rcc.gh[r.id], q = r && (isBot(r.id) ? rcBot(M, r.id, t) : g && g.r ? {...g.r, x:g.x, y:g.y, z:g.z, yw:g.yw} : M.p[r.id]);
     if (q && q.ts !== 0) { rcc.x = q.x; rcc.z = q.z; rcc.yw = q.yw; rcc.y = q.y ?? rcNear(rcc.T, q.x, q.z, 0, rcc.T.N).y; }
   }
+  rcc.rows = rcRank(M);
   rcRender(M, t, dt);
   rcHud(M, t);
 }
@@ -14384,6 +14496,7 @@ const rcActions = {
   'rc-cfg': b => { const c = rcNormCfg(D.rccfg || (S.rc && S.rc.cfg) || {}); c[b.dataset.k || 'laps'] = b.dataset.v; D.rccfg = rcNormCfg(c); render(); },
   'rc-start': () => rcStart(),
   'rc-reset': () => rcResetMe(),
+  'rc-gfx': () => { lsSet('rc-gfx', rcHi() ? 'lo' : 'hi'); if (rcc.R && rcc.scene) rc3Gfx(); render(); },
   'rc-end': () => confirmBox('Rennen beenden?', 'Das Rennen endet jetzt. Es zählt, wie weit jeder gerade ist.', [{label:'Weiterfahren', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.rc; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true}); }}]),
   'rc-setup': () => { if (!ctl()) return; if (S.rc && S.rc.status === 'finished' && !S.rc.transferred) rcTransfer(); S.rc = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
 };
@@ -14393,7 +14506,9 @@ const rcRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Ziel:</b> Wer die eingestellten Runden zuerst schafft, gewinnt. Ist die Zeit um, zählt, wer am weitesten gekommen ist.</li>
   <li><b>Start:</b> Alle stehen in der Startaufstellung. Die 5 roten Lichter der Ampel gehen nacheinander an, bei Grün geht es los.</li>
   <li><b>Karten:</b> 🏁 Grand Prix (Rennstrecke, schnell), 🏔️ Alpen (schmale Bergstraße mit Serpentinen, steil, Leitplanke direkt am Rand), 🌈 Regenbogen-Weltraum (rutschig, Leitplanken nur in engen Kurven: wer über den Rand fährt, fällt runter und startet neu).</li>
-  <li><b>Items:</b> Durch die bunten ★-Boxen fahren: Du bekommst 🍄 Turbo-Pilz, 🍌 Banane oder 🟢 Panzer (bis zu 2 gleichzeitig). PC: Leertaste, Handy: 🎁. Wer getroffen wird, schleudert kurz.</li>
+  <li><b>Geschenke:</b> Durch die bunten ★-Boxen fahren gibt ein Item (bis zu 2 gleichzeitig, PC: Leertaste, Handy: 🎁) und – außer für Platz 1 – Münzen: je weiter hinten, desto mehr.</li>
+  <li><b>Items:</b> 🍄 Turbo-Pilz (vorne selten, hinten oft) · 🍌 Banane (nach hinten legen) · 🟢 Grüner Panzer (fliegt geradeaus, prallt bis zu 3× von der Leitplanke ab) · 🔴 Roter Panzer (verfolgt den Fahrer direkt vor dir; als Erster fliegt er nur geradeaus) · 🔵 Blauer Panzer (gibt es nie für Platz 1, für Platz 2 selten, hinten oft – fliegt zum Ersten und trifft ihn). Wer getroffen wird, schleudert.</li>
+  <li><b>Münzen:</b> Viele 🪙 liegen auf der Strecke (für alle gleich, jeder sammelt seine eigenen, sie kommen nach 12 s wieder). Höchstens 100. Je 10 Münzen fährst du 5 km/h schneller. Getroffen werden, runterfallen oder hart gegen die Wand fahren kostet 10 Münzen.</li>
   <li><b>Strecke:</b> Jedes Rennen hat eine neue Rundstrecke mit vielen Kurven, ein paar engen Haarnadelkurven, bergauf und bergab. Bergauf wirst du langsamer, bergab schneller. Neben der Fahrbahn bremst der Rasen, in engen Kurven liegt außen ein Kiesbett. Die Leitplanke bremst dich ab, explodieren kannst du nicht.</li>
   <li><b>PC:</b> W = Gas, S = Bremse (im Stand rückwärts), A/D = lenken (Pfeiltasten gehen auch), <b>Shift halten = Drift</b>, R = zurück auf die Strecke.</li>
   <li><b>Drift:</b> Ab 50 km/h beim Lenken Shift (Handy: Knopf 🌀 Drift) halten: Das Heck bricht aus, Reifen qualmen, du kommst enger um die Kurve, wirst aber etwas langsamer. Driftest du länger als 1 Sekunde, gibt es beim Loslassen einen Drift-Boost.</li>
@@ -14414,6 +14529,7 @@ function rcSetupHTML() {
     <p class="muted">Kart-Rennen in 3D wie Mario Kart, mit echter 3D-Engine (three.js): Schatten, Licht, Items. Alle fahren gleichzeitig, drei Karten, jedes Rennen hat eine neue Strecke.</p>
     <div class="field"><span class="lbl">Welche Strecke?</span><div class="chips">${Object.entries(RC_MAPS).map(([k, m]) => `<button class="chip" type="button" data-act="rc-cfg" data-k="map" data-v="${k}" aria-pressed="${c.map === k}">${m.i} ${m.n}</button>`).join('')}</div><p class="muted">${esc(RC_MAPS[c.map].d)}</p></div>
     <div class="field"><span class="lbl">Wie viele Runden?</span><div class="chips">${RC_LAPS.map(l => `<button class="chip" type="button" data-act="rc-cfg" data-v="${l}" aria-pressed="${c.laps === l}">${l} ${l === 1 ? 'Runde' : 'Runden'}</button>`).join('')}</div></div>
+    <div class="field"><span class="lbl">Grafik (nur auf diesem Gerät)</span><div class="chips"><button class="chip" type="button" data-act="rc-gfx" aria-pressed="${rcHi()}">✨ Gute Grafik</button><button class="chip" type="button" data-act="rc-gfx" aria-pressed="${!rcHi()}">⚡ Einfache Grafik</button></div><p class="muted">Einfache Grafik ohne Leuchten, mit weniger Bäumen und kleineren Schatten – für ältere Handys.</p></div>
     <button class="btn btn-gold btn-big" type="button" data-act="rc-start" ${n ? '' : 'disabled'}>Rennen starten · ${RC_MAPS[c.map].i} ${RC_MAPS[c.map].n} · ${c.laps} ${c.laps === 1 ? 'Runde' : 'Runden'} · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
     <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie fahren dann mit.</p>
   </div>${rcRulesHTML(true)}</section>`;
@@ -14428,6 +14544,7 @@ function rcPlayHTML(M) {
     <div class="k-top">
       <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
       <div class="k-head"><b>🏎️ Autorennen</b><small>${esc(L.name || '')} · ${RC_MAPS[M.cfg.map].i} ${RC_MAPS[M.cfg.map].n} · ${M.cfg.laps} ${M.cfg.laps === 1 ? 'Runde' : 'Runden'}</small></div>
+      <button class="btn btn-sm btn-ghost" type="button" data-act="rc-gfx" title="Nur auf diesem Gerät">${rcHi() ? '✨ Gute Grafik' : '⚡ Einfache Grafik'}</button>
       ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="rc-end">Beenden</button>` : ''}
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
