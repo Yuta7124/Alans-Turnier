@@ -13662,7 +13662,7 @@ const rcTime = ms => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) %
 /* ----- Strecke: geschlossene Kurve durch 26 bis 31 zufällige Punkte rund um die Mitte, mit Hügeln ----- */
 const rcTrackCache = new Map();
 function rcTrackOf(M) { const key = M.seed + ':' + M.cfg.map; let T = rcTrackCache.get(key); if (!T) { T = rcTrack(M.seed, M.cfg.map); rcTrackCache.clear(); rcTrackCache.set(key, T); } return T; }
-function rcTrack(seed, map = 'gp') { for (let k = 0; k < 60; k++) { const T = rcTry(seed + k * 7919, k === 59, map); if (T && (T.sc || k > 40)) return T; } return null; } // möglichst eine Strecke mit Abkürzung
+function rcTrack(seed, map = 'gp') { for (let k = 0; k < 60; k++) { const T = rcTry(seed + k * 7919, k === 59, map); if (T) return T; } return null; }
 function rcTry(seed, force, map = 'gp') {
   const Mp = RC_MAPS[map], RC_HW = Mp.hw, RC_BAR = Mp.bar || Mp.hw + 4;
   const R = rngFrom(seed), n = Mp.pts[0] + Math.floor(R() * Mp.pts[1]), sx = 1.2 + R() * .5, C = [];
@@ -13707,35 +13707,7 @@ function rcTry(seed, force, map = 'gp') {
   for (const f of [.12, .27, .42, .58, .72, .86]) { const i = Math.round(f * tot / ds) % N; for (const l of [-.62, -.21, .21, .62]) boxes.push({id:boxes.length, s:i * ds, lat:l * Mp.hw}); }
     for (let s0 = 70; s0 < tot - 60; s0 += 55) { if (boxes.some(b => Math.abs(b.s - s0) < 14)) continue; const lat = Math.sin(s0 * .011 + seed % 7) * Mp.hw * .6; for (let k = 0; k < 4; k++) coins.push({id:coins.length, s:s0 + k * 3, lat}); }
   const T = {P:Q, N, ds, L:tot, x0, x1, z0, z1, cx, cz, ins, seed, map, hw:Mp.hw, bar:Mp.bar, grip:Mp.grip, rail, boxes, coins};
-  T.sc = force ? null : rcShortcut(T); return T;
-}
-/* Abkürzung: Schanze am Innenrand einer Kurve, von der man über das Innenfeld auf ein späteres Stück der Strecke springt (100–320 m Strecke, 40–130 m Luftlinie, spart mindestens 30 m).
-   Die Flugbahn kreuzt keine andere Fahrbahn; Höhe so, dass man über Gelände und Leitplanken kommt. Keine passende Stelle: keine Abkürzung. */
-function rcShortcut(T) {
-  const {P, N, ds, hw} = T, bar = T.bar || hw + 4, c0 = Math.ceil(150 / ds), c1 = N - c0, cands = [];
-  for (let i = c0; i < c1; i += 3) for (let j = i + Math.round(100 / ds); j <= Math.min(c1, i + Math.round(320 / ds)); j += 3) {
-    const a = P[i], b = P[j], d = Math.hypot(b.x - a.x, b.z - a.z), sv = (j - i) * ds - d, ux = (b.x - a.x) / d, uz = (b.z - a.z) / d;
-    if (d < 40 || d > 130 || sv < Math.max(30, d * .35) || ux * a.tx + uz * a.tz < .34 || ux * b.tx + uz * b.tz < .34) continue;
-    cands.push({i, j, sv});
-  }
-  cands.sort((p, q) => Math.abs(p.sv - 80) - Math.abs(q.sv - 80));
-  for (const {i, j} of cands.slice(0, 80)) {
-    const a = P[i], b = P[j], sa = Math.sign((b.x - a.x) * a.nx + (b.z - a.z) * a.nz) || 1, sb = Math.sign((a.x - b.x) * b.nx + (a.z - b.z) * b.nz) || 1;
-    const ax = a.x + a.nx * sa * (hw - 2.6), az = a.z + a.nz * sa * (hw - 2.6), bx = b.x + b.nx * sb * (hw - 2.6), bz = b.z + b.nz * sb * (hw - 2.6), len = Math.hypot(bx - ax, bz - az);
-    const S = {ax, az, ay:a.y, bx, bz, by:b.y, rx:a.tx, rz:a.tz, ryw:Math.atan2(a.tx, a.tz), cx:ax + a.tx * len * .3, cz:az + a.tz * len * .3, dx:bx - b.tx * len * .3, dz:bz - b.tz * len * .3, len, i, j};
-    let ok = true, H = 5 + len * .1;
-    for (let f = .1; f < .91 && ok; f += .04) { const [x, z] = rcScAt(S, f);
-      for (let k = 0; k < N; k += 2) { const d2 = (P[k].x - x) ** 2 + (P[k].z - z) ** 2, near = Math.abs(k - i) < 30 || Math.abs(k - j) < 30; if (d2 < (near ? (f > .3 && f < .7 ? hw + 2 : 0) : bar + 3) ** 2) { ok = false; break; } }
-      if (ok && T.map !== 'rb') { const base = a.y + (b.y - a.y) * f; H = Math.max(H, (rcGround(T, x, z) + 2.5 - base) / (4 * f * (1 - f))); } }
-    if (!ok || H > 28) continue;
-    S.H = H; return S;
-  }
-  return null;
-}
-/* Flugbahn der Abkürzung: Bezier-Kurve, startet in Fahrtrichtung an der Schanze und landet in Fahrtrichtung (x0/z0: Absprungpunkt). Gibt Ort und Richtung. */
-function rcScAt(S, f, x0 = S.ax, z0 = S.az) {
-  const g = 1 - f, a = g * g * g, b = 3 * g * g * f, c = 3 * g * f * f, d = f * f * f;
-  return [a * x0 + b * S.cx + c * S.dx + d * S.bx, a * z0 + b * S.cz + c * S.dz + d * S.bz, g * g * (S.cx - x0) + 2 * g * f * (S.dx - S.cx) + f * f * (S.bx - S.dx), g * g * (S.cz - z0) + 2 * g * f * (S.dz - S.cz) + f * f * (S.bz - S.dz)];
+  return T;
 }
 /* Nächster Punkt der Mittellinie (lokale Suche um den letzten Index): Index, Abstand seitlich (lat, + = links) und Strecke s */
 function rcNear(T, x, z, i0, w = 40) {
@@ -13868,8 +13840,7 @@ function rc3Inst(geo, mat, list, shadow = true) {
 function rc3World(T) {
   const TH = RC3.T, W = new TH.Group(), R = rngFrom(T.seed ^ 0x5bd1e995), GP = T.map === 'gp', AT = T.map === 'at', RB = T.map === 'rb', P = T.P, N = T.N, hw = T.hw, bar = T.bar || hw + 4, touch = isTouch();
   const std = o => new TH.MeshStandardMaterial({roughness:.85, metalness:0, ...o}), add = (m, cs = false, rs = true) => { m.castShadow = cs; m.receiveShadow = rs; W.add(m); return m; };
-  const S = T.sc, scAt = f => rcScAt(S, f), offSc = (x, z) => { if (!S) return true; for (let f = 0; f <= 1; f += .05) { const [px, pz] = scAt(f); if (Math.hypot(px - x, pz - z) < 14) return false; } return true; };
-  const far = (x, z, d) => { if (!offSc(x, z)) return false; for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return true; };
+  const far = (x, z, d) => { for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return true; };
   // Texturen
   const asphalt = rc3Tex(256, 256, (c, w, h) => { rc3Noise(c, w, h, RB ? [40, 30, 60] : AT ? [70, 72, 76] : [82, 84, 90], 34, 3);
     if (!RB) { c.fillStyle = '#f2f2f2'; c.fillRect(6, 0, 7, h); c.fillRect(w - 13, 0, 7, h); if (AT) c.fillRect(w / 2 - 3, 0, 6, h / 2); }
@@ -13895,16 +13866,6 @@ function rc3World(T) {
     for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a2 = i * (NA + 1) + j, b2 = a2 + NA + 1; mi.push(a2, b2, a2 + 1, a2 + 1, b2, b2 + 1); }
     const mg = new TH.BufferGeometry(); mg.setAttribute('position', new TH.Float32BufferAttribute(mp, 3)); mg.setAttribute('color', new TH.Float32BufferAttribute(mc, 3)); mg.setIndex(mi); mg.computeVertexNormals();
     add(new TH.Mesh(mg, std({vertexColors:true, roughness:1})), false, false);
-  }
-  // Abkürzung: Schanze (gelb-schwarz mit Pfeilen) und leuchtende Ringe entlang der Flugbahn
-  if (S) {
-    const stripe = rc3Tex(128, 128, (c, w, h) => { c.fillStyle = '#ffcf1f'; c.fillRect(0, 0, w, h); c.fillStyle = '#1a1a1a'; for (let k = -2; k < 6; k++) { c.beginPath(); c.moveTo(k * 32, 0); c.lineTo(k * 32 + 16, 0); c.lineTo(k * 32 + 16 + 24, h); c.lineTo(k * 32 + 24, h); c.fill(); }
-      c.fillStyle = '#fff'; for (const y of [24, 72]) { c.beginPath(); c.moveTo(w / 2, y - 18); c.lineTo(w / 2 + 26, y + 14); c.lineTo(w / 2 - 26, y + 14); c.fill(); } });
-    const rg = new TH.Group(), th = Math.atan(1.7 / 7); rg.position.set(S.ax - S.rx * 3.5, S.ay, S.az - S.rz * 3.5); rg.rotation.y = S.ryw;
-    const top = new TH.Mesh(new TH.BoxGeometry(5.6, .22, 7.2), [0, 1, 2, 3, 4, 5].map(f => f === 2 ? new TH.MeshStandardMaterial({map:stripe, roughness:.6}) : std({color:0x2a2a30}))); top.rotation.x = -th; top.position.y = .85; top.castShadow = top.receiveShadow = true; rg.add(top);
-    const sup = new TH.Mesh(new TH.BoxGeometry(5.4, 1.7, .4), std({color:0x2a2a30})); sup.position.set(0, .85, 3.3); rg.add(sup); W.add(rg);
-    const ringM = new TH.MeshStandardMaterial({color:0xff9a1f, emissive:0xff7a00, emissiveIntensity:2.2});
-    for (const f of [.22, .5, .78]) { const r = new TH.Mesh(new TH.TorusGeometry(3.3, .28, 10, 36), ringM); const [px, pz] = scAt(f), [qx, qz] = scAt(f + .01); r.position.set(px, S.ay + (S.by - S.ay) * f + S.H * 4 * f * (1 - f) + 1.4, pz); r.rotation.y = Math.atan2(qx - px, qz - pz); W.add(r); }
   }
   // Fahrbahn, Randsteine, Rasenstreifen, Kiesbetten
   if (RB) {
@@ -13996,10 +13957,10 @@ function rc3World(T) {
         const bal = new TH.Mesh(new TH.BoxGeometry(w + .4, .9, .25), std({color:0x9a6234})); bal.position.set(0, 3.6, d / 2 + .5);
         for (const m of [lo, up, rf, bal]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
         g.position.set(x, y0, z); g.rotation.y = Math.atan2(-sd * q.nx, -sd * q.nz); W.add(g); }
-      const poles = []; for (let i = 0; i < N; i += 10) for (const sd of [1, -1]) { const c = rcAt(T, P[i].s, sd * (hw + .9)); if (!offSc(c.x, c.z)) continue; poles.push({x:c.x, y:c.y + .9, z:c.z, sx:.09, sy:1.8, sz:.09, c:[1, .45, .05]}); }
+      const poles = []; for (let i = 0; i < N; i += 10) for (const sd of [1, -1]) { const c = rcAt(T, P[i].s, sd * (hw + .9)); poles.push({x:c.x, y:c.y + .9, z:c.z, sx:.09, sy:1.8, sz:.09, c:[1, .45, .05]}); }
       W.add(rc3Inst(new TH.CylinderGeometry(1, 1, 1, 6), std({color:0xffffff}), poles)); }
     // Laternen entlang der Strecke (leuchten, mit guter Grafik mit Glanz)
-    { const poles = [], heads = []; for (let i = 20, k = 0; i < N; i += 45, k++) { const q = P[i], sd = k % 2 ? 1 : -1, c = rcAt(T, q.s, sd * (bar + 1.6)), a = rcAt(T, q.s, sd * (bar - .6)); if (!offSc(c.x, c.z)) continue;
+    { const poles = [], heads = []; for (let i = 20, k = 0; i < N; i += 45, k++) { const q = P[i], sd = k % 2 ? 1 : -1, c = rcAt(T, q.s, sd * (bar + 1.6)), a = rcAt(T, q.s, sd * (bar - .6));
         poles.push({x:c.x, y:c.y + 3.5, z:c.z, sx:.16, sy:7, sz:.16, c:[.22, .23, .27]}); poles.push({x:(c.x + a.x) / 2, y:c.y + 6.9, z:(c.z + a.z) / 2, ry:Math.atan2(a.x - c.x, a.z - c.z), rx:Math.PI / 2, sx:.1, sy:2.3, sz:.1, c:[.22, .23, .27]}); heads.push({x:a.x, y:a.y + 6.7, z:a.z, sx:.38, sy:.28, sz:.38, c:[1, 1, 1]}); }
       W.add(rc3Inst(new TH.CylinderGeometry(1, 1, 1, 8), std({color:0xffffff, metalness:.6, roughness:.4}), poles)); W.add(rc3Inst(new TH.SphereGeometry(1, 14, 10), new TH.MeshStandardMaterial({color:0xffffff, emissive:GP ? 0xffc27a : 0xfff0cf, emissiveIntensity:GP ? 4 : 2.2}), heads, false)); }
     // Wolken: weiche Kugelhaufen
@@ -14220,7 +14181,7 @@ function rcSync(force) {
 }
 /* Zurücksetzen (Taste R / Knopf): nach kurzer Pause mittig auf die Strecke, in Fahrtrichtung */
 function rcResetMe() { const M = S.rc; if (!M || !rcIn() || rcc.wait > 0 || rcc.fin || rcT(M) < 0) return; rcc.wait = RC_WAIT; rcc.v = 0; }
-function rcPlace() { const T = rcc.T, n = rcNear(T, rcc.x, rcc.z, rcc.li, 60), p = rcAt(T, n.s, 0); rcc.x = p.x; rcc.y = p.y; rcc.z = p.z; rcc.yw = rcc.vd = p.yw; rcc.v = 0; rcc.drift = 0; rcc.fall = false; rcc.jp = null; rcc.li = n.i; rcc.sPrev = rcNear(T, p.x, p.z, n.i).s; rcc.cam = null; }
+function rcPlace() { const T = rcc.T, n = rcNear(T, rcc.x, rcc.z, rcc.li, 60), p = rcAt(T, n.s, 0); rcc.x = p.x; rcc.y = p.y; rcc.z = p.z; rcc.yw = rcc.vd = p.yw; rcc.v = 0; rcc.drift = 0; rcc.fall = false; rcc.li = n.i; rcc.sPrev = rcNear(T, p.x, p.z, n.i).s; rcc.cam = null; }
 function rcMsg(t) { rcc.msg = t; rcc.msgAt = performance.now(); }
 function rcSnd(n) {
   if (!actx || muted) return;
@@ -14372,12 +14333,6 @@ function rcStep(M, dt, t) {
     st = Math.max(-1, Math.min(1, -d * 3)); gas = rcc.v < 20; brake = rcc.v > 24;
   }
   rcc.gas = gas;
-  const air = !!rcc.jp; let n;
-  if (air) { // in der Luft: fliegt auf der Bahn der Abkürzung zum Landepunkt (lenken geht dort nicht)
-    const J = rcc.jp, S = T.sc; J.t += dt; const f = Math.min(1, J.t / J.dur), g = 1 - f;
-    const [px, pz, tx, tz] = rcScAt(S, f, J.x0, J.z0); rcc.x = px; rcc.z = pz; rcc.jy = J.y0 + (S.by - J.y0) * f + S.H * 4 * f * g; rcc.yw = rcc.vd = Math.atan2(tx, tz); rcc.spin += rcc.v * dt / .36; rcc.drift = 0;
-    if (f >= 1) { rcc.jp = null; rcSnd('bump'); }
-  } else {
   /* Windschatten: ab 140 km/h, 4 bis 20 m direkt hinter einem anderen Auto (seitlich höchstens 2,6 m, gleiche Richtung). Je näher, desto stärker:
      bis zu 8 m/s (29 km/h) mehr Höchsttempo und 40 % mehr Beschleunigung. Gilt für alle Autos vor dir, auch Bots. */
   let sl = 0; const hx = Math.sin(rcc.yw), hz = Math.cos(rcc.yw);
@@ -14409,7 +14364,7 @@ function rcStep(M, dt, t) {
   if (rcc.drift > .3 && av > 10 && Math.random() < .6) for (const sx of [-.9, .9]) rcc.smoke.push({x:rcc.x - Math.sin(rcc.yw) * 1.5 + Math.cos(rcc.yw) * sx, y:rcc.y + .3, z:rcc.z - Math.cos(rcc.yw) * 1.5 - Math.sin(rcc.yw) * sx, t:performance.now(), c:rcc.driftT > 1.8 ? [1, .55, .1] : rcc.driftT > .8 ? [.3, .7, 1] : null});
   if (rcc.smoke.length > 90) rcc.smoke.splice(0, rcc.smoke.length - 90);
   // Leitplanke: zurückschieben, an der Wand entlang ablenken, kostet Tempo
-  n = rcNear(T, rcc.x, rcc.z, n0.i); const lim = T.bar ? T.bar - 1.3 : T.hw + .4;
+  const n = rcNear(T, rcc.x, rcc.z, n0.i), lim = T.bar ? T.bar - 1.3 : T.hw + .4;
   // Regenbogen: ohne Leitplanke fällt man über den Rand
   if (!T.bar && !T.rail[n.i] && Math.abs(n.lat) > T.hw + 1.2) { rcc.fall = true; rcc.fy = 0; rcc.wait = 1.6; rcc.drift = 0; rcSnd('bump'); rcMsg('🌌 Runtergefallen!'); rcCoinLose(); return; }
   if ((T.bar || T.rail[n.i]) && Math.abs(n.lat) > lim) {
@@ -14432,18 +14387,12 @@ function rcStep(M, dt, t) {
       if (-rel > 3 && performance.now() - rcc.bumpAt > 300) { rcc.bumpAt = performance.now(); rcSnd('bump'); }
     }
   }
-  // Schanze der Abkürzung: hochfahren hebt den Wagen an, oben (ab 12 m/s, ungefähr in Richtung der Schanze) springt man ab
-  rcc.rl = 0; const S = T.sc;
-  if (S && !rcc.fin) { const dx = rcc.x - (S.ax - S.rx * 3.5), dz = rcc.z - (S.az - S.rz * 3.5), al = dx * S.rx + dz * S.rz, ac = dx * S.rz - dz * S.rx;
-    if (Math.abs(al) < 3.6 && Math.abs(ac) < 2.9 && rcc.v > 0) { rcc.rl = (al + 3.6) / 7.2 * 1.7;
-      if (al > 2.7 && rcc.v > 12 && Math.cos(rcc.vd - S.ryw) > .5) { rcc.jp = {t:0, dur:S.len * 1.15 / Math.max(rcc.v, 30), x0:rcc.x, z0:rcc.z, y0:rcc.y + 1.7}; rcc.rl = 0; rcSnd('go'); rcMsg('🛫 Abkürzung!'); } } }
-  }
   // Strecke zählen (vorwärts +, rückwärts -), Runden und Bestzeit
-  const n2 = air ? rcNear(T, rcc.x, rcc.z, rcc.li, T.N) : rcNear(T, rcc.x, rcc.z, n.i); let dd = n2.s - (rcc.sPrev ?? n2.s); rcc.y = air ? rcc.jy : n2.y + (rcc.rl || 0); if (dd > T.L / 2) dd -= T.L; if (dd < -T.L / 2) dd += T.L;
+  const n2 = rcNear(T, rcc.x, rcc.z, n.i); let dd = n2.s - (rcc.sPrev ?? n2.s); rcc.y = n2.y; if (dd > T.L / 2) dd -= T.L; if (dd < -T.L / 2) dd += T.L;
   rcc.sPrev = n2.s; rcc.li = n2.i; if (!rcc.fin) rcc.pg += dd;
   rcItemsStep(M, T, n2);
   const q2 = T.P[n2.i];
-  if (!air && !rcc.fin && rcc.v > 4 && Math.sin(rcc.yw) * q2.tx + Math.cos(rcc.yw) * q2.tz < -.4 && performance.now() - rcc.wrongAt > 2500) { rcc.wrongAt = performance.now(); rcMsg('⚠ Falsche Richtung!'); }
+  if (!rcc.fin && rcc.v > 4 && Math.sin(rcc.yw) * q2.tx + Math.cos(rcc.yw) * q2.tz < -.4 && performance.now() - rcc.wrongAt > 2500) { rcc.wrongAt = performance.now(); rcMsg('⚠ Falsche Richtung!'); }
   const laps = Math.floor(rcc.pg / T.L);
   if (!rcc.fin && laps > rcc.done) {
     rcc.done = laps; const lt = Math.round(t * 1000 - rcc.lapAt); rcc.lapAt = t * 1000; const best = !rcc.bl || lt < rcc.bl; if (best) rcc.bl = lt;
@@ -14502,7 +14451,6 @@ function rcHud(M, t) {
     box(x0, y0, sz, sz); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.beginPath();
     for (let i = 0; i <= T.N; i += 4) { const q = T.P[i % T.N], [px, py] = mp(q.x, q.z); i ? c.lineTo(px, py) : c.moveTo(px, py); } c.closePath(); c.stroke();
     { const q = T.P[0], [px, py] = mp(q.x, q.z); c.fillStyle = '#fff'; c.fillRect(px - 3, py - 3, 6, 6); }
-    if (T.sc) { c.save(); c.setLineDash([4, 4]); c.strokeStyle = '#ffb020'; c.lineWidth = 2; c.beginPath(); c.moveTo(...mp(T.sc.ax, T.sc.az)); c.bezierCurveTo(...mp(T.sc.cx, T.sc.cz), ...mp(T.sc.dx, T.sc.dz), ...mp(T.sc.bx, T.sc.bz)); c.stroke(); c.restore(); }
     const dot = (x, z, col, big) => { const [px, py] = mp(x, z); c.fillStyle = col; c.beginPath(); c.arc(px, py, big ? 5 : 3.5, 0, 6.283); c.fill(); if (big) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); } };
     for (const g of Object.entries(rcc.gh)) if (M.players.includes(g[0])) dot(g[1].x, g[1].z, rcCol(M, g[0]));
     if (rcIn()) dot(rcc.x, rcc.z, rcCol(M, myPid()), true);
@@ -14583,7 +14531,6 @@ const rcRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Karten:</b> 🏁 Grand Prix (Rennstrecke, schnell), 🏔️ Alpen (schmale Bergstraße mit Serpentinen, steil, Leitplanke direkt am Rand), 🌈 Regenbogen-Weltraum (rutschig, Leitplanken nur in engen Kurven: wer über den Rand fährt, fällt runter und startet neu).</li>
   <li><b>Geschenke:</b> Durch die bunten ★-Boxen fahren gibt ein Item (bis zu 2 gleichzeitig, PC: Leertaste, Handy: 🎁) und – außer für Platz 1 – Münzen: je weiter hinten, desto mehr.</li>
   <li><b>Items:</b> 🍄 Turbo-Pilz (vorne selten, hinten oft) · 🍌 Banane (nach hinten legen) · 🟢 Grüner Panzer (fliegt geradeaus, prallt bis zu 3× von der Leitplanke ab) · 🔴 Roter Panzer (verfolgt den Fahrer direkt vor dir; als Erster fliegt er nur geradeaus) · 🔵 Blauer Panzer (gibt es nie für Platz 1, für Platz 2 selten, hinten oft – fliegt zum Ersten und trifft ihn) · ⭐ Stern (nie für Platz 1, hinten oft: 10 s unverwundbar und 25 km/h schneller). Wer getroffen wird, schleudert.</li>
-  <li><b>Abkürzung:</b> Auf jeder Strecke steht am Innenrand einer Kurve eine gelb-schwarze Schanze. Fährst du drüber, springst du durch die orangen Ringe übers Innenfeld und landest weiter vorn auf der Strecke (auf der Minikarte gestrichelt).</li>
   <li><b>Nach hinten:</b> F halten (Handy: 👀) zeigt nach hinten. Wirfst du dabei Banane, grünen oder roten Panzer, fliegen sie nach hinten (der rote dann ohne Ziel). Der blaue fliegt immer nach vorn.</li>
   <li><b>Münzen:</b> Viele 🪙 liegen auf der Strecke (Reihen zu 4) (für alle gleich, jeder sammelt seine eigenen, sie kommen nach 12 s wieder). Höchstens 100. Je 10 Münzen fährst du 5 km/h schneller. Getroffen werden, runterfallen oder hart gegen die Wand fahren kostet 10 Münzen.</li>
   <li><b>Strecke:</b> Jedes Rennen hat eine neue Rundstrecke mit vielen Kurven, ein paar engen Haarnadelkurven, bergauf und bergab. Bergauf wirst du langsamer, bergab schneller. Neben der Fahrbahn bremst der Rasen, in engen Kurven liegt außen ein Kiesbett. Die Leitplanke bremst dich ab, explodieren kannst du nicht.</li>

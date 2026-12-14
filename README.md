@@ -611,10 +611,9 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Sonne/Licht etwas schwächer, Berge stehen jetzt auf dem Boden (Boden reicht bis an die Berge, Berge wachsen aus dem Gelände).
 - Münzen: Reihen zu 4 statt 5 (20 % weniger); der Münz-Klang kommt auch bei 100 Münzen.
 
-### Autorennen: Abkürzung mit Schanze, schnellere Panzer, größere Strecken (Dezember 2026)
+### Autorennen: schnellere Panzer, größere Strecken (Dezember 2026)
 - Berge schwebten: die Dreiecke des Bergrings zeigten nach unten und waren von oben unsichtbar (man sah den Himmel darunter). Reihenfolge umgedreht.
 - Panzer schneller (grün/rot ohne Ziel 115 m/s, rot 120, blau 135), damit man die eigenen nicht mehr einholt; Treffer prüfen die Strecke der letzten 0,05 s.
 - Strecken 20 % größer (rad ×1,2).
-- Abkürzung (`rcShortcut`, `rcScAt`): Schanze am Innenrand einer Kurve, Flug auf einer Bezier-Kurve übers Innenfeld (40–130 m Luftlinie, spart ab 30 m), Ringe zeigen die Bahn. Bots nehmen sie nicht.
 - Item-Kästchen: Panzer werden gezeichnet (`rcIcon`) statt als farbige Kugeln.
 - Gute und einfache Grafik haben jetzt dieselbe Karte (gleich viele Bäume).
