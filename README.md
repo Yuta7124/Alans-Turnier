@@ -604,3 +604,9 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Bots: Verstecker stellen sich neben einen gleichen Gegenstand (`phBotHide`). Bot-Sucher laufen ein Wegenetz ab (`nav`, verbunden nur ohne Hindernis dazwischen, `phBotWalk`); der Host entscheidet in `phHostTick`, ob sie jemanden in 2,4 m finden (15/30/50 % je Prüfung nach Stufe).
 - Punkte (`phRank`): nicht gefunden 10, sonst bis 6 nach Versteckzeit; Sucher 4 je Fund (max. 10); Sieger-Team +2. Turnier zahlt diese Punkte, Raum-Bestenliste wie üblich Platz 1–3.
 - Grafik (Dezember 2026): runde Teile über `phAddPart` (Form im 8. Feld eines Teils: `cy`/`cx`/`cz` Zylinder, `co` Kegel, `s` Kugel/Ellipsoid). Räder, Bälle, Baumkronen, Büsche, Laternen, Mülleimer, Hydranten, Enten, Teddys, Zwerge, Obst usw. sind rund (`PH_T` wird nach dem Anlegen mit runden Fassungen überschrieben). Weiches Licht mit Himmels- und Randlicht (`uStyle` 1), durchscheinende Schatten unter allen Gegenständen und Spielern, Glas in allen Fenstern, runder Brunnen, runde Säulen und Pfosten, runde Hügel im Hintergrund. Die Kamera bleibt aus Baumkronen raus.
+
+### Autorennen: Stern, Blick nach hinten, ruhigere Sonne (Dezember 2026)
+- **⭐ Stern** als neues Item: 10 s unverwundbar (keine Treffer, kein Münzverlust) und +25 km/h, Kart blinkt bunt (auch bei den anderen). Chancen wie beim blauen Panzer: Platz 1 nie, hinten öfter.
+- **F halten** (Handy: 👀-Knopf) = nach hinten schauen. Banane, grüner und roter Panzer fliegen dann nach hinten, der rote ohne Ziel geradeaus. Blauer Panzer fliegt immer nach vorn, Pilz und Stern wirken normal. R bleibt Zurücksetzen.
+- Sonne/Licht etwas schwächer, Berge stehen jetzt auf dem Boden (Boden reicht bis an die Berge, Berge wachsen aus dem Gelände).
+- Münzen: Reihen zu 4 statt 5 (20 % weniger); der Münz-Klang kommt auch bei 100 Münzen.
