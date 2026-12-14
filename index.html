@@ -15309,19 +15309,89 @@ const PH_T = (() => {
 
   };
 })();
+/* Runde Teile fürs Versteckspiel. Teil = [x, y, z, Breite, Höhe, Tiefe, Farbe, Form]; Form: '' Quader, 'cy' Zylinder senkrecht,
+   'cx'/'cz' Zylinder liegend (Achse x bzw. z, z. B. Räder), 'co' Kegel, 's' Kugel/Ellipsoid. */
+function phAddPart(A, x, y, z, sx, sy, sz, c, ry = 0, sh = '', tl = 0) {
+  if (!sh) return flAddBox(A, x, y, z, sx, sy, sz, c, ry, tl);
+  const cr = Math.cos(ry), sr = Math.sin(ry);
+  const put = (lx, ly, lz, nx, ny, nz) => { A.pos.push(x + lx * cr + lz * sr, y + ly, z - lx * sr + lz * cr); const l = Math.hypot(nx, ny, nz) || 1; A.nor.push((nx * cr + nz * sr) / l, ny / l, (-nx * sr + nz * cr) / l); A.col.push(...c); };
+  const small = Math.max(sx, sy, sz) < .35;
+  if (sh === 's') { const NU = small ? 9 : 16, NV = small ? 6 : 10, base = A.pos.length / 3;
+    for (let j = 0; j <= NV; j++) { const v = j / NV * Math.PI, sv = Math.sin(v), cv = Math.cos(v); for (let i = 0; i <= NU; i++) { const u = i / NU * 6.2832, px = Math.cos(u) * sv, pz = Math.sin(u) * sv; put(px * sx / 2, cv * sy / 2, pz * sz / 2, px / sx, cv / sy, pz / sz); } }
+    for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = base + j * (NU + 1) + i, b = a + NU + 1; A.idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    return; }
+  const N = small ? 10 : 18, ax = sh === 'cx' ? 0 : sh === 'cz' ? 2 : 1, p = ax === 0 ? 1 : 0, q = ax === 2 ? 1 : 2, S = [sx, sy, sz], L = S[ax], rp = S[p] / 2, rq = S[q] / 2, kt = sh === 'co' ? 0 : 1;
+  const V = (a, pc, qc) => { const v = [0, 0, 0]; v[ax] = a; v[p] = pc; v[q] = qc; return v; };
+  let base = A.pos.length / 3;
+  for (let i = 0; i <= N; i++) { const u = i / N * 6.2832, cu = Math.cos(u), su = Math.sin(u), n = V(kt ? 0 : (rp + rq) / 2 / L, cu / rp, su / rq);
+    put(...V(-L / 2, cu * rp, su * rq), ...n); put(...V(L / 2, cu * rp * kt, su * rq * kt), ...n); }
+  for (let i = 0; i < N; i++) { const a = base + i * 2; A.idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  for (const e of kt ? [-1, 1] : [-1]) { base = A.pos.length / 3; const n = V(e, 0, 0); put(...V(e * L / 2, 0, 0), ...n);
+    for (let i = 0; i <= N; i++) { const u = i / N * 6.2832; put(...V(e * L / 2, Math.cos(u) * rp, Math.sin(u) * rq), ...n); }
+    for (let i = 0; i < N; i++) A.idx.push(base, base + 1 + i, base + 2 + i); }
+}
+function phMeshOf(G, parts) { const A = {pos:[], nor:[], col:[], idx:[]}; for (const p of parts) phAddPart(A, p[0], p[1], p[2], p[3], p[4], p[5], p[6], 0, p[7] || ''); return flMesh(G, A.pos, A.nor, A.col, A.idx); }
+/* Runde Fassungen der Gegenstände (ersetzen die eckigen) */
+(() => {
+  const DK = [.12, .12, .13], TI = [.09, .09, .1], RIM = [.78, .79, .83], G1 = [.24, .52, .24], G2 = [.18, .44, .2], G3 = [.3, .58, .26], WH = [.96, .96, .95], BR = [.45, .3, .18];
+  const wheel = (x, y, z, d, w) => [[x, y, z, w, d, d, TI, 'cx'], [x, y, z, w + .02, d * .58, d * .58, RIM, 'cx'], [x, y, z, w + .04, d * .18, d * .18, DK, 'cx']];
+  const car = (col) => [[0, .58, 0, 1.9, .66, 4.2, col], [0, .32, 2.1, 1.84, .22, .14, DK], [0, .32, -2.1, 1.84, .22, .14, DK], [0, 1.15, -.2, 1.72, .44, 2.1, [.22, .3, .4]], [0, 1.42, -.25, 1.66, .12, 2, col],
+    [0, .92, 1.1, 1.8, .06, 1.6, col], ...[[.86, 1.35], [-.86, 1.35], [.86, -1.35], [-.86, -1.35]].flatMap(([x, z]) => wheel(x, .34, z, .68, .26)),
+    [.62, .68, 2.1, .34, .2, .04, [1, 1, .88], 'cz'], [-.62, .68, 2.1, .34, .2, .04, [1, 1, .88], 'cz'], [.62, .7, -2.11, .36, .14, .02, [.9, .1, .1]], [-.62, .7, -2.11, .36, .14, .02, [.9, .1, .1]], [1, 1.05, .75, .1, .1, .16, col], [-1, 1.05, .75, .1, .1, .16, col]];
+  const R = (k, p) => { PH_T[k].p = p; };
+  R('auto', car([.8, .15, .15])); R('autob', car([.2, .4, .75]));
+  R('fahrrad', [...wheel(0, .35, .55, .7, .05), ...wheel(0, .35, -.55, .7, .05), [0, .62, .02, .05, .06, .95, [.2, .5, .85], 'cz'], [0, .5, -.2, .05, .4, .05, [.2, .5, .85]], [0, .55, .32, .05, .45, .05, [.2, .5, .85]], [0, .45, -.38, .05, .06, .36, [.2, .5, .85]],
+    [0, .92, -.3, .12, .07, .26, DK, 's'], [0, .8, -.3, .03, .2, .03, DK], [0, .85, .46, .03, .35, .03, DK], [0, 1.02, .46, .56, .04, .04, DK, 'cx'], [0, .35, -.05, .05, .14, .14, RIM, 'cx']]);
+  R('kwagen', [[0, .6, .05, .56, .42, .75, [.3, .3, .55]], [0, .82, -.18, .58, .56, .46, [.25, .25, .45], 's'], [0, 1, -.46, .52, .04, .04, DK, 'cx'], [0, .75, -.4, .03, .5, .03, DK], ...[[.26, .26], [-.26, .26], [.26, -.26], [-.26, -.26]].flatMap(([x, z]) => wheel(x, .14, z, .28, .05))]);
+  for (const [k, col] of [['tonne', [.25, .25, .27]], ['tonneb', [.2, .35, .7]]]) R(k, [[0, .55, 0, .6, .9, .7, col], [0, 1.03, -.02, .64, .07, .74, col.map(v => v * .85)], [0, 1.02, .37, .4, .05, .05, DK, 'cx'], ...wheel(.27, .1, -.34, .2, .06), ...wheel(-.27, .1, -.34, .2, .06)]);
+  R('wagen', [[0, .68, 0, .9, .45, .6, [.7, .72, .76]], [0, .9, 0, .84, .02, .54, [.35, .36, .4]], [0, 1.02, -.34, .62, .07, .07, [.9, .2, .2], 'cx'], [0, .3, 0, .8, .04, .5, [.6, .62, .66]], ...[[-.35, -.22], [.35, -.22], [-.35, .22], [.35, .22]].flatMap(([x, z]) => wheel(x, .07, z, .14, .05))]);
+  R('maeher', [[0, .22, .1, .52, .22, .62, [.2, .6, .25], 's'], [0, .38, .1, .22, .14, .22, [.15, .15, .15], 'cy'], [0, .95, -.48, .5, .05, .05, DK, 'cx'], [.22, .6, -.3, .04, .7, .04, DK], [-.22, .6, -.3, .04, .7, .04, DK], ...[[.28, .32], [-.28, .32], [.28, -.15], [-.28, -.15]].flatMap(([x, z]) => wheel(x, .1, z, .2, .05))]);
+  R('hubwagen', [[.2, .08, .25, .16, .08, 1.2, [.9, .6, .1]], [-.2, .08, .25, .16, .08, 1.2, [.9, .6, .1]], [0, .3, -.52, .55, .45, .3, [.9, .6, .1]], [0, .85, -.62, .05, .75, .05, DK, 'cy'], [0, 1.18, -.62, .32, .05, .05, DK, 'cx'], ...wheel(0, .08, -.5, .16, .12), ...wheel(.2, .05, .8, .1, .1), ...wheel(-.2, .05, .8, .1, .1)]);
+  R('ball', [[0, .2, 0, .4, .4, .4, [.9, .2, .2], 's'], [0, .2, 0, .408, .08, .408, WH, 'cy']]);
+  R('teddy', [[0, .2, 0, .36, .38, .3, [.6, .4, .22], 's'], [0, .48, 0, .3, .28, .26, [.62, .42, .24], 's'], [.11, .62, 0, .1, .1, .06, [.5, .32, .18], 's'], [-.11, .62, 0, .1, .1, .06, [.5, .32, .18], 's'], [0, .45, .12, .12, .09, .07, [.85, .7, .55], 's'],
+    [.17, .25, .03, .1, .2, .1, [.55, .36, .2], 's'], [-.17, .25, .03, .1, .2, .1, [.55, .36, .2], 's'], [.1, .06, .1, .12, .1, .16, [.55, .36, .2], 's'], [-.1, .06, .1, .12, .1, .16, [.55, .36, .2], 's'], [.06, .5, .13, .03, .03, .02, DK, 's'], [-.06, .5, .13, .03, .03, .02, DK, 's']]);
+  R('ente', [[0, .14, 0, .26, .22, .4, WH, 's'], [0, .31, .14, .16, .16, .16, WH, 's'], [0, .29, .24, .08, .04, .1, [1, .6, .1], 's'], [0, .2, -.18, .12, .1, .12, WH, 's'], [.05, .33, .2, .025, .025, .02, DK, 's'], [-.05, .33, .2, .025, .025, .02, DK, 's']]);
+  R('zwerg', [[0, .16, 0, .26, .32, .24, [.2, .45, .8], 'cy'], [0, .25, 0, .27, .04, .25, [.25, .2, .15], 'cy'], [0, .38, 0, .2, .18, .18, [.95, .8, .7], 's'], [0, .31, .08, .16, .15, .08, WH, 's'], [0, .56, 0, .2, .28, .2, [.85, .15, .15], 'co'], [0, .02, .05, .22, .04, .14, [.3, .2, .1], 's']]);
+  R('baum', [[0, 1, 0, .42, 2, .42, BR, 'cy'], [0, 2.7, 0, 2.6, 2.2, 2.6, G1, 's'], [.35, 3.6, .2, 1.8, 1.5, 1.8, G2, 's'], [-.5, 3.1, -.4, 1.5, 1.3, 1.5, G3, 's'], [.5, 2.4, -.5, 1.3, 1, 1.3, G2, 's']]);
+  R('busch', [[0, .42, 0, 1.2, .84, 1.1, [.22, .5, .22], 's'], [.25, .68, .1, .72, .52, .7, [.28, .58, .26], 's'], [-.3, .6, -.15, .62, .45, .6, [.2, .46, .2], 's']]);
+  R('pflanze', [[0, .2, 0, .44, .4, .44, [.75, .4, .25], 'cy'], [0, .41, 0, .4, .02, .4, [.3, .2, .12], 'cy'], [0, .74, 0, .76, .7, .76, G1, 's'], [0, 1.12, 0, .46, .42, .46, G2, 's']]);
+  R('lampe', [[0, .03, 0, .42, .06, .42, DK, 'cy'], [0, .8, 0, .05, 1.5, .05, DK, 'cy'], [0, 1.55, 0, .5, .38, .5, [.98, .9, .7], 'cy'], [0, 1.75, 0, .46, .02, .46, [.9, .82, .62], 'cy']]);
+  R('laterne', [[0, .1, 0, .3, .2, .3, [.2, .22, .25], 'cy'], [0, 1.55, 0, .12, 2.9, .12, [.2, .22, .25], 'cy'], [0, 3.12, 0, .42, .38, .42, [1, .95, .7], 's'], [0, 3.34, 0, .32, .16, .32, [.2, .22, .25], 'co']]);
+  R('muell', [[0, .35, 0, .44, .7, .44, [.3, .45, .35], 'cy'], [0, .72, 0, .48, .05, .48, [.2, .3, .24], 'cy'], [0, .75, 0, .2, .04, .2, [.2, .3, .24], 'cy']]);
+  R('hydrant', [[0, .35, 0, .26, .7, .26, [.85, .15, .15], 'cy'], [0, .72, 0, .28, .22, .28, [.85, .15, .15], 's'], [0, .45, 0, .46, .09, .09, [.85, .15, .15], 'cx'], [0, .62, 0, .32, .06, .32, [.75, .1, .1], 'cy'], [0, .04, 0, .34, .08, .34, [.75, .1, .1], 'cy']]);
+  R('poller', [[0, .45, 0, .18, .9, .18, [.55, .56, .6], 'cy'], [0, .75, 0, .19, .1, .19, [.9, .2, .2], 'cy'], [0, .9, 0, .18, .08, .18, [.55, .56, .6], 's']]);
+  R('stein', [[0, .25, 0, 1, .6, .8, [.55, .55, .52], 's'], [.15, .45, .05, .6, .4, .5, [.62, .62, .6], 's'], [-.3, .18, .2, .4, .3, .35, [.5, .5, .48], 's']]);
+  R('melone', [[0, .3, 0, 1, .6, .8, [.68, .48, .28]], [-.25, .66, 0, .42, .3, .6, [.25, .55, .2], 's'], [.25, .66, 0, .42, .3, .6, [.3, .6, .22], 's'], [0, .7, .2, .36, .28, .36, [.22, .5, .18], 's']]);
+  R('grill', [...[[.22, .2], [-.22, .2], [0, -.25]].map(([x, z]) => [x, .35, z, .04, .7, .04, DK, 'cy']), [0, .76, 0, .6, .34, .6, [.15, .15, .16], 's'], [0, .82, 0, .58, .02, .58, [.4, .4, .42], 'cy'], [0, .88, -.12, .2, .06, .06, DK, 'cx']]);
+  R('kuebel', [[0, .25, 0, .9, .5, .9, [.6, .6, .62]], [0, .58, 0, .8, .22, .8, [.25, .5, .22], 's'], [-.15, .7, .1, .22, .14, .22, [.95, .4, .6], 's'], [.2, .7, -.15, .22, .14, .22, [.95, .85, .3], 's'], [.15, .68, .2, .18, .12, .18, [.9, .3, .3], 's']]);
+  R('obst', [[0, .42, 0, 1.6, .84, 1, [.68, .48, .28]], [-.4, .88, 0, .72, .08, .92, [.55, .36, .2]], [.4, .88, 0, .72, .08, .92, [.55, .36, .2]],
+    ...[-.65, -.4, -.15].flatMap(x => [-.3, 0, .3].map(z => [x, .98, z, .2, .2, .2, [.95, .55, .1], 's'])), ...[.15, .4, .65].flatMap(x => [-.3, 0, .3].map(z => [x, .98, z, .2, .2, .2, [.85, .15, .15], 's']))]);
+  R('wc', [[0, .22, .06, .38, .44, .5, WH, 's'], [0, .42, .08, .44, .04, .54, WH, 'cy'], [0, .14, .02, .26, .28, .3, WH, 'cy'], [0, .62, -.26, .42, .4, .18, WH], [0, .84, -.26, .1, .03, .06, [.75, .76, .8]]]);
+  R('waschm', [[0, .43, 0, .6, .86, .6, WH], [0, .43, .3, .44, .44, .03, [.75, .76, .8], 'cz'], [0, .43, .31, .34, .34, .03, [.3, .38, .5], 'cz'], [0, .79, .302, .56, .08, .01, [.6, .62, .66]], [.2, .79, .31, .06, .06, .02, DK, 'cz']]);
+  R('rutsche', [[0, 1.6, -.9, .8, .1, .7, [.85, .2, .2]], ...[[.32, -1.2], [-.32, -1.2], [.32, -.6], [-.32, -.6]].map(([x, z]) => [x, .85, z, .08, 1.7, .08, [.2, .4, .8], 'cy']), ...[.3, .7, 1.1].map(y => [0, y, -1.2, .64, .05, .05, [.98, .8, .15], 'cx']), ...[0, 1, 2, 3, 4].map(k => [0, 1.4 - k * .3, -.4 + k * .38, .6, .07, .42, [.98, .8, .15]])]);
+  R('wippe', [[0, .45, 0, .3, .08, 3.2, [.85, .2, .2]], [0, .22, 0, .34, .44, .44, [.2, .4, .8], 'cx'], [0, .62, 1.25, .45, .05, .05, [.2, .4, .8], 'cx'], [0, .62, -1.25, .45, .05, .05, [.2, .4, .8], 'cx'], [0, .5, 1.45, .28, .06, .28, DK, 'cy'], [0, .5, -1.45, .28, .06, .28, DK, 'cy']]);
+  R('pschild', [[0, 1, 0, .08, 2, .08, [.55, .56, .6], 'cy'], [0, 1.75, 0, .62, .52, .05, [.2, .5, .85]], [0, 1.75, .03, .5, .1, .01, WH]]);
+  R('herd', [[0, .45, 0, .8, .9, .7, WH], [0, .91, 0, .8, .02, .7, DK], [0, .4, .352, .6, .35, .01, DK], ...[[-.18, -.15], [.18, -.15], [-.18, .15], [.18, .15]].map(([x, z]) => [x, .93, z, .24, .02, .24, [.3, .3, .3], 'cy']), ...[-.25, -.08, .08, .25].map(x => [x, .82, .36, .06, .06, .03, DK, 'cz'])]);
+  R('dbett', [[0, .2, 0, 2, .3, 2.12, [.68, .48, .28]], [0, .41, 0, 1.9, .14, 2, [.95, .95, .93]], [0, .5, .3, 1.95, .08, 1.4, [.6, .3, .5]], [.45, .54, -.72, .7, .16, .38, WH, 's'], [-.45, .54, -.72, .7, .16, .38, WH, 's'], [0, .55, -1.02, 2, 1.1, .08, [.55, .36, .2]]]);
+  R('bett', [[0, .2, 0, 2, .3, 1, [.55, .36, .2]], [0, .41, 0, 1.9, .14, .95, WH], [.25, .5, 0, 1.35, .08, .98, [.3, .45, .8]], [-.72, .53, 0, .36, .16, .7, WH, 's'], [-1, .45, 0, .08, .7, 1, [.55, .36, .2]]]);
+  R('sofa', [[0, .25, .05, 2.2, .4, .8, [.7, .2, .22]], [0, .62, -.35, 2.2, .72, .2, [.6, .16, .18]], [1.02, .45, .05, .18, .5, .8, [.6, .16, .18]], [-1.02, .45, .05, .18, .5, .8, [.6, .16, .18]], [-.5, .5, .05, .96, .16, .72, [.75, .25, .27], 's'], [.5, .5, .05, .96, .16, .72, [.75, .25, .27], 's'], [-.55, .72, -.22, .5, .38, .14, [.85, .75, .3], 's']]);
+  R('kiosk', [[0, .95, 0, 1, 1.9, .8, [.85, .15, .15]], [-.15, 1.15, .402, .55, 1.2, .01, [.6, .84, .95]], ...[.75, 1.05, 1.35].flatMap(y => [-.3, -.15, 0].map(x => [x, y, .3, .08, .2, .08, [.2, .6, .3], 'cy'])), [.35, 1.2, .402, .15, .4, .01, [.15, .15, .15]]]);
+})();
+
 /* Karten-Baukasten: Wände (mit Türen und Fenstern), Decken, Dächer, Böden, Deko und Gegenstände.
    Kästen {x0, z0, x1, z1, y0, h}: was unter 1,6 m beginnt, versperrt den Weg; alle halten Kamera und Suchstrahl auf. */
 function phBuilder() {
-  const B = {boxes:[], deco:[], props:[], glow:[], doors:[]};
+  const B = {boxes:[], deco:[], props:[], glow:[], doors:[], glass:[]};
   B.box = (x0, z0, x1, z1, y0, y1, c, m = 2, nodraw) => B.boxes.push({x0, z0, x1, z1, y0, h:y1, c, m, wall:true, nodraw});
   // achsenparallele Wand von (x0, z0) nach (x1, z1); Öffnungen [von, bis, unten, oben] in Metern ab dem Anfang
   B.wall = (x0, z0, x1, z1, H, c, m = 2, ops = [], t = .25) => {
     const hz = Math.abs(x1 - x0) >= Math.abs(z1 - z0), L = hz ? x1 - x0 : z1 - z0;
     const seg = (a, b, y0, y1) => { if (b - a < .01 || y1 - y0 < .01) return; if (hz) B.box(x0 + a, z0 - t / 2, x0 + b, z0 + t / 2, y0, y1, c, m); else B.box(x0 - t / 2, z0 + a, x0 + t / 2, z0 + b, y0, y1, c, m); };
-    let p = 0; for (const [a, b, lo, hi] of [...ops].sort((u, v) => u[0] - v[0])) { seg(p, a, 0, H); seg(a, b, 0, lo); seg(a, b, hi, H); if (lo > 0) B.sill(hz, x0, z0, a, b, lo, t); else { const m = (a + b) / 2; B.doors.push(hz ? [x0 + m, z0, 0, 1] : [x0, z0 + m, 1, 0]); } p = b; } seg(p, L, 0, H);
+    let p = 0; for (const [a, b, lo, hi] of [...ops].sort((u, v) => u[0] - v[0])) { seg(p, a, 0, H); seg(a, b, 0, lo); seg(a, b, hi, H); if (lo > 0) { B.sill(hz, x0, z0, a, b, lo, t); if (hi < H) { const m = (a + b) / 2; B.glass.push(hz ? [x0 + m, (lo + hi) / 2, z0, b - a, hi - lo, .04] : [x0, (lo + hi) / 2, z0 + m, .04, hi - lo, b - a]); } } else { const m = (a + b) / 2; B.doors.push(hz ? [x0 + m, z0, 0, 1] : [x0, z0 + m, 1, 0]); } p = b; } seg(p, L, 0, H);
   };
   B.sill = (hz, x0, z0, a, b, y, t) => { const m = (a + b) / 2; B.deco.push(hz ? [x0 + m, y + .03, z0, b - a, .06, t + .12, [.95, .95, .93]] : [x0, y + .03, z0 + m, t + .12, .06, b - a, [.95, .95, .93]]); };
-  B.d = (x, y, z, sx, sy, sz, c, m = 2, ry = 0, tl = 0) => B.deco.push([x, y, z, sx, sy, sz, c, ry, m, tl]);
+  B.d = (x, y, z, sx, sy, sz, c, m = 2, ry = 0, tl = 0, sh = '') => B.deco.push([x, y, z, sx, sy, sz, c, ry, m, tl, sh]);
+  B.col = (x, z, d, h, c, m = 2) => { B.box(x - d / 2, z - d / 2, x + d / 2, z + d / 2, 0, h, c, m, true); B.d(x, h / 2, z, d, h, d, c, m, 0, 0, 'cy'); };
   B.light = (x, y, z, sx, sz) => B.glow.push([x, y, z, sx, .06, sz, [1, .97, .85]]);
   B.floor = (x0, z0, x1, z1, c, m = 2, y = .012) => B.d((x0 + x1) / 2, y, (z0 + z1) / 2, x1 - x0, .024, z1 - z0, c, m);
   // Satteldach: Grundfläche w × d (w quer zum First), Firsthöhe h über y0, ry = Drehung; dazu Giebel aus Stufen
@@ -15360,8 +15430,8 @@ const PH_MAPS = {
     for (const [x, z] of [[-10, 6], [-10, -4], [-2, -4], [-2, 6], [2.5, 1], [8.5, 1], [6, 7.5], [6, -5.5], [16, -3.5]]) B.light(x, H - .04, z, .7, .7);
     B.roof(-2, H + .2, 1, 21, 29, 2.6, [.62, .24, .18], Math.PI / 2, WC); B.d(16, H + .32, -3.5, 8.6, .2, 11.6, [.35, .35, .38]); B.d(5, 5, 4, .8, 1.8, .8, [.6, .3, .25]);
     // Garten: Planschbecken, Schaukel, Beete
-    B.d(16, .1, 8, 3.2, .2, 3.2, [.95, .95, .95]); B.d(16, .16, 8, 2.8, .1, 2.8, [.3, .62, .9]);
-    for (const x of [-22, -18]) B.d(x, 1.2, 15, .15, 2.4, .15, [.2, .4, .8]); B.d(-20, 2.4, 15, 4.3, .14, .14, [.2, .4, .8]); B.d(-20.6, .55, 15, .5, .06, .25, [.85, .2, .2]); B.d(-19.4, .55, 15, .5, .06, .25, [.85, .2, .2]);
+    B.d(16, .2, 8, 3.4, .4, 3.4, [.95, .95, .95], 2, 0, 0, 'cy'); B.d(16, .36, 8, 3, .1, 3, [.3, .62, .9], 3, 0, 0, 'cy');
+    for (const x of [-22, -18]) B.d(x, 1.2, 15, .15, 2.4, .15, [.2, .4, .8], 2, 0, 0, 'cy'); B.d(-20, 2.4, 15, 4.3, .14, .14, [.2, .4, .8], 2, 0, 0, 'cx'); B.d(-20.6, .55, 15, .5, .06, .25, [.85, .2, .2]); B.d(-19.4, .55, 15, .5, .06, .25, [.85, .2, .2]);
     B.d(-10, .06, 21.5, 10, .12, 1.4, [.45, .3, .2]); for (let x = -14.5; x <= -5.5; x += 1.5) B.d(x, .3, 21.5, .5, .35, .5, [.95, .4 + (x % 3) * .1, .5]);
     const P = B.prop;
     // Wohnzimmer
@@ -15388,7 +15458,7 @@ const PH_MAPS = {
     for (const [x, z] of [[-25, 19], [-18, 20], [8, 20], [25, 18], [26, 4], [-26, -2], [-26, -16], [26, -17], [-8, -17]]) P('baum', x, z);
     for (const [x, z] of [[-28, 21.5], [-22, 21.5], [0, 21.5], [14, 21.5], [28, 10], [-28, 8], [-28, -8], [-20, -21.5], [8, -21.5], [28, -8], [-12, -18], [4, -16]]) P('busch', x, z);
     P('zwerg', -6, 19); P('zwerg', 3, 15); P('zwerg', -20, 12); P('zwerg', 22, -12); P('zwerg', -14.5, 20.3);
-    P('tonne', 21, -10); P('tonne', 21.8, -10); P('tonneb', 22.6, -10); P('fahrrad', -6, -11, 1); P('fahrrad', -7, -11.6, 1); P('maeher', 10, 16); P('bank', 22, 16, 2); P('picknick', 18, 16);
+    P('tonne', 21, -10); P('tonne', 21.8, -10); P('tonneb', 22.6, -10); P('fahrrad', -6, -11, 1); P('fahrrad', -6, -12.3, 1); P('maeher', 10, 16); P('bank', 22, 16, 2); P('picknick', 18, 16);
     P('kuebel', -4.5, -10); P('kuebel', .5, -10); P('kwagen', -12, -12); P('ente', 14, 10.2); P('ente', 18.6, 6.5, 1); P('ball', -19, 12.5);
   }},
   markt:{n:'Supermarkt', i:'🛒', d:'Ein echter Supermarkt mit Dach und Glasfront: Gänge mit Regalen, Kassen, Obst, Kühlung, Lager, Pausenraum, Kühlraum und Parkplatz davor.', W:64, D:56, spawnS:[0, -26], spawnH:[-1, 4], build:B => {
@@ -15443,14 +15513,14 @@ const PH_MAPS = {
     // Wege
     const PC = [.8, .72, .55]; B.floor(-40, -1.5, 40, 1.5, PC); B.floor(-1.5, -30, 1.5, 30, PC); B.floor(-34, -1.5, -31, 26, PC); B.floor(14, 1.5, 17, 16, PC); B.floor(4, -26, 34, -24, PC);
     // Teich (versperrt den Weg), Steine am Ufer
-    B.box(-24, 8, -8, 22, 0, .12, [.25, .5, .75]); B.d(-16, .06, 7.8, 16.4, .2, .4, [.6, .6, .58]); B.d(-16, .06, 22.2, 16.4, .2, .4, [.6, .6, .58]); B.d(-24.2, .06, 15, .4, .2, 14.8, [.6, .6, .58]); B.d(-7.8, .06, 15, .4, .2, 14.8, [.6, .6, .58]);
-    B.d(-19, .14, 17, 1.6, .06, 1.2, [.3, .6, .3]); B.d(-12, .14, 12, 1.4, .06, 1.4, [.3, .6, .3]);
+    B.box(-24, 8, -8, 22, 0, .12, [.25, .5, .75], 3); B.d(-16, .06, 7.8, 16.4, .2, .4, [.6, .6, .58]); B.d(-16, .06, 22.2, 16.4, .2, .4, [.6, .6, .58]); B.d(-24.2, .06, 15, .4, .2, 14.8, [.6, .6, .58]); B.d(-7.8, .06, 15, .4, .2, 14.8, [.6, .6, .58]);
+    B.d(-19, .14, 17, 1.6, .06, 1.2, [.3, .6, .3], 2, 0, 0, 'cy'); B.d(-12, .14, 12, 1.4, .06, 1.4, [.3, .6, .3], 2, 0, 0, 'cy'); B.d(-12, .2, 12, .3, .12, .3, [.95, .7, .85], 2, 0, 0, 's'); B.d(-19, .2, 17, .3, .12, .3, [.98, .98, .9], 2, 0, 0, 's');
     // Brunnen
-    B.box(-2.2, -14.2, 2.2, -9.8, 0, .6, [.7, .7, .7]); B.d(0, .62, -12, 3.6, .04, 3.6, [.3, .6, .9]); B.d(0, 1.1, -12, .5, 1.2, .5, [.75, .75, .75]); B.d(0, 1.75, -12, 1.3, .15, 1.3, [.75, .75, .75]);
+    B.box(-2.2, -14.2, 2.2, -9.8, 0, .6, [.7, .7, .7], 8, true); B.d(0, .3, -12, 4.6, .6, 4.6, [.72, .72, .7], 8, 0, 0, 'cy'); B.d(0, .62, -12, 4, .04, 4, [.3, .6, .9], 3, 0, 0, 'cy'); B.d(0, 1.1, -12, .5, 1.2, .5, [.75, .75, .75], 8, 0, 0, 'cy'); B.d(0, 1.75, -12, 1.5, .18, 1.5, [.75, .75, .75], 8, 0, 0, 'cy'); B.d(0, 1.9, -12, .5, .4, .5, [.55, .75, .95], 3, 0, 0, 's');
     // Spielplatz: Sand, Schaukeln, Klettergerüst, Sandkasten
     B.floor(4, -23, 34, -5, [.93, .86, .64]);
-    for (const x0 of [26, 31]) { for (const dz of [-1.3, 1.3]) B.d(x0, 1.3, -10 + dz, .14, 2.6, .14, [.2, .4, .8]); B.d(x0, 2.6, -10, .14, .14, 2.8, [.2, .4, .8]); B.d(x0, .55, -10.5, .25, .06, .5, [.85, .2, .2]); B.d(x0, .55, -9.5, .25, .06, .5, [.85, .2, .2]); }
-    B.box(6, -21, 10, -17, 1.8, 1.95, [.85, .2, .2]); for (const [x, z] of [[6, -21], [10, -21], [6, -17], [10, -17]]) B.box(x - .1, z - .1, x + .1, z + .1, 0, 2.6, [.2, .4, .8]); for (const y of [.6, 1.2]) B.d(8, y, -21, 4, .08, .08, [.98, .8, .15]);
+    for (const x0 of [26, 31]) { for (const dz of [-1.3, 1.3]) B.d(x0, 1.3, -10 + dz, .14, 2.6, .14, [.2, .4, .8], 2, 0, 0, 'cy'); B.d(x0, 2.6, -10, .14, .14, 2.8, [.2, .4, .8]); B.d(x0, .55, -10.5, .25, .06, .5, [.85, .2, .2]); B.d(x0, .55, -9.5, .25, .06, .5, [.85, .2, .2]); }
+    B.box(6, -21, 10, -17, 1.8, 1.95, [.85, .2, .2]); for (const [x, z] of [[6, -21], [10, -21], [6, -17], [10, -17]]) B.col(x, z, .2, 2.6, [.2, .4, .8]); for (const y of [.6, 1.2]) B.d(8, y, -21, 4, .08, .08, [.98, .8, .15]);
     B.d(20, .15, -20, 4.4, .3, .2, [.68, .48, .28]); B.d(20, .15, -16, 4.4, .3, .2, [.68, .48, .28]); B.d(17.9, .15, -18, .2, .3, 4, [.68, .48, .28]); B.d(22.1, .15, -18, .2, .3, 4, [.68, .48, .28]);
     // Kiosk mit Verkaufsfenster und Dach
     B.wall(18, 16, 26, 16, H, WC, 2, [[2, 6, 1, 2]]); B.wall(18, 22, 26, 22, H, WC); B.wall(18, 16, 18, 22, H, WC, 2, [[3, 4.2, 0, 2.2]]); B.wall(26, 16, 26, 22, H, WC);
@@ -15464,7 +15534,7 @@ const PH_MAPS = {
     B.wall(28, -28, 36, -28, H, [.62, .42, .26], 6); B.wall(28, -21, 36, -21, H, [.62, .42, .26], 6, [[3, 5, 0, 2.3]]); B.wall(28, -28, 28, -21, H, [.62, .42, .26], 6, [[3, 4.4, 1, 1.9]]); B.wall(36, -28, 36, -21, H, [.62, .42, .26], 6);
     B.box(27.9, -28.1, 36.1, -20.9, H, H + .2, [.55, .4, .25]); B.roof(32, H + .2, -24.5, 8.4, 8.6, 1.5, [.3, .3, .32], Math.PI / 2, [.62, .42, .26]); B.floor(28, -28, 36, -21, [.55, .55, .55], 8); B.light(32, H - .05, -24.5, 1, 1);
     // Pavillon: Säulen und Dach, offen
-    for (const [x, z] of [[-31, -17], [-25, -17], [-31, -11], [-25, -11]]) B.box(x - .15, z - .15, x + .15, z + .15, 0, 2.7, [.95, .95, .95]);
+    for (const [x, z] of [[-31, -17], [-25, -17], [-31, -11], [-25, -11]]) B.col(x, z, .34, 2.7, [.95, .95, .95]);
     B.box(-31.3, -17.3, -24.7, -10.7, 2.7, 2.9, [.95, .95, .95]); B.roof(-28, 2.9, -14, 7.2, 7.2, 1.8, [.55, .2, .2], 0, [.95, .95, .95]); B.floor(-31.5, -17.5, -24.5, -10.5, [.75, .7, .62], 8, .04);
     // Gegenstände
     for (const [x, z] of [[-37, -27], [-37, -5], [-37, 8], [-26, 27], [-14, 27], [-4, 26], [8, 27], [30, 27], [37, 20], [37, 8], [37, -4], [37, -16], [-20, -26], [-10, -22], [-6, -6], [6, 6], [10, 22], [-26, 4], [-28, -24], [23, -3], [-4, 14], [12, 9], [-17, -6], [33, 3]]) P('baum', x, z);
@@ -15502,7 +15572,7 @@ function phMap(key) {
   // Türen sind schmaler als das Raster: Punkte in, vor und hinter jeder Tür mit allem in 3 m verbinden, was frei erreichbar ist
   const n0 = nav.length; for (const [x, z, px, pz] of Bd.doors) for (const d of [-1.1, 0, 1.1]) { const q = {x:x + px * d, z:z + pz * d, nb:[]}; if (!hit(q.x, q.z, .3)) nav.push(q); }
   for (let i = n0; i < nav.length; i++) for (let j = 0; j < nav.length; j++) { const a = nav[i], b = nav[j]; if (i !== j && (j < n0 || j > i) && Math.hypot(a.x - b.x, a.z - b.z) < 3 && clear(a.x, a.z, b.x, b.z, .3)) { a.nb.push(j); b.nb.push(i); } }
-  return phMapCache[key] = {...Mp, key, boxes, block, props, types, nav, clear, deco:Bd.deco, glow:Bd.glow};
+  return phMapCache[key] = {...Mp, key, boxes, block, props, types, nav, clear, deco:Bd.deco, glow:Bd.glow, glass:Bd.glass};
 }
 /* Kreis (Spieler) aus allen Hindernissen herausschieben */
 function phCollide(C, p, r, skipProps) {
@@ -15717,21 +15787,23 @@ function phCheckFound(M) {
 
 /* ----- Bild ----- */
 function phBuild(G, C) {
-  const groups = new Map(), add = (m, x, y, z, sx, sy, sz, c, ry = 0, tl = 0) => { if (!groups.has(m)) groups.set(m, []); groups.get(m).push([x, y, z, sx, sy, sz, c, ry, tl]); };
+  const groups = new Map(), add = (m, x, y, z, sx, sy, sz, c, ry = 0, tl = 0, sh = '') => { if (!groups.has(m)) groups.set(m, []); groups.get(m).push([x, y, z, sx, sy, sz, c, ry, tl, sh]); };
   add(5, 0, -.25, 0, 500, .2, 500, [.34, .55, .3]);
   for (const b of C.boxes) if (!b.k && !b.nodraw) add(b.m, (b.x0 + b.x1) / 2, (b.y0 + b.h) / 2, (b.z0 + b.z1) / 2, b.x1 - b.x0, b.h - b.y0, b.z1 - b.z0, b.c);
-  for (const d of C.deco) add(d[8] == null ? 2 : d[8], d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7] || 0, d[9] || 0);
+  for (const d of C.deco) add(d[8] == null ? 2 : d[8], d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7] || 0, d[9] || 0, d[10] || '');
   // Gegenstände: genau wie die Verwandelten (Material 2), damit man sie nicht unterscheiden kann
-  for (const b of C.props) { const c = Math.cos(b.ry), sn = Math.sin(b.ry); for (const p of PH_T[b.k].p) add(2, b.x + p[0] * c + p[2] * sn, p[1], b.z - p[0] * sn + p[2] * c, p[3], p[4], p[5], p[6], b.ry); }
-  // Umgebung: Hügel und Baumreihen hinter dem Grundstück
-  { const R = rngFrom(77), r0 = Math.hypot(C.W, C.D) / 2 + 12; for (let i = 0; i < 70; i++) { const a = i / 70 * 6.283, r = r0 + R() * 30, x = Math.sin(a) * r, z = Math.cos(a) * r * .85;
-    add(2, x, 2 + R() * 3, z, 5 + R() * 5, 4 + R() * 7, 5 + R() * 5, [.2 + R() * .08, .42 + R() * .1, .2]); } }
+  for (const b of C.props) { const c = Math.cos(b.ry), sn = Math.sin(b.ry); for (const p of PH_T[b.k].p) add(2, b.x + p[0] * c + p[2] * sn, p[1], b.z - p[0] * sn + p[2] * c, p[3], p[4], p[5], p[6], b.ry, 0, p[7] || ''); }
+  // Umgebung: runde Hügel und Baumgruppen hinter dem Grundstück
+  { const R = rngFrom(77), r0 = Math.hypot(C.W, C.D) / 2 + 12; for (let i = 0; i < 80; i++) { const a = i / 80 * 6.283, r = r0 + R() * 30, x = Math.sin(a) * r, z = Math.cos(a) * r * .85, w = 7 + R() * 7;
+    add(2, x, 1 + R() * 2, z, w, 6 + R() * 8, w, [.2 + R() * .08, .42 + R() * .1, .2], 0, 0, 's'); } }
   const mk = list => { const out = []; let A = {pos:[], nor:[], col:[], idx:[]};
-    for (const p of list) { if (A.pos.length / 3 > 60000) { out.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); A = {pos:[], nor:[], col:[], idx:[]}; } flAddBox(A, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7] || 0, p[8] || 0); }
+    for (const p of list) { if (A.pos.length / 3 > 58000) { out.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); A = {pos:[], nor:[], col:[], idx:[]}; } phAddPart(A, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7] || 0, p[9] || '', p[8] || 0); }
     if (A.idx.length) out.push(flMesh(G, A.pos, A.nor, A.col, A.idx)); return out; };
-  const m = {groups:[...groups].map(([k, list]) => [k, mk(list)]), glow:mk(C.glow), types:{}};
-  for (const k of Object.keys(PH_T)) m.types[k] = flBoxes(G, PH_T[k].p);
-  m.all = [...m.groups.flatMap(g => g[1]), ...m.glow, ...Object.values(m.types)];
+  // weiche Schatten unter jedem Gegenstand (durchscheinend gezeichnet)
+  const sh = C.props.map(b => [(b.x0 + b.x1) / 2, .02, (b.z0 + b.z1) / 2, (b.x1 - b.x0) * 1.15 + .25, .01, (b.z1 - b.z0) * 1.15 + .25, [0, 0, 0], 0, 0, 'cy']);
+  const m = {groups:[...groups].map(([k, list]) => [k, mk(list)]), glow:mk(C.glow), shadow:mk(sh), glass:mk((C.glass || []).map(g => [...g, [.72, .86, .96]])), types:{}, disc:phMeshOf(G, [[0, .025, 0, 1, .01, 1, [0, 0, 0], 'cy']])};
+  for (const k of Object.keys(PH_T)) m.types[k] = phMeshOf(G, PH_T[k].p);
+  m.all = [...m.groups.flatMap(g => g[1]), ...m.glow, ...m.shadow, ...m.glass, ...Object.values(m.types), m.disc];
   return m;
 }
 function phResize() {
@@ -15747,7 +15819,7 @@ function phRender(M, t, dt) {
   // Kamera hinter der Figur; drinnen nicht durch Wände schauen
   const T = PH_T[phc.pr], hy = seek || out || dead ? 1.5 : Math.max(.6, T.h * .7), d0 = seek ? 4.2 : 3.6 + Math.max(T.hx, T.hz) * 1.2;
   let d = d0; const dir = [-Math.sin(phc.cy) * Math.cos(phc.cp), Math.sin(phc.cp), -Math.cos(phc.cy) * Math.cos(phc.cp)];
-  for (let s = .5; s <= d0; s += .25) { const x = phc.x + dir[0] * s, y = hy + dir[1] * s, z = phc.z + dir[2] * s; if (C.boxes.some(b => b.wall && y > b.y0 - .3 && y < b.h + .3 && x > b.x0 - .25 && x < b.x1 + .25 && z > b.z0 - .25 && z < b.z1 + .25)) { d = Math.max(.6, s - .3); break; } }
+  for (let s = .5; s <= d0; s += .25) { const x = phc.x + dir[0] * s, y = hy + dir[1] * s, z = phc.z + dir[2] * s; if (C.boxes.some(b => b.wall && y > b.y0 - .3 && y < b.h + .3 && x > b.x0 - .25 && x < b.x1 + .25 && z > b.z0 - .25 && z < b.z1 + .25) || C.props.some(b => b.k === 'baum' && y > 1.4 && y < 4.5 && Math.hypot(x - b.x, z - b.z) < 1.6)) { d = Math.max(.6, s - .3); break; } }
   const want = [phc.x + dir[0] * d, Math.max(.3, hy + dir[1] * d), phc.z + dir[2] * d];
   if (!phc.cam) phc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 14); for (let i = 0; i < 3; i++) phc.cam[i] += (want[i] - phc.cam[i]) * k; }
   phc.tgt = [phc.x, hy, phc.z];
@@ -15758,7 +15830,7 @@ function phRender(M, t, dt) {
   gl.enable(gl.DEPTH_TEST); gl.useProgram(G.P);
   const VP = FLM.mul(FLM.persp(1.05, phc.W / phc.H, .1, 600), FLM.look(phc.cam, phc.tgt, [0, 1, 0]));
   gl.uniformMatrix4fv(G.u.uVP, false, VP); gl.uniform3fv(G.u.uSun, [-.45, .8, .38]); gl.uniform3fv(G.u.uFog, s0); gl.uniform3fv(G.u.uCam, phc.cam); gl.uniform2fv(G.u.uFR, FR);
-  gl.uniform1f(G.u.uTime, (performance.now() / 1000) % 1000);
+  gl.uniform1f(G.u.uTime, (performance.now() / 1000) % 1000); gl.uniform1f(G.u.uStyle, 1);
   const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], TX = v => gl.uniform1f(G.u.uTex, v);
   for (const [k, list] of ms.groups) { TX(k); for (const x of list) flDraw(G, x, I); }
   TX(0); for (const x of ms.glow) flDraw(G, x, I, [1, 1, 1], 1);
@@ -15772,6 +15844,12 @@ function phRender(M, t, dt) {
   // Schüsse als kurze Leuchtlinie
   const now = performance.now(); phc.shots = phc.shots.filter(s => now - s.at < 160);
   for (const s of phc.shots) { const n = 10; for (let i = 0; i < n; i++) { const u = (i + .5) / n, p = s.a.map((v, j) => v + (s.b[j] - v) * u); flDraw(G, ms.types.ball, FLM.model(p[0], p[1] - .1, p[2], 0, 0, 0, .25), [1, .9, .4], 1, 1 - (now - s.at) / 160); } }
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); TX(0);
+  for (const x of ms.shadow) flDraw(G, x, I, [1, 1, 1], 1, .28);
+  for (const g of oth) { const T2 = !g.seek && PH_T[g.pr], d = T2 ? Math.max(T2.hx, T2.hz) * 2.3 + .25 : .9; flDraw(G, ms.disc, FLM.model(g.x, 0, g.z, 0, 0, 0, d), [1, 1, 1], 1, .3); }
+  if (phIn() && !out && !dead) { const T2 = !seek && PH_T[phc.pr], d = T2 ? Math.max(T2.hx, T2.hz) * 2.3 + .25 : .9; flDraw(G, ms.disc, FLM.model(phc.x, 0, phc.z, 0, 0, 0, d), [1, 1, 1], 1, .3); }
+  TX(2); for (const x of ms.glass) flDraw(G, x, I, [1, 1, 1], 0, .3);
+  gl.depthMask(true); gl.disable(gl.BLEND);
   lzDrawPics(G, VP); phc.texs = lzc.texs; lzc.texs = saveT;
 }
 function phHud(M, t) {
