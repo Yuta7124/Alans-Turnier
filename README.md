@@ -642,3 +642,4 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Solange der Pilz-Turbo wirkt (1,5 s), bremst der Rasen nicht.
 - Tunnel: nur noch jedes zweite Deckenlicht.
 - Münzen: Reihen zu 3 mit 6 m Abstand, nur noch alle 110 m (jede zweite Reihe weg), abwechselnd links und rechts auf der Fahrbahn.
+- Fahrbahn 10 % breiter (Grand Prix/Weltraum 9,8 m, Alpen 8,1 m halbe Breite); Tunnel nur noch jedes vierte Deckenlicht (1 von 8 Abschnitten à 6 m).

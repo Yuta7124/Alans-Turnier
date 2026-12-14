@@ -13638,9 +13638,9 @@ const RC_BOT = {e:{v:37.5, a:18}, m:{v:42.5, a:26}, h:{v:46.5, a:34}}; // Bots: 
 /* Drei Karten, jede fährt sich anders. hw = halbe Fahrbahn, bar = Leitplanke (0 = keine, man kann runterfallen), pts/rad = Anzahl und Abstand
    der Streckenpunkte, pin = Haarnadeln [mind., zusätzlich, Zug nach innen, Streuung], kmin = engster Kurvenradius, hills = Höhe, grip = Haftung */
 const RC_MAPS = {
-  gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Breite Fahrbahn, kurze Runde, Item-Boxen und Turbo-Felder.', hw:8.9, bar:21, pts:[16, 4], rad:[575, 227], pin:[2, 1, .55, .15], kmin:24, hills:.6, grip:12},
-  at:{n:'Alpen', i:'🏔️', d:'Bergstraße in Österreich: Serpentinen, bergauf und bergab, Leitplanke neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:7.35, bar:14, pts:[16, 4], rad:[506, 244], pin:[3, 1, .45, .15], kmin:18, hills:1.6, grip:11},
-  rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig.', hw:8.9, bar:0, pts:[15, 4], rad:[540, 278], pin:[2, 1, .5, .15], kmin:22, hills:1.2, grip:6.5}
+  gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Breite Fahrbahn, kurze Runde, Item-Boxen und Turbo-Felder.', hw:9.8, bar:21, pts:[16, 4], rad:[575, 227], pin:[2, 1, .55, .15], kmin:24, hills:.6, grip:12},
+  at:{n:'Alpen', i:'🏔️', d:'Bergstraße in Österreich: Serpentinen, bergauf und bergab, Leitplanke neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:8.1, bar:14, pts:[16, 4], rad:[506, 244], pin:[3, 1, .45, .15], kmin:18, hills:1.6, grip:11},
+  rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig.', hw:9.8, bar:0, pts:[15, 4], rad:[540, 278], pin:[2, 1, .5, .15], kmin:22, hills:1.2, grip:6.5}
 };
 const RC_TOUR = [10, 7, 5, 3, 2, 1], RC_SLIPV = 32, RC_SLIPL = 20; // Windschatten ab 32 m/s (115 km/h), voll ab 38 m/s; Zone bis 20 m hinter dem Auto
 function rcNormCfg(c) { const l = Math.round(Number(c && c.laps)), m = c && c.map; return {laps:RC_LAPS.includes(l) ? l : 3, map:RC_MAPS[m] ? m : 'gp'}; }
@@ -13979,7 +13979,7 @@ function rc3World(T) {
     // Band entlang der Strecke: prof = [[lat, Höhe, 'g' = Höhe über dem Gelände]], skip = nur jede zweite Dreiergruppe (Lichter)
     const band = (prof, mat, o = {}) => { const pos = [], uv = [], idx = [], n = prof.length;
       for (let i = tu.a; i <= tu.b; i++) { const q = P[i]; prof.forEach(([l, h, g], j) => { const x = q.x + q.nx * l, z = q.z + q.nz * l; pos.push(x, g ? rcGround(T, x, z) + h : q.y + h, z); uv.push(...(o.world ? [x / 12, z / 12] : [j / (n - 1) * (o.us || 1), i * T.ds / (o.vs || 8)])); }); }
-      for (let i = 0; i < tu.b - tu.a; i++) { if (o.skip && Math.floor((tu.a + i) / 3) % 4) continue; for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + n; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
+      for (let i = 0; i < tu.b - tu.a; i++) { if (o.skip && Math.floor((tu.a + i) / 3) % 8) continue; for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + n; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
       const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new TH.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return new TH.Mesh(g, mat); };
     const wallTx = rc3Tex(128, 128, (c, w2, h2) => { if (SW) { c.fillStyle = '#5b4436'; c.fillRect(0, 0, w2, h2); for (let r = 0; r < 8; r++) for (let k = 0; k < 5; k++) { const v = 90 + Math.random() * 50; c.fillStyle = `rgb(${v},${v * .62},${v * .45})`; c.fillRect(k * 26 + (r % 2) * 13 + 1, r * 16 + 1, 24, 14); } c.fillStyle = 'rgba(40,90,40,.35)'; c.fillRect(0, h2 * .8, w2, h2 * .2); }
       else if (RB) { c.fillStyle = '#1a0a3a'; c.fillRect(0, 0, w2, h2); c.fillStyle = '#ff4dd8'; c.fillRect(0, 0, w2, 10); c.fillStyle = '#4dd2ff'; c.fillRect(0, 64, w2, 6); }
