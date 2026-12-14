@@ -575,7 +575,7 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Bowling: Die Wurfrichtung folgt dem Ziehen jetzt stufenlos; die tote Zone (±6° zählte als gerade) ist weg.
 
 ## Versteckspiel (Prop Hunt, 3D, Dezember 2026)
-- Raum-Spiel `kind:'ph'`, Daten in `uno` mit `g:'ph'`. Gleiche WebGL-Technik wie Klettern/Autorennen (`flGL`, `flBoxes`, `lzBody` für die Sucher-Figur).
+- Raum-Spiel `kind:'ph'`, Daten in `uno` mit `g:'ph'`. Vorerst nur für Admins (Auswahl-Knopf und `room-kind` wie Battle Royale gesperrt). Gleiche WebGL-Technik wie Klettern/Autorennen (`flGL`, `flBoxes`, `lzBody` für die Sucher-Figur).
 - Host stellt ein (`phNormCfg`): Karte (`haus` Haus, `markt` Supermarkt, `park` Spielplatz & Park), Sucher (`one` 1 Sucher / `join` Gefundene suchen mit), Finden (`tap` Antippen, falsch = 3 s Pause / `shoot` Schießen, 100 Leben, falsch = −10), Bots (`hide` nur verstecken / `all` dürfen auch suchen), Suchzeit 3/5/7 Min.
 - Ablauf: 4 s Vorlauf, 30 s verstecken (Sucher sieht schwarz), dann suchen. Sucher wird zufällig gewählt (nicht derselbe wie letzte Runde).
 - Karten (`PH_MAPS`): Wände, Deko, Gegenstände `[Art, x, z, Viertel-Drehung]`; Gegenstands-Arten in `PH_T` (Teile wie `flBoxes`). Verwandelte werden mit genau demselben Modell und Material gezeichnet wie echte Gegenstände. Stehen bleiben richtet den Gegenstand auf 90° aus.
