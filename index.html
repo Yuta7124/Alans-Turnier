@@ -13638,8 +13638,8 @@ const RC_BOT = {e:{v:37.5, a:18}, m:{v:42.5, a:26}, h:{v:46.5, a:34}}; // Bots: 
 /* Drei Karten, jede fährt sich anders. hw = halbe Fahrbahn, bar = Leitplanke (0 = keine, man kann runterfallen), pts/rad = Anzahl und Abstand
    der Streckenpunkte, pin = Haarnadeln [mind., zusätzlich, Zug nach innen, Streuung], kmin = engster Kurvenradius, hills = Höhe, grip = Haftung */
 const RC_MAPS = {
-  gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Breite Fahrbahn, kurze Runde, Item-Boxen und Turbo-Felder.', hw:8.9, bar:17, pts:[16, 4], rad:[575, 227], pin:[2, 1, .55, .15], kmin:24, hills:.6, grip:12},
-  at:{n:'Alpen', i:'🏔️', d:'Bergstraße in Österreich: Serpentinen, bergauf und bergab, Leitplanke neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:7.35, bar:11, pts:[16, 4], rad:[506, 244], pin:[3, 1, .45, .15], kmin:18, hills:1.6, grip:11},
+  gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Breite Fahrbahn, kurze Runde, Item-Boxen und Turbo-Felder.', hw:8.9, bar:21, pts:[16, 4], rad:[575, 227], pin:[2, 1, .55, .15], kmin:24, hills:.6, grip:12},
+  at:{n:'Alpen', i:'🏔️', d:'Bergstraße in Österreich: Serpentinen, bergauf und bergab, Leitplanke neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:7.35, bar:14, pts:[16, 4], rad:[506, 244], pin:[3, 1, .45, .15], kmin:18, hills:1.6, grip:11},
   rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig.', hw:8.9, bar:0, pts:[15, 4], rad:[540, 278], pin:[2, 1, .5, .15], kmin:22, hills:1.2, grip:6.5}
 };
 const RC_TOUR = [10, 7, 5, 3, 2, 1], RC_SLIPV = 32, RC_SLIPL = 20; // Windschatten ab 32 m/s (115 km/h), voll ab 38 m/s; Zone bis 20 m hinter dem Auto
@@ -13744,10 +13744,10 @@ function rcTry(seed, force, map = 'gp', loop = true) {
   // Regenbogen: Leitplanken nur in engen Kurven, Turbo-Felder alle 350 m (nicht am Start)
   const rail = Q.map(q => Math.abs(q.ks) > 1 / 120);
   for (const t of tun) for (let i = t.a; i <= t.b; i++) rail[i] = true; // in Röhren immer Wände
-  // Geschenk-Boxen in 6 Reihen pro Runde quer über die Fahrbahn; Münzen in Reihen zu 4 alle 55 m (nicht direkt bei den Boxen)
+  // Geschenk-Boxen in 6 Reihen pro Runde quer über die Fahrbahn; Münzen in Reihen zu 3 (6 m Abstand) alle 110 m, abwechselnd links und rechts (nicht direkt bei den Boxen)
   const boxes = [], coins = [];
   for (const f of [.12, .27, .42, .58, .72, .86]) { const i = Math.round(f * tot / ds) % N; for (const l of [-.62, -.21, .21, .62]) boxes.push({id:boxes.length, s:i * ds, lat:l * Mp.hw}); }
-    for (let s0 = 70; s0 < tot - 60; s0 += 55) { if (boxes.some(b => Math.abs(b.s - s0) < 14)) continue; const lat = Math.sin(s0 * .011 + seed % 7) * Mp.hw * .6; for (let k = 0; k < 4; k++) coins.push({id:coins.length, s:s0 + k * 3, lat}); }
+  for (let s0 = 70, r = 0; s0 < tot - 60; s0 += 110) { if (boxes.some(b => Math.abs(b.s - s0) < 20)) continue; const lat = (r++ % 2 ? 1 : -1) * Mp.hw * .55; for (let k = 0; k < 3; k++) coins.push({id:coins.length, s:s0 + k * 6, lat}); }
   const T = {P:Q, N, ds, L:tot, x0, x1, z0, z1, cx, cz, ins, seed, map, hw:Mp.hw, bar:Mp.bar, grip:Mp.grip, rail, boxes, coins, tun, xing:xg || null};
   return T;
 }
@@ -13979,7 +13979,7 @@ function rc3World(T) {
     // Band entlang der Strecke: prof = [[lat, Höhe, 'g' = Höhe über dem Gelände]], skip = nur jede zweite Dreiergruppe (Lichter)
     const band = (prof, mat, o = {}) => { const pos = [], uv = [], idx = [], n = prof.length;
       for (let i = tu.a; i <= tu.b; i++) { const q = P[i]; prof.forEach(([l, h, g], j) => { const x = q.x + q.nx * l, z = q.z + q.nz * l; pos.push(x, g ? rcGround(T, x, z) + h : q.y + h, z); uv.push(...(o.world ? [x / 12, z / 12] : [j / (n - 1) * (o.us || 1), i * T.ds / (o.vs || 8)])); }); }
-      for (let i = 0; i < tu.b - tu.a; i++) { if (o.skip && Math.floor((tu.a + i) / 3) % 2) continue; for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + n; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
+      for (let i = 0; i < tu.b - tu.a; i++) { if (o.skip && Math.floor((tu.a + i) / 3) % 4) continue; for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + n; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
       const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new TH.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return new TH.Mesh(g, mat); };
     const wallTx = rc3Tex(128, 128, (c, w2, h2) => { if (SW) { c.fillStyle = '#5b4436'; c.fillRect(0, 0, w2, h2); for (let r = 0; r < 8; r++) for (let k = 0; k < 5; k++) { const v = 90 + Math.random() * 50; c.fillStyle = `rgb(${v},${v * .62},${v * .45})`; c.fillRect(k * 26 + (r % 2) * 13 + 1, r * 16 + 1, 24, 14); } c.fillStyle = 'rgba(40,90,40,.35)'; c.fillRect(0, h2 * .8, w2, h2 * .2); }
       else if (RB) { c.fillStyle = '#1a0a3a'; c.fillRect(0, 0, w2, h2); c.fillStyle = '#ff4dd8'; c.fillRect(0, 0, w2, 10); c.fillStyle = '#4dd2ff'; c.fillRect(0, 64, w2, 6); }
@@ -14468,7 +14468,7 @@ function rcStep(M, dt, t) {
     if (f > 4 && f < RC_SLIPL && Math.abs(lat) < 2.6 && Math.cos(g.yw - rcc.yw) > .8) sl = Math.max(sl, 1 - (f - 4) / (RC_SLIPL - 4)); }
   sl *= Math.max(0, Math.min(1, (rcc.v - RC_SLIPV) / 6)); // erst ab etwa 115 km/h
   rcc.slip += (sl - rcc.slip) * Math.min(1, dt * 4);
-  const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = T.map !== 'rb' && Math.abs(n0.lat) > T.hw + (T.map === 'gp' ? RC_KERB : 0) + .3, padOn = performance.now() - rcc.padAt < 1500, cb = Math.floor(rcc.coins / 10) * 5 / 3.6 + (rcStar() ? 25 / 3.6 : 0) + (performance.now() < (rcc.mtUntil || 0) ? 10 / 3.6 : 0), vmax = off ? RC_GRASS : RC_VMAX + cb + 8 * rcc.slip + (padOn ? 10 : 0), v0 = rcc.v;
+  const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = T.map !== 'rb' && Math.abs(n0.lat) > T.hw + (T.map === 'gp' ? RC_KERB : 0) + .3, padOn = performance.now() - rcc.padAt < 1500, cb = Math.floor(rcc.coins / 10) * 5 / 3.6 + (rcStar() ? 25 / 3.6 : 0) + (performance.now() < (rcc.mtUntil || 0) ? 10 / 3.6 : 0), vmax = off && !padOn ? RC_GRASS : RC_VMAX + cb + 8 * rcc.slip + (padOn ? 10 : 0), v0 = rcc.v;
   if (brake) rcc.v = rcc.v > .5 ? rcc.v - RC_BRAKE * dt : Math.max(-9, rcc.v - 7 * dt);
   else if (gas) rcc.v += (rcc.v < 0 ? RC_BRAKE : RC_ACC * (1 + .4 * rcc.slip) * (1 - .55 * Math.max(0, rcc.v) / (RC_VMAX + cb + 8 * rcc.slip))) * dt;
   else rcc.v -= Math.sign(rcc.v) * Math.min(Math.abs(rcc.v), (2 + .012 * rcc.v * rcc.v) * dt);
@@ -14658,9 +14658,9 @@ const rcRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Start:</b> Alle stehen in der Startaufstellung. Die 5 roten Lichter der Ampel gehen nacheinander an, bei Grün geht es los.</li>
   <li><b>Karten:</b> 🏁 Grand Prix (Rennstrecke, schnell), 🏔️ Alpen (schmale Bergstraße mit Serpentinen, steil, Leitplanke direkt am Rand), 🌈 Regenbogen-Weltraum (rutschig, Leitplanken nur in engen Kurven: wer über den Rand fährt, fällt runter und startet neu).</li>
   <li><b>Geschenke:</b> Durch die bunten ★-Boxen fahren gibt ein Item (bis zu 2 gleichzeitig, PC: Leertaste, Handy: 🎁) und – außer für Platz 1 – Münzen: je weiter hinten, desto mehr.</li>
-  <li><b>Items:</b> 🍄 Turbo-Pilz (vorne selten, hinten oft) · 🍌 Banane (nach hinten legen) · 🟢 Grüner Panzer (fliegt geradeaus, prallt bis zu 3× von der Leitplanke ab) · 🔴 Roter Panzer (verfolgt den Fahrer direkt vor dir; als Erster fliegt er nur geradeaus) · 🔵 Blauer Panzer (gibt es nie für Platz 1, für Platz 2 selten, hinten oft – fliegt zum Ersten und trifft ihn) · ⭐ Stern (nie für Platz 1, hinten oft: 10 s unverwundbar und 25 km/h schneller). Wer getroffen wird, schleudert.</li>
+  <li><b>Items:</b> 🍄 Turbo-Pilz (vorne selten, hinten oft; solange er wirkt, bremst der Rasen nicht) · 🍌 Banane (nach hinten legen) · 🟢 Grüner Panzer (fliegt geradeaus, prallt bis zu 3× von der Leitplanke ab) · 🔴 Roter Panzer (verfolgt den Fahrer direkt vor dir; als Erster fliegt er nur geradeaus) · 🔵 Blauer Panzer (gibt es nie für Platz 1, für Platz 2 selten, hinten oft – fliegt zum Ersten und trifft ihn) · ⭐ Stern (nie für Platz 1, hinten oft: 10 s unverwundbar und 25 km/h schneller). Wer getroffen wird, schleudert.</li>
   <li><b>Nach hinten:</b> F halten (Handy: 👀) zeigt nach hinten. Wirfst du dabei Banane, grünen oder roten Panzer, fliegen sie nach hinten (der rote dann ohne Ziel). Der blaue fliegt immer nach vorn.</li>
-  <li><b>Münzen:</b> Viele 🪙 liegen auf der Strecke (Reihen zu 4) (für alle gleich, jeder sammelt seine eigenen, sie kommen nach 12 s wieder). Höchstens 100. Je 10 Münzen fährst du 5 km/h schneller. Getroffen werden, runterfallen oder hart gegen die Wand fahren kostet 10 Münzen.</li>
+  <li><b>Münzen:</b> 🪙 liegen auf der Strecke (Reihen zu 3, abwechselnd links und rechts) (für alle gleich, jeder sammelt seine eigenen, sie kommen nach 12 s wieder). Höchstens 100. Je 10 Münzen fährst du 5 km/h schneller. Getroffen werden, runterfallen oder hart gegen die Wand fahren kostet 10 Münzen.</li>
   <li><b>Strecke:</b> Jedes Rennen hat eine neue Rundstrecke mit vielen Kurven, ein paar engen Haarnadelkurven, bergauf und bergab. Bergauf wirst du langsamer, bergab schneller. Neben der Fahrbahn bremst der Rasen, in engen Kurven liegt außen ein Kiesbett. Die Leitplanke bremst dich ab, explodieren kannst du nicht.</li>
   <li><b>PC:</b> W = Gas, S = Bremse (im Stand rückwärts), A/D = lenken (Pfeiltasten gehen auch), <b>Shift halten = Drift</b>, R = zurück auf die Strecke.</li>
   <li><b>Drift:</b> Ab 50 km/h beim Lenken Shift (Handy: Knopf 🌀 Drift) halten: Das Heck bricht aus, Reifen qualmen, du kommst enger um die Kurve, wirst aber etwas langsamer. Driftest du länger als 1 Sekunde, gibt es beim Loslassen einen Drift-Boost.</li>

@@ -636,3 +636,9 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Brücke: Strecken, bei denen ein erhöhtes Stück weniger als 6 m über einer anderen Straße liegt, werden verworfen; die Brückenkante ragt nicht mehr über die Fahrbahn (kein „Huckel“).
 - Hügel-Tunnel 15 % länger (276 m Abschnitt); die Kanalisation heißt jetzt „Tunnel“ (Länge bleibt).
 - Mini-Turbo: 2 s lang +10 km/h Höchsttempo (Super-Mini-Turbo 3 s), Turbo-Flammen solange. Beim Driften leuchten die Hinterräder blau (Mini-Turbo bereit) bzw. orange (Super), Funken größer.
+
+### Autorennen: mehr Rasen, Pilz auf Rasen, weniger Tunnel-Lichter und Münzen (Dezember 2026)
+- Mehr Rasen zwischen Straße und Mauer: Grand Prix Mauer bei 21 m statt 17 m von der Mitte, Alpen 14 m statt 11 m.
+- Solange der Pilz-Turbo wirkt (1,5 s), bremst der Rasen nicht.
+- Tunnel: nur noch jedes zweite Deckenlicht.
+- Münzen: Reihen zu 3 mit 6 m Abstand, nur noch alle 110 m (jede zweite Reihe weg), abwechselnd links und rechts auf der Fahrbahn.
