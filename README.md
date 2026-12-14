@@ -577,7 +577,7 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 ## Versteckspiel (Prop Hunt, 3D, Dezember 2026)
 - Raum-Spiel `kind:'ph'`, Daten in `uno` mit `g:'ph'`. Vorerst nur für Admins (Auswahl-Knopf und `room-kind` wie Battle Royale gesperrt). Gleiche WebGL-Technik wie Klettern/Autorennen (`flGL`, `flBoxes`, `lzBody` für die Sucher-Figur).
 - Host stellt ein (`phNormCfg`): Karte (`haus` Haus, `markt` Supermarkt, `park` Spielplatz & Park), Sucher (`one` 1 Sucher / `join` Gefundene suchen mit), Finden (`tap` Antippen, falsch = 3 s Pause / `shoot` Schießen, 100 Leben, falsch = −10), Bots (`hide` nur verstecken / `all` dürfen auch suchen), Suchzeit 3/5/7 Min.
-- Ablauf: 4 s Vorlauf, 30 s verstecken (Sucher sieht schwarz), dann suchen. Sucher wird zufällig gewählt (nicht derselbe wie letzte Runde).
+- Ablauf: 4 s Vorlauf, 30 s verstecken (in der Admin-Lobby nur 10 s zum schnellen Testen, `uno.hide`), Sucher sieht schwarz, dann suchen. Sucher wird zufällig gewählt (nicht derselbe wie letzte Runde).
 - Karten (`PH_MAPS`, Dezember 2026 neu gebaut, deutlich größer): jede Karte ist eine `build`-Funktion mit dem Baukasten `phBuilder` (Wände mit Türen und Fenstern, Decken, Satteldächer mit Giebeln, Böden, Deko, Deckenlampen, Gegenstände `[Art, x, z, Viertel-Drehung]`).
   - Haus mit Garten (60 × 46 m): Flur, Wohnzimmer, Küche, Bad, Kinder-, Schlaf- und Arbeitszimmer, Garage mit Auto, Terrasse, Garten mit Zaun.
   - Supermarkt (64 × 56 m): Halle mit Glasfront und Decke, Regalgänge, Kassen, Obst, Kühlung, Lager, Pausenraum, Kühlraum, Parkplatz.
