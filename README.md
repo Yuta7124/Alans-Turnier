@@ -617,3 +617,10 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Strecken 20 % größer (rad ×1,2).
 - Item-Kästchen: Panzer werden gezeichnet (`rcIcon`) statt als farbige Kugeln.
 - Gute und einfache Grafik haben jetzt dieselbe Karte (gleich viele Bäume).
+
+### Autorennen: Kanalisation, Tunnel, Dörfer, 150 km/h (Dezember 2026)
+- Höchsttempo ohne Münzen 150 km/h (`RC_VMAX`), Bots, Rasen, Windschatten, Pilz und Drift-Boost im gleichen Verhältnis kleiner. Drift bremst etwas mehr.
+- Grafik fest: PC immer gute Grafik, Handy immer einfache (`rcHi = !isTouch()`), keine Auswahl mehr. Gute Grafik heller (Sonne und Himmelslicht ×1,3, Belichtung ×1,12).
+- Strecken nochmal 10 % größer.
+- `T.tun`: je Strecke eine Kanalisation (440 m, Straße 12 m tiefer, 300 m Röhre aus Ziegeln mit grünem Licht und Wasserrinnen) und ein Tunnel (240 m, Beton, warmes Licht), jeweils unter einem Hügel mit Stirnwand und Schild; im Weltraum leuchtende Röhren (Wurmloch, Sternentunnel). In Röhren immer Wände. Minikarte gestrichelt.
+- Neben der Strecke: Grand Prix Dörfer (bunte Häuser mit Fenstern, Satteldach, Schornstein), Windräder (drehen sich), Heuballen; Alpen Kühe und eine Kirche mit Zwiebelturm. `gY` = Höhe genau auf dem gezeichneten Boden.

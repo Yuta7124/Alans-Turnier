@@ -13633,16 +13633,16 @@ setInterval(() => { const M = S.fl, el = document.getElementById('fl-side'); if 
    +x liegt aus Sicht der Kamera links (wie beim Flug). */
 const RC_LAPS = [1, 2, 3, 5, 10];
 const RC_HW = 7, RC_KERB = 1.4, RC_BAR = 19, RC_DS = 2; // halbe Fahrbahn, Randstein, Leitplanke (Abstand zur Mitte), Punktabstand der Mittellinie
-const RC_VMAX = 58, RC_ACC = 13, RC_BRAKE = 30, RC_GRASS = 24, RC_SYNC = 1200, RC_WAIT = 1;
-const RC_BOT = {e:{v:46, a:18}, m:{v:52, a:26}, h:{v:57, a:34}}; // Bots: Höchsttempo (m/s) und Querbeschleunigung in Kurven
+const RC_VMAX = 150 / 3.6, RC_ACC = 13, RC_BRAKE = 30, RC_GRASS = 17, RC_SYNC = 1200, RC_WAIT = 1;
+const RC_BOT = {e:{v:33, a:18}, m:{v:37.5, a:26}, h:{v:41, a:34}}; // Bots: Höchsttempo (m/s) und Querbeschleunigung in Kurven
 /* Drei Karten, jede fährt sich anders. hw = halbe Fahrbahn, bar = Leitplanke (0 = keine, man kann runterfallen), pts/rad = Anzahl und Abstand
    der Streckenpunkte, pin = Haarnadeln [mind., zusätzlich, Zug nach innen, Streuung], kmin = engster Kurvenradius, hills = Höhe, grip = Haftung */
 const RC_MAPS = {
-  gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Breite Fahrbahn, kurze Runde, Item-Boxen und Turbo-Felder.', hw:8.9, bar:17, pts:[16, 4], rad:[523, 206], pin:[2, 1, .55, .15], kmin:24, hills:.6, grip:12},
-  at:{n:'Alpen', i:'🏔️', d:'Bergstraße in Österreich: Serpentinen, bergauf und bergab, Leitplanke neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:7.35, bar:11, pts:[16, 4], rad:[460, 222], pin:[3, 1, .45, .15], kmin:18, hills:1.6, grip:11},
-  rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig.', hw:8.9, bar:0, pts:[15, 4], rad:[491, 253], pin:[2, 1, .5, .15], kmin:22, hills:1.2, grip:6.5}
+  gp:{n:'Grand Prix', i:'🏁', d:'Rennstrecke mit Tribünen, Boxengasse, Startampel und Haarnadeln. Breite Fahrbahn, kurze Runde, Item-Boxen und Turbo-Felder.', hw:8.9, bar:17, pts:[16, 4], rad:[575, 227], pin:[2, 1, .55, .15], kmin:24, hills:.6, grip:12},
+  at:{n:'Alpen', i:'🏔️', d:'Bergstraße in Österreich: Serpentinen, bergauf und bergab, Leitplanke neben der Straße, Dörfer mit Bauernhäusern, Kirche und Kühen.', hw:7.35, bar:11, pts:[16, 4], rad:[506, 244], pin:[3, 1, .45, .15], kmin:18, hills:1.6, grip:11},
+  rb:{n:'Regenbogen-Weltraum', i:'🌈', d:'Leuchtende Regenbogen-Straße im Weltall: Leitplanken nur in engen Kurven, wer runterfällt, startet neu. Rutschig.', hw:8.9, bar:0, pts:[15, 4], rad:[540, 278], pin:[2, 1, .5, .15], kmin:22, hills:1.2, grip:6.5}
 };
-const RC_TOUR = [10, 7, 5, 3, 2, 1], RC_SLIPV = 39, RC_SLIPL = 20; // Windschatten ab 39 m/s (140 km/h), voll ab 45 m/s; Zone bis 20 m hinter dem Auto
+const RC_TOUR = [10, 7, 5, 3, 2, 1], RC_SLIPV = 28, RC_SLIPL = 20; // Windschatten ab 28 m/s (100 km/h), voll ab 34 m/s; Zone bis 20 m hinter dem Auto
 function rcNormCfg(c) { const l = Math.round(Number(c && c.laps)), m = c && c.map; return {laps:RC_LAPS.includes(l) ? l : 3, map:RC_MAPS[m] ? m : 'gp'}; }
 function rcNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'rc' || !['running', 'finished'].includes(x.status)) return null;
@@ -13669,7 +13669,7 @@ function rcTry(seed, force, map = 'gp') {
   for (let i = 0; i < n; i++) { const a = (i + (R() - .5) * .5) / n * 6.2832, r = Mp.rad[0] + R() * Mp.rad[1]; C.push([Math.cos(a) * r * sx, Math.sin(a) * r]); } // Runde etwa doppelt so lang wie früher
   // Ein paar starke, enge Kurven: 2 bis 3 Punkte weit nach innen ziehen (gibt eine Haarnadel mit zwei engen Ecken)
   { const hn = Mp.pin[0] + Math.floor(R() * Mp.pin[1]), o0 = Math.floor(R() * n); for (let h = 0; h < hn; h++) { const i = (o0 + Math.floor(h * n / hn)) % n, f = Mp.pin[2] + R() * Mp.pin[3]; C[i] = [C[i][0] * f, C[i][1] * f]; } }
-  if (force) C.splice(0, C.length, ...Array.from({length:8}, (_, i) => [Math.cos(i / 8 * 6.2832) * 665, Math.sin(i / 8 * 6.2832) * 460]));
+  if (force) C.splice(0, C.length, ...Array.from({length:8}, (_, i) => [Math.cos(i / 8 * 6.2832) * 732, Math.sin(i / 8 * 6.2832) * 506]));
   // Catmull-Rom (geschlossen), fein abgetastet, dann in gleichen Abständen neu verteilt
   const F = [];
   for (let i = 0; i < C.length; i++) {
@@ -13695,6 +13695,22 @@ function rcTry(seed, force, map = 'gp') {
   // Bergauf und bergab: Summe von Wellen, die über eine Runde aufgehen (bis etwa ±30 m, Steigung höchstens etwa 7 %)
   const hp = [R() * 6.28, R() * 6.28, R() * 6.28, R() * 6.28], hk = [[1, 7], [2, 5], [3, 3], [5, 2]]; // kürzere Runde: flachere Wellen
   Q.forEach(q => { q.y = Mp.hills * hk.reduce((acc, [kk, A], j2) => acc + A * Math.sin(kk * 6.2832 * q.s / tot + hp[j2]), 0); });
+  /* Kanalisation und Tunnel: zwei möglichst gerade Abschnitte (nicht am Start, weit weg von anderen Teilen der Strecke).
+     Kanalisation: 440 m, die Straße senkt sich 12 m (je 120 m Rampe), der tiefe Teil (300 m) liegt in einer Röhre unter einem Hügel.
+     Tunnel: 240 m ebene Strecke durch einen Hügel. tun = [{k, a, b}] (Indexbereich der Röhre) */
+  const tun = [];
+  if (!force) {
+    const room = (a, b) => { for (let i = a; i <= b; i += 3) for (let k = 0; k < N; k += 3) { if (Math.min(Math.abs(k - i), N - Math.abs(k - i)) * ds < 220) continue; if (Math.hypot(Q[i].x - Q[k].x, Q[i].z - Q[k].z) < 2 * RC_BAR + 90) return false; } return true; };
+    for (const [k, len, c0, c1] of [['sewer', 440, 70, 370], ['hill', 240, 10, 230]]) {
+      const cand = [];
+      for (let s0 = 260; s0 + len < tot - 220; s0 += 30) { const a = Math.round(s0 / ds), b = Math.round((s0 + len) / ds); if (tun.some(t => a < t.e + 150 / ds && b > t.s - 150 / ds)) continue;
+        let km = 0; for (let i = a; i <= b; i++) km = Math.max(km, Math.abs(Q[i].ks)); cand.push({a, b, km}); }
+      cand.sort((p, q) => p.km - q.km);
+      const c = cand.slice(0, 25).find(c => room(c.a, c.b)); if (!c) continue;
+      tun.push({k, s:c.a, e:c.b, a:c.a + Math.round(c0 / ds), b:c.a + Math.round(c1 / ds)});
+      if (k === 'sewer') for (let i = c.a; i <= c.b; i++) { const u = (i - c.a) * ds, r = 120, d = u < r ? (1 - Math.cos(Math.PI * u / r)) / 2 : u > len - r ? (1 - Math.cos(Math.PI * (len - u) / r)) / 2 : 1; Q[i].y -= 12 * d; }
+    }
+  }
   Q.forEach((q, i) => { q.g = (Q[(i + 1) % N].y - Q[(i - 1 + N) % N].y) / (2 * ds); });
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, cx = 0, cz = 0;
   for (const q of Q) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); cx += q.x / N; cz += q.z / N; }
@@ -13702,11 +13718,12 @@ function rcTry(seed, force, map = 'gp') {
   const ins = Math.sign((cx - Q[0].x) * Q[0].nx + (cz - Q[0].z) * Q[0].nz) || 1;
   // Regenbogen: Leitplanken nur in engen Kurven, Turbo-Felder alle 350 m (nicht am Start)
   const rail = Q.map(q => Math.abs(q.ks) > 1 / 120);
+  for (const t of tun) for (let i = t.a; i <= t.b; i++) rail[i] = true; // in Röhren immer Wände
   // Geschenk-Boxen in 6 Reihen pro Runde quer über die Fahrbahn; Münzen in Reihen zu 4 alle 55 m (nicht direkt bei den Boxen)
   const boxes = [], coins = [];
   for (const f of [.12, .27, .42, .58, .72, .86]) { const i = Math.round(f * tot / ds) % N; for (const l of [-.62, -.21, .21, .62]) boxes.push({id:boxes.length, s:i * ds, lat:l * Mp.hw}); }
     for (let s0 = 70; s0 < tot - 60; s0 += 55) { if (boxes.some(b => Math.abs(b.s - s0) < 14)) continue; const lat = Math.sin(s0 * .011 + seed % 7) * Mp.hw * .6; for (let k = 0; k < 4; k++) coins.push({id:coins.length, s:s0 + k * 3, lat}); }
-  const T = {P:Q, N, ds, L:tot, x0, x1, z0, z1, cx, cz, ins, seed, map, hw:Mp.hw, bar:Mp.bar, grip:Mp.grip, rail, boxes, coins};
+  const T = {P:Q, N, ds, L:tot, x0, x1, z0, z1, cx, cz, ins, seed, map, hw:Mp.hw, bar:Mp.bar, grip:Mp.grip, rail, boxes, coins, tun};
   return T;
 }
 /* Nächster Punkt der Mittellinie (lokale Suche um den letzten Index): Index, Abstand seitlich (lat, + = links) und Strecke s */
@@ -13807,7 +13824,7 @@ function rc3Load() {
   return RC3.load || (RC3.load = Promise.all(['three.module.js', 'addons/postprocessing/EffectComposer.js', 'addons/postprocessing/RenderPass.js', 'addons/postprocessing/UnrealBloomPass.js', 'addons/postprocessing/OutputPass.js', 'addons/postprocessing/ShaderPass.js', 'addons/environments/RoomEnvironment.js'].map(f => import('./lib/three/' + f)))
     .then(([m, ...x]) => { RC3.T = m; RC3.X = Object.assign({}, ...x); return m; }).catch(e => { console.error(e); RC3.err = true; }));
 }
-const rcHi = () => lsGet('rc-gfx', 'hi') !== 'lo'; // Grafik je Gerät: gut (Standard) oder einfach
+const rcHi = () => !isTouch(); // PC: gute Grafik, Handy: einfache Grafik (fest)
 /* Sonne je Karte: Grand Prix im Abendlicht (tief, lange Schatten), Alpen am Tag, Weltraum von schräg oben */
 const rcSunDir = T => T.map === 'gp' ? [-.62, .24, .75] : T.map === 'at' ? [-.5, .64, .58] : [-.4, .7, .6];
 /* Textur aus einem Canvas; draw(ctx, w, h) malt, rep = Wiederholung */
@@ -13840,7 +13857,9 @@ function rc3Inst(geo, mat, list, shadow = true) {
 function rc3World(T) {
   const TH = RC3.T, W = new TH.Group(), R = rngFrom(T.seed ^ 0x5bd1e995), GP = T.map === 'gp', AT = T.map === 'at', RB = T.map === 'rb', P = T.P, N = T.N, hw = T.hw, bar = T.bar || hw + 4, touch = isTouch();
   const std = o => new TH.MeshStandardMaterial({roughness:.85, metalness:0, ...o}), add = (m, cs = false, rs = true) => { m.castShadow = cs; m.receiveShadow = rs; W.add(m); return m; };
-  const far = (x, z, d) => { for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return true; };
+  const tun = T.tun || [], tunI = (i, m = 0) => tun.some(t => i >= t.a - m && i <= t.b + m), inTun = (x, z) => tun.some(t => { for (let i = t.a; i <= t.b; i += 3) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < (bar + 50) ** 2) return true; return false; });
+  let gY = (x, z) => rcGround(T, x, z);
+  const far = (x, z, d) => { for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return !inTun(x, z); };
   // Texturen
   const asphalt = rc3Tex(256, 256, (c, w, h) => { rc3Noise(c, w, h, RB ? [40, 30, 60] : AT ? [70, 72, 76] : [82, 84, 90], 34, 3);
     if (!RB) { c.fillStyle = '#f2f2f2'; c.fillRect(6, 0, 7, h); c.fillRect(w - 13, 0, 7, h); if (AT) c.fillRect(w / 2 - 3, 0, 6, h / 2); }
@@ -13857,6 +13876,9 @@ function rc3World(T) {
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = i * (nz + 1) + j, b = a + nz + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
     const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new TH.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     add(new TH.Mesh(g, std({map:grass})));
+    // Höhe genau auf dem gezeichneten Boden (gleiche Dreiecke wie oben), damit kleine Dinge nicht im Boden stecken
+    gY = (x, z) => { const u = (x - gx0) / cs, v = (z - gz0) / cs, i = Math.max(0, Math.min(nx - 1, Math.floor(u))), j = Math.max(0, Math.min(nz - 1, Math.floor(v))), fx = u - i, fz = v - j, h = (a, b) => pos[((i + a) * (nz + 1) + j + b) * 3 + 1];
+      return fx + fz <= 1 ? h(0, 0) + (h(1, 0) - h(0, 0)) * fx + (h(0, 1) - h(0, 0)) * fz : h(1, 1) + (h(0, 1) - h(1, 1)) * (1 - fx) + (h(1, 0) - h(1, 1)) * (1 - fz); };
     // Berge rundherum (wie vorher, als Höhenfeld mit Farben: Wiese, Wald, Fels, Schnee)
     const H = (x, z) => { const r = Math.hypot(x - cx, z - cz), g0 = rcGround(T, x, z); if (r < Rin) return g0; let sm = 0, a = .5, f = 1 / 700; for (let o = 0; o < 5; o++) { sm += a * (1 - Math.abs(2 * lzN(x * f + o * 13.7 + T.seed % 97, z * f - o * 7.9) - 1)); a *= .5; f *= 2.1; }
       const kk = Math.min(1, (r - Rin) / (AT ? 1500 : 2200)); return g0 + Math.pow(kk, 1.3) * ((AT ? 300 : 140) + (AT ? 2800 : 1500) * sm * sm); };
@@ -13911,6 +13933,39 @@ function rc3World(T) {
     if (posts.length) W.add(rc3Inst(new TH.BoxGeometry(1, 1, 1), std({color:0xffffff, metalness:.4}), posts));
     if (GP) { const tires = []; for (let i = 0; i < N; i += 4) { const q = P[i]; if (Math.abs(q.ks) < 1 / 130) continue; const sd = -Math.sign(q.ks); for (let h = 0; h < 3; h++) tires.push({x:q.x + q.nx * sd * (bar - .9), y:q.y + .25 + h * .5, z:q.z + q.nz * sd * (bar - .9), sx:1, sy:1, sz:1, c:[.12, .12, .13]}); }
       W.add(rc3Inst(new TH.TorusGeometry(.42, .18, 8, 16).rotateX(Math.PI / 2), std({color:0xffffff, roughness:.9}), tires)); } }
+  /* Kanalisation und Tunnel: Röhre (Wände + flacher Bogen) mit Lichtleisten, darüber ein Hügel, an beiden Enden eine Wand mit Öffnung, am Eingang ein Schild.
+     Kanalisation: Ziegel, grünes Licht, Wasserrinnen an den Seiten. Tunnel: Beton, warmes Licht. Weltraum: leuchtende Röhre ohne Hügel. */
+  for (const tu of tun) {
+    const SW = tu.k === 'sewer' && !RB, w = (RB ? hw + 1.3 : bar) + .3, wl = 5, top = wl + 3, W2 = w + 40;
+    const arch = [[-w, -.6], [-w, wl]]; for (let k = 1; k < 12; k++) { const a = Math.PI - k / 12 * Math.PI; arch.push([w * Math.cos(a), wl + 3 * Math.sin(a)]); } arch.push([w, wl], [w, -.6]);
+    const hAt = l => wl + 3 * Math.sqrt(Math.max(0, 1 - (l / w) ** 2));
+    // Band entlang der Strecke: prof = [[lat, Höhe, 'g' = Höhe über dem Gelände]], skip = nur jede zweite Dreiergruppe (Lichter)
+    const band = (prof, mat, o = {}) => { const pos = [], uv = [], idx = [], n = prof.length;
+      for (let i = tu.a; i <= tu.b; i++) { const q = P[i]; prof.forEach(([l, h, g], j) => { const x = q.x + q.nx * l, z = q.z + q.nz * l; pos.push(x, g ? rcGround(T, x, z) + h : q.y + h, z); uv.push(...(o.world ? [x / 12, z / 12] : [j / (n - 1) * (o.us || 1), i * T.ds / (o.vs || 8)])); }); }
+      for (let i = 0; i < tu.b - tu.a; i++) { if (o.skip && Math.floor((tu.a + i) / 3) % 2) continue; for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + n; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
+      const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new TH.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return new TH.Mesh(g, mat); };
+    const wallTx = rc3Tex(128, 128, (c, w2, h2) => { if (SW) { c.fillStyle = '#5b4436'; c.fillRect(0, 0, w2, h2); for (let r = 0; r < 8; r++) for (let k = 0; k < 5; k++) { const v = 90 + Math.random() * 50; c.fillStyle = `rgb(${v},${v * .62},${v * .45})`; c.fillRect(k * 26 + (r % 2) * 13 + 1, r * 16 + 1, 24, 14); } c.fillStyle = 'rgba(40,90,40,.35)'; c.fillRect(0, h2 * .8, w2, h2 * .2); }
+      else if (RB) { c.fillStyle = '#1a0a3a'; c.fillRect(0, 0, w2, h2); c.fillStyle = '#ff4dd8'; c.fillRect(0, 0, w2, 10); c.fillStyle = '#4dd2ff'; c.fillRect(0, 64, w2, 6); }
+      else { rc3Noise(c, w2, h2, [150, 150, 154], 26, 4); c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, 0, w2, 3); c.fillRect(0, 0, 3, h2); } });
+    const tube = band(arch, new TH.MeshStandardMaterial({map:wallTx, emissive:0xffffff, emissiveMap:wallTx, emissiveIntensity:RB ? .9 : rcHi() ? .14 : .32, roughness:.9, side:TH.DoubleSide}), {us:8, vs:6}); tube.receiveShadow = true; W.add(tube);
+    const lc = SW ? 0x8dff9a : RB ? 0xff6ae6 : 0xffd9a0, lm = new TH.MeshStandardMaterial({color:lc, emissive:lc, emissiveIntensity:2.6, side:TH.DoubleSide});
+    for (const l of [-w * .45, w * .45]) W.add(band([[l - .35, hAt(l) - .12], [l + .35, hAt(l) - .12]], lm, {skip:true}));
+    if (!RB) { const fl = std({color:SW ? 0x55504a : 0x77787c}); for (const sd of [1, -1]) W.add(band([[sd * (hw + 1.5), .22], [sd * w, .22]], fl));
+      if (SW) { const wa = new TH.MeshStandardMaterial({color:0x2f6b55, emissive:0x1a5a40, emissiveIntensity:.8, roughness:.15, metalness:.3}); for (const sd of [1, -1]) W.add(band([[sd * (w - 3.4), .26], [sd * (w - .4), .26]], wa)); }
+      // Hügel über der Röhre (Ränder im Gelände vergraben)
+      const hill = band([[-W2, -2.5, 'g'], [-w - 8, top + 3.5], [w + 8, top + 3.5], [W2, -2.5, 'g']], std({map:rc3Tex(256, 256, (c, w2, h2) => rc3Noise(c, w2, h2, AT ? [96, 132, 70] : [88, 160, 66], 40, 5)), side:TH.DoubleSide}), {world:true}); hill.castShadow = hill.receiveShadow = true; W.add(hill); }
+    // Stirnwände mit Öffnung an beiden Enden
+    for (const i of [tu.a, tu.b]) { const q = P[i], V = TH.Vector2, gh = l => rcGround(T, q.x + q.nx * l, q.z + q.nz * l) - q.y;
+      const ring = arch.map(([l, h]) => new V(l * (w + 1.8) / w, h < 0 ? -2 : h + 1.8));
+      // Fläche zwischen Umriss und Öffnung in der Ebene quer zur Strecke (off = etwas nach außen versetzt)
+      const face = (outer, mat, off) => { const hole = arch.map(([l, h]) => new V(l, h)); if (TH.ShapeUtils.isClockWise(outer)) outer.reverse(); if (!TH.ShapeUtils.isClockWise(hole)) hole.reverse();
+        const tri = TH.ShapeUtils.triangulateShape(outer, [hole]), pos = [], sg = i === tu.a ? -off : off; for (const v of outer.concat(hole)) pos.push(q.x + q.nx * v.x + q.tx * sg, q.y + v.y, q.z + q.nz * v.x + q.tz * sg);
+        const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(pos, 3)); g.setIndex(tri.flat()); g.computeVertexNormals(); const m = new TH.Mesh(g, mat); m.castShadow = !RB; m.receiveShadow = true; W.add(m); };
+      if (!RB) face([new V(-W2, gh(-W2) - 2.5), new V(-w - 8, top + 3.5), new V(w + 8, top + 3.5), new V(W2, gh(W2) - 2.5), new V(W2, -6), new V(-W2, -6)], std({color:AT ? 0x5f8446 : 0x58a042, side:TH.DoubleSide}), 0);
+      face(ring, std({color:SW ? 0x6d5a4a : RB ? 0x3a1a7a : 0x9a9aa0, side:TH.DoubleSide, ...(RB ? {emissive:0x6a2aff, emissiveIntensity:.6} : {})}), .25);
+      if (i === tu.a) { const tx = rc3Tex(512, 96, (c, w2, h2) => { c.fillStyle = SW ? '#1f5a3a' : RB ? '#2a0a5a' : '#ffcf3f'; c.fillRect(0, 0, w2, h2); c.fillStyle = SW || RB ? '#fff' : '#1a1030'; c.font = '900 58px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(SW ? '🐀 KANALISATION' : RB ? (tu.k === 'sewer' ? '🌀 WURMLOCH' : '✨ STERNENTUNNEL') : '⛰ TUNNEL', w2 / 2, h2 / 2 + 3); });
+        const sg = new TH.Mesh(new TH.PlaneGeometry(13, 2.4), new TH.MeshStandardMaterial({map:tx, emissive:0xffffff, emissiveMap:tx, emissiveIntensity:.35, side:TH.DoubleSide})); sg.position.set(q.x - q.tx * .25, q.y + top + 1.6, q.z - q.tz * .25); sg.rotation.y = Math.atan2(-q.tx, -q.tz); W.add(sg); } }
+  }
   // Tribünen mit Publikum, Werbetafeln (Grand Prix)
   if (GP) {
     const crowd = rc3Tex(256, 128, (c, w, h) => { c.fillStyle = '#5a5f6a'; c.fillRect(0, 0, w, h); const cols = ['#ff4d4d', '#4d8dff', '#ffd23f', '#fafafa', '#4ddc84', '#c77dff', '#222', '#ff9f43'];
@@ -13923,7 +13978,7 @@ function rc3World(T) {
       for (const x of [-19, 0, 19]) { const c = new TH.Mesh(new TH.CylinderGeometry(.25, .25, 11.5, 10), std({color:0x9aa0aa, metalness:.5})); c.position.set(x, 5.75, -5.5); g.add(c); }
       g.position.set(p.x, p.y, p.z); g.rotation.y = p.yw + (outS > 0 ? -Math.PI / 2 : Math.PI / 2); W.add(g); }
     const ads = ['DARKIME', 'TURBO!', '★ KART ★', 'ALAN CUP', 'VOLLGAS'], adc = ['#ffcf3f', '#4dd2ff', '#ff4d6d', '#4ddc84', '#c77dff'];
-    for (let i = 40, k = 0; i < N - 40; i += 55) { const q = P[i]; if (Math.abs(q.ks) > 1 / 300) continue;
+    for (let i = 40, k = 0; i < N - 40; i += 55) { const q = P[i]; if (Math.abs(q.ks) > 1 / 300 || tunI(i, 10)) continue;
       for (const sd of [1, -1]) { const c = rcAt(T, q.s, sd * (bar + 2.6)), n = k++ % ads.length, tx = rc3Tex(512, 128, (cc, w, h) => { cc.fillStyle = adc[n]; cc.fillRect(0, 0, w, h); cc.fillStyle = '#1a1030'; cc.font = '900 84px sans-serif'; cc.textAlign = 'center'; cc.textBaseline = 'middle'; cc.fillText(ads[n], w / 2, h / 2 + 4); });
         const b = new TH.Mesh(new TH.BoxGeometry(.3, 3, 12), [std({map:tx}), std({map:tx}), std({color:0xeeeeee}), std({color:0xeeeeee}), std({color:0xeeeeee}), std({color:0xeeeeee})]); b.position.set(c.x, c.y + 2.6, c.z); b.rotation.y = c.yw; b.castShadow = true; W.add(b); } }
   }
@@ -13949,6 +14004,37 @@ function rc3World(T) {
       for (const c of caps) for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + c.ry, r = c.sx * .62; dotsM.push({x:c.x + Math.cos(a) * r, y:c.y + c.sy * .62, z:c.z + Math.sin(a) * r, sx:c.sx * .2, sy:c.sx * .08, sz:c.sx * .2, c:[1, 1, 1]}); }
       W.add(rc3Inst(new TH.SphereGeometry(1, 10, 6), std({color:0xffffff}), dotsM)); }
     if (bush.length) W.add(rc3Inst(new TH.IcosahedronGeometry(1, 1), tm, bush)); if (flowers.length) W.add(rc3Inst(new TH.IcosahedronGeometry(1, 0), std({color:0xffffff, emissive:0x111111}), flowers, false));
+    /* Neben der Strecke: Grand Prix kleine Dörfer (bunte Häuser mit Fenstern und Satteldach, Schornstein), Windräder, Heuballen;
+       Alpen zusätzlich Kühe auf den Wiesen und eine Kirche mit Zwiebelturm */
+    { const walls = [], roofs = [], chim = [], bales = [], spin = [], hs = (x, z, ry, big) => { const y0 = gY(x, z) - .2, w = 7 + R() * 3, d = 9 + R() * 4, h = big ? 7 : 4 + R() * 1.5;
+        walls.push({x, y:y0 + h / 2, z, ry, sx:w, sy:h, sz:d, c:[[1, .96, .86], [1, .9, .6], [.75, .87, 1], [1, .8, .68], [.97, .97, .97], [1, .78, .82]][Math.floor(R() * 6)]});
+        roofs.push({x, y:y0 + h, z, ry, sx:(w / 2 + .5) / .866, sy:(2.4 + R()) / 1.5, sz:d + 1, c:[[.75, .18, .14], [.55, .12, .1], [.42, .28, .2], [.3, .32, .38]][Math.floor(R() * 4)]});
+        if (R() < .6) chim.push({x:x + Math.cos(ry) * w * .25, y:y0 + h + 2, z:z - Math.sin(ry) * w * .25, ry, sx:.8, sy:2.6, sz:.8, c:[.55, .3, .25]}); };
+      const spot = (pad, lo, hi) => { for (let k = 0; k < 30; k++) { const q = P[Math.floor(R() * N)], sd = R() < .5 ? 1 : -1, lat = sd * (bar + lo + R() * (hi - lo)), x = q.x + q.nx * lat, z = q.z + q.nz * lat; if (far(x, z, bar + pad)) return {x, z, ry:Math.atan2(-sd * q.nx, -sd * q.nz)}; } return null; };
+      if (GP) {
+        for (let v = 0; v < 7; v++) { const c = spot(30, 45, 120); if (!c) continue; const n = 5 + Math.floor(R() * 5);
+          for (let k = 0; k < n; k++) { const a = k / n * 6.28 + R() * .4, r = 18 + R() * 16, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r; if (far(x, z, bar + 14)) hs(x, z, c.ry + (R() < .5 ? 0 : Math.PI / 2), R() < .15); }
+          if (v % 2 === 0) { const x = c.x + 30, z = c.z - 20; if (far(x, z, bar + 20)) { const y0 = gY(x, z) - .3, g = new TH.Group(); // Windrad
+              const tw = new TH.Mesh(new TH.CylinderGeometry(.6, 1.1, 22, 12), std({color:0xf4f4f4})); tw.position.y = 11; g.add(tw); const hub = new TH.Group(); hub.position.set(0, 22, 1.2); g.add(hub);
+              for (let b = 0; b < 3; b++) { const bl = new TH.Mesh(new TH.BoxGeometry(.7, 11, .2), std({color:0xffffff})); bl.position.y = 5.5; const arm = new TH.Group(); arm.rotation.z = b * 2.094; arm.add(bl); hub.add(arm); }
+              hub.add(new TH.Mesh(new TH.SphereGeometry(.7, 12, 8), std({color:0xdddddd}))); g.traverse(o => { o.castShadow = true; }); g.position.set(x, y0, z); g.rotation.y = c.ry; W.add(g); spin.push(hub); } } }
+        for (let k = 0; k < 160 * mul; k++) { const q = P[Math.floor(R() * N)], lat = (R() < .5 ? 1 : -1) * (bar + 16 + R() * 90), x = q.x + q.nx * lat, z = q.z + q.nz * lat; if (!far(x, z, bar + 12)) continue; bales.push({x, y:gY(x, z) + .7, z, rz:Math.PI / 2, ry:R() * 3, sx:.8, sy:1.6, sz:.8, c:[.95, .8, .4]}); }
+      }
+      if (AT) { // Kühe (Körper, Kopf, Beine) und eine Kirche
+        const cow = []; for (let k = 0; k < 50; k++) { const c = spot(14, 18, 80); if (!c) continue; const y0 = gY(c.x, c.z), ry = R() * 6.28, sn = Math.sin(ry), cs = Math.cos(ry), col = R() < .5 ? [.97, .97, .95] : [.55, .35, .2], at = (f, l, h, o) => ({x:c.x + sn * f + cs * l, y:y0 + h, z:c.z + cs * f - sn * l, ry, ...o});
+          cow.push(at(0, 0, 1.25, {sx:.9, sy:.8, sz:1.9, c:col}), at(1.15, 0, 1.45, {sx:.55, sy:.55, sz:.7, c:[.95, .85, .8]}), at(-.7, 0, 1.6, {sx:.92, sy:.35, sz:.5, c:[.15, .12, .1]}));
+          for (const [f, l] of [[.7, .3], [.7, -.3], [-.7, .3], [-.7, -.3]]) cow.push(at(f, l, .45, {sx:.18, sy:.9, sz:.18, c:[.9, .88, .85]})); }
+        W.add(Object.assign(rc3Inst(new TH.BoxGeometry(1, 1, 1), std({color:0xffffff}), cow), {name:'cows'}));
+        const c = spot(40, 50, 110); if (c) { const g = new TH.Group(), y0 = gY(c.x, c.z) - .3, wm = std({color:0xf4efe2});
+          const nave = new TH.Mesh(new TH.BoxGeometry(10, 8, 20), wm); nave.position.y = 4; g.add(nave); const rf = new TH.Mesh(new TH.CylinderGeometry(1, 1, 21, 3).rotateX(Math.PI / 2).rotateZ(Math.PI).translate(0, .5, 0), std({color:0x7a3a2a})); rf.scale.set(6 / .866, 4 / 1.5, 1); rf.position.y = 8; g.add(rf);
+          const tw = new TH.Mesh(new TH.BoxGeometry(5, 18, 5), wm); tw.position.set(0, 9, 12); g.add(tw); const on = new TH.Mesh(new TH.SphereGeometry(2.6, 16, 12), std({color:0x3f6e4a, metalness:.3})); on.scale.y = 1.3; on.position.set(0, 20, 12); g.add(on);
+          const sp = new TH.Mesh(new TH.ConeGeometry(.5, 4, 8), std({color:0xd9b040, metalness:.6, roughness:.3})); sp.position.set(0, 24.5, 12); g.add(sp); g.traverse(o => { o.castShadow = o.receiveShadow = true; }); g.position.set(c.x, y0, c.z); g.rotation.y = c.ry; W.add(g); }
+      }
+      if (walls.length) { const win = rc3Tex(128, 128, (cc, w2, h2) => { cc.fillStyle = '#fff'; cc.fillRect(0, 0, w2, h2); for (const x of [16, 52, 88]) for (const y of [20, 70]) { cc.fillStyle = '#3a4a66'; cc.fillRect(x, y, 24, 30); cc.fillStyle = '#fff'; cc.fillRect(x + 11, y, 2, 30); cc.fillRect(x, y + 14, 24, 2); } });
+        W.add(Object.assign(rc3Inst(new TH.BoxGeometry(1, 1, 1), std({map:win}), walls), {name:'houses'})); W.add(rc3Inst(new TH.CylinderGeometry(1, 1, 1, 3).rotateX(Math.PI / 2).rotateZ(Math.PI).translate(0, .5, 0), std({color:0xffffff, flatShading:true}), roofs));
+        if (chim.length) W.add(rc3Inst(new TH.BoxGeometry(1, 1, 1), std({color:0xffffff}), chim)); }
+      if (bales.length) W.add(rc3Inst(new TH.CylinderGeometry(1, 1, 1, 16), std({color:0xffffff, roughness:1}), bales));
+      W.userData.spin = spin; }
     if (AT) { // Holzhütten mit weißem Sockel und dunklem Dach
       for (let k = 0, made = 0; k < 80 && made < 28; k++) { const q = P[Math.floor(R() * N)], sd = R() < .5 ? 1 : -1, lat = sd * (bar + 14 + R() * 70), x = q.x + q.nx * lat, z = q.z + q.nz * lat; if (!far(x, z, bar + 10)) continue; made++;
         const g = new TH.Group(), y0 = rcGround(T, x, z), w = 8 + R() * 3, d = 7 + R() * 2;
@@ -13960,7 +14046,7 @@ function rc3World(T) {
       const poles = []; for (let i = 0; i < N; i += 10) for (const sd of [1, -1]) { const c = rcAt(T, P[i].s, sd * (hw + .9)); poles.push({x:c.x, y:c.y + .9, z:c.z, sx:.09, sy:1.8, sz:.09, c:[1, .45, .05]}); }
       W.add(rc3Inst(new TH.CylinderGeometry(1, 1, 1, 6), std({color:0xffffff}), poles)); }
     // Laternen entlang der Strecke (leuchten, mit guter Grafik mit Glanz)
-    { const poles = [], heads = []; for (let i = 20, k = 0; i < N; i += 45, k++) { const q = P[i], sd = k % 2 ? 1 : -1, c = rcAt(T, q.s, sd * (bar + 1.6)), a = rcAt(T, q.s, sd * (bar - .6));
+    { const poles = [], heads = []; for (let i = 20, k = 0; i < N; i += 45, k++) { const q = P[i], sd = k % 2 ? 1 : -1, c = rcAt(T, q.s, sd * (bar + 1.6)), a = rcAt(T, q.s, sd * (bar - .6)); if (tunI(i, 10)) continue;
         poles.push({x:c.x, y:c.y + 3.5, z:c.z, sx:.16, sy:7, sz:.16, c:[.22, .23, .27]}); poles.push({x:(c.x + a.x) / 2, y:c.y + 6.9, z:(c.z + a.z) / 2, ry:Math.atan2(a.x - c.x, a.z - c.z), rx:Math.PI / 2, sx:.1, sy:2.3, sz:.1, c:[.22, .23, .27]}); heads.push({x:a.x, y:a.y + 6.7, z:a.z, sx:.38, sy:.28, sz:.38, c:[1, 1, 1]}); }
       W.add(rc3Inst(new TH.CylinderGeometry(1, 1, 1, 8), std({color:0xffffff, metalness:.6, roughness:.4}), poles)); W.add(rc3Inst(new TH.SphereGeometry(1, 14, 10), new TH.MeshStandardMaterial({color:0xffffff, emissive:GP ? 0xffc27a : 0xfff0cf, emissiveIntensity:GP ? 4 : 2.2}), heads, false)); }
     // Wolken: weiche Kugelhaufen
@@ -14071,7 +14157,7 @@ function rc3Setup(T) {
       const sun = rcc.sky = new TH.Sprite(new TH.SpriteMaterial({map:rc3Tex(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(.18, AT ? '#fffbe8' : '#fff1c0'); g.addColorStop(.4, AT ? 'rgba(255,250,220,.35)' : 'rgba(255,170,90,.45)'); g.addColorStop(1, 'rgba(255,160,80,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }), color:new TH.Color(3, 2.6, 2), fog:false, depthWrite:false, blending:TH.AdditiveBlending}));
       sun.scale.setScalar(AT ? 700 : 1100); sun.userData.dir = sd; sc.add(sun);
       sc.fog = new TH.Fog(AT ? 0xcfe2f5 : 0xf2a878, 450, 4800); rcc.hemi.color.set(AT ? 0xcfe8ff : 0xffd2a8); rcc.hemi.groundColor.set(AT ? 0x56703a : 0x5a5230); rcc.hemi.intensity = AT ? 1.05 : .75;
-      rcc.sun.color.set(AT ? 0xfff4e0 : 0xffb26b); rcc.sun.intensity = AT ? 2.3 : 2.6; rcc.R.toneMappingExposure = AT ? .92 : .88; }
+      const hb = rcHi() ? 1.3 : 1; rcc.sun.color.set(AT ? 0xfff4e0 : 0xffb26b); rcc.sun.intensity = (AT ? 2.3 : 2.6) * hb; rcc.hemi.intensity *= hb; rcc.R.toneMappingExposure = (AT ? .92 : .88) * (rcHi() ? 1.12 : 1); }
   }
 }
 function rc3Gfx() {
@@ -14105,6 +14191,7 @@ const rcLights = t => t >= 0 ? (t < 1.2 ? 'g' : '') : Math.max(0, Math.min(5, Ma
 function rcRender(M, t, dt) {
   const TH = RC3.T, T = rcc.T, now = performance.now(), me = myPid();
   rc3Setup(T);
+  for (const b of (rcc.world && rcc.world.userData.spin) || []) b.rotation.z += dt * .9; // Windräder
   // Verfolgerkamera: hinter dem Kart, beim Boost weiter Blickwinkel
   const fx = Math.sin(rcc.yw), fz = Math.cos(rcc.yw), boost = now - rcc.padAt < 1500 || rcStar(), back = rcIn() && rcLook(), bs = back ? -1 : 1, cd = (isTouch() ? 5.6 : 6.6) * bs, want = [rcc.x - fx * cd, rcc.fall && rcc.cam ? rcc.cam[1] : rcc.y + (isTouch() ? 2.3 : 2.7), rcc.z - fz * cd];
   if (!rcc.cam || back !== rcc.camBack) { rcc.cam = want.slice(); rcc.camBack = back; } else { const k = 1 - Math.exp(-dt * 8); for (let i = 0; i < 3; i++) rcc.cam[i] += (want[i] - rcc.cam[i]) * k; }
@@ -14236,7 +14323,7 @@ function rcCoinLose() { const lost = -rcCoinAdd(-10); if (!lost) return; rcMsg(`
 function rcUse() {
   const M = S.rc; if (!M || !rcIn() || !rcc.items.length || rcc.fin || rcc.wait > 0 || rcT(M) < 0) return;
   const k = rcc.items.shift(), T = rcc.T, me = myPid(), r1 = v => Math.round(v * 10) / 10;
-  if (k === 'm') { rcc.padAt = performance.now(); rcc.v = Math.max(rcc.v, RC_VMAX + 14); rcSnd('go'); rcMsg('🍄 Turbo!'); return; }
+  if (k === 'm') { rcc.padAt = performance.now(); rcc.v = Math.max(rcc.v, RC_VMAX + 10); rcSnd('go'); rcMsg('🍄 Turbo!'); return; }
   if (k === 's') { rcc.starAt = performance.now(); rcc.v = Math.max(rcc.v, RC_VMAX); rcc.spinT = 0; rcc.spinA = 0; [784, 988, 1175, 1568, 1976].forEach((f, j) => tone(f, .12, 'triangle', .07, j * .07)); rcMsg('⭐ Stern! Unverwundbar und schneller'); rcSync(true); return; }
   const back = rcLook() && k !== 'u', rows = rcRank(M), i = rows.findIndex(r => r.id === me), n = rcNear(T, rcc.x, rcc.z, rcc.li), id = me + '_' + Date.now().toString(36) + (rcc.itN = (rcc.itN || 0) + 1), sd = k === 'b' ? (back ? -5 : -3.2) : back ? -3.4 : 3.4, yw = rcc.yw + (back && k !== 'b' ? Math.PI : 0);
   const v = {k, x:r1(rcc.x + Math.sin(rcc.yw) * sd), z:r1(rcc.z + Math.cos(rcc.yw) * sd), yw:Math.round(yw * 100) / 100, by:me, ts:Date.now(), pg:r1(rcc.pg + 3), lat:r1(n.lat), tgt:''};
@@ -14333,14 +14420,14 @@ function rcStep(M, dt, t) {
     st = Math.max(-1, Math.min(1, -d * 3)); gas = rcc.v < 20; brake = rcc.v > 24;
   }
   rcc.gas = gas;
-  /* Windschatten: ab 140 km/h, 4 bis 20 m direkt hinter einem anderen Auto (seitlich höchstens 2,6 m, gleiche Richtung). Je näher, desto stärker:
+  /* Windschatten: ab 100 km/h, 4 bis 20 m direkt hinter einem anderen Auto (seitlich höchstens 2,6 m, gleiche Richtung). Je näher, desto stärker:
      bis zu 8 m/s (29 km/h) mehr Höchsttempo und 40 % mehr Beschleunigung. Gilt für alle Autos vor dir, auch Bots. */
   let sl = 0; const hx = Math.sin(rcc.yw), hz = Math.cos(rcc.yw);
   for (const id in rcc.gh) { const g = rcc.gh[id]; if (!M.players.includes(id) || g.x == null) continue; const dx = g.x - rcc.x, dz = g.z - rcc.z, f = dx * hx + dz * hz, lat = dx * hz - dz * hx;
     if (f > 4 && f < RC_SLIPL && Math.abs(lat) < 2.6 && Math.cos(g.yw - rcc.yw) > .8) sl = Math.max(sl, 1 - (f - 4) / (RC_SLIPL - 4)); }
-  sl *= Math.max(0, Math.min(1, (rcc.v - RC_SLIPV) / 6)); // erst ab etwa 140 km/h
+  sl *= Math.max(0, Math.min(1, (rcc.v - RC_SLIPV) / 6)); // erst ab etwa 100 km/h
   rcc.slip += (sl - rcc.slip) * Math.min(1, dt * 4);
-  const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = T.map !== 'rb' && Math.abs(n0.lat) > T.hw + (T.map === 'gp' ? RC_KERB : 0) + .3, padOn = performance.now() - rcc.padAt < 1500, cb = Math.floor(rcc.coins / 10) * 5 / 3.6 + (rcStar() ? 25 / 3.6 : 0), vmax = off ? RC_GRASS : RC_VMAX + cb + 8 * rcc.slip + (padOn ? 12 : 0), v0 = rcc.v;
+  const n0 = rcNear(T, rcc.x, rcc.z, rcc.li), off = T.map !== 'rb' && Math.abs(n0.lat) > T.hw + (T.map === 'gp' ? RC_KERB : 0) + .3, padOn = performance.now() - rcc.padAt < 1500, cb = Math.floor(rcc.coins / 10) * 5 / 3.6 + (rcStar() ? 25 / 3.6 : 0), vmax = off ? RC_GRASS : RC_VMAX + cb + 8 * rcc.slip + (padOn ? 9 : 0), v0 = rcc.v;
   if (brake) rcc.v = rcc.v > .5 ? rcc.v - RC_BRAKE * dt : Math.max(-9, rcc.v - 7 * dt);
   else if (gas) rcc.v += (rcc.v < 0 ? RC_BRAKE : RC_ACC * (1 + .4 * rcc.slip) * (1 - .55 * Math.max(0, rcc.v) / (RC_VMAX + cb + 8 * rcc.slip))) * dt;
   else rcc.v -= Math.sign(rcc.v) * Math.min(Math.abs(rcc.v), (2 + .012 * rcc.v * rcc.v) * dt);
@@ -14350,12 +14437,12 @@ function rcStep(M, dt, t) {
      Loslassen einen kleinen Schub (Drift-Boost). */
   const av = Math.abs(rcc.v), dIn = !!(k.ShiftLeft || k.ShiftRight || rcc.dBtn) && av > 14 && !off && Math.abs(st) > .2 && !rcc.fin && rcc.v > 0;
   if (dIn) { rcc.drift = Math.min(1, rcc.drift + dt * 4); rcc.driftT += dt; }
-  else { if (rcc.driftT > .8 && rcc.drift > .5) { const big = rcc.driftT > 1.8; rcc.v += big ? 9 : 5; rcc.padAt = performance.now() - (big ? 700 : 1100); rcMsg(big ? '🟠 Super-Mini-Turbo!' : '🔵 Mini-Turbo!'); rcSnd('lap'); } rcc.driftT = 0; rcc.drift = Math.max(0, rcc.drift - dt * 3); }
+  else { if (rcc.driftT > .8 && rcc.drift > .5) { const big = rcc.driftT > 1.8; rcc.v += big ? 7 : 4; rcc.padAt = performance.now() - (big ? 700 : 1100); rcMsg(big ? '🟠 Super-Mini-Turbo!' : '🔵 Mini-Turbo!'); rcSnd('lap'); } rcc.driftT = 0; rcc.drift = Math.max(0, rcc.drift - dt * 3); }
   // Lenken wirkt erst mit Tempo und wird bei hohem Tempo weniger. +x liegt links im Bild: rechts lenken = Kurswinkel kleiner.
   const wr = st * 1.75 * (1 + .6 * rcc.drift) * Math.min(1, av / 9) * (1 - .5 * Math.min(1, av / RC_VMAX)) * (rcc.v < 0 ? -1 : 1) * (off ? .8 : 1);
   rcc.yw -= wr * dt; rcc.steer += (st - rcc.steer) * Math.min(1, dt * 8);
   { let dv = rcc.yw - rcc.vd; while (dv > Math.PI) dv -= 6.283; while (dv < -Math.PI) dv += 6.283;
-    rcc.vd += dv * Math.min(1, dt * (T.grip - (T.grip - 2.5) * rcc.drift)); rcc.slipA = dv; if (rcc.drift > 0) rcc.v -= 9 * Math.abs(Math.sin(dv)) * dt; } // Haftung je Karte (Regenbogen rutschig)
+    rcc.vd += dv * Math.min(1, dt * (T.grip - (T.grip - 2.5) * rcc.drift)); rcc.slipA = dv; if (rcc.drift > 0) rcc.v -= (9 * Math.abs(Math.sin(dv)) + 3 * rcc.drift) * dt; } // Haftung je Karte (Regenbogen rutschig)
   // Bergauf bremst, bergab schiebt (Steigung in Fahrtrichtung)
   { const q = T.P[n0.i], sh = q.g * (Math.sin(rcc.vd) * q.tx + Math.cos(rcc.vd) * q.tz); rcc.v -= 9.81 * .6 * sh * dt; rcc.slope = Math.atan(q.g * (Math.sin(rcc.yw) * q.tx + Math.cos(rcc.yw) * q.tz)); }
   rcc.x += Math.sin(rcc.vd) * rcc.v * dt; rcc.z += Math.cos(rcc.vd) * rcc.v * dt; rcc.spin += rcc.v * dt / .36;
@@ -14451,6 +14538,7 @@ function rcHud(M, t) {
     box(x0, y0, sz, sz); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.beginPath();
     for (let i = 0; i <= T.N; i += 4) { const q = T.P[i % T.N], [px, py] = mp(q.x, q.z); i ? c.lineTo(px, py) : c.moveTo(px, py); } c.closePath(); c.stroke();
     { const q = T.P[0], [px, py] = mp(q.x, q.z); c.fillStyle = '#fff'; c.fillRect(px - 3, py - 3, 6, 6); }
+    for (const t of T.tun || []) { c.save(); c.setLineDash([3, 3]); c.strokeStyle = t.k === 'sewer' ? '#3fbf6a' : '#555a66'; c.lineWidth = 3; c.beginPath(); for (let i = t.a; i <= t.b; i += 4) { const [px, py] = mp(T.P[i].x, T.P[i].z); i === t.a ? c.moveTo(px, py) : c.lineTo(px, py); } c.stroke(); c.restore(); } // Röhren gestrichelt
     const dot = (x, z, col, big) => { const [px, py] = mp(x, z); c.fillStyle = col; c.beginPath(); c.arc(px, py, big ? 5 : 3.5, 0, 6.283); c.fill(); if (big) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); } };
     for (const g of Object.entries(rcc.gh)) if (M.players.includes(g[0])) dot(g[1].x, g[1].z, rcCol(M, g[0]));
     if (rcIn()) dot(rcc.x, rcc.z, rcCol(M, myPid()), true);
@@ -14519,7 +14607,6 @@ const rcActions = {
   'rc-cfg': b => { const c = rcNormCfg(D.rccfg || (S.rc && S.rc.cfg) || {}); c[b.dataset.k || 'laps'] = b.dataset.v; D.rccfg = rcNormCfg(c); render(); },
   'rc-start': () => rcStart(),
   'rc-reset': () => rcResetMe(),
-  'rc-gfx': () => { lsSet('rc-gfx', rcHi() ? 'lo' : 'hi'); if (rcc.R && rcc.scene) rc3Gfx(); render(); },
   'rc-end': () => confirmBox('Rennen beenden?', 'Das Rennen endet jetzt. Es zählt, wie weit jeder gerade ist.', [{label:'Weiterfahren', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.rc; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true}); }}]),
   'rc-setup': () => { if (!ctl()) return; if (S.rc && S.rc.status === 'finished' && !S.rc.transferred) rcTransfer(); S.rc = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
 };
@@ -14538,7 +14625,9 @@ const rcRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}
   <li><b>Drift:</b> Ab 50 km/h beim Lenken Shift (Handy: Knopf 🌀 Drift) halten: Das Heck bricht aus, Reifen qualmen, du kommst enger um die Kurve, wirst aber etwas langsamer. Driftest du länger als 1 Sekunde, gibt es beim Loslassen einen Drift-Boost.</li>
   <li><b>Zusammenstöße:</b> Autos prallen voneinander ab. Wer auffährt, wird langsamer, wer angeschoben wird, schneller.</li>
   <li><b>Handy:</b> Gas gibt das Auto von selbst. Finger aufs Bild legen und nach links oder rechts ziehen = lenken, nach unten ziehen = bremsen. Quer halten gibt ein größeres Bild. Knopf <b>🌀 Drift</b> rechts halten = driften. Knopf <b>↺ Reset</b> = zurück auf die Strecke.</li>
-  <li><b>Windschatten:</b> Ab 140 km/h ziehen hinter jedem Auto weiße Luftlinien. Fährst du da dicht hinterher, wirst du schneller (bis zu 29 km/h mehr) und beschleunigst besser. Rechts unten erscheint dann „💨 Windschatten“. Perfekt zum Überholen auf der Geraden.</li>
+  <li><b>Tempo:</b> Ohne Münzen fährst du höchstens 150 km/h.</li>
+  <li><b>Kanalisation und Tunnel:</b> Jede Strecke hat eine Kanalisation (die Straße geht 12 m runter, durch eine Röhre und wieder hoch) und einen Tunnel durch einen Hügel. Auf der Minikarte gestrichelt.</li>
+  <li><b>Windschatten:</b> Ab 100 km/h ziehen hinter jedem Auto weiße Luftlinien. Fährst du da dicht hinterher, wirst du schneller (bis zu 29 km/h mehr) und beschleunigst besser. Rechts unten erscheint dann „💨 Windschatten“. Perfekt zum Überholen auf der Geraden.</li>
   <li><b>Tipp:</b> Vor engen Kurven bremsen. Unten links siehst du die Karte mit allen Autos, unten rechts dein Tempo. Deine schnellste Runde bekommt einen ⭐.</li>
   <li><b>Bots:</b> Fahren mit, je nach Stufe langsamer oder schneller.</li>
   <li><b>Ende:</b> Im Turnier gibt es Punkte nach Platz.</li></ul></details>`;
@@ -14553,7 +14642,6 @@ function rcSetupHTML() {
     <p class="muted">Kart-Rennen in 3D wie Mario Kart, mit echter 3D-Engine (three.js): Schatten, Licht, Items. Alle fahren gleichzeitig, drei Karten, jedes Rennen hat eine neue Strecke.</p>
     <div class="field"><span class="lbl">Welche Strecke?</span><div class="chips">${Object.entries(RC_MAPS).map(([k, m]) => `<button class="chip" type="button" data-act="rc-cfg" data-k="map" data-v="${k}" aria-pressed="${c.map === k}">${m.i} ${m.n}</button>`).join('')}</div><p class="muted">${esc(RC_MAPS[c.map].d)}</p></div>
     <div class="field"><span class="lbl">Wie viele Runden?</span><div class="chips">${RC_LAPS.map(l => `<button class="chip" type="button" data-act="rc-cfg" data-v="${l}" aria-pressed="${c.laps === l}">${l} ${l === 1 ? 'Runde' : 'Runden'}</button>`).join('')}</div></div>
-    <div class="field"><span class="lbl">Grafik (nur auf diesem Gerät)</span><div class="chips"><button class="chip" type="button" data-act="rc-gfx" aria-pressed="${rcHi()}">✨ Gute Grafik</button><button class="chip" type="button" data-act="rc-gfx" aria-pressed="${!rcHi()}">⚡ Einfache Grafik</button></div><p class="muted">Einfache Grafik ohne Leuchten, mit weniger Bäumen und kleineren Schatten – für ältere Handys.</p></div>
     <button class="btn btn-gold btn-big" type="button" data-act="rc-start" ${n ? '' : 'disabled'}>Rennen starten · ${RC_MAPS[c.map].i} ${RC_MAPS[c.map].n} · ${c.laps} ${c.laps === 1 ? 'Runde' : 'Runden'} · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
     <p class="muted">Bots holst du oben mit „🤖 Bot dazu“ in den Raum, sie fahren dann mit.</p>
   </div>${rcRulesHTML(true)}</section>`;
@@ -14568,7 +14656,6 @@ function rcPlayHTML(M) {
     <div class="k-top">
       <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
       <div class="k-head"><b>🏎️ Autorennen</b><small>${esc(L.name || '')} · ${RC_MAPS[M.cfg.map].i} ${RC_MAPS[M.cfg.map].n} · ${M.cfg.laps} ${M.cfg.laps === 1 ? 'Runde' : 'Runden'}</small></div>
-      <button class="btn btn-sm btn-ghost" type="button" data-act="rc-gfx" title="Nur auf diesem Gerät">${rcHi() ? '✨ Gute Grafik' : '⚡ Einfache Grafik'}</button>
       ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="rc-end">Beenden</button>` : ''}
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
