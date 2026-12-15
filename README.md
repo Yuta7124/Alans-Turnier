@@ -589,22 +589,6 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Auf Touch-Geräten (`hover:none`) ist der Chat-Knopf während eines Raum-Spiels ausgeblendet. Tippen auf den Pause-Knopf öffnet eine kleine Auswahl „💬 Chat“ / „⏸ Pause“ (`pzMenu`, `pz-chat`, `pz-go`); ungelesene Nachrichten stehen als rote Zahl am Pause-Knopf (`pzChatN`). Am PC pausiert der Knopf weiter direkt.
 - Bowling: Die Wurfrichtung folgt dem Ziehen jetzt stufenlos; die tote Zone (±6° zählte als gerade) ist weg.
 
-## Versteckspiel (Prop Hunt, 3D, Dezember 2026)
-- Raum-Spiel `kind:'ph'`, Daten in `uno` mit `g:'ph'`. Vorerst nur für Admins (Auswahl-Knopf und `room-kind` wie Battle Royale gesperrt). Gleiche WebGL-Technik wie Klettern/Autorennen (`flGL`, `flBoxes`, `lzBody` für die Sucher-Figur).
-- Host stellt ein (`phNormCfg`): Karte (`haus` Haus, `markt` Supermarkt, `park` Spielplatz & Park), Sucher (`one` 1 Sucher / `join` Gefundene suchen mit), Finden (`tap` Antippen, falsch = 3 s Pause / `shoot` Schießen, 100 Leben, falsch = −10), Bots (`hide` nur verstecken / `all` dürfen auch suchen), Suchzeit 3/5/7 Min.
-- Ablauf: 4 s Vorlauf, 30 s verstecken (in der Admin-Lobby nur 10 s zum schnellen Testen, `uno.hide`), Sucher sieht schwarz, dann suchen. Sucher wird zufällig gewählt (nicht derselbe wie letzte Runde).
-- Karten (`PH_MAPS`, Dezember 2026 neu gebaut, deutlich größer): jede Karte ist eine `build`-Funktion mit dem Baukasten `phBuilder` (Wände mit Türen und Fenstern, Decken, Satteldächer mit Giebeln, Böden, Deko, Deckenlampen, Gegenstände `[Art, x, z, Viertel-Drehung]`).
-  - Haus mit Garten (60 × 46 m): Flur, Wohnzimmer, Küche, Bad, Kinder-, Schlaf- und Arbeitszimmer, Garage mit Auto, Terrasse, Garten mit Zaun.
-  - Supermarkt (64 × 56 m): Halle mit Glasfront und Decke, Regalgänge, Kassen, Obst, Kühlung, Lager, Pausenraum, Kühlraum, Parkplatz.
-  - Park & Spielplatz (80 × 60 m): Teich mit Enten, Brunnen, Spielplatz, Pavillon, Kiosk, Toilettenhaus, Geräteschuppen.
-  - Kästen, die unter 1,6 m beginnen, versperren den Weg (`C.block`); alle (auch Decken und Dächer) halten Kamera und Suchstrahl auf. Gegenstands-Arten in `PH_T`.
-- Bot-Wegenetz: Raster alle 2 m plus Punkte in/vor/hinter jeder Tür (`B.doors`); Bot-Sucher laufen per Breitensuche zu zufälligen Zielen.
-- Verwandeln (E / 🔄): in den Gegenstand, auf den man schaut (bis 5 m), sonst den nächsten in 3 m.
-- Suchen: kurzer Klick/Tipp (rechts) schickt einen Strahl durch den Bildpunkt (`phRay`, `phHitBox`), bis 8 m. Treffer schreibt `uno.f.{id} = {by, at}`.
-- Bots: Verstecker stellen sich neben einen gleichen Gegenstand (`phBotHide`). Bot-Sucher laufen ein Wegenetz ab (`nav`, verbunden nur ohne Hindernis dazwischen, `phBotWalk`); der Host entscheidet in `phHostTick`, ob sie jemanden in 2,4 m finden (15/30/50 % je Prüfung nach Stufe).
-- Punkte (`phRank`): nicht gefunden 10, sonst bis 6 nach Versteckzeit; Sucher 4 je Fund (max. 10); Sieger-Team +2. Turnier zahlt diese Punkte, Raum-Bestenliste wie üblich Platz 1–3.
-- Grafik (Dezember 2026): runde Teile über `phAddPart` (Form im 8. Feld eines Teils: `cy`/`cx`/`cz` Zylinder, `co` Kegel, `s` Kugel/Ellipsoid). Räder, Bälle, Baumkronen, Büsche, Laternen, Mülleimer, Hydranten, Enten, Teddys, Zwerge, Obst usw. sind rund (`PH_T` wird nach dem Anlegen mit runden Fassungen überschrieben). Weiches Licht mit Himmels- und Randlicht (`uStyle` 1), durchscheinende Schatten unter allen Gegenständen und Spielern, Glas in allen Fenstern, runder Brunnen, runde Säulen und Pfosten, runde Hügel im Hintergrund. Die Kamera bleibt aus Baumkronen raus.
-
 ### Autorennen: Stern, Blick nach hinten, ruhigere Sonne (Dezember 2026)
 - **⭐ Stern** als neues Item: 10 s unverwundbar (keine Treffer, kein Münzverlust) und +25 km/h, Kart blinkt bunt (auch bei den anderen). Chancen wie beim blauen Panzer: Platz 1 nie, hinten öfter.
 - **F halten** (Handy: 👀-Knopf) = nach hinten schauen. Banane, grüner und roter Panzer fliegen dann nach hinten, der rote ohne Ziel geradeaus. Blauer Panzer fliegt immer nach vorn, Pilz und Stern wirken normal. R bleibt Zurücksetzen.
@@ -644,29 +628,5 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Münzen: Reihen zu 3 mit 6 m Abstand, nur noch alle 110 m (jede zweite Reihe weg), abwechselnd links und rechts auf der Fahrbahn.
 - Fahrbahn 10 % breiter (Grand Prix/Weltraum 9,8 m, Alpen 8,1 m halbe Breite); Tunnel nur noch jedes vierte Deckenlicht (1 von 8 Abschnitten à 6 m).
 
-### Versteckspiel mit three.js und drei neuen Karten (Dezember 2026)
-- Bild jetzt mit three.js wie das Autorennen (`ph3Mats`, `ph3Geo`, `ph3World`, `ph3Person`, `ph3Setup`, `phRender`): echte Schatten, Texturen (Holz, Fliesen, Teppich, Rasen, Hecke, Asphalt), Lampen leuchten wirklich (die nächsten Deckenlampen als Punktlichter), am PC Leuchten (Bloom) und Umgebungslicht. PC gute, Handy einfache Grafik. Spiellogik (Suchen, Verwandeln, Bots, Wegenetz) unverändert.
-- Echte Gegenstände und Verwandelte haben dasselbe Material, damit man sie nicht unterscheiden kann. Sucher sind runde Figuren mit Namensschild; ist die Kamera ganz nah, wird die eigene Figur ausgeblendet. Zu eng hinter einem Gegenstand geht die Kamera nach oben statt hinein.
-- Karten neu und verschieden aufgebaut: 🏠 Villa (nur drinnen: 13 Zimmer an Fluren, Bibliothek mit Regalreihen, Kamin, Treppe), 🛒 Supermarkt (nur drinnen: 7 lange Regalgänge, Kassen, Kühlung, Frischetheke, hinten Lager, Pausenraum, Kühlraum), 🌳 Park (nur draußen: Heckenlabyrinth mit Durchgängen fürs Bot-Wegenetz, Teich, Wald mit Hochsitz, Spielplatz, Picknickwiese). Neue Gegenstände: Billardtisch, Tischkicker, Standuhr, Frischetheke, Baumstamm, Holzstapel.
-
-### Versteckspiel: Pfeifen, Punkte, 7 Gegenstände, Notizbuch (Dezember 2026)
-- Villa ohne Treppe (es gibt kein Obergeschoss), Zimmer logischer: Elternschlafzimmer mit Ankleide (nur von dort erreichbar), Bad, zwei getrennte Kinderzimmer, Waschküche neben der Küche.
-- `phTypes(M)`: 7 Gegenstände pro Runde (aus dem Zufallswert, bei allen gleich, bevorzugt solche, die mindestens zweimal auf der Karte stehen). Nur in diese kann man sich verwandeln (Auswahl unten im Bild, PC 1–7, E nur für diese); Bots verstecken sich auch nur als diese. Vorschaubilder mit dem gleichen Renderer (`ph3Thumbs`).
-- Pfeifen: Verstecker pfeifen ab Suchbeginn alle 30 s von selbst, selbst mit F/🎵 (alle 4 s). Zähler `p.wh`, Bots nach Plan; man hört es je nach Abstand laut und von links/rechts, auf dem Bild erscheint kurz 🎵 (oder ein Pfeil am Rand).
-- Notizbuch (N/📓): zeigt dem Sucher 5 s die 7 Gegenstände, danach 30 s warten.
-- Punkte: Verstecker 1 je 5 s unentdeckt (ab Suchbeginn) + 10 je Sekunde im Blick eines Suchers (`phSeen`: ±49°, bis 28 m, nichts dazwischen; Menschen zählen selbst `p.vw`, Bots der Host `uno.bv`), Sucher 150 je Fund. Rangliste nach Punkten; Turnier bekommt nach Platz 10/7/5/3/2/1.
-- Werkzeug-Knöpfe lösen beim Drücken aus (`data-pact`), weil das Bild oft neu aufgebaut wird.
-- Augen-zu-Zeit des Suchers ganz schwarz. Pfiffe als Raumklang (WebAudio-Panner mit HRTF, vorne/hinten/links/rechts relativ zur Blickrichtung) plus kurzer Text mit grober Richtung; keine Note mehr am Gegenstand.
-- Villa neu eingerichtet: im Wohnzimmer eine Sitzgruppe (ein Sofa, zwei Sessel, Couchtisch) vor Kamin und einem Fernseher; Spielzimmer Sofa vor dem Fernseher; Flur und Halle nur an den Wänden; keine doppelten Garderoben/Sessel/Sofas mehr. Zusätzliche gleiche Gegenstände im Spiel sind versteckte Spieler.
-
-### Versteckspiel: echter Raumklang, Rufen, Drehen (Dezember 2026)
-- Ton-Modul `pha*`: Hörer = Kamera (`actx.listener` Position + Blickrichtung je Bild), jeder Ton eine Quelle (`PannerNode`, HRTF, inverse Abstandsdämpfung) an seiner Stelle in der Welt. Wände dazwischen (`phaWalls`) machen ihn leiser und dumpf (Tiefpass). Hall je Karte (Faltungshall aus Rauschen), leiser Grundton (Wind/Kühlung/Raum). Kein Text mehr für die Richtung.
-- Geräusche: fünf verschiedene Pfiffe (jeder Spieler seinen), Schritte der Sucher, Schaben bewegter Gegenstände (auch der eigenen, leise), echte Standuhren ticken, im Park Vögel in den Bäumen.
-- Pfiffe: alle 30 s, letzte Minute alle 15 s (`phAutoN`, je Spieler versetzt); selbst pfeifen alle 6 s, +3 Punkte (`p.wm`). Sucher kann alle 45 s rufen (G/📢, `uno.call`) – alle Verstecker pfeifen sofort.
-- Gegenstände drehen sich nicht mehr beim Laufen; R/↻ dreht um 90°, Verwandeln per Anschauen übernimmt die Drehung des Vorbilds.
-
-### Versteckspiel: Runden (Dezember 2026)
-- Neue Einstellung **Runden**: 1 Runde, 3 Runden oder „Jeder sucht einmal“.
-- Nach jeder Runde zeigt der Endbildschirm Rundenpunkte und den Zwischenstand; nach 9 s startet automatisch die nächste Runde mit einem anderen Sucher (der Host kann auch sofort weiter oder das Spiel beenden).
-- Lobby-Punkte und Turnierpunkte werden erst nach der letzten Runde aus der Gesamtwertung vergeben.
-- Wird jemand gefunden, hören alle an genau dieser Stelle ein kurzes 3D-„Ertappt“-Signal.
+## Versteckspiel (gelöscht, Dezember 2026)
+- Das Versteckspiel wurde komplett entfernt (Code, Raum-Auswahl, Turnier-Wertung). Alte Räume mit `kind:'ph'` fallen auf die normale Spielauswahl zurück.

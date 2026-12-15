@@ -3747,7 +3747,6 @@ button.kn-die{cursor:pointer}button.kn-die:hover{transform:translateY(-3px)}butt
 .kn-pick.off{display:inline-grid;place-items:center;border-color:var(--edge);background:transparent;color:var(--muted);cursor:default;opacity:.5}
 .fl-boost.rc-item{right:80px;background:rgba(240,170,30,.9)}
 .fl-boost.rc-look{right:154px;background:rgba(80,90,120,.9)}
-.ph-tools{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;z-index:4;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:96%}.ph-tb{width:62px;min-height:62px;border:2px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(10,6,30,.7);color:#fff;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;line-height:1;cursor:pointer;touch-action:manipulation}.ph-tb.on{border-color:#ffcf3f;background:rgba(80,60,0,.75)}.ph-tb img{width:42px;height:42px}.ph-tb small{font-size:9px;font-weight:700;margin-top:2px;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-height:460px){.ph-tb{width:50px;min-height:50px;font-size:20px}.ph-tb img{width:32px;height:32px}}
 </style>
 </head>
 <body>
@@ -4813,7 +4812,7 @@ function groupPick(g) {
   return GROUPS[g].some(x => x[0] === last) ? last : GROUPS[g][0][0];
 }
 /* Ansichten: "Spiele" ist der Ober-Tab für Quiz und Malen */
-const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'ph', 'sn', 'br', 'support', 'einstellungen'];
+const VIEWS = ['start', 'rangliste', 'spieler', 'rad', 'liste', 'shop', 'spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br', 'support', 'einstellungen'];
 const HUB = ['quiz', 'malen'];
 const viewOk = t => VIEWS.includes(t);
 /* Im Turnier entscheidet nur der Spielleiter, ob alle den Highscore oder das Zufallsrad sehen (settings.tview) */
@@ -4828,7 +4827,7 @@ function viewFor(t) {
   if (t === 'vg') return 'spieler';
   if (t === 'liste') t = 'rad'; // Spieleliste gibt es im Turnier nicht mehr
   if (!S.admin && (t === 'turnier' || t === 'rangliste' || t === 'rad')) return S.settings.tview;
-  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'kn' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss' || t === 'fl' || t === 'rc' || t === 'lz' || t === 'ph' || t === 'sn' || t === 'br') return S.room ? roomView() : 'spiele';
+  if (t === 'raum' || t === 'quiz' || t === 'malen' || t === 'golf' || t === 'karten' || t === 'mad' || t === 'kn' || t === 'bj' || t === 'dt' || t === 'tt' || t === 'ah' || t === 'bw' || t === 'ch' || t === 'ap' || t === 'cn' || t === 'slf' || t === 'sv' || t === 'ss' || t === 'fl' || t === 'rc' || t === 'lz' || t === 'sn' || t === 'br') return S.room ? roomView() : 'spiele';
   return GROUPS[t] ? groupPick(t) : viewOk(t) ? t : 'start';
 }
 
@@ -5780,7 +5779,6 @@ function lvWinners(kind, M, rows) {
       case 'fl': return [flRank(M)[0].id];
       case 'rc': return [rcRank(M)[0].id];
       case 'lz': return [lzRank(M)[0].id];
-      case 'ph': return phRank(M).filter(r => r.rank === 1).map(r => r.id);
       case 'sn': return [snRank(M)[0].id];
       case 'br': return [brRank(M)[0].id];
       case 'ss': return [ssRank(M)[0].id];
@@ -5844,7 +5842,7 @@ function render() {
   else if (S.mode === 'lock') html = lockHTML();
   else if (blocked()) html = `<div style="min-height:70vh"></div>`;
   else if (S.tab === 'spiele-pick') html = `<div class="loading">${COIN(48, 'spin')}</div>`;
-  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, kn:viewKn, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, fl:viewFl, rc:viewRc, lz:viewLz, ph:viewPh, sn:viewSn, br:viewBr, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
+  else html = ({start:viewStart, shop:() => shopVisible() ? viewShop() : (S.tab = 'start', viewStart()), rangliste:viewBoard, spieler:viewPlayers, rad:viewWheel, liste:viewGames, spiele:viewRooms, raum:viewRoom, quiz:viewQuiz, malen:viewDraw, golf:viewGolf, karten:viewKarten, mad:viewMad, kn:viewKn, bj:viewBj, dt:viewDt, tt:viewTt, ah:viewAh, bw:viewBw, ch:viewCh, ap:viewAp, cn:viewCn, slf:viewSlf, sv:viewSv, ss:viewSs, fl:viewFl, rc:viewRc, lz:viewLz, sn:viewSn, br:viewBr, support:viewSupport, einstellungen:viewSettings}[S.tab] || viewStart)();
   if (groupOf(S.tab) === 'turnier' && tourLocked()) html = tourCheckin() && !D.tourPeek ? tourCheckinHTML() : tourPreviewHTML();
   else if (groupOf(S.tab) === 'turnier' && tourKey() && !tourCheckin() && (D.tourIntro || lsGet('turnier-intro', '') !== tourKey())) html = tourIntroHTML();
   else if (groupOf(S.tab) === 'turnier' && S.admin && D.tourEdit && !['live', 'today'].includes(tourState().k)) html = `<div class="tour-editbar"><span>✏️ Bearbeitungsmodus: Nur du siehst das so. Für die Spieler ist das Turnier noch gesperrt.</span><button class="btn btn-sm" type="button" data-act="tour-preview">Zur Vorschau</button></div>` + html;
@@ -5871,7 +5869,6 @@ function render() {
   try { flMount(); } catch (e) { console.error(e); }
   try { rcMount(); } catch (e) { console.error(e); }
   try { lzMount(); } catch (e) { console.error(e); }
-  try { phMount(); } catch (e) { console.error(e); }
   try { snMount(); } catch (e) { console.error(e); }
   try { brMount(); } catch (e) { console.error(e); }
   ttMount();
@@ -5902,7 +5899,7 @@ function render() {
 function tabsHidden() { return S.mode === 'loading' || S.mode === 'setup' || S.mode === 'lock' || S.mode === 'firstrun' || (S.mode === 'db' && !S.loaded) || blocked(); }
 function inGame() {
   if (tabsHidden() || S.mode !== 'db') return false;
-  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'kn' && !!S.kn && S.kn.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running') || (S.tab === 'fl' && !!S.fl && S.fl.status === 'running') || (S.tab === 'rc' && !!S.rc && S.rc.status === 'running') || (S.tab === 'lz' && !!S.lz && S.lz.status === 'running') || (S.tab === 'ph' && !!S.ph && S.ph.status === 'running') || (S.tab === 'sn' && !!S.sn && S.sn.status === 'running') || (S.tab === 'br' && !!S.br && S.br.status === 'running');
+  return (S.tab === 'quiz' && !!S.quiz && S.quiz.status === 'running') || (S.tab === 'malen' && !!S.draw && S.draw.status === 'running') || (S.tab === 'golf' && !!S.golf && S.golf.status === 'running') || (S.tab === 'karten' && !!S.uno && S.uno.status === 'running') || (S.tab === 'mad' && !!S.mad && S.mad.status === 'running') || (S.tab === 'kn' && !!S.kn && S.kn.status === 'running') || (S.tab === 'bj' && !!S.bj && S.bj.status === 'running') || (S.tab === 'dt' && !!S.dt && S.dt.status === 'running') || (S.tab === 'tt' && !!S.tt && S.tt.status === 'running') || (S.tab === 'ah' && !!S.ah && S.ah.status === 'running') || (S.tab === 'bw' && !!S.bw && S.bw.status === 'running') || (S.tab === 'ch' && !!S.ch && S.ch.status === 'running') || (S.tab === 'ap' && !!S.ap && S.ap.status === 'running') || (S.tab === 'cn' && !!S.cn && S.cn.status === 'running') || (S.tab === 'slf' && !!S.slf && S.slf.status === 'running') || (S.tab === 'sv' && !!S.sv && S.sv.status !== 'finished') || (S.tab === 'ss' && !!S.ss && S.ss.status === 'running') || (S.tab === 'fl' && !!S.fl && S.fl.status === 'running') || (S.tab === 'rc' && !!S.rc && S.rc.status === 'running') || (S.tab === 'lz' && !!S.lz && S.lz.status === 'running') || (S.tab === 'sn' && !!S.sn && S.sn.status === 'running') || (S.tab === 'br' && !!S.br && S.br.status === 'running');
 }
 const isTouch = () => { try { return matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } };
 const canFull = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
@@ -5930,7 +5927,7 @@ function renderSubnav() {
     if (S.admin && tourKey()) h += `<div class="hub-admin"><button class="btn btn-sm btn-gold" type="button" data-act="tour-end">🏆 Turnier beenden</button><button class="btn btn-sm hub-stop" type="button" data-act="tour-stop">⏹ Turnier stoppen</button></div>`;
   } else if (!hide && inRoom) {
     h = roomBarHTML();
-    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'kn' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl' && S.tab !== 'rc' && S.tab !== 'lz' && S.tab !== 'ph' && S.tab !== 'sn' && S.tab !== 'br') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
+    if (isTouch() && S.tab !== 'raum' && S.tab !== 'golf' && S.tab !== 'karten' && S.tab !== 'mad' && S.tab !== 'kn' && S.tab !== 'bj' && S.tab !== 'dt' && S.tab !== 'tt' && S.tab !== 'ah' && S.tab !== 'bw' && S.tab !== 'ch' && S.tab !== 'ap' && S.tab !== 'cn' && S.tab !== 'slf' && S.tab !== 'sv' && S.tab !== 'ss' && S.tab !== 'fl' && S.tab !== 'rc' && S.tab !== 'lz' && S.tab !== 'sn' && S.tab !== 'br') h += `<div class="hub-big">${canFull() ? `<button class="btn btn-sm" type="button" data-act="fullscreen">${document.fullscreenElement || document.webkitFullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild und quer'}</button>` : ''}<span class="hub-rot">📱 Handy quer halten = größer</span></div>`;
   }
   el.setAttribute('aria-label', tx(inRoom ? 'Raum' : 'Turnier'));
   el.classList.toggle('wide', (!!grp || inRoom) && $('#main').classList.contains('wide'));
@@ -6843,7 +6840,7 @@ function wheelFollow() {
   else if (sp.id === wheelSeenSpin) return;
   wheelSeenSpin = sp.id;
   if (!wheelSpinning(w) || S.tab === 'rad') return;
-  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.kn && S.kn.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.fl && S.fl.status === 'running') || (S.rc && S.rc.status === 'running') || (S.lz && S.lz.status === 'running') || (S.ph && S.ph.status === 'running') || (S.sn && S.sn.status === 'running') || (S.br && S.br.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
+  const busy = roomTabs.includes(S.tab) && S.tab !== 'raum' && ((S.uno && S.uno.status === 'running') || (S.mad && S.mad.status === 'running') || (S.kn && S.kn.status === 'running') || (S.bj && S.bj.status === 'running') || (S.dt && S.dt.status === 'running') || (S.tt && S.tt.status === 'running') || (S.ah && S.ah.status === 'running') || (S.bw && S.bw.status === 'running') || (S.ch && S.ch.status === 'running') || (S.ap && S.ap.status === 'running') || (S.cn && S.cn.status === 'running') || (S.slf && S.slf.status === 'running') || (S.sv && S.sv.status !== 'finished') || (S.ss && S.ss.status === 'running') || (S.fl && S.fl.status === 'running') || (S.rc && S.rc.status === 'running') || (S.lz && S.lz.status === 'running') || (S.sn && S.sn.status === 'running') || (S.br && S.br.status === 'running') || (S.golf && S.golf.status === 'running') || (S.quiz && S.quiz.status === 'running') || (S.draw && S.draw.status === 'running'));
   if (busy) { toast('🎡 Das Zufallsrad dreht sich! Schau im Turnier vorbei.'); return; }
   if (S.modal) closeModal();
   setTab('rad');
@@ -8375,7 +8372,7 @@ function normLobby(id, x) {
   const host = x.host && typeof x.host === 'object' && x.host.dev ? {pid:str(x.host.pid, 40), dev:str(x.host.dev, 60)} : null;
   const inv = Object.fromEntries(Object.keys(x.inv && typeof x.inv === 'object' && !Array.isArray(x.inv) ? x.inv : {}).filter(k => k && k.length <= 40).slice(0, 40).map(k => [k, true]));
   const tour = id === 'rt' || x.name === TOUR_ROOM || x.tour === true;
-  return {id, name:tour ? '🏆 Turnier-Lobby' : id === ADM_ID ? '🛠️ Admin-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'ph', 'sn', 'br'].includes(x.kind) ? x.kind : '',
+  return {id, name:tour ? '🏆 Turnier-Lobby' : id === ADM_ID ? '🛠️ Admin-Lobby' : ROOM_NAMES[id] || id, tour, members, host, hostSeen:Number(x.hostSeen) || 0, priv:x.priv === true || id === 'rt', inv, kind:['quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(x.kind) ? x.kind : '',
     quiz:x.quiz && typeof x.quiz === 'object' ? x.quiz : null, draw:x.draw && typeof x.draw === 'object' ? x.draw : null, golf:x.golf && typeof x.golf === 'object' ? x.golf : null, uno:x.uno && typeof x.uno === 'object' ? x.uno : null,
     hs:Object.fromEntries(Object.entries(x.hs && typeof x.hs === 'object' && !Array.isArray(x.hs) ? x.hs : {}).filter(([pid, v]) => pid.length <= 40 && Number.isFinite(Number(v))).map(([pid, v]) => [pid, Math.round(Number(v))])),
     bots:Object.fromEntries(Object.entries(x.bots && typeof x.bots === 'object' && !Array.isArray(x.bots) ? x.bots : {}).filter(([id, b]) => id.startsWith('bot_') && id.length <= 40 && b && typeof b === 'object').slice(0, ROOM_MAX)
@@ -8420,7 +8417,6 @@ const TOUR_RULES = {
   slf:['Deine Punkte im Spiel geteilt durch 10.', 'Beispiel: 230 Punkte = 23 Turnierpunkte.'],
   sv:['Wer zuerst keine Schiffe mehr hat, bekommt 1 Punkt. Jeder, der danach untergeht, bekommt 1 Punkt mehr.', 'Beispiel mit 5 Spielern: Erster raus = 1 Punkt, Zweiter raus = 2, … der Sieger = 5 Punkte.'],
   fl:['Je 5 Ringe = 1 Turnierpunkt.', 'Dazu für den Platz: 1. Platz 5 Punkte extra, 2. Platz 3, 3. Platz 1.', 'Beispiel: 60 Ringe als Erster = 12 + 5 = 17 Turnierpunkte.', 'Tipp: Die Tunnel an den Abzweigungen bringen 3 Ringe statt 1.', 'Bots fliegen mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
-  ph:['Punkte: Verstecker, die nicht gefunden werden, 10; sonst bis zu 6, je länger sie versteckt waren. Sucher 4 pro Fund (höchstens 10). Sieger-Team +2.', 'Bots spielen mit, bekommen aber keine Punkte.'],
   lz:['Es zählt dein Platz: Wer am höchsten gekommen ist, wird 1. (10 Punkte), dann 7, 5, 3, 2 und 1 Punkt.', 'Bots klettern mit und zählen bei den Plätzen, bekommen aber keine Punkte.'],
   sn:['Es zählt dein Platz: Die längste Schlange wird 1. (10 Punkte), dann 7, 5, 3, 2 und 1 Punkt.', 'Wer keinen einzigen Apfel gefressen hat, bekommt keine Punkte.'],
   br:['Es zählt dein Platz: 1. Platz 10 Punkte, dann 7, 5, 3, 2 und 1 Punkt.', 'Dazu 1 Punkt für jede Eliminierung.', 'Bots zählen beim Platz mit, bekommen aber keine Punkte.'],
@@ -8428,7 +8424,7 @@ const TOUR_RULES = {
   ss:['Je 5 Punkte am Schießstand = 1 Turnierpunkt.', 'Wer am Ende die meisten Punkte hat, bekommt 3 Turnierpunkte extra.', 'Beispiel: 60 Punkte geschossen = 12 Turnierpunkte, als Sieger 15.']
 };
 const tourRuleList = k => `<ul class="tour-rule-list">${(TOUR_RULES[k] || []).map(t => `<li>${t}</li>`).join('')}</ul>`;
-function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, kn:S.kn, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss, fl:S.fl, rc:S.rc, lz:S.lz, ph:S.ph, sn:S.sn, br:S.br})[kind] || null; }
+function tourGame(kind) { return ({quiz:S.quiz, malen:S.draw, golf:S.golf, karten:S.uno, mad:S.mad, kn:S.kn, bj:S.bj, dt:S.dt, tt:S.tt, ah:S.ah, bw:S.bw, ch:S.ch, ap:S.ap, cn:S.cn, slf:S.slf, sv:S.sv, ss:S.ss, fl:S.fl, rc:S.rc, lz:S.lz, sn:S.sn, br:S.br})[kind] || null; }
 /* Turnierpunkte eines Spiels: [{id, pts}] (bei Quiz auch während des Spiels), sonst null */
 function tourRows(kind, M) {
   if (!M) return null;
@@ -8452,7 +8448,6 @@ function tourRows(kind, M) {
     case 'fl': { const rows = flRank(M); return rows.filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:flTourPts(r)})); }
     case 'rc': return rcRank(M).filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:RC_TOUR[r.rank - 1] || 0}));
     case 'lz': return lzRank(M).filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:lzTourPts(r)}));
-    case 'ph': return phRank(M).filter(r => !isBot(r.id)).map(r => ({id:r.id, pts:r.pts}));
     case 'sn': return snRank(M).map(r => ({id:r.id, pts:snTourPts(r)}));
     case 'br': return brRank(M).filter(r => !r.bot).map(r => ({id:r.id, pts:brTourPts(r)}));
     case 'ss': { const rows = ssRank(M); return rows.map(r => ({id:r.id, pts:ssTourPts(M, r, rows)})); }
@@ -8511,7 +8506,6 @@ function lobbyAutoAward() {
   if (S.fl && S.fl.status === 'finished' && !S.fl.transferred && !lhsDone.has('f' + S.fl.id)) { lhsDone.add('f' + S.fl.id); flTransfer(); }
   if (S.rc && S.rc.status === 'finished' && !S.rc.transferred && !lhsDone.has('r' + S.rc.id)) { lhsDone.add('r' + S.rc.id); rcTransfer(); }
   if (S.lz && S.lz.status === 'finished' && !S.lz.transferred && !lhsDone.has('z' + S.lz.id)) { lhsDone.add('z' + S.lz.id); lzTransfer(); }
-  if (S.ph && S.ph.status === 'finished' && !S.ph.transferred && !lhsDone.has('h' + S.ph.id)) { lhsDone.add('h' + S.ph.id); phTransfer(); }
   if (S.sn && S.sn.status === 'finished' && !S.sn.transferred && !lhsDone.has('y' + S.sn.id)) { lhsDone.add('y' + S.sn.id); snTransfer(); }
   if (S.br && S.br.status === 'finished' && !S.br.transferred && !lhsDone.has('o' + S.br.id)) { lhsDone.add('o' + S.br.id); brTransfer(); }
   const APM = S.ap;
@@ -8567,19 +8561,19 @@ function roomInviteModalHTML() {
 function hostStale(L) { return !L || !L.host || Date.now() - (L.hostSeen || 0) > HOST_STALE_MS; }
 function roomState(L) {
   if (!L) return 'free';
-  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'kn' ? (L.uno && L.uno.g === 'kn' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : L.kind === 'fl' ? (L.uno && L.uno.g === 'fl' ? L.uno : null) : L.kind === 'rc' ? (L.uno && L.uno.g === 'rc' ? L.uno : null) : L.kind === 'lz' ? (L.uno && L.uno.g === 'lz' ? L.uno : null) : L.kind === 'ph' ? (L.uno && L.uno.g === 'ph' ? L.uno : null) : L.kind === 'sn' ? (L.uno && L.uno.g === 'sn' ? L.uno : null) : L.kind === 'br' ? (L.uno && L.uno.g === 'br' ? L.uno : null) : null;
+  const g = L.kind === 'quiz' ? L.quiz : L.kind === 'malen' ? L.draw : L.kind === 'golf' ? L.golf : L.kind === 'karten' ? (L.uno && !L.uno.g ? L.uno : null) : L.kind === 'mad' ? (L.uno && L.uno.g === 'mad' ? L.uno : null) : L.kind === 'kn' ? (L.uno && L.uno.g === 'kn' ? L.uno : null) : L.kind === 'bj' ? (L.uno && L.uno.g === 'bj' ? L.uno : null) : L.kind === 'dt' ? (L.uno && L.uno.g === 'dt' ? L.uno : null) : L.kind === 'tt' ? (L.uno && L.uno.g === 'tt' ? L.uno : null) : L.kind === 'ah' ? (L.uno && L.uno.g === 'ah' ? L.uno : null) : L.kind === 'bw' ? (L.uno && L.uno.g === 'bw' ? L.uno : null) : L.kind === 'ch' ? (L.uno && L.uno.g === 'ch' ? L.uno : null) : L.kind === 'ap' ? (L.uno && L.uno.g === 'ap' ? L.uno : null) : L.kind === 'cn' ? (L.uno && L.uno.g === 'cn' ? L.uno : null) : L.kind === 'slf' ? (L.uno && L.uno.g === 'slf' ? L.uno : null) : L.kind === 'sv' ? (L.uno && L.uno.g === 'sv' ? L.uno : null) : L.kind === 'ss' ? (L.uno && L.uno.g === 'ss' ? L.uno : null) : L.kind === 'fl' ? (L.uno && L.uno.g === 'fl' ? L.uno : null) : L.kind === 'rc' ? (L.uno && L.uno.g === 'rc' ? L.uno : null) : L.kind === 'lz' ? (L.uno && L.uno.g === 'lz' ? L.uno : null) : L.kind === 'sn' ? (L.uno && L.uno.g === 'sn' ? L.uno : null) : L.kind === 'br' ? (L.uno && L.uno.g === 'br' ? L.uno : null) : null;
   if (g && (g.status === 'running' || g.status === 'place')) return 'running';
   if (g && g.status === 'finished') return 'finished';
   return roomMembers(L).length ? 'waiting' : 'free';
 }
-function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'kn' ? 'kn' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : L.kind === 'fl' ? 'fl' : L.kind === 'rc' ? 'rc' : L.kind === 'lz' ? 'lz' : L.kind === 'ph' ? 'ph' : L.kind === 'sn' ? 'sn' : L.kind === 'br' ? 'br' : 'raum'; }
-const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'ph', 'sn', 'br'];
+function roomView() { const L = lobby(); return !L ? 'spiele' : L.kind === 'quiz' ? 'quiz' : L.kind === 'malen' ? 'malen' : L.kind === 'golf' ? 'golf' : L.kind === 'karten' ? 'karten' : L.kind === 'mad' ? 'mad' : L.kind === 'kn' ? 'kn' : L.kind === 'bj' ? 'bj' : L.kind === 'dt' ? 'dt' : L.kind === 'tt' ? 'tt' : L.kind === 'ah' ? 'ah' : L.kind === 'bw' ? 'bw' : L.kind === 'ch' ? 'ch' : L.kind === 'ap' ? 'ap' : L.kind === 'cn' ? 'cn' : L.kind === 'slf' ? 'slf' : L.kind === 'sv' ? 'sv' : L.kind === 'ss' ? 'ss' : L.kind === 'fl' ? 'fl' : L.kind === 'rc' ? 'rc' : L.kind === 'lz' ? 'lz' : L.kind === 'sn' ? 'sn' : L.kind === 'br' ? 'br' : 'raum'; }
+const roomTabs = ['raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'];
 const FV = () => window.firebase && firebase.firestore && firebase.firestore.FieldValue;
 function roomRef(r = S.room) { return db.collection('lobbies').doc(r); }
 function roomSet(r, spectate = false) {
   if (S.room === r && S.spectate === spectate) return;
   S.room = r; S.spectate = !!(r && spectate);
-  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.kn = null; knl.pend = null; knl.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; S.fl = null; S.rc = null; S.lz = null; S.ph = null; S.sn = null; S.br = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
+  S.quiz = null; S.draw = null; S.golf = null; S.uno = null; S.mad = null; ml.pend = null; ml.n = 0; S.kn = null; knl.pend = null; knl.n = 0; S.bj = null; bjl.pend = null; bjl.n = 0; S.dt = null; S.tt = null; S.ah = null; S.bw = null; S.ch = null; S.ap = null; S.cn = null; S.slf = null; S.sv = null; S.ss = null; S.fl = null; S.rc = null; S.lz = null; S.sn = null; S.br = null; gl.key = ''; dLastTurnKey = ''; D.dnew = false; kl.pend = null; kl.n = 0;
   roomApply();
 }
 /* ---------- Pause für alle Raum-Spiele ----------
@@ -8615,7 +8609,7 @@ function pzSet(on, auto = false) {
   else if (L.kind === 'slf' && g.ph === 'write') sh('at', g.at);
   else if (L.kind === 'sv') { sh('at', g.at); sh('placeAt', g.placeAt); sh('ph.at', g.ph && g.ph.at); }
   else if (L.kind === 'ap' && g.pr) for (const [pid, r] of Object.entries(g.pr)) if (r && r.st === 'play') sh('pr.' + pid + '.at', r.at);
-  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah' || L.kind === 'ss' || L.kind === 'fl' || L.kind === 'rc' || L.kind === 'lz' || L.kind === 'ph' || L.kind === 'sn' || L.kind === 'br') sh('startAt', g.startAt);
+  else if (L.kind === 'dt' || L.kind === 'tt' || L.kind === 'ah' || L.kind === 'ss' || L.kind === 'fl' || L.kind === 'rc' || L.kind === 'lz' || L.kind === 'sn' || L.kind === 'br') sh('startAt', g.startAt);
   else if (L.kind === 'golf') sh('holeAt', g.holeAt);
   const ng = clone(g); delete ng.pz;
   for (const [k, v] of Object.entries(patch)) { const path = k.split('.').slice(1); if (!path.length || path[0] === 'pz') continue; let o = ng; for (const q of path.slice(0, -1)) o = o[q] = o[q] && typeof o[q] === 'object' ? o[q] : {}; o[path[path.length - 1]] = v; }
@@ -8795,7 +8789,6 @@ function roomApply() {
   S.fl = L && L.kind === 'fl' && L.uno ? flNorm(L.uno) : null;
   S.rc = L && L.kind === 'rc' && L.uno ? rcNorm(L.uno) : null;
   S.lz = L && L.kind === 'lz' && L.uno ? lzNorm(L.uno) : null;
-  S.ph = L && L.kind === 'ph' && L.uno ? phNorm(L.uno) : null;
   S.sn = L && L.kind === 'sn' && L.uno ? snNorm(L.uno) : null;
   snOnSnap();
   S.br = L && L.kind === 'br' && L.uno ? brNorm(L.uno) : null;
@@ -8903,7 +8896,7 @@ const ROOM_STATE = {free:['Frei', '#4ff08f'], waiting:['Wartet', '#ffcf3f'], run
 function roomCardHTML(r) {
   const L = lobby(r), mem = roomMembers(L), n = mem.length, me = myPid(), mine = !!(me && L.members[me]);
   const st = roomState(L), sl = ROOM_STATE[st];
-  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'kn' ? ['🎲', 'Kniffel'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Flugrennen'] : L.kind === 'rc' ? ['🏎️', 'Autorennen'] : L.kind === 'lz' ? ['🧗', 'Lizenz-Klettern'] : L.kind === 'ph' ? ['🫣', PH_NAME] : L.kind === 'sn' ? ['🐍', SN_NAME] : L.kind === 'br' ? ['🪂', BR_NAME] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
+  const kindTxt = L.kind === 'quiz' ? ['🧠', 'Quiz'] : L.kind === 'malen' ? ['🎨', 'Malen'] : L.kind === 'golf' ? ['⛳', 'Golf'] : L.kind === 'karten' ? ['🃏', 'Kartenwahn'] : L.kind === 'mad' ? ['🎲', 'Uncle Grandpa ärgere dich'] : L.kind === 'kn' ? ['🎲', 'Kniffel'] : L.kind === 'bj' ? ['🂡', 'Blackjack'] : L.kind === 'dt' ? ['🧱', 'Dicktris'] : L.kind === 'tt' ? ['🏓', 'Tischtennis'] : L.kind === 'ah' ? ['🏒', 'Air-Hockey'] : L.kind === 'bw' ? ['🎳', 'Bowling'] : L.kind === 'ch' ? ['♟️', 'Schach'] : L.kind === 'ap' ? ['💰', AP_NAME] : L.kind === 'cn' ? ['🕵️', 'Codenames'] : L.kind === 'slf' ? ['🏙️', 'Stadt, Land, Fluss'] : L.kind === 'sv' ? ['🚢', svModeOf(L) === 'multi' ? 'Schiffe versenken Krieg' : 'Schiffe versenken'] : L.kind === 'ss' ? ['🎯', 'Schießstand'] : L.kind === 'fl' ? ['✈️', 'Flugrennen'] : L.kind === 'rc' ? ['🏎️', 'Autorennen'] : L.kind === 'lz' ? ['🧗', 'Lizenz-Klettern'] : L.kind === 'sn' ? ['🐍', SN_NAME] : L.kind === 'br' ? ['🪂', BR_NAME] : ['🚪', n ? 'Spiel wird gewählt' : 'Noch nichts los'];
   const hostP = L.host && playerById(L.host.pid);
   const slots = Array.from({length:roomMax(L)}, (_, i) => mem[i] ? `<span class="rc-slot" title="${esc(ghost(mem[i]).name)}">${avatar(ghost(mem[i]), 34)}</span>` : '<span class="rc-slot empty"></span>').join('');
   const priv = roomPriv(L), invd = !mine && priv && !!(me && L.inv[me]);
@@ -8945,7 +8938,6 @@ function viewRoom() {
         <button class="pick-big" type="button" data-act="room-kind" data-v="fl" style="--tc:#ffb347"><span aria-hidden="true">✈️</span><b>Flugrennen</b><small>In 3D durch Canyon, Alpen oder Höhle: Ringe einsammeln, Turbo-Power-ups schnappen, an Felssäulen vorbei. Alle fliegen gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="rc" style="--tc:#ff4f6d"><span aria-hidden="true">🏎️</span><b>Autorennen</b><small>In 3D auf einer Rundstrecke mit Startampel, Tribünen und Boxengasse. Runden wählst du vorher. Alle fahren gleichzeitig.</small></button>
         <button class="pick-big" type="button" data-act="room-kind" data-v="lz" style="--tc:#7bd389"><span aria-hidden="true">🧗</span><b>Ich habe die Lizenz nicht bezahlt</b><small>Klettern in 3D wie „Only Up“: 500 m nach oben, weg vom Finanzamt. Bewegliche Plattformen, Aufzüge und Gondeln, von Anfang an schwer.</small></button>
-        ${S.admin ? `<button class="pick-big" type="button" data-act="room-kind" data-v="ph" style="--tc:#c48bff"><span aria-hidden="true">🫣</span><b>Versteckspiel</b><small>🔒 Nur für Admins, bis es fertig ist. Verstecken in 3D: Verwandle dich in einen Gegenstand und tarne dich in Haus, Supermarkt oder Park. Der Sucher muss dich finden.</small></button>` : ''}
         <button class="pick-big" type="button" data-act="room-kind" data-v="sn" style="--tc:#5fbf3f"><span aria-hidden="true">🐍</span><b>WARUM BIST DU SO GROß?!</b><small>Snake, aber mit immer 5 Äpfeln auf dem Feld. Jeder spielt auf seinem eigenen Feld, die längste Schlange gewinnt. Wer raus ist, schaut den anderen zu.</small></button>
         ${S.admin ? `<button class="pick-big" type="button" data-act="room-kind" data-v="br" style="--tc:#39d6f2"><span aria-hidden="true">🪂</span><b>Battle Royale</b><small>In 3D wie Fortnite: Aus dem Raumschiff abspringen, Waffen finden, der Sturm wird enger. Bis zu 20 Teilnehmer, mit oder ohne Bots.</small></button>` : ''}
         <button class="pick-big" type="button" data-act="room-kind" data-v="ss" style="--tc:#ff6b4a"><span aria-hidden="true">🎯</span><b>Schieß&shy;stand</b><small>Zielscheiben auf Zeit mit dem Sniper. Alle schießen gleichzeitig, manche Scheiben bewegen sich.</small></button>
@@ -8982,7 +8974,7 @@ function roomBarHTML() {
   const L = lobby(); if (!L) return '';
   const mem = roomMembers(L), me = myPid(), member = !!(me && L.members[me]), host = ctl();
   const st = roomState(L);
-  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'kn' ? '🎲 Kniffel' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Flugrennen' : L.kind === 'rc' ? '🏎️ Autorennen' : L.kind === 'lz' ? '🧗 Lizenz-Klettern' : L.kind === 'ph' ? '🫣 ' + PH_NAME : L.kind === 'sn' ? '🐍 ' + SN_NAME : L.kind === 'br' ? '🪂 ' + BR_NAME : 'Spiel wird gewählt';
+  const kind = L.kind === 'quiz' ? '🧠 Quiz' : L.kind === 'malen' ? '🎨 Malen' : L.kind === 'golf' ? '⛳ Golf' : L.kind === 'karten' ? '🃏 Kartenwahn' : L.kind === 'mad' ? '🎲 Uncle Grandpa ärgere dich' : L.kind === 'kn' ? '🎲 Kniffel' : L.kind === 'bj' ? '🂡 Blackjack' : L.kind === 'dt' ? '🧱 Dicktris' : L.kind === 'tt' ? '🏓 Tischtennis' : L.kind === 'ah' ? '🏒 Air-Hockey' : L.kind === 'bw' ? '🎳 Bowling' : L.kind === 'ch' ? '♟️ Schach' : L.kind === 'ap' ? '💰 ' + AP_NAME : L.kind === 'cn' ? '🕵️ Codenames' : L.kind === 'slf' ? '🏙️ Stadt, Land, Fluss' : L.kind === 'sv' ? (svModeOf(L) === 'multi' ? '🚢 Schiffe versenken Krieg' : '🚢 Schiffe versenken') : L.kind === 'ss' ? '🎯 Schießstand' : L.kind === 'fl' ? '✈️ Flugrennen' : L.kind === 'rc' ? '🏎️ Autorennen' : L.kind === 'lz' ? '🧗 Lizenz-Klettern' : L.kind === 'sn' ? '🐍 ' + SN_NAME : L.kind === 'br' ? '🪂 ' + BR_NAME : 'Spiel wird gewählt';
   const chips = mem.map(pid => { const p = ghost(pid), isHost = L.host && L.host.pid === pid, bot = isBot(pid);
     return `<span class="rb-mem ${pid === me ? 'me' : ''} ${bot ? 'bot' : ''}">${avatar(p, 26)}<span>${esc(p.name)}</span>${bot ? `<small class="rb-lvl">${botLvlName(p.lvl)}</small>` : ''}${isHost ? '<i title="Host" aria-label="Host">👑</i>' : ''}${(host || S.admin) && !bot && !isHost && pid !== me ? `<button class="rb-crown" type="button" data-act="room-host" data-pid="${esc(pid)}" aria-label="${esc(p.name)} zum Host machen" title="Zum Host machen">👑<b>+</b></button>` : ''}${(host || S.admin) && pid !== me ? `<button class="x" type="button" data-act="room-kick" data-pid="${esc(pid)}" aria-label="${esc(p.name)} aus dem Raum werfen" title="Rauswerfen">×</button>` : ''}</span>`; }).join('');
   return `<div class="roombar">
@@ -9015,7 +9007,7 @@ const roomActions = {
     else roomLeave(r);
   },
   // Battle Royale ist noch in Arbeit: vorerst nur für den Admin auswählbar
-  'room-kind': b => { if ((b.dataset.v === 'br' || b.dataset.v === 'ph') && !S.admin) return; roomKind(b.dataset.v, b.dataset.m); },
+  'room-kind': b => { if (b.dataset.v === 'br' && !S.admin) return; roomKind(b.dataset.v, b.dataset.m); },
   'room-kick': b => roomKick(b.dataset.pid),
   'room-take': () => roomTake(),
   'room-host': b => {
@@ -15471,1100 +15463,6 @@ function lzMount() {
 }
 setInterval(() => { const M = S.lz, el = document.getElementById('lz-side'); if (M && M.status === 'running' && S.tab === 'lz' && el) el.innerHTML = lzSideHTML(M); }, 1000);
 
-/* ---------- Versteckspiel (Prop Hunt) in 3D: Verstecker verwandeln sich in Gegenstände der Karte, Sucher finden sie durch Antippen
-   (falsch getippt = 3 s Pause) oder Schießen (falsch geschossen kostet Leben). Raum-Spiel, Daten in `uno` mit g:'ph'.
-   Jedes Gerät schreibt nur seinen Stand uno.p.{id} = {x, z, yw, pr, hp, vx, vz, ts}. Wer jemanden findet, schreibt uno.f.{id} = {by, at}.
-   Bots als Verstecker stehen fest (aus dem Zufallswert), Bots als Sucher laufen ein Wegenetz ab; der Host entscheidet, wen sie finden.
-   Welt: x/z Boden, +x im Bild links (wie beim Klettern), Karten liegen um 0/0. ---------- */
-const PH_NAME = 'Versteckspiel', PH_HIDE = 30, PH_MIN = [3, 5, 7], PH_SYNC = 450, PH_PRE = 4000, PH_RUN = 4.6, PH_R = .32, PH_RANGE = 8;
-/* Gegenstände: Teile [x, y, z, Breite, Höhe, Tiefe, Farbe] (y = Mitte, Boden = 0), hx/hz halbe Grundfläche, h Höhe. Vorne = +z. */
-const PH_T = (() => {
-  const W = [.55, .36, .2], W2 = [.68, .48, .28], DK = [.15, .15, .17], WH = [.93, .93, .9], GR = [.55, .56, .6], G1 = [.25, .55, .25], G2 = [.18, .45, .2];
-  const legs = (hx, hz, h, c) => [[-hx, h / 2, -hz], [hx, h / 2, -hz], [-hx, h / 2, hz], [hx, h / 2, hz]].map(([x, y, z]) => [x, y, z, .07, h, .07, c]);
-  const books = (y, w) => [0, 1, 2, 3, 4, 5].map(k => [-w / 2 + .1 + k * (w - .2) / 6 + .04, y + .17, .02, (w - .2) / 6 - .03, .3 + (k % 3) * .04, .22, [[.7, .2, .2], [.2, .4, .7], [.85, .7, .2], [.25, .55, .3], [.5, .3, .6], [.9, .9, .85]][k]]);
-  const prod = (y, s) => [-1.5, -.75, 0, .75, 1.5].flatMap((x, k) => [[x, y + .17, .25 * s, .6, .3, .38, [[.85, .2, .2], [.95, .75, .15], [.2, .5, .85], [.3, .65, .3], [.9, .5, .15]][(k + Math.round(y * 3)) % 5]]]);
-  return {
-    sofa:{n:'Sofa', hx:1.1, hz:.45, h:.95, p:[[0, .25, .05, 2.2, .4, .8, [.7, .2, .22]], [0, .62, -.35, 2.2, .72, .2, [.6, .16, .18]], [1.02, .45, .05, .18, .5, .8, [.6, .16, .18]], [-1.02, .45, .05, .18, .5, .8, [.6, .16, .18]], [-.5, .5, .05, .8, .1, .7, [.75, .25, .27]], [.5, .5, .05, .8, .1, .7, [.75, .25, .27]]]},
-    sessel:{n:'Sessel', hx:.5, hz:.45, h:.95, p:[[0, .25, .05, 1, .4, .8, [.25, .45, .65]], [0, .62, -.35, 1, .72, .2, [.2, .38, .56]], [.42, .45, .05, .16, .5, .8, [.2, .38, .56]], [-.42, .45, .05, .16, .5, .8, [.2, .38, .56]]]},
-    ctisch:{n:'Couchtisch', hx:.6, hz:.4, h:.45, p:[[0, .41, 0, 1.2, .08, .8, W2], ...legs(.52, .32, .37, W)]},
-    lampe:{n:'Stehlampe', hx:.22, hz:.22, h:1.75, p:[[0, .03, 0, .42, .06, .42, DK], [0, .8, 0, .06, 1.5, .06, DK], [0, 1.55, 0, .5, .38, .5, [.98, .9, .7]]]},
-    pflanze:{n:'Pflanze', hx:.25, hz:.25, h:1.3, p:[[0, .2, 0, .45, .4, .45, [.75, .4, .25]], [0, .75, 0, .72, .7, .72, G1], [0, 1.12, 0, .42, .4, .42, G2]]},
-    tv:{n:'Fernseher', hx:.75, hz:.25, h:1.3, p:[[0, .25, 0, 1.5, .5, .5, W], [0, .88, -.05, 1.3, .75, .08, DK], [0, .88, -.005, 1.2, .66, .01, [.15, .2, .3]]]},
-    kschrank:{n:'Kühlschrank', hx:.4, hz:.35, h:1.9, p:[[0, .95, 0, .8, 1.9, .7, WH], [.3, 1.2, .36, .05, .5, .04, GR], [0, 1.3, .352, .78, .02, .01, GR]]},
-    herd:{n:'Herd', hx:.4, hz:.35, h:.92, p:[[0, .45, 0, .8, .9, .7, WH], [0, .91, 0, .8, .02, .7, DK], [0, .4, .352, .6, .35, .01, DK], [-.18, .93, -.15, .25, .02, .25, [.3, .3, .3]], [.18, .93, .15, .25, .02, .25, [.3, .3, .3]]]},
-    kueche:{n:'Küchenschrank', hx:.4, hz:.35, h:.92, p:[[0, .44, 0, .8, .88, .7, [.85, .8, .7]], [0, .9, 0, .82, .05, .72, [.4, .4, .42]], [0, .55, .352, .02, .7, .01, GR]]},
-    stuhl:{n:'Stuhl', hx:.24, hz:.24, h:.95, p:[[0, .45, 0, .46, .06, .46, W2], [0, .75, -.2, .46, .58, .06, W2], ...legs(.19, .19, .43, W)]},
-    tisch:{n:'Tisch', hx:.8, hz:.5, h:.78, p:[[0, .75, 0, 1.6, .06, 1, W2], ...legs(.72, .42, .72, W)]},
-    muell:{n:'Mülleimer', hx:.22, hz:.22, h:.72, p:[[0, .35, 0, .42, .7, .42, [.3, .45, .35]], [0, .72, 0, .46, .05, .46, [.2, .3, .24]]]},
-    bett:{n:'Bett', hx:1, hz:.5, h:.6, p:[[0, .2, 0, 2, .3, 1, W], [0, .41, 0, 1.9, .14, .95, WH], [.25, .5, 0, 1.35, .08, .98, [.3, .45, .8]], [-.72, .52, 0, .36, .12, .7, WH], [-1, .45, 0, .08, .7, 1, W]]},
-    kiste:{n:'Spielzeugkiste', hx:.35, hz:.35, h:.52, p:[[0, .25, 0, .7, .5, .7, [.9, .55, .15]], [0, .51, 0, .72, .04, .72, [.85, .25, .2]]]},
-    ball:{n:'Ball', hx:.2, hz:.2, h:.4, p:[[0, .2, 0, .4, .4, .4, [.9, .2, .2]], [0, .2, 0, .42, .1, .42, WH]]},
-    teddy:{n:'Teddy', hx:.2, hz:.18, h:.65, p:[[0, .18, 0, .36, .36, .3, [.6, .4, .22]], [0, .46, 0, .28, .26, .24, [.62, .42, .24]], [.11, .62, 0, .08, .08, .06, [.5, .32, .18]], [-.11, .62, 0, .08, .08, .06, [.5, .32, .18]], [0, .43, .125, .1, .08, .02, [.85, .7, .55]]]},
-    regal:{n:'Bücherregal', hx:.6, hz:.17, h:1.8, p:[[0, .9, -.15, 1.2, 1.8, .04, W], [.58, .9, 0, .04, 1.8, .34, W], [-.58, .9, 0, .04, 1.8, .34, W], ...[.02, .62, 1.22, 1.78].map(y => [0, y, 0, 1.2, .04, .34, W]), ...books(.04, 1.12), ...books(.64, 1.12), ...books(1.24, 1.12)]},
-    mregal:{n:'Regal', hx:2, hz:.5, h:2, p:[[0, .05, 0, 4, .1, 1, GR], [0, 1, 0, 4, 2, .08, [.75, .76, .8]], ...[.55, 1.05, 1.55].map(y => [0, y, 0, 4, .04, 1, GR]), ...[.1, .6, 1.1, 1.6].flatMap(y => [...prod(y - .05, 1), ...prod(y - .05, -1)])]},
-    karton:{n:'Karton', hx:.35, hz:.3, h:.5, p:[[0, .25, 0, .7, .5, .6, [.72, .55, .35]], [0, .5, 0, .72, .02, .12, [.85, .78, .6]]]},
-    wagen:{n:'Einkaufswagen', hx:.45, hz:.3, h:1.05, p:[[0, .68, 0, .9, .45, .6, [.7, .72, .76]], [0, .9, 0, .82, .02, .52, [.35, .36, .4]], [0, 1.02, -.34, .62, .06, .06, [.9, .2, .2]], [0, .3, 0, .8, .04, .5, [.6, .62, .66]], ...[[-.35, -.22], [.35, -.22], [-.35, .22], [.35, .22]].map(([x, z]) => [x, .07, z, .07, .14, .07, DK])]},
-    kasse:{n:'Kasse', hx:.9, hz:.4, h:1.25, p:[[0, .45, 0, 1.8, .9, .8, [.55, .58, .65]], [-.2, .91, 0, 1.3, .04, .6, DK], [.65, 1.08, 0, .32, .3, .32, [.2, .22, .25]], [.65, 1.25, -.05, .25, .06, .06, [.3, .8, .4]]]},
-    truhe:{n:'Kühltruhe', hx:1, hz:.45, h:.9, p:[[0, .4, 0, 2, .8, .9, WH], [0, .83, 0, 1.9, .05, .8, [.6, .85, .95]], [0, .35, .452, 1.6, .15, .01, [.2, .5, .85]]]},
-    palette:{n:'Wasserpalette', hx:.5, hz:.5, h:.95, p:[[0, .06, 0, 1, .12, 1, W], [0, .52, 0, .96, .78, .96, [.55, .75, .92]], ...[.3, .6].map(y => [0, y, 0, .98, .03, .98, [.95, .95, .98]])]},
-    melone:{n:'Melonenkiste', hx:.5, hz:.4, h:.8, p:[[0, .3, 0, 1, .6, .8, W2], [-.25, .66, 0, .42, .3, .62, [.25, .55, .2]], [.25, .66, 0, .42, .3, .62, [.3, .6, .22]]]},
-    kasten:{n:'Getränkekisten', hx:.2, hz:.15, h:.9, p:[[0, .15, 0, .4, .3, .3, [.85, .2, .2]], [0, .45, 0, .4, .3, .3, [.2, .45, .8]], [0, .75, 0, .4, .3, .3, [.85, .2, .2]]]},
-    schild:{n:'Werbeaufsteller', hx:.3, hz:.15, h:1.4, p:[[0, .78, 0, .6, 1.2, .06, [1, .82, .2]], [0, .78, .032, .45, .3, .01, [.85, .2, .2]], [0, .05, 0, .5, .1, .3, DK]]},
-    baum:{n:'Baum', hx:.3, hz:.3, h:4.2, p:[[0, 1, 0, .4, 2, .4, [.45, .3, .18]], [0, 2.6, 0, 2.2, 1.6, 2.2, G1], [0, 3.6, 0, 1.4, 1, 1.4, G2]]},
-    busch:{n:'Busch', hx:.6, hz:.55, h:.95, p:[[0, .45, 0, 1.2, .9, 1.1, [.22, .5, .22]], [.2, .8, .1, .6, .3, .6, [.28, .58, .26]]]},
-    bank:{n:'Parkbank', hx:.9, hz:.3, h:.9, p:[[0, .45, 0, 1.8, .08, .5, W2], [0, .75, -.22, 1.8, .4, .06, W2], [.8, .22, 0, .08, .44, .5, DK], [-.8, .22, 0, .08, .44, .5, DK]]},
-    laterne:{n:'Laterne', hx:.15, hz:.15, h:3.3, p:[[0, 1.5, 0, .12, 3, .12, [.2, .22, .25]], [0, 3.1, 0, .38, .3, .38, [1, .95, .7]], [0, .1, 0, .3, .2, .3, [.2, .22, .25]]]},
-    rutsche:{n:'Rutsche', hx:.4, hz:1.3, h:1.75, p:[[0, 1.6, -.9, .8, .1, .7, [.85, .2, .2]], [.32, .8, -1.2, .07, 1.6, .07, [.2, .4, .8]], [-.32, .8, -1.2, .07, 1.6, .07, [.2, .4, .8]], [.32, .8, -.6, .07, 1.6, .07, [.2, .4, .8]], [-.32, .8, -.6, .07, 1.6, .07, [.2, .4, .8]], ...[0, 1, 2, 3, 4].map(k => [0, 1.4 - k * .3, -.4 + k * .38, .6, .07, .42, [.98, .8, .15]])]},
-    stein:{n:'Stein', hx:.5, hz:.4, h:.65, p:[[0, .3, 0, 1, .6, .8, [.55, .55, .52]], [.15, .55, .05, .6, .25, .5, [.62, .62, .6]]]},
-    picknick:{n:'Picknicktisch', hx:.9, hz:.75, h:.78, p:[[0, .75, 0, 1.8, .06, .8, W2], [0, .45, .62, 1.8, .05, .3, W2], [0, .45, -.62, 1.8, .05, .3, W2], [.75, .38, 0, .08, .75, 1.4, W], [-.75, .38, 0, .08, .75, 1.4, W]]},
-    kuebel:{n:'Blumenkübel', hx:.45, hz:.45, h:.75, p:[[0, .25, 0, .9, .5, .9, [.6, .6, .62]], [0, .58, 0, .8, .22, .8, [.25, .5, .22]], [-.15, .7, .1, .25, .1, .25, [.95, .4, .6]], [.2, .7, -.15, .25, .1, .25, [.95, .85, .3]]]},
-    hydrant:{n:'Hydrant', hx:.15, hz:.15, h:.82, p:[[0, .35, 0, .26, .7, .26, [.85, .15, .15]], [0, .76, 0, .3, .1, .3, [.85, .15, .15]], [0, .45, 0, .46, .09, .09, [.85, .15, .15]]]},
-    auto:{n:'Auto', hx:.95, hz:2.1, h:1.5, p:[[0, .55, 0, 1.9, .7, 4.2, [.8, .15, .15]], [0, 1.17, -.2, 1.74, .42, 1.9, [.25, .35, .45]], [0, 1.43, -.2, 1.7, .12, 2.2, [.8, .15, .15]], [.9, .32, 1.35, .22, .64, .64, [.12, .12, .13]], [-.9, .32, 1.35, .22, .64, .64, [.12, .12, .13]], [.9, .32, -1.35, .22, .64, .64, [.12, .12, .13]], [-.9, .32, -1.35, .22, .64, .64, [.12, .12, .13]], [.6, .65, 2.1, .4, .15, .02, [1, 1, .85]], [-.6, .65, 2.1, .4, .15, .02, [1, 1, .85]], [.6, .65, -2.1, .4, .15, .02, [.9, .1, .1]], [-.6, .65, -2.1, .4, .15, .02, [.9, .1, .1]]]},
-    autob:{n:'Auto', hx:.95, hz:2.1, h:1.5, p:[[0, .55, 0, 1.9, .7, 4.2, [.2, .4, .75]], [0, 1.17, -.2, 1.74, .42, 1.9, [.25, .35, .45]], [0, 1.43, -.2, 1.7, .12, 2.2, [.2, .4, .75]], [.9, .32, 1.35, .22, .64, .64, [.12, .12, .13]], [-.9, .32, 1.35, .22, .64, .64, [.12, .12, .13]], [.9, .32, -1.35, .22, .64, .64, [.12, .12, .13]], [-.9, .32, -1.35, .22, .64, .64, [.12, .12, .13]], [.6, .65, 2.1, .4, .15, .02, [1, 1, .85]], [-.6, .65, 2.1, .4, .15, .02, [1, 1, .85]], [.6, .65, -2.1, .4, .15, .02, [.9, .1, .1]], [-.6, .65, -2.1, .4, .15, .02, [.9, .1, .1]]]},
-    fahrrad:{n:'Fahrrad', hx:.12, hz:.85, h:1.05, p:[[0, .35, .55, .06, .7, .7, [.12, .12, .13]], [0, .35, -.55, .06, .7, .7, [.12, .12, .13]], [0, .55, 0, .06, .08, 1.05, [.2, .5, .85]], [0, .72, -.28, .06, .5, .07, [.2, .5, .85]], [0, .98, -.3, .14, .05, .26, [.12, .12, .13]], [0, 1.02, .46, .55, .04, .04, [.12, .12, .13]]]},
-    grill:{n:'Grill', hx:.35, hz:.3, h:1, p:[[.25, .32, .2, .05, .64, .05, [.2, .2, .22]], [-.25, .32, .2, .05, .64, .05, [.2, .2, .22]], [.25, .32, -.2, .05, .64, .05, [.2, .2, .22]], [-.25, .32, -.2, .05, .64, .05, [.2, .2, .22]], [0, .76, 0, .62, .26, .52, [.15, .15, .16]], [0, .94, -.12, .62, .1, .3, [.15, .15, .16]]]},
-    liege:{n:'Liegestuhl', hx:.36, hz:1, h:.75, p:[[0, .3, .1, .7, .07, 1.6, [.68, .48, .28]], [0, .36, .15, .64, .05, 1.4, [.3, .6, .85]], [0, .52, -.78, .68, .48, .1, [.3, .6, .85]], [.3, .15, .7, .05, .3, .05, [.55, .36, .2]], [-.3, .15, .7, .05, .3, .05, [.55, .36, .2]], [.3, .15, -.6, .05, .3, .05, [.55, .36, .2]], [-.3, .15, -.6, .05, .3, .05, [.55, .36, .2]]]},
-    zwerg:{n:'Gartenzwerg', hx:.15, hz:.14, h:.62, p:[[0, .16, 0, .26, .32, .22, [.2, .45, .8]], [0, .38, 0, .19, .16, .17, [.95, .8, .7]], [0, .32, .09, .17, .13, .04, [.97, .97, .95]], [0, .52, 0, .15, .2, .15, [.85, .15, .15]]]},
-    tonne:{n:'Mülltonne', hx:.3, hz:.36, h:1.08, p:[[0, .5, 0, .6, 1, .7, [.25, .25, .27]], [0, 1.03, -.02, .64, .06, .74, [.22, .22, .24]], [.24, .1, -.34, .08, .2, .2, [.1, .1, .1]], [-.24, .1, -.34, .08, .2, .2, [.1, .1, .1]]]},
-    tonneb:{n:'Papiertonne', hx:.3, hz:.36, h:1.08, p:[[0, .5, 0, .6, 1, .7, [.2, .35, .7]], [0, 1.03, -.02, .64, .06, .74, [.18, .3, .62]], [.24, .1, -.34, .08, .2, .2, [.1, .1, .1]], [-.24, .1, -.34, .08, .2, .2, [.1, .1, .1]]]},
-    maeher:{n:'Rasenmäher', hx:.3, hz:.48, h:1, p:[[0, .2, .1, .52, .26, .62, [.2, .6, .25]], [0, .38, .1, .2, .12, .2, [.15, .15, .15]], [0, .95, -.48, .5, .06, .06, [.15, .15, .15]], [.22, .6, -.3, .04, .7, .04, [.15, .15, .15]], [-.22, .6, -.3, .04, .7, .04, [.15, .15, .15]]]},
-    werkbank:{n:'Werkbank', hx:1, hz:.4, h:1.05, p:[[0, .9, 0, 2, .1, .8, [.68, .48, .28]], [.9, .45, .32, .07, .9, .07, [.55, .36, .2]], [-.9, .45, .32, .07, .9, .07, [.55, .36, .2]], [.9, .45, -.32, .07, .9, .07, [.55, .36, .2]], [-.9, .45, -.32, .07, .9, .07, [.55, .36, .2]], [0, .3, 0, 1.9, .05, .7, [.55, .36, .2]], [.7, 1, .28, .2, .12, .2, [.5, .52, .56]], [-.4, .99, -.1, .4, .08, .15, [.85, .2, .2]]]},
-    waschm:{n:'Waschmaschine', hx:.3, hz:.3, h:.86, p:[[0, .43, 0, .6, .86, .6, [.95, .95, .95]], [0, .43, .302, .4, .4, .01, [.3, .35, .45]], [0, .79, .302, .56, .08, .01, [.6, .62, .66]]]},
-    wc:{n:'Toilette', hx:.2, hz:.36, h:.82, p:[[0, .2, .06, .36, .4, .5, [.96, .96, .96]], [0, .42, .08, .42, .05, .52, [.96, .96, .96]], [0, .62, -.26, .42, .4, .18, [.96, .96, .96]]]},
-    wanne:{n:'Badewanne', hx:.82, hz:.38, h:.6, p:[[0, .28, 0, 1.64, .56, .76, [.96, .96, .96]], [0, .565, 0, 1.44, .02, .56, [.7, .85, .95]], [.7, .65, 0, .05, .14, .05, [.6, .62, .66]]]},
-    waschb:{n:'Waschbecken', hx:.32, hz:.23, h:.96, p:[[0, .4, 0, .62, .8, .44, [.92, .92, .9]], [0, .83, 0, .6, .06, .44, [.97, .97, .97]], [0, .93, -.14, .04, .14, .04, [.6, .62, .66]]]},
-    schrank:{n:'Kleiderschrank', hx:.76, hz:.31, h:2.1, p:[[0, 1.05, 0, 1.52, 2.1, .62, [.68, .48, .28]], [0, 1.05, .312, .02, 1.95, .01, [.5, .34, .2]], [.1, 1.1, .32, .04, .2, .03, [.6, .62, .66]], [-.1, 1.1, .32, .04, .2, .03, [.6, .62, .66]]]},
-    nacht:{n:'Nachttisch', hx:.25, hz:.2, h:.85, p:[[0, .27, 0, .5, .54, .4, [.68, .48, .28]], [0, .36, .202, .4, .02, .01, [.5, .34, .2]], [0, .6, 0, .12, .12, .12, [.2, .2, .22]], [0, .74, 0, .24, .2, .24, [.98, .9, .7]]]},
-    kommode:{n:'Kommode', hx:.6, hz:.25, h:.9, p:[[0, .45, 0, 1.2, .9, .5, [.68, .48, .28]], ...[.25, .5, .75].map(y => [0, y, .252, 1.1, .02, .01, [.5, .34, .2]])]},
-    klavier:{n:'Klavier', hx:.75, hz:.32, h:1.3, p:[[0, .65, -.08, 1.5, 1.3, .48, [.12, .1, .1]], [0, .76, .22, 1.44, .08, .24, [.12, .1, .1]], [0, .8, .22, 1.36, .02, .2, [.97, .97, .95]], [.7, .38, .25, .08, .75, .08, [.12, .1, .1]], [-.7, .38, .25, .08, .75, .08, [.12, .1, .1]]]},
-    dbett:{n:'Doppelbett', hx:1, hz:1.06, h:1.1, p:[[0, .2, 0, 2, .3, 2.12, [.68, .48, .28]], [0, .41, 0, 1.9, .14, 2, [.95, .95, .93]], [0, .5, .3, 1.95, .08, 1.4, [.6, .3, .5]], [.45, .53, -.72, .7, .12, .36, [.97, .97, .97]], [-.45, .53, -.72, .7, .12, .36, [.97, .97, .97]], [0, .55, -1.02, 2, 1.1, .08, [.55, .36, .2]]]},
-    schreib:{n:'Schreibtisch', hx:.76, hz:.36, h:1.15, p:[[0, .74, 0, 1.52, .05, .72, [.68, .48, .28]], [.55, .36, 0, .38, .72, .66, [.55, .36, .2]], [-.72, .36, 0, .05, .72, .66, [.55, .36, .2]], [0, .99, -.16, .56, .36, .04, [.12, .12, .13]], [0, .81, -.16, .08, .12, .08, [.12, .12, .13]], [0, .78, .12, .45, .02, .15, [.25, .25, .27]]]},
-    garderobe:{n:'Garderobe', hx:.5, hz:.2, h:1.8, p:[[0, 1.62, -.15, 1, .3, .06, [.68, .48, .28]], [-.25, 1.25, -.06, .32, .72, .16, [.3, .3, .55]], [.25, 1.28, -.06, .3, .62, .16, [.6, .3, .2]], [0, .25, 0, 1, .5, .38, [.55, .36, .2]], [-.2, .55, .05, .25, .1, .2, [.12, .12, .13]]]},
-    gregal:{n:'Metallregal', hx:1, hz:.3, h:2, p:[[.97, 1, .27, .05, 2, .05, [.55, .56, .6]], [-.97, 1, .27, .05, 2, .05, [.55, .56, .6]], [.97, 1, -.27, .05, 2, .05, [.55, .56, .6]], [-.97, 1, -.27, .05, 2, .05, [.55, .56, .6]], ...[.1, .7, 1.3, 1.9].map(y => [0, y, 0, 2, .04, .6, [.55, .56, .6]]), [-.5, .32, 0, .7, .4, .5, [.72, .55, .35]], [.4, .3, 0, .8, .36, .5, [.72, .55, .35]], [.2, .92, 0, 1.2, .4, .5, [.72, .55, .35]], [-.5, 1.5, 0, .6, .36, .45, [.85, .2, .2]], [.45, 1.5, 0, .7, .36, .45, [.72, .55, .35]]]},
-    obst:{n:'Obststand', hx:.8, hz:.5, h:1.05, p:[[0, .42, 0, 1.6, .84, 1, [.68, .48, .28]], [-.4, .92, 0, .72, .16, .92, [.95, .55, .1]], [.4, .92, 0, .72, .16, .92, [.85, .15, .15]], [0, .9, 0, .06, .2, .96, [.55, .36, .2]]]},
-    brot:{n:'Brotregal', hx:.8, hz:.36, h:1.7, p:[[0, .85, -.3, 1.6, 1.7, .1, [.68, .48, .28]], ...[.4, .9, 1.4].flatMap(y => [[0, y, 0, 1.6, .04, .66, [.68, .48, .28]], [-.45, y + .1, .05, .55, .16, .3, [.8, .58, .3]], [.3, y + .09, .05, .7, .14, .3, [.72, .5, .25]]])]},
-    tkschrank:{n:'Tiefkühlschrank', hx:.7, hz:.4, h:2.1, p:[[0, 1.05, 0, 1.4, 2.1, .8, [.95, .95, .95]], [0, 1.1, .402, 1.25, 1.7, .01, [.62, .84, .95]], ...[.55, 1.05, 1.55].map(y => [0, y, .3, 1.2, .2, .15, [.2, .45, .85]]), [0, 1.98, .405, 1.3, .12, .01, [.2, .45, .85]]]},
-    pfand:{n:'Pfandautomat', hx:.5, hz:.4, h:1.9, p:[[0, .95, 0, 1, 1.9, .8, [.2, .5, .3]], [0, 1.1, .402, .28, .28, .01, [.1, .1, .1]], [0, 1.5, .402, .32, .2, .01, [.3, .8, .9]], [0, 1.8, .402, .9, .12, .01, [.95, .95, .95]]]},
-    korb:{n:'Einkaufskörbe', hx:.26, hz:.2, h:.62, p:[[0, .3, 0, .5, .6, .38, [.85, .2, .2]], [0, .6, 0, .52, .04, .4, [.75, .15, .15]], [.2, .7, 0, .04, .16, .04, [.15, .15, .15]], [-.2, .7, 0, .04, .16, .04, [.15, .15, .15]]]},
-    spind:{n:'Spind', hx:.45, hz:.26, h:1.9, p:[[0, .95, 0, .9, 1.9, .52, [.45, .55, .7]], [0, .95, .262, .02, 1.8, .01, [.3, .38, .5]], ...[-.25, .2].map(x => [x, 1.6, .262, .2, .04, .01, [.3, .38, .5]])]},
-    hubwagen:{n:'Hubwagen', hx:.32, hz:.8, h:1.2, p:[[.2, .08, .25, .16, .08, 1.2, [.9, .6, .1]], [-.2, .08, .25, .16, .08, 1.2, [.9, .6, .1]], [0, .3, -.52, .55, .45, .3, [.9, .6, .1]], [0, .85, -.62, .06, .75, .06, [.15, .15, .15]], [0, 1.18, -.62, .3, .06, .06, [.15, .15, .15]]]},
-    container:{n:'Altglascontainer', hx:.8, hz:.8, h:1.85, p:[[0, .8, 0, 1.6, 1.6, 1.6, [.25, .55, .3]], [0, 1.66, 0, 1.4, .14, 1.4, [.2, .45, .25]], [0, 1.78, 0, .2, .14, .2, [.15, .15, .15]], [0, 1.3, .802, .3, .2, .01, [.1, .1, .1]]]},
-    wippe:{n:'Wippe', hx:.25, hz:1.6, h:.8, p:[[0, .45, 0, .3, .08, 3.2, [.85, .2, .2]], [0, .22, 0, .3, .44, .3, [.2, .4, .8]], [0, .62, 1.25, .45, .24, .06, [.2, .4, .8]], [0, .62, -1.25, .45, .24, .06, [.2, .4, .8]]]},
-    kwagen:{n:'Kinderwagen', hx:.3, hz:.46, h:1.05, p:[[0, .62, .05, .55, .42, .75, [.3, .3, .55]], [0, .88, -.2, .55, .32, .35, [.25, .25, .45]], [0, 1, -.46, .5, .04, .04, [.12, .12, .13]], ...[[-.24, .26], [.24, .26], [-.24, -.26], [.24, -.26]].map(([x, z]) => [x, .14, z, .06, .28, .28, [.12, .12, .13]])]},
-    ente:{n:'Ente', hx:.14, hz:.2, h:.38, p:[[0, .13, 0, .24, .2, .38, [.97, .97, .95]], [0, .3, .13, .15, .15, .15, [.97, .97, .95]], [0, .29, .22, .07, .04, .07, [1, .6, .1]]]},
-    poller:{n:'Poller', hx:.1, hz:.1, h:.9, p:[[0, .45, 0, .18, .9, .18, [.55, .56, .6]], [0, .75, 0, .2, .1, .2, [.9, .2, .2]]]},
-    pschild:{n:'Schild', hx:.3, hz:.06, h:2.05, p:[[0, 1, 0, .08, 2, .08, [.55, .56, .6]], [0, 1.75, 0, .62, .52, .05, [.2, .5, .8]], [0, 1.75, .03, .5, .1, .01, [.97, .97, .97]]]},
-    kiosk:{n:'Getränkeautomat', hx:.5, hz:.4, h:1.9, p:[[0, .95, 0, 1, 1.9, .8, [.85, .15, .15]], [-.15, 1.15, .402, .55, 1.2, .01, [.6, .84, .95]], [.35, 1.2, .402, .15, .4, .01, [.15, .15, .15]]]},
-    billard:{n:'Billardtisch', hx:1.3, hz:.75, h:.92, p:[[0, .78, 0, 2.6, .12, 1.5, [.42, .26, .13]], [0, .845, 0, 2.3, .03, 1.2, [.1, .5, .26]], ...[[1.1, .6], [-1.1, .6], [1.1, -.6], [-1.1, -.6]].map(([x, z]) => [x, .37, z, .16, .74, .16, [.36, .22, .1], 'cy']),
-      ...[[1.22, .67], [-1.22, .67], [1.22, -.67], [-1.22, -.67], [0, .7], [0, -.7]].map(([x, z]) => [x, .85, z, .12, .02, .12, [.05, .05, .05], 'cy']), [.5, .9, .1, .08, .08, .08, [.9, .2, .2], 's'], [-.6, .9, -.2, .08, .08, .08, [.96, .96, .92], 's'], [.7, .9, -.18, .08, .08, .08, [.95, .8, .1], 's'], [.6, .9, .28, .08, .08, .08, [.2, .3, .8], 's'], [.32, .9, -.3, .08, .08, .08, [.1, .1, .1], 's']]},
-    kicker:{n:'Tischkicker', hx:.75, hz:.5, h:.98, p:[[0, .72, 0, 1.4, .3, .9, [.16, .3, .62]], [0, .875, 0, 1.3, .02, .8, [.2, .6, .26]], ...[[.6, .35], [-.6, .35], [.6, -.35], [-.6, -.35]].map(([x, z]) => [x, .29, z, .1, .58, .1, [.12, .12, .13]]),
-      ...[0, 1, 2, 3, 4, 5].flatMap(k => [[-.55 + k * .22, .93, 0, .035, .035, 1.08, [.78, .79, .83], 'cz'], [-.55 + k * .22, .93, k % 2 ? .56 : -.56, .07, .07, .12, [.1, .1, .1], 'cz'], [-.55 + k * .22, .9, 0, .06, .14, .05, k % 2 ? [.9, .2, .2] : [.2, .4, .9]]])]},
-    uhr:{n:'Standuhr', hx:.28, hz:.2, h:2.2, p:[[0, 1.05, 0, .5, 2.1, .36, [.45, .28, .15]], [0, 2.14, 0, .56, .12, .4, [.38, .23, .12]], [0, 1.72, .185, .36, .36, .02, [.97, .95, .88], 'cz'], [0, 1.75, .2, .02, .14, .01, [.1, .1, .1]], [.04, 1.72, .2, .1, .02, .01, [.1, .1, .1]], [0, .98, .185, .13, .13, .02, [.85, .7, .25], 'cz'], [0, 1.25, .186, .02, .5, .01, [.85, .7, .25]]]},
-    theke:{n:'Frischetheke', hx:1.5, hz:.55, h:1.32, p:[[0, .45, 0, 3, .9, 1.1, [.93, .93, .95]], [0, .93, -.15, 3, .05, .8, [.7, .72, .76]], [0, 1.12, .28, 3, .42, .04, [.72, .86, .94]], [0, 1.32, -.05, 3, .03, .7, [.72, .86, .94]], [-1, .99, .03, .8, .1, .5, [.85, .35, .3]], [0, .99, .03, .8, .1, .5, [.95, .82, .4]], [1, .99, .03, .8, .1, .5, [.92, .62, .55]], [0, .62, .553, 2.9, .16, .01, [.2, .45, .8]]]},
-    stamm:{n:'Baumstamm', hx:1.4, hz:.35, h:.7, p:[[0, .33, 0, 2.8, .66, .66, [.45, .3, .18], 'cx'], [1.41, .33, 0, .02, .58, .58, [.78, .62, .42], 'cx'], [-1.41, .33, 0, .02, .58, .58, [.78, .62, .42], 'cx'], [.4, .62, .1, .12, .3, .12, [.42, .28, .16], 'cy'], [-.6, .5, -.25, .5, .12, .3, [.3, .5, .22], 's']]},
-    holz:{n:'Holzstapel', hx:.9, hz:.45, h:.98, p:[...[[.16, -.3], [.16, 0], [.16, .3], [.46, -.15], [.46, .15], [.76, 0]].map(([y, z]) => [0, y, z, 1.8, .3, .3, [.55, .38, .22], 'cx']), ...[[.16, -.3], [.16, 0], [.16, .3], [.46, -.15], [.46, .15], [.76, 0]].map(([y, z]) => [.905, y, z, .02, .26, .26, [.8, .65, .45], 'cx'])]}
-
-  };
-})();
-/* Runde Teile fürs Versteckspiel. Teil = [x, y, z, Breite, Höhe, Tiefe, Farbe, Form]; Form: '' Quader, 'cy' Zylinder senkrecht,
-   'cx'/'cz' Zylinder liegend (Achse x bzw. z, z. B. Räder), 'co' Kegel, 's' Kugel/Ellipsoid. */
-function phAddPart(A, x, y, z, sx, sy, sz, c, ry = 0, sh = '', tl = 0) {
-  if (!sh) return flAddBox(A, x, y, z, sx, sy, sz, c, ry, tl);
-  const cr = Math.cos(ry), sr = Math.sin(ry);
-  const put = (lx, ly, lz, nx, ny, nz) => { A.pos.push(x + lx * cr + lz * sr, y + ly, z - lx * sr + lz * cr); const l = Math.hypot(nx, ny, nz) || 1; A.nor.push((nx * cr + nz * sr) / l, ny / l, (-nx * sr + nz * cr) / l); A.col.push(...c); };
-  const small = Math.max(sx, sy, sz) < .35;
-  if (sh === 's') { const NU = small ? 9 : 16, NV = small ? 6 : 10, base = A.pos.length / 3;
-    for (let j = 0; j <= NV; j++) { const v = j / NV * Math.PI, sv = Math.sin(v), cv = Math.cos(v); for (let i = 0; i <= NU; i++) { const u = i / NU * 6.2832, px = Math.cos(u) * sv, pz = Math.sin(u) * sv; put(px * sx / 2, cv * sy / 2, pz * sz / 2, px / sx, cv / sy, pz / sz); } }
-    for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = base + j * (NU + 1) + i, b = a + NU + 1; A.idx.push(a, b, a + 1, a + 1, b, b + 1); }
-    return; }
-  const N = small ? 10 : 18, ax = sh === 'cx' ? 0 : sh === 'cz' ? 2 : 1, p = ax === 0 ? 1 : 0, q = ax === 2 ? 1 : 2, S = [sx, sy, sz], L = S[ax], rp = S[p] / 2, rq = S[q] / 2, kt = sh === 'co' ? 0 : 1;
-  const V = (a, pc, qc) => { const v = [0, 0, 0]; v[ax] = a; v[p] = pc; v[q] = qc; return v; };
-  let base = A.pos.length / 3;
-  for (let i = 0; i <= N; i++) { const u = i / N * 6.2832, cu = Math.cos(u), su = Math.sin(u), n = V(kt ? 0 : (rp + rq) / 2 / L, cu / rp, su / rq);
-    put(...V(-L / 2, cu * rp, su * rq), ...n); put(...V(L / 2, cu * rp * kt, su * rq * kt), ...n); }
-  for (let i = 0; i < N; i++) { const a = base + i * 2; A.idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-  for (const e of kt ? [-1, 1] : [-1]) { base = A.pos.length / 3; const n = V(e, 0, 0); put(...V(e * L / 2, 0, 0), ...n);
-    for (let i = 0; i <= N; i++) { const u = i / N * 6.2832; put(...V(e * L / 2, Math.cos(u) * rp, Math.sin(u) * rq), ...n); }
-    for (let i = 0; i < N; i++) A.idx.push(base, base + 1 + i, base + 2 + i); }
-}
-/* Runde Fassungen der Gegenstände (ersetzen die eckigen) */
-(() => {
-  const DK = [.12, .12, .13], TI = [.09, .09, .1], RIM = [.78, .79, .83], G1 = [.24, .52, .24], G2 = [.18, .44, .2], G3 = [.3, .58, .26], WH = [.96, .96, .95], BR = [.45, .3, .18];
-  const wheel = (x, y, z, d, w) => [[x, y, z, w, d, d, TI, 'cx'], [x, y, z, w + .02, d * .58, d * .58, RIM, 'cx'], [x, y, z, w + .04, d * .18, d * .18, DK, 'cx']];
-  const car = (col) => [[0, .58, 0, 1.9, .66, 4.2, col], [0, .32, 2.1, 1.84, .22, .14, DK], [0, .32, -2.1, 1.84, .22, .14, DK], [0, 1.15, -.2, 1.72, .44, 2.1, [.22, .3, .4]], [0, 1.42, -.25, 1.66, .12, 2, col],
-    [0, .92, 1.1, 1.8, .06, 1.6, col], ...[[.86, 1.35], [-.86, 1.35], [.86, -1.35], [-.86, -1.35]].flatMap(([x, z]) => wheel(x, .34, z, .68, .26)),
-    [.62, .68, 2.1, .34, .2, .04, [1, 1, .88], 'cz'], [-.62, .68, 2.1, .34, .2, .04, [1, 1, .88], 'cz'], [.62, .7, -2.11, .36, .14, .02, [.9, .1, .1]], [-.62, .7, -2.11, .36, .14, .02, [.9, .1, .1]], [1, 1.05, .75, .1, .1, .16, col], [-1, 1.05, .75, .1, .1, .16, col]];
-  const R = (k, p) => { PH_T[k].p = p; };
-  R('auto', car([.8, .15, .15])); R('autob', car([.2, .4, .75]));
-  R('fahrrad', [...wheel(0, .35, .55, .7, .05), ...wheel(0, .35, -.55, .7, .05), [0, .62, .02, .05, .06, .95, [.2, .5, .85], 'cz'], [0, .5, -.2, .05, .4, .05, [.2, .5, .85]], [0, .55, .32, .05, .45, .05, [.2, .5, .85]], [0, .45, -.38, .05, .06, .36, [.2, .5, .85]],
-    [0, .92, -.3, .12, .07, .26, DK, 's'], [0, .8, -.3, .03, .2, .03, DK], [0, .85, .46, .03, .35, .03, DK], [0, 1.02, .46, .56, .04, .04, DK, 'cx'], [0, .35, -.05, .05, .14, .14, RIM, 'cx']]);
-  R('kwagen', [[0, .6, .05, .56, .42, .75, [.3, .3, .55]], [0, .82, -.18, .58, .56, .46, [.25, .25, .45], 's'], [0, 1, -.46, .52, .04, .04, DK, 'cx'], [0, .75, -.4, .03, .5, .03, DK], ...[[.26, .26], [-.26, .26], [.26, -.26], [-.26, -.26]].flatMap(([x, z]) => wheel(x, .14, z, .28, .05))]);
-  for (const [k, col] of [['tonne', [.25, .25, .27]], ['tonneb', [.2, .35, .7]]]) R(k, [[0, .55, 0, .6, .9, .7, col], [0, 1.03, -.02, .64, .07, .74, col.map(v => v * .85)], [0, 1.02, .37, .4, .05, .05, DK, 'cx'], ...wheel(.27, .1, -.34, .2, .06), ...wheel(-.27, .1, -.34, .2, .06)]);
-  R('wagen', [[0, .68, 0, .9, .45, .6, [.7, .72, .76]], [0, .9, 0, .84, .02, .54, [.35, .36, .4]], [0, 1.02, -.34, .62, .07, .07, [.9, .2, .2], 'cx'], [0, .3, 0, .8, .04, .5, [.6, .62, .66]], ...[[-.35, -.22], [.35, -.22], [-.35, .22], [.35, .22]].flatMap(([x, z]) => wheel(x, .07, z, .14, .05))]);
-  R('maeher', [[0, .22, .1, .52, .22, .62, [.2, .6, .25], 's'], [0, .38, .1, .22, .14, .22, [.15, .15, .15], 'cy'], [0, .95, -.48, .5, .05, .05, DK, 'cx'], [.22, .6, -.3, .04, .7, .04, DK], [-.22, .6, -.3, .04, .7, .04, DK], ...[[.28, .32], [-.28, .32], [.28, -.15], [-.28, -.15]].flatMap(([x, z]) => wheel(x, .1, z, .2, .05))]);
-  R('hubwagen', [[.2, .08, .25, .16, .08, 1.2, [.9, .6, .1]], [-.2, .08, .25, .16, .08, 1.2, [.9, .6, .1]], [0, .3, -.52, .55, .45, .3, [.9, .6, .1]], [0, .85, -.62, .05, .75, .05, DK, 'cy'], [0, 1.18, -.62, .32, .05, .05, DK, 'cx'], ...wheel(0, .08, -.5, .16, .12), ...wheel(.2, .05, .8, .1, .1), ...wheel(-.2, .05, .8, .1, .1)]);
-  R('ball', [[0, .2, 0, .4, .4, .4, [.9, .2, .2], 's'], [0, .2, 0, .408, .08, .408, WH, 'cy']]);
-  R('teddy', [[0, .2, 0, .36, .38, .3, [.6, .4, .22], 's'], [0, .48, 0, .3, .28, .26, [.62, .42, .24], 's'], [.11, .62, 0, .1, .1, .06, [.5, .32, .18], 's'], [-.11, .62, 0, .1, .1, .06, [.5, .32, .18], 's'], [0, .45, .12, .12, .09, .07, [.85, .7, .55], 's'],
-    [.17, .25, .03, .1, .2, .1, [.55, .36, .2], 's'], [-.17, .25, .03, .1, .2, .1, [.55, .36, .2], 's'], [.1, .06, .1, .12, .1, .16, [.55, .36, .2], 's'], [-.1, .06, .1, .12, .1, .16, [.55, .36, .2], 's'], [.06, .5, .13, .03, .03, .02, DK, 's'], [-.06, .5, .13, .03, .03, .02, DK, 's']]);
-  R('ente', [[0, .14, 0, .26, .22, .4, WH, 's'], [0, .31, .14, .16, .16, .16, WH, 's'], [0, .29, .24, .08, .04, .1, [1, .6, .1], 's'], [0, .2, -.18, .12, .1, .12, WH, 's'], [.05, .33, .2, .025, .025, .02, DK, 's'], [-.05, .33, .2, .025, .025, .02, DK, 's']]);
-  R('zwerg', [[0, .16, 0, .26, .32, .24, [.2, .45, .8], 'cy'], [0, .25, 0, .27, .04, .25, [.25, .2, .15], 'cy'], [0, .38, 0, .2, .18, .18, [.95, .8, .7], 's'], [0, .31, .08, .16, .15, .08, WH, 's'], [0, .56, 0, .2, .28, .2, [.85, .15, .15], 'co'], [0, .02, .05, .22, .04, .14, [.3, .2, .1], 's']]);
-  R('baum', [[0, 1, 0, .42, 2, .42, BR, 'cy'], [0, 2.7, 0, 2.6, 2.2, 2.6, G1, 's'], [.35, 3.6, .2, 1.8, 1.5, 1.8, G2, 's'], [-.5, 3.1, -.4, 1.5, 1.3, 1.5, G3, 's'], [.5, 2.4, -.5, 1.3, 1, 1.3, G2, 's']]);
-  R('busch', [[0, .42, 0, 1.2, .84, 1.1, [.22, .5, .22], 's'], [.25, .68, .1, .72, .52, .7, [.28, .58, .26], 's'], [-.3, .6, -.15, .62, .45, .6, [.2, .46, .2], 's']]);
-  R('pflanze', [[0, .2, 0, .44, .4, .44, [.75, .4, .25], 'cy'], [0, .41, 0, .4, .02, .4, [.3, .2, .12], 'cy'], [0, .74, 0, .76, .7, .76, G1, 's'], [0, 1.12, 0, .46, .42, .46, G2, 's']]);
-  R('lampe', [[0, .03, 0, .42, .06, .42, DK, 'cy'], [0, .8, 0, .05, 1.5, .05, DK, 'cy'], [0, 1.55, 0, .5, .38, .5, [.98, .9, .7], 'cy'], [0, 1.75, 0, .46, .02, .46, [.9, .82, .62], 'cy']]);
-  R('laterne', [[0, .1, 0, .3, .2, .3, [.2, .22, .25], 'cy'], [0, 1.55, 0, .12, 2.9, .12, [.2, .22, .25], 'cy'], [0, 3.12, 0, .42, .38, .42, [1, .95, .7], 's'], [0, 3.34, 0, .32, .16, .32, [.2, .22, .25], 'co']]);
-  R('muell', [[0, .35, 0, .44, .7, .44, [.3, .45, .35], 'cy'], [0, .72, 0, .48, .05, .48, [.2, .3, .24], 'cy'], [0, .75, 0, .2, .04, .2, [.2, .3, .24], 'cy']]);
-  R('hydrant', [[0, .35, 0, .26, .7, .26, [.85, .15, .15], 'cy'], [0, .72, 0, .28, .22, .28, [.85, .15, .15], 's'], [0, .45, 0, .46, .09, .09, [.85, .15, .15], 'cx'], [0, .62, 0, .32, .06, .32, [.75, .1, .1], 'cy'], [0, .04, 0, .34, .08, .34, [.75, .1, .1], 'cy']]);
-  R('poller', [[0, .45, 0, .18, .9, .18, [.55, .56, .6], 'cy'], [0, .75, 0, .19, .1, .19, [.9, .2, .2], 'cy'], [0, .9, 0, .18, .08, .18, [.55, .56, .6], 's']]);
-  R('stein', [[0, .25, 0, 1, .6, .8, [.55, .55, .52], 's'], [.15, .45, .05, .6, .4, .5, [.62, .62, .6], 's'], [-.3, .18, .2, .4, .3, .35, [.5, .5, .48], 's']]);
-  R('melone', [[0, .3, 0, 1, .6, .8, [.68, .48, .28]], [-.25, .66, 0, .42, .3, .6, [.25, .55, .2], 's'], [.25, .66, 0, .42, .3, .6, [.3, .6, .22], 's'], [0, .7, .2, .36, .28, .36, [.22, .5, .18], 's']]);
-  R('grill', [...[[.22, .2], [-.22, .2], [0, -.25]].map(([x, z]) => [x, .35, z, .04, .7, .04, DK, 'cy']), [0, .76, 0, .6, .34, .6, [.15, .15, .16], 's'], [0, .82, 0, .58, .02, .58, [.4, .4, .42], 'cy'], [0, .88, -.12, .2, .06, .06, DK, 'cx']]);
-  R('kuebel', [[0, .25, 0, .9, .5, .9, [.6, .6, .62]], [0, .58, 0, .8, .22, .8, [.25, .5, .22], 's'], [-.15, .7, .1, .22, .14, .22, [.95, .4, .6], 's'], [.2, .7, -.15, .22, .14, .22, [.95, .85, .3], 's'], [.15, .68, .2, .18, .12, .18, [.9, .3, .3], 's']]);
-  R('obst', [[0, .42, 0, 1.6, .84, 1, [.68, .48, .28]], [-.4, .88, 0, .72, .08, .92, [.55, .36, .2]], [.4, .88, 0, .72, .08, .92, [.55, .36, .2]],
-    ...[-.65, -.4, -.15].flatMap(x => [-.3, 0, .3].map(z => [x, .98, z, .2, .2, .2, [.95, .55, .1], 's'])), ...[.15, .4, .65].flatMap(x => [-.3, 0, .3].map(z => [x, .98, z, .2, .2, .2, [.85, .15, .15], 's']))]);
-  R('wc', [[0, .22, .06, .38, .44, .5, WH, 's'], [0, .42, .08, .44, .04, .54, WH, 'cy'], [0, .14, .02, .26, .28, .3, WH, 'cy'], [0, .62, -.26, .42, .4, .18, WH], [0, .84, -.26, .1, .03, .06, [.75, .76, .8]]]);
-  R('waschm', [[0, .43, 0, .6, .86, .6, WH], [0, .43, .3, .44, .44, .03, [.75, .76, .8], 'cz'], [0, .43, .31, .34, .34, .03, [.3, .38, .5], 'cz'], [0, .79, .302, .56, .08, .01, [.6, .62, .66]], [.2, .79, .31, .06, .06, .02, DK, 'cz']]);
-  R('rutsche', [[0, 1.6, -.9, .8, .1, .7, [.85, .2, .2]], ...[[.32, -1.2], [-.32, -1.2], [.32, -.6], [-.32, -.6]].map(([x, z]) => [x, .85, z, .08, 1.7, .08, [.2, .4, .8], 'cy']), ...[.3, .7, 1.1].map(y => [0, y, -1.2, .64, .05, .05, [.98, .8, .15], 'cx']), ...[0, 1, 2, 3, 4].map(k => [0, 1.4 - k * .3, -.4 + k * .38, .6, .07, .42, [.98, .8, .15]])]);
-  R('wippe', [[0, .45, 0, .3, .08, 3.2, [.85, .2, .2]], [0, .22, 0, .34, .44, .44, [.2, .4, .8], 'cx'], [0, .62, 1.25, .45, .05, .05, [.2, .4, .8], 'cx'], [0, .62, -1.25, .45, .05, .05, [.2, .4, .8], 'cx'], [0, .5, 1.45, .28, .06, .28, DK, 'cy'], [0, .5, -1.45, .28, .06, .28, DK, 'cy']]);
-  R('pschild', [[0, 1, 0, .08, 2, .08, [.55, .56, .6], 'cy'], [0, 1.75, 0, .62, .52, .05, [.2, .5, .85]], [0, 1.75, .03, .5, .1, .01, WH]]);
-  R('herd', [[0, .45, 0, .8, .9, .7, WH], [0, .91, 0, .8, .02, .7, DK], [0, .4, .352, .6, .35, .01, DK], ...[[-.18, -.15], [.18, -.15], [-.18, .15], [.18, .15]].map(([x, z]) => [x, .93, z, .24, .02, .24, [.3, .3, .3], 'cy']), ...[-.25, -.08, .08, .25].map(x => [x, .82, .36, .06, .06, .03, DK, 'cz'])]);
-  R('dbett', [[0, .2, 0, 2, .3, 2.12, [.68, .48, .28]], [0, .41, 0, 1.9, .14, 2, [.95, .95, .93]], [0, .5, .3, 1.95, .08, 1.4, [.6, .3, .5]], [.45, .54, -.72, .7, .16, .38, WH, 's'], [-.45, .54, -.72, .7, .16, .38, WH, 's'], [0, .55, -1.02, 2, 1.1, .08, [.55, .36, .2]]]);
-  R('bett', [[0, .2, 0, 2, .3, 1, [.55, .36, .2]], [0, .41, 0, 1.9, .14, .95, WH], [.25, .5, 0, 1.35, .08, .98, [.3, .45, .8]], [-.72, .53, 0, .36, .16, .7, WH, 's'], [-1, .45, 0, .08, .7, 1, [.55, .36, .2]]]);
-  R('sofa', [[0, .25, .05, 2.2, .4, .8, [.7, .2, .22]], [0, .62, -.35, 2.2, .72, .2, [.6, .16, .18]], [1.02, .45, .05, .18, .5, .8, [.6, .16, .18]], [-1.02, .45, .05, .18, .5, .8, [.6, .16, .18]], [-.5, .5, .05, .96, .16, .72, [.75, .25, .27], 's'], [.5, .5, .05, .96, .16, .72, [.75, .25, .27], 's'], [-.55, .72, -.22, .5, .38, .14, [.85, .75, .3], 's']]);
-  R('kiosk', [[0, .95, 0, 1, 1.9, .8, [.85, .15, .15]], [-.15, 1.15, .402, .55, 1.2, .01, [.6, .84, .95]], ...[.75, 1.05, 1.35].flatMap(y => [-.3, -.15, 0].map(x => [x, y, .3, .08, .2, .08, [.2, .6, .3], 'cy'])), [.35, 1.2, .402, .15, .4, .01, [.15, .15, .15]]]);
-})();
-
-/* Karten-Baukasten: Wände (mit Türen und Fenstern), Decken, Dächer, Böden, Deko und Gegenstände.
-   Kästen {x0, z0, x1, z1, y0, h}: was unter 1,6 m beginnt, versperrt den Weg; alle halten Kamera und Suchstrahl auf. */
-function phBuilder() {
-  const B = {boxes:[], deco:[], props:[], glow:[], doors:[], glass:[]};
-  B.box = (x0, z0, x1, z1, y0, y1, c, m = 2, nodraw) => B.boxes.push({x0, z0, x1, z1, y0, h:y1, c, m, wall:true, nodraw});
-  // achsenparallele Wand von (x0, z0) nach (x1, z1); Öffnungen [von, bis, unten, oben] in Metern ab dem Anfang
-  B.wall = (x0, z0, x1, z1, H, c, m = 2, ops = [], t = .25) => {
-    const hz = Math.abs(x1 - x0) >= Math.abs(z1 - z0), L = hz ? x1 - x0 : z1 - z0;
-    const seg = (a, b, y0, y1) => { if (b - a < .01 || y1 - y0 < .01) return; if (hz) B.box(x0 + a, z0 - t / 2, x0 + b, z0 + t / 2, y0, y1, c, m); else B.box(x0 - t / 2, z0 + a, x0 + t / 2, z0 + b, y0, y1, c, m); };
-    let p = 0; for (const [a, b, lo, hi] of [...ops].sort((u, v) => u[0] - v[0])) { seg(p, a, 0, H); seg(a, b, 0, lo); seg(a, b, hi, H); if (lo > 0) { B.sill(hz, x0, z0, a, b, lo, t); if (hi < H) { const m = (a + b) / 2; B.glass.push(hz ? [x0 + m, (lo + hi) / 2, z0, b - a, hi - lo, .04] : [x0, (lo + hi) / 2, z0 + m, .04, hi - lo, b - a]); } } else { const m = (a + b) / 2; B.doors.push(hz ? [x0 + m, z0, 0, 1] : [x0, z0 + m, 1, 0]); } p = b; } seg(p, L, 0, H);
-  };
-  B.sill = (hz, x0, z0, a, b, y, t) => { const m = (a + b) / 2; B.deco.push(hz ? [x0 + m, y + .03, z0, b - a, .06, t + .12, [.95, .95, .93]] : [x0, y + .03, z0 + m, t + .12, .06, b - a, [.95, .95, .93]]); };
-  B.d = (x, y, z, sx, sy, sz, c, m = 2, ry = 0, tl = 0, sh = '') => B.deco.push([x, y, z, sx, sy, sz, c, ry, m, tl, sh]);
-  B.col = (x, z, d, h, c, m = 2) => { B.box(x - d / 2, z - d / 2, x + d / 2, z + d / 2, 0, h, c, m, true); B.d(x, h / 2, z, d, h, d, c, m, 0, 0, 'cy'); };
-  B.light = (x, y, z, sx, sz) => B.glow.push([x, y, z, sx, .06, sz, [1, .97, .85]]);
-  B.floor = (x0, z0, x1, z1, c, m = 2, y = .012) => B.d((x0 + x1) / 2, y, (z0 + z1) / 2, x1 - x0, .024, z1 - z0, c, m);
-  // Satteldach: Grundfläche w × d (w quer zum First), Firsthöhe h über y0, ry = Drehung; dazu Giebel aus Stufen
-  B.roof = (xc, y0, zc, w, d, h, c, ry, gc) => {
-    const a = Math.atan2(h, w / 2), L = Math.hypot(w / 2, h) + .5, cy = Math.cos(ry), sy = Math.sin(ry), at = (lx, lz) => [xc + lx * cy + lz * sy, zc - lx * sy + lz * cy];
-    for (const sd of [-1, 1]) { const [x, z] = at(sd * w / 4, 0); B.d(x, y0 + h / 2 + .05, z, L, .22, d + .8, c, 3, ry, -sd * a); }
-    for (const e of [-1, 1]) for (let k = 0; k < 6; k++) { const [x, z] = at(0, e * (d / 2 - .1)); B.d(x, y0 + (k + .5) * h / 6, z, w * (1 - (k + .5) / 6), h / 6 + .01, .2, gc, 2, ry); }
-    const hw = Math.abs(w / 2 * cy) + Math.abs(d / 2 * sy) + .4, hd = Math.abs(w / 2 * sy) + Math.abs(d / 2 * cy) + .4; B.box(xc - hw, zc - hd, xc + hw, zc + hd, y0, y0 + h + .3, c, 2, true);
-  };
-  B.prop = (k, x, z, q = 0) => B.props.push([k, x, z, q]);
-  return B;
-}
-/* Drei verschieden gebaute Karten: Villa (nur drinnen, viele Zimmer und Flure), Supermarkt (nur drinnen, lange Regalgänge),
-   Park (nur draußen: Heckenlabyrinth, Teich, Wald, Spielplatz). inside = Karte mit Decke (Licht kommt von den Lampen). */
-const PH_MAPS = {
-  haus:{n:'Villa', i:'🏠', d:'Du bist mitten in einer großen Villa: Eingangshalle, Wohnzimmer mit Kamin, Bibliothek voller Bücherregale, Esszimmer neben der Küche, Waschküche, Spielzimmer mit Billard, Arbeitszimmer; hinten Elternschlafzimmer mit Ankleide, Bad und zwei Kinderzimmer.', W:46, D:36, inside:true, spawnS:[0, -15.5], spawnH:[0, -11.5], build:B => {
-    const H = 3.1, WC = [.95, .92, .86], WD = [.62, .45, .3], DW = [.5, .34, .22], P = B.prop;
-    const win = a => [a, a + 1.6, .9, 2.2], door = (a, w = 1.2) => [a, a + w, 0, 2.3];
-    B.floor(-70, -60, 70, 60, [.36, .6, .3], 5, -.03); // Garten draußen (nur durch die Fenster zu sehen)
-    // Böden je Zimmer
-    B.floor(-23, 8, -11, 18, [.66, .52, .58], 9); B.floor(-11, 8, -6, 18, WD, 6); B.floor(-6, 8, 1, 18, [.82, .9, .95], 8); B.floor(1, 8, 12, 18, [.55, .75, .92], 9); B.floor(12, 8, 23, 18, [.92, .72, .6], 9);
-    B.floor(-23, 4, 23, 8, DW, 6); B.floor(-23, -8, -14, 4, [.45, .3, .2], 6); B.floor(-14, -8, 2, 4, WD, 6); B.floor(2, -8, 12, 4, WD, 6); B.floor(12, -8, 23, 4, [.88, .87, .84], 8);
-    B.floor(-23, -18, -6, -8, DW, 6); B.floor(-6, -18, 6, -8, [.92, .9, .86], 8); B.floor(6, -18, 16, -8, [.45, .62, .42], 9); B.floor(16, -18, 23, -8, [.74, .76, .78], 8);
-    for (const [x, z, w, d, c] of [[-10.8, -5, 4.4, 3.4, [.7, .25, .22]], [0, -12.6, 5, 3.6, [.55, .2, .25]], [-16, 13, 4, 3, [.9, .85, .75]], [10.5, -14, 4.4, 3, [.25, .35, .6]], [-6, 6, 30, 1.4, [.55, .2, .2]]]) B.d(x, .03, z, w, .02, d, c, 9);
-    // Außenwände mit Fenstern, Innenwände mit Türen
-    B.wall(-23, -18, 23, -18, H, WC, 2, [2.5, 7.5, 12.5, 18.5, 25.9, 31, 36, 40.5].map(win)); B.wall(-23, 18, 23, 18, H, WC, 2, [3, 9, 14, 21, 25, 31, 37, 42].map(win));
-    B.wall(-23, -18, -23, 18, H, WC, 2, [4, 13, 19, 23, 28, 32.5].map(win)); B.wall(23, -18, 23, 18, H, WC, 2, [4, 13, 19, 23, 28, 32.5].map(win));
-    B.wall(-23, 8, 23, 8, H, WC, 2, [door(6), door(19.5), door(28.5), door(40)]);
-    B.wall(-23, 4, 23, 4, H, WC, 2, [door(4), [14, 17.5, 0, 2.6], door(29), door(40)]);
-    B.wall(-23, -8, 23, -8, H, WC, 2, [door(12), [19, 24, 0, 2.7], door(33), door(42)]);
-    B.wall(-11, 8, -11, 18, H, WC, 2, [door(4)]); B.wall(-6, 8, -6, 18, H, WC); B.wall(1, 8, 1, 18, H, WC); B.wall(12, 8, 12, 18, H, WC);
-    B.wall(-14, -8, -14, 4, H, WC, 2, [door(6)]); B.wall(2, -8, 2, 4, H, WC, 2, [[2.5, 7, 0, 2.6]]); B.wall(12, -8, 12, 4, H, WC, 2, [door(7)]);
-    B.wall(-6, -18, -6, -8, H, WC, 2, [door(4.5)]); B.wall(6, -18, 6, -8, H, WC, 2, [door(4.5)]); B.wall(16, -18, 16, -8, H, WC);
-    // Decke, Lampen, Kronleuchter
-    B.box(-23.2, -18.2, 23.2, 18.2, H, H + .3, [.97, .96, .93]);
-    for (const [x, z] of [[-17, 13], [-8.5, 13], [-2.5, 13], [6.5, 13], [17.5, 13], [-18, 6], [-6, 6], [6, 6], [18, 6], [-18.5, -2], [-9, -2], [7, -2], [17.5, -2], [-14.5, -13], [11, -13], [19.5, -13]]) B.light(x, H - .03, z, .7, .7);
-    B.d(0, H - .4, -13, 1, .55, 1, [.85, .7, .3], 3, 0, 0, 's'); B.glow.push([0, H - .72, -13, .7, .22, .7, [1, .9, .65]]);
-    // Halle: Säulen, Haustür
-    for (const x of [-2.6, 2.6]) B.col(x, -16.2, .45, H, [.96, .95, .92], 8);
-    B.d(0, 1.2, -17.84, 1.7, 2.4, .06, [.42, .26, .14], 6); B.d(.55, 1.15, -17.79, .08, .08, .06, [.85, .7, .3], 3, 0, 0, 's');
-    // Wohnzimmer: Kamin mit Feuer
-    B.box(-14, -6.4, -13.1, -3.6, 0, 1.35, [.62, .58, .55], 8); B.d(-13.4, 1.42, -5, 1.4, .12, 3.2, [.45, .3, .2], 6); B.d(-13.07, .45, -5, .04, .7, 1.4, [.12, .1, .1]);
-    B.glow.push([-13.15, .3, -5, .2, .28, 1.1, [1, .5, .15]]); B.d(-13.55, 2.25, -5, .3, 1.6, 2.4, [.62, .58, .55], 8);
-    // Bilder an den Wänden
-    for (const [x, z, ry, c] of [[-6, 3.86, 0, [.3, .5, .75]], [7, 3.86, 0, [.85, .55, .3]], [-15, -17.86, 0, [.4, .6, .35]], [11, 17.86, 0, [.75, .3, .45]], [22.86, 13, Math.PI / 2, [.95, .8, .3]], [-22.86, -2, Math.PI / 2, [.5, .3, .6]]]) { B.d(x, 1.8, z, 1.2, .85, .05, [.55, .4, .2], 2, ry); B.d(x, 1.8, z, 1, .65, .07, c, 2, ry); }
-    // Elternschlafzimmer (Ankleide nur von hier aus)
-    P('dbett', -17, 16.7, 2); P('nacht', -18.6, 17.55, 2); P('nacht', -15.4, 17.55, 2); P('schrank', -22.5, 11.5, 1); P('schrank', -22.5, 13.8, 1); P('kommode', -20.5, 8.42, 0); P('sessel', -12.5, 10, 3); P('lampe', -12, 17.4); P('pflanze', -22.4, 17.4);
-    // Ankleide
-    P('schrank', -6.5, 10.6, 3); P('schrank', -6.5, 12.6, 3); P('schrank', -6.5, 14.6, 3); P('schrank', -8.5, 17.5, 2); P('kommode', -8.5, 13, 1); P('garderobe', -10.6, 16, 1);
-    // Bad
-    P('wanne', -2.5, 17.4, 2); P('wc', .45, 12, 3); P('waschb', -5.6, 14, 1); P('waschb', -5.6, 15.2, 1); P('muell', .5, 9); P('pflanze', -5.4, 17.4);
-    // Kinderzimmer 1 und 2
-    P('bett', 4, 17.3, 2); P('regal', 11.6, 12, 3); P('schreib', 8, 8.55, 0); P('stuhl', 8, 9.4, 2); P('kiste', 10.5, 17.4); P('teddy', 2, 9.5); P('ball', 6, 13); P('schrank', 1.5, 13, 1);
-    P('bett', 20, 17.3, 2); P('kwagen', 14, 10.5); P('teddy', 19.5, 12.5); P('ball', 16, 12); P('regal', 22.6, 13, 3); P('schreib', 21, 8.55, 0); P('stuhl', 21, 9.4, 2); P('schrank', 12.5, 15, 1); P('kiste', 14.5, 17.4);
-    // Flur: schmal, nur an den Wänden
-    P('kommode', -12, 7.55, 2); P('pflanze', -22.5, 7.4); P('uhr', 3, 7.62, 2); P('pflanze', 22.5, 7.4);
-    // Bibliothek: Regalreihen zum Durchsuchen
-    for (const z of [-5, -1.5, 1.6]) for (const x of [-21.6, -20.4, -19.2]) { P('regal', x, z + .18, 0); P('regal', x, z - .18, 2); }
-    for (const x of [-21.5, -16]) P('regal', x, 3.65, 2); for (const x of [-21, -18, -15]) P('regal', x, -7.65, 0);
-    P('sessel', -16, -5.6, 0); P('sessel', -16, .4, 2); P('ctisch', -16, -2.6, 1); P('lampe', -14.6, -6.9); P('uhr', -22.6, 3.3, 1);
-    // Wohnzimmer: eine Sitzgruppe (Sofa, zwei Sessel, Couchtisch) vor Kamin und Fernseher, Klavier in der Ecke
-    P('sofa', -9.3, -5, 3); P('ctisch', -11.2, -5, 1); P('sessel', -11.2, -7.25, 0); P('sessel', -11.2, -2.75, 2); P('tv', -13.35, -2.9, 1); P('lampe', -9.3, -7.3);
-    P('klavier', -12.5, 3.5, 2); P('pflanze', 1.4, 3.4); P('regal', -3.5, 3.65, 2); P('regal', -2.3, 3.65, 2);
-    // Esszimmer
-    P('tisch', 6.2, -3, 0); P('tisch', 7.8, -3, 0); for (const x of [5.8, 7, 8.2]) { P('stuhl', x, -2.05, 2); P('stuhl', x, -3.95, 0); } P('stuhl', 4.15, -3, 1); P('stuhl', 9.85, -3, 3);
-    P('kommode', 7, -7.6, 0); P('pflanze', 11.4, 3.4); P('pflanze', 2.6, 3.4); P('uhr', 11.6, -6, 3);
-    // Küche
-    for (const [z, k] of [[-7.2, 'kueche'], [-6.4, 'kueche'], [-5.6, 'herd'], [-4.8, 'kueche'], [-4, 'kueche'], [-2.9, 'kschrank'], [.6, 'kueche'], [1.4, 'kueche'], [2.2, 'kueche'], [3, 'kueche']]) P(k, 22.5, z, 3);
-    for (const x of [13, 13.8, 14.6, 15.4]) P('kueche', x, 3.5, 2); for (const x of [16.5, 17.3, 18.1, 18.9]) P('kueche', x, -2, 0); P('muell', 12.5, -7.4); P('pflanze', 13, 1);
-    // Arbeitszimmer
-    P('schreib', -15, -16.9, 0); P('stuhl', -15, -16, 2); for (const z of [-16, -14.6, -13.2, -11.8, -10.4]) P('regal', -22.7, z, 1);
-    P('sessel', -8, -15, 3); P('lampe', -7.4, -16.9); P('uhr', -6.6, -12, 3); P('pflanze', -22.4, -17.4); P('karton', -20, -17.5); P('karton', -19.2, -17.5); P('kommode', -15, -8.45, 0);
-    // Halle: Garderobe und Schuhschrank an der Tür
-    P('pflanze', -1.7, -17.4); P('pflanze', 1.7, -17.4); P('garderobe', 5.6, -16.2, 3); P('kommode', -5.6, -16.2, 1);
-    // Spielzimmer: Billard, Kicker, Sofa vor dem Fernseher
-    P('billard', 10.5, -11.5, 0); P('kicker', 14.2, -9.3, 0); P('sofa', 10.5, -15.2, 2); P('tv', 10.5, -17.6, 0); P('regal', 6.4, -10, 1); P('kiste', 15.4, -17.4);
-    // Waschküche
-    for (const z of [-17, -16.3]) P('waschm', 22.5, z, 3); P('gregal', 19, -17.5, 0); P('korb', 16.8, -9); P('karton', 16.6, -12); P('muell', 22.5, -9);
-  }},
-  markt:{n:'Supermarkt', i:'🛒', d:'Du bist im Supermarkt drin: lange Gänge mit hohen Regalen, Kassen, Obst und Gemüse, Kühltruhen, Frischetheke und Getränke. Hinten: Lager mit Hochregalen, Pausenraum und Kühlraum.', W:60, D:44, inside:true, spawnS:[0, -19], spawnH:[1.5, -.4], build:B => {
-    const H = 6, WC = [.92, .93, .95], P = B.prop;
-    // Parkplatz draußen (nur durch die Glasfront zu sehen)
-    B.floor(-80, -70, 80, 70, [.32, .33, .35], 4, -.03); for (let x = -27; x <= 27; x += 3) B.d(x, .01, -30, .12, .02, 5, [.95, .95, .95]);
-    B.floor(-30, -22, 30, 12, [.88, .88, .9], 8); B.floor(-30, 12, 2, 22, [.6, .6, .62], 4); B.floor(2, 12, 14, 22, [.72, .6, .48], 6); B.floor(14, 12, 30, 22, [.76, .86, .94], 8);
-    B.floor(-30, -22, 30, -15, [.8, .8, .78], 8, .02);
-    // Hülle: Glasfront vorn, hinten Lager, Pausenraum, Kühlraum
-    B.wall(-30, -22, 30, -22, H, WC, 2, [[2, 24, .35, 4.6], [24, 36, .05, 3.4], [36, 58, .35, 4.6]]);
-    for (let x = -26; x <= 26; x += 4) if (Math.abs(x) > 6.5) B.d(x, 2.5, -22, .14, 4.6, .3, [.3, .32, .36]);
-    B.wall(-30, 22, 30, 22, H, WC); B.wall(-30, -22, -30, 22, H, WC); B.wall(30, -22, 30, 22, H, WC);
-    B.wall(-30, 12, 30, 12, H, WC, 2, [[12, 15.5, 0, 3.4], [26, 28.5, 0, 2.6], [35, 36.2, 0, 2.3], [50, 52.5, 0, 2.8]]);
-    B.wall(2, 12, 2, 22, H, WC); B.wall(14, 12, 14, 22, H, WC);
-    B.box(-30.2, -22.2, 30.2, 22.2, H, H + .3, [.92, .92, .94]);
-    B.d(0, 5.3, -21.8, 14, 1.2, .1, [.85, .15, .15]); B.d(0, 5.3, -21.74, 10, .4, .04, [1, .85, .2]);
-    for (let x = -26; x <= 26; x += 6.5) for (const z of [-17.5, -10, -3, 4, 9.5]) B.light(x, H - .05, z, 3.2, .45);
-    for (const [x, z] of [[-22, 17], [-10, 17], [8, 17]]) B.light(x, H - .05, z, 2.2, .45);
-    for (const [x, z] of [[19, 17], [26, 17]]) B.glow.push([x, H - .05, z, 2.2, .06, .45, [.7, .85, 1]]);
-    // Kassen
-    for (const x of [-24, -19, -14, -9, -4]) { P('kasse', x, -14, 0); B.d(x + 1.6, .5, -14, .06, 1, 1.4, [.55, .58, .62]); }
-    // Eingangsbereich: Wagen, Körbe, Pfand, Blumen, Info, Bäcker
-    for (const x of [14, 15, 16, 17]) P('wagen', x, -20.9, 0); P('korb', 19, -21.3); P('korb', 19.6, -21.3); P('pfand', -29.4, -19, 1); P('kiosk', -29.4, -16.8, 1);
-    P('kuebel', 6, -20.5); P('kuebel', 7, -20.5); P('kuebel', 8, -20.5); P('schild', -8, -18); P('schild', 9, -16); P('kasse', 10.5, -17.8, 2); P('brot', 24, -21.45, 0); P('brot', 25.7, -21.45, 0); P('pflanze', -27.5, -21.4); P('muell', -6.8, -21.4);
-    // Regalgänge (lang, zum Durchsuchen) mit Schildern
-    const SC = [[.85, .2, .2], [.2, .45, .85], [.3, .65, .3], [.95, .6, .1], [.6, .3, .7], [.15, .6, .65], [.85, .45, .2]];
-    [-26, -21, -16, -11, -6, -1, 4].forEach((x, k) => { for (const z of [-7.5, -3.5, 2.6, 6.6]) P('mregal', x, z, 1); B.d(x, 3.5, -.45, .08, .8, 3.2, SC[k]); B.d(x, 4.4, -.45, .03, 1.8, .03, [.4, .4, .42]); });
-    for (const z of [-7.5, -3.5, 2.6, 6.6]) P('mregal', -29.3, z, 1);
-    // Obst, Gemüse, Getränke, Kühlung, Frischetheke
-    P('obst', 9.5, -8); P('obst', 12.5, -8); P('obst', 9.5, -5); P('obst', 12.5, -5); P('melone', 15.5, -8); P('melone', 15.5, -5);
-    for (const z of [-6, -4, -2, 3, 5, 7]) { P('truhe', 19.5, z, 1); P('truhe', 23.5, z, 1); }
-    for (let z = -9.3; z <= 9; z += 1.4) P('tkschrank', 29.45, z, 3);
-    for (const [x, z] of [[9.5, 2.5], [10.5, 2.5], [11.5, 2.5], [9.5, 5.5], [10.5, 5.5], [11.5, 5.5]]) P('palette', x, z);
-    for (const [x, z] of [[13.6, 3], [14.1, 3], [13.6, 3.5], [14.1, 3.5], [13.6, 6], [14.1, 6]]) P('kasten', x, z);
-    for (const x of [9.5, 12.5, 15.5]) P('theke', x, 11.25, 2); P('schild', -8, 10.4); P('karton', -24, 10.8); P('karton', -23.2, 10.8); P('palette', -27.8, 10.6); P('muell', 1.2, 11.4);
-    // Lager
-    for (const z of [15, 18.5]) for (const x of [-28, -26, -24, -12, -10, -8]) P('gregal', x, z, 0);
-    for (const x of [-28, -26, -24, -22, -12, -10, -8, -5]) P('gregal', x, 21.55, 2);
-    for (const [x, z] of [[-19, 14.5], [-18, 14.5], [-19, 15.5], [-16.2, 17.5], [-16.2, 18.5], [-2, 14], [-.8, 14]]) P('palette', x, z);
-    P('hubwagen', -20, 20, 1); P('karton', -4, 17); P('karton', -3.2, 17); P('karton', -4, 17.8); P('kasten', -.5, 19); P('kasten', -.5, 19.5); P('wagen', -14, 13.5, 1); P('korb', -29.4, 13);
-    // Pausenraum
-    P('tisch', 8, 17, 0); P('stuhl', 8, 17.95, 2); P('stuhl', 8, 16.05, 0); P('stuhl', 6.85, 17, 1); P('stuhl', 9.15, 17, 3); P('sofa', 8, 21.45, 2); P('kschrank', 13.5, 21.5, 2);
-    P('kueche', 11.8, 21.5, 2); P('kueche', 12.6, 21.5, 2); for (const z of [14, 15, 16]) P('spind', 2.4, z, 1); P('muell', 13.4, 12.6); P('pflanze', 2.6, 21.4); P('tv', 13.6, 16, 3);
-    // Kühlraum (blaues Licht)
-    for (const z of [15.5, 18.8]) for (const x of [17, 19, 25, 27]) P('gregal', x, z, 0);
-    P('palette', 22, 14); P('palette', 22, 20.5); P('melone', 29.3, 19, 1); P('kasten', 15, 21.5); P('kasten', 15.5, 21.5); P('karton', 29.4, 13.2); P('truhe', 29.4, 16, 1); P('tkschrank', 22, 21.5, 2);
-  }},
-  park:{n:'Park', i:'🌳', d:'Ein großer Park unter freiem Himmel: Heckenlabyrinth, Teich mit Enten, dichter Wald mit Baumstämmen und Holzstapeln, Spielplatz und Picknickwiese. Kein Haus, viel Natur.', W:84, D:64, spawnS:[0, -29], spawnH:[0, -22], build:B => {
-    const P = B.prop, HC = [.2, .46, .22], PC = [.8, .72, .55], R = rngFrom(919);
-    B.floor(-90, -80, 90, 80, [.34, .58, .3], 5, -.03); B.floor(-42, -32, 42, 32, [.36, .6, .3], 5, -.01);
-    const FC = [.5, .35, .22]; B.wall(-42, -32, 42, -32, 1.3, FC, 6, [], .15); B.wall(-42, 32, 42, 32, 1.3, FC, 6, [], .15); B.wall(-42, -32, -42, 32, 1.3, FC, 6, [], .15); B.wall(42, -32, 42, 32, 1.3, FC, 6, [], .15);
-    // Wege
-    B.floor(-42, -1.5, 42, 1.5, PC); B.floor(-1.5, -32, 1.5, 32, PC); B.floor(-12, 1.5, -9, 20, PC); B.floor(6, -32, 9, -1.5, PC); B.floor(1.5, 18, 10, 21, PC);
-    // Heckenlabyrinth (immer gleich gebaut): 7 × 6 Felder à 4 m, links oben, drei Eingänge
-    { const cw = 4, nx = 7, nz = 6, x0 = -40, z0 = 6, MR = rngFrom(4242), vis = new Set(['0,0']), st = [[0, 0]], open = new Set(), t = .45;
-      while (st.length) { const [i, j] = st[st.length - 1], nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [i + a, j + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < nx && b < nz && !vis.has(a + ',' + b));
-        if (!nb.length) { st.pop(); continue; } const [a, b] = nb[Math.floor(MR() * nb.length)]; vis.add(a + ',' + b); open.add([i, j, a, b].join()); open.add([a, b, i, j].join()); st.push([a, b]); }
-      for (let k = 0; k < 6; k++) { const i = 1 + Math.floor(MR() * (nx - 2)), j = 1 + Math.floor(MR() * (nz - 2)); open.add([i, j, i + 1, j].join()); open.add([i + 1, j, i, j].join()); } // ein paar Schleifen
-      const hedge = (xa, za, xb, zb) => B.box(xa, za, xb, zb, 0, 3, HC, 7);
-      // offene Stellen als Durchgänge fürs Wegenetz der Bots
-      for (let j = 0; j < nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * cw; if ((i > 0 && i < nx && open.has([i - 1, j, i, j].join())) || (i === nx && j === 3)) { B.doors.push([x, z0 + j * cw + cw / 2, 1, 0]); continue; } hedge(x - t, z0 + j * cw - t, x + t, z0 + (j + 1) * cw + t); }
-      for (let i = 0; i < nx; i++) for (let j = 0; j <= nz; j++) { const z = z0 + j * cw; if ((j > 0 && j < nz && open.has([i, j - 1, i, j].join())) || (j === 0 && (i === 3 || i === 6))) { B.doors.push([x0 + i * cw + cw / 2, z, 0, 1]); continue; } hedge(x0 + i * cw - t, z - t, x0 + (i + 1) * cw + t, z + t); }
-      B.d(-26, .4, 20, 1.4, .8, 1.4, [.7, .7, .68], 8, 0, 0, 'cy'); B.d(-26, 1.4, 20, .5, 1.4, .5, [.85, .85, .82], 8, 0, 0, 'cy'); B.d(-26, 2.4, 20, .8, .8, .8, [.85, .75, .3], 3, 0, 0, 's'); B.box(-26.7, 19.3, -25.3, 20.7, 0, 1.6, [.7, .7, .68], 8, true);
-      for (const [x, z] of [[-38, 8], [-30, 12], [-22, 28], [-14, 8], [-34, 24], [-18, 16], [-38, 20], [-26, 12]]) P('kuebel', x + 1.05, z + 1.05); // in die Ecke des Felds, damit der Weg frei bleibt
-      P('zwerg', -29, 21); P('zwerg', -21, 11); P('stein', -13, 29); P('busch', -35, 15); P('busch', -18.6, 25); P('laterne', -10.5, 4); }
-    // Teich mit Steinrand, Insel und Enten (rechts oben)
-    B.box(13, 10, 35, 26, 0, .12, [.25, .5, .75], 3); B.d(24, .06, 9.7, 22.6, .22, .5, [.6, .6, .58]); B.d(24, .06, 26.3, 22.6, .22, .5, [.6, .6, .58]); B.d(12.7, .06, 18, .5, .22, 16.6, [.6, .6, .58]); B.d(35.3, .06, 18, .5, .22, 16.6, [.6, .6, .58]);
-    B.d(27, .14, 20, 4, .3, 3.4, [.4, .55, .3], 5, 0, 0, 'cy'); P('baum', 27, 20); for (let k = 0; k < 14; k++) B.d(13.4 + R() * 21, .5, k % 2 ? 10.4 : 25.6, .08, 1, .08, [.35, .55, .25], 2, 0, 0, 'cy');
-    for (const [x, z, q] of [[16, 14, 1], [20, 22, 0], [31, 13, 3], [24, 17, 2], [18, 18, 0]]) P('ente', x, z, q);
-    for (const [x, z, q] of [[18, 8.3, 0], [28, 8.3, 0], [37, 14, 3], [37, 22, 3], [22, 27.8, 2], [11, 20, 1]]) P('bank', x, z, q);
-    for (const [x, z] of [[11, 9], [37, 9], [37, 27], [11, 27]]) P('laterne', x, z); P('muell', 15.5, 8.2); P('muell', 33, 27.9); P('stein', 37.5, 18); P('liege', 39, 11, 2); P('liege', 39, 25, 2);
-    // Wald (rechts unten): dicht, mit Baumstämmen, Holzstapeln, Steinen, Pilzen und Hochsitz
-    { const pts = [], fix = [[14, -12], [24, -25], [33, -8], [36, -20], [19, -20], [29, -14], [16, -28], [38, -27], [21, -6.5], [12, -18], [27, -5.5], [35, -12], [15, -24], [31, -29], [30, -22]];
-      for (let k = 0; k < 500 && pts.length < 46; k++) { const x = 11 + R() * 29, z = -30 + R() * 26; if (Math.abs(z + 16) < 1.8 || fix.some(p => Math.hypot(p[0] - x, p[1] - z) < 3) || pts.some(p => Math.hypot(p[0] - x, p[1] - z) < 3.4)) continue; pts.push([x, z]); }
-      pts.forEach(([x, z], k) => P(k % 3 === 2 ? 'busch' : 'baum', x, z));
-      for (const [x, z, q] of [[14, -12, 0], [24, -25, 1], [33, -8, 0], [36, -20, 1], [19, -20, 0], [29, -14, 1]]) P('stamm', x, z, q);
-      for (const [x, z, q] of [[16, -28, 0], [38, -27, 1], [21, -6.5, 0], [12, -18, 1]]) P('holz', x, z, q);
-      for (const [x, z] of [[27, -5.5], [35, -12], [15, -24], [31, -29]]) P('stein', x, z);
-      B.floor(10, -17.6, 40, -14.4, [.55, .45, .32], 2, .015); // Waldweg
-      for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.col(30 + dx * .9, -22 + dz * .9, .2, 3, [.45, .3, .18], 6);
-      B.d(30, 3.05, -22, 2.4, .12, 2.4, [.5, .34, .2], 6); B.d(30, 3.8, -22, 2.2, 1.3, 2.2, [.55, .38, .22], 6); B.d(30, 4.6, -22, 2.8, .12, 2.8, [.35, .25, .15], 6);
-      for (let k = 0; k < 18; k++) { const x = 11 + R() * 29, z = -30 + R() * 26; B.d(x, .12, z, .08, .24, .08, [.95, .92, .85], 2, 0, 0, 'cy'); B.d(x, .26, z, .26, .12, .26, k % 3 ? [.85, .15, .12] : [.6, .4, .22], 2, 0, 0, 's'); } }
-    // Spielplatz (links unten)
-    B.floor(-40, -30, -12, -6, [.93, .86, .64], 2, .015);
-    for (const x0 of [-36, -31]) { for (const dz of [-1.3, 1.3]) B.d(x0, 1.3, -10 + dz, .14, 2.6, .14, [.2, .4, .8], 2, 0, 0, 'cy'); B.d(x0, 2.6, -10, .14, .14, 2.8, [.2, .4, .8]); B.d(x0, .55, -10.5, .25, .06, .5, [.85, .2, .2]); B.d(x0, .55, -9.5, .25, .06, .5, [.85, .2, .2]); }
-    B.box(-20, -27, -16, -23, 1.8, 1.95, [.85, .2, .2]); for (const [x, z] of [[-20, -27], [-16, -27], [-20, -23], [-16, -23]]) B.col(x, z, .2, 2.6, [.2, .4, .8]); for (const y of [.6, 1.2]) B.d(-18, y, -27, 4, .08, .08, [.98, .8, .15]);
-    B.d(-30, .15, -24, 4.4, .3, .2, [.68, .48, .28]); B.d(-30, .15, -20, 4.4, .3, .2, [.68, .48, .28]); B.d(-32.1, .15, -22, .2, .3, 4, [.68, .48, .28]); B.d(-27.9, .15, -22, .2, .3, 4, [.68, .48, .28]);
-    P('rutsche', -24, -14, 0); P('rutsche', -15, -18, 1); P('wippe', -36, -24, 1); P('wippe', -24, -27, 1); P('bank', -13, -9, 3); P('bank', -38, -16, 1); P('bank', -26, -7.5, 2);
-    P('kwagen', -14, -13); P('kwagen', -39, -29, 1); P('ball', -29, -16); P('ball', -21, -10); P('teddy', -30, -21.5); P('kiste', -33, -28.5); P('muell', -12.8, -6.8); P('ente', -28.6, -22.6, 1);
-    for (const [x, z] of [[-41, -5], [-41, -30.5], [-13, -31], [-26, -31]]) P('busch', x, z);
-    // Picknickwiese und Rosengarten (Mitte)
-    for (const [x, z, q] of [[-6, -10, 0], [5, -20, 1], [-5, -24, 0], [4.5, 10, 0], [-6, 26, 1]]) P('picknick', x, z, q);
-    P('grill', -3.6, -12); P('grill', 6.8, 12); for (const [x, z, q] of [[-7, -17, 1], [-7, -18.2, 1], [4, 26, 3], [4, 27.2, 3]]) P('liege', x, z, q);
-    for (const [x, z] of [[-4, 12], [-6, 15], [-3.5, 9], [5, 4], [7.5, 14]]) P('kuebel', x, z); for (const [x, z] of [[-8, 9], [-4, 21], [7, 24], [-7.5, -5], [5, -9], [-5, -30], [7.5, -27]]) P('busch', x, z);
-    B.d(0, .4, 24, 2.6, .8, 2.6, [.7, .7, .68], 8, 0, 0, 'cy'); B.d(0, .82, 24, 2.2, .04, 2.2, [.3, .6, .9], 3, 0, 0, 'cy'); B.d(0, 1.3, 24, .4, 1, .4, [.75, .75, .75], 8, 0, 0, 'cy'); B.box(-1.4, 22.6, 1.4, 25.4, 0, .8, [.7, .7, .68], 8, true);
-    for (const [x, z] of [[-2.3, -6], [2.3, 6], [-14, 2.3], [14, -2.3], [-28, 2.3], [28, 2.3], [2.3, -20], [-2.3, 16], [24, -2.3], [-36, -2.3]]) P('laterne', x, z);
-    for (const [x, z, q] of [[-5, 2.3, 2], [5, -2.3, 0], [-20, 2.3, 2], [20, -2.3, 0], [2.4, -14, 3], [-2.4, 6, 1], [33, 2.3, 2]]) P('bank', x, z, q);
-    for (const [x, z] of [[-2.4, 2.6], [8.8, -2.6], [-2.4, -26], [2.6, 20]]) P('muell', x, z); P('kiosk', 3, -4, 3); P('kiosk', -3, 29.6, 2); P('fahrrad', 3, -29.4); P('fahrrad', 4, -29.4); P('fahrrad', 5, -29.4); P('pschild', 2.4, -31); P('hydrant', 41, 31); P('hydrant', -39.6, -31);
-    for (const [x, z] of [[-41, 31], [-20, 31], [-8, 31], [12, 31], [40, 31], [41, 2], [-41, 3], [-41, -12], [-8, -31], [41, -31]]) P('baum', x, z);
-  }}
-};
-function phNormCfg(c) { c = c || {}; return {map:PH_MAPS[c.map] ? c.map : 'haus', mode:c.mode === 'join' ? 'join' : 'one', find:c.find === 'shoot' ? 'shoot' : 'tap', bots:c.bots === 'all' ? 'all' : 'hide', min:PH_MIN.includes(Number(c.min)) ? Number(c.min) : 5, rounds:[1, 3, 0].includes(Number(c.rounds)) ? Number(c.rounds) : 3}; } // rounds 0 = jeder sucht einmal
-/* Karte aufbereiten: Kästen (Wände, Decken, Gegenstände), Wegenetz für Bots (Raster alle 2 m, verbunden wenn frei) */
-const phMapCache = {};
-function phMap(key) {
-  if (phMapCache[key]) return phMapCache[key];
-  const Mp = PH_MAPS[key], Bd = phBuilder(); Mp.build(Bd);
-  const boxes = Bd.boxes.slice(), props = [];
-  for (const [k, x, z, q] of Bd.props) { const T = PH_T[k], sw = q % 2 === 1, hx = sw ? T.hz : T.hx, hz = sw ? T.hx : T.hz, b = {x0:x - hx, z0:z - hz, x1:x + hx, z1:z + hz, y0:0, h:T.h, k, x, z, ry:q * Math.PI / 2}; boxes.push(b); props.push(b); }
-  const block = boxes.filter(b => b.y0 < 1.6), types = [...new Set(Bd.props.map(p => p[0]))];
-  const hit = (x, z, r) => block.some(b => x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r);
-  const clear = (ax, az, bx, bz, r = .45) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / .3); for (let i = 0; i <= n; i++) if (hit(ax + (bx - ax) * i / n, az + (bz - az) * i / n, r)) return false; return true; };
-  const nav = [], at = {}, S2 = 2;
-  for (let x = -Mp.W / 2 + 1.5; x <= Mp.W / 2 - 1.5; x += S2) for (let z = -Mp.D / 2 + 1.5; z <= Mp.D / 2 - 1.5; z += S2) if (!hit(x, z, .5)) { at[x + ',' + z] = nav.length; nav.push({x, z, nb:[]}); }
-  for (const [i, a] of nav.entries()) for (const [dx, dz] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const j = at[(a.x + dx * S2) + ',' + (a.z + dz * S2)]; if (j != null && clear(a.x, a.z, nav[j].x, nav[j].z)) { a.nb.push(j); nav[j].nb.push(i); } }
-  // Türen sind schmaler als das Raster: Punkte in, vor und hinter jeder Tür mit allem in 3 m verbinden, was frei erreichbar ist
-  const n0 = nav.length; for (const [x, z, px, pz] of Bd.doors) for (const d of [-1.1, 0, 1.1]) { const q = {x:x + px * d, z:z + pz * d, nb:[]}; if (!hit(q.x, q.z, .3)) nav.push(q); }
-  for (let i = n0; i < nav.length; i++) for (let j = 0; j < nav.length; j++) { const a = nav[i], b = nav[j]; if (i !== j && (j < n0 || j > i) && Math.hypot(a.x - b.x, a.z - b.z) < 3 && clear(a.x, a.z, b.x, b.z, .3)) { a.nb.push(j); b.nb.push(i); } }
-  return phMapCache[key] = {...Mp, key, boxes, block, props, types, nav, clear, deco:Bd.deco, glow:Bd.glow, glass:Bd.glass};
-}
-/* Kreis (Spieler) aus allen Hindernissen herausschieben */
-function phCollide(C, p, r, skipProps) {
-  for (const b of C.block) { if (skipProps && b.k) continue;
-    const cx = Math.max(b.x0, Math.min(b.x1, p.x)), cz = Math.max(b.z0, Math.min(b.z1, p.z)), dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
-    if (d >= r) continue;
-    if (d > 1e-6) { p.x = cx + dx / d * r; p.z = cz + dz / d * r; }
-    else { const o = [[p.x - b.x0, -1, 0], [b.x1 - p.x, 1, 0], [p.z - b.z0, 0, -1], [b.z1 - p.z, 0, 1]].sort((a, c) => a[0] - c[0])[0]; p.x += o[1] * (o[0] + r); p.z += o[2] * (o[0] + r); } }
-  const hw = C.W / 2 - .4, hd = C.D / 2 - .4; p.x = Math.max(-hw, Math.min(hw, p.x)); p.z = Math.max(-hd, Math.min(hd, p.z));
-}
-const phR = T => Math.max(.22, Math.min(.9, Math.max(T.hx, T.hz) * .85)); // Kollisionsradius eines verwandelten Spielers
-function phNorm(x) {
-  if (!x || typeof x !== 'object' || x.g !== 'ph' || !['running', 'finished'].includes(x.status)) return null;
-  const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX), n = v => Number(v) || 0;
-  const p = {}, f = {};
-  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {x:n(q.x), z:n(q.z), yw:n(q.yw), vx:n(q.vx), vz:n(q.vz), pr:PH_T[q.pr] ? q.pr : '', hp:q.hp == null ? 100 : Math.max(0, n(q.hp)), sx:q.sx === 'w' ? 'w' : 'm', wh:Math.max(0, Math.round(n(q.wh))), wm:Math.max(0, Math.round(n(q.wm))), vw:Math.max(0, n(q.vw)), cy:n(q.cy), ts:n(q.ts)};
-    const g = x.f && x.f[id]; if (g && typeof g === 'object') f[id] = {by:str(g.by, 40), at:n(g.at)}; }
-  return {g:'ph', id:str(x.id, 40), status:x.status, cfg:phNormCfg(x.cfg), players, seek:(Array.isArray(x.seek) ? x.seek : []).filter(id => players.includes(id)), startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, f, hide:x.hide === 10 ? 10 : PH_HIDE, win:x.win === 'seek' ? 'seek' : x.win === 'hide' ? 'hide' : '', round:Math.max(1, Math.round(n(x.round)) || 1), rounds:Math.max(1, Math.round(n(x.rounds)) || 1), tot:Object.fromEntries(Object.entries(x.tot && typeof x.tot === 'object' ? x.tot : {}).filter(([k]) => players.includes(k)).map(([k, v]) => [k, Math.max(0, Math.round(n(v)))])), had:(Array.isArray(x.had) ? x.had : []).filter(id => players.includes(id)), transferred:x.transferred === true, early:x.early === true, tour:x.tour === true, call:x.call && typeof x.call === 'object' ? {at:n(x.call.at), by:String(x.call.by || '')} : null, bv:Object.fromEntries(Object.entries(x.bv && typeof x.bv === 'object' ? x.bv : {}).filter(([k]) => players.includes(k)).map(([k, v]) => [k, Math.max(0, n(v))]))};
-}
-const phT = M => { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - M.startAt) / 1000; };
-const phHide = M => M.hide || PH_HIDE; // Versteckzeit: 30 s, in der Admin-Lobby 10 s zum schnellen Testen
-const phLimit = M => phHide(M) + M.cfg.min * 60;
-const phFoundT = (M, id) => M.f[id] ? (M.f[id].at - M.startAt) / 1000 : Infinity;
-const phIsSeek = (M, id) => M.seek.includes(id) || (M.cfg.mode === 'join' && !!M.f[id]);
-const phHiders = M => M.players.filter(id => !M.seek.includes(id));
-const phLeft = M => phHiders(M).filter(id => !M.f[id]);
-const phIn = () => { const M = S.ph, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
-const phCol = (M, id) => SS_OCOL[Math.max(0, M.players.indexOf(id)) % SS_OCOL.length];
-const phClock = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-/* Die 7 Gegenstände dieser Runde (aus dem Zufallswert, bei allen gleich). Nur in diese darf man sich verwandeln; der Sucher sieht sie im Notizbuch. */
-function phTypes(M) {
-  if (phc.ty && phc.ty.key === M.id) return phc.ty.list;
-  const C = phMap(M.cfg.map), cnt = {}; for (const b of C.props) cnt[b.k] = (cnt[b.k] || 0) + 1;
-  const R = rngFrom(M.seed % 1000000007 + 7), mix = a => a.map(k => [R(), k]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-  const list = [...mix(Object.keys(cnt).filter(k => cnt[k] >= 2)), ...mix(Object.keys(cnt).filter(k => cnt[k] < 2))].slice(0, 7);
-  phc.ty = {key:M.id, list}; return list;
-}
-/* Sieht ein Sucher die Stelle (x, z) gerade? Blickrichtung ±49°, bis 28 m, keine Wand und kein Möbel dazwischen. Augen zu zählt nicht. */
-function phSeen(M, t, x, z, h) {
-  const C = phMap(M.cfg.map);
-  for (const s of M.players) {
-    if (!phIsSeek(M, s) || (M.seek.includes(s) && t < phHide(M))) continue;
-    const q = isBot(s) ? phBotSeekPos(M, s, t) : M.p[s]; if (!q || (!isBot(s) && (!q.ts || (M.cfg.find === 'shoot' && q.hp <= 0)))) continue;
-    const dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz); if (d > 28) continue; if (d < .4) return true;
-    let a = Math.atan2(dx, dz) - (isBot(s) ? q.yw : q.cy); a = ((a + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI; if (Math.abs(a) > .85) continue;
-    const ty = Math.max(.3, h * .6), L = Math.hypot(dx, ty - 1.6, dz), ray = {o:[q.x, 1.6, q.z], d:[dx / L, (ty - 1.6) / L, dz / L]};
-    if (!C.boxes.some(b => phHitBox(ray, b.x0, b.z0, b.x1, b.z1, b.h, b.y0) < L - .7)) return true;
-  }
-  return false;
-}
-/* Bots als Verstecker: neben einen gleichen Gegenstand stellen (aus dem Zufallswert, auf allen Geräten gleich) */
-function phBotHide(M, id) {
-  const key = M.id + ':' + id; if (phc.bh[key]) return phc.bh[key];
-  const C = phMap(M.cfg.map), R = rngFrom([...(id + M.seed)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 11));
-  let out = null;
-  const ok = C.props.filter(b => phTypes(M).includes(b.k));
-  for (let tr = 0; tr < 80 && !out; tr++) { const b = ok[Math.floor(R() * ok.length)], T = PH_T[b.k], r = phR(T), a = R() * 6.283, d = Math.max(T.hx, T.hz) + r + .3 + R() * 1.6, x = b.x + Math.sin(a) * d, z = b.z + Math.cos(a) * d;
-    if (Math.abs(x) > C.W / 2 - 1 || Math.abs(z) > C.D / 2 - 1 || C.block.some(q => x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r)) continue;
-    out = {x, z, yw:b.ry + (R() < .3 ? Math.PI / 2 * Math.floor(R() * 4) : 0), pr:b.k}; }
-  return phc.bh[key] = out || {x:C.spawnH[0], z:C.spawnH[1], yw:0, pr:phTypes(M)[0]};
-}
-/* Bots als Sucher: laufen ab t0 von (x0, z0) aus kreuz und quer über das Wegenetz */
-function phBotWalk(M, id, t0, x0, z0) {
-  const key = M.id + ':' + id + ':' + t0; if (phc.bw[key]) return phc.bw[key];
-  const C = phMap(M.cfg.map), R = rngFrom([...(id + M.seed)].reduce((a, c) => (a * 37 + c.charCodeAt(0)) >>> 0, 5) + Math.round(t0)), sp = {e:2.6, m:3.2, h:3.8}[botLvl(id)] || 3.2;
-  let i = 0, bd = 1e9; C.nav.forEach((n, k) => { const d = Math.hypot(n.x - x0, n.z - z0); if (d < bd) { bd = d; i = k; } });
-  const pts = [{x:x0, z:z0, t:t0}]; let t = t0 + bd / sp; pts.push({x:C.nav[i].x, z:C.nav[i].z, t});
-  for (let k = 0; k < 60 && t < t0 + 1000; k++) {
-    const par = new Map([[i, -1]]), q = [i]; for (let h = 0; h < q.length; h++) for (const j of C.nav[q[h]].nb) if (!par.has(j)) { par.set(j, q[h]); q.push(j); }
-    if (q.length < 2) break; const goal = q[Math.floor(q.length * (.3 + .7 * R()))], path = []; for (let v = goal; v !== i; v = par.get(v)) path.push(v);
-    for (const j of path.reverse()) { t += Math.hypot(C.nav[j].x - C.nav[i].x, C.nav[j].z - C.nav[i].z) / sp; i = j; pts.push({x:C.nav[i].x, z:C.nav[i].z, t}); }
-    t += .5 + R() * 1.5; pts.push({x:C.nav[i].x, z:C.nav[i].z, t});
-  }
-  return phc.bw[key] = pts;
-}
-function phBotSeekPos(M, id, t) {
-  const C = phMap(M.cfg.map), ft = phFoundT(M, id), init = M.seek.includes(id);
-  const t0 = init ? phHide(M) : ft, st = init ? {x:C.spawnS[0] + (M.seek.indexOf(id) - (M.seek.length - 1) / 2) * 1.2, z:C.spawnS[1]} : phBotHide(M, id);
-  if (t < t0) return {x:st.x, z:st.z, yw:0, mv:0};
-  const P = phBotWalk(M, id, t0, st.x, st.z); let k = 0; while (k < P.length - 2 && P[k + 1].t <= t) k++;
-  const a = P[k], b = P[k + 1] || a, u = b.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))) : 1;
-  return {x:a.x + (b.x - a.x) * u, z:a.z + (b.z - a.z) * u, yw:Math.atan2(b.x - a.x, b.z - a.z) || 0, mv:u > 0 && u < 1 ? 1 : 0};
-}
-/* Lage aller anderen (für Bild, Treffer und Host): Bots ausgerechnet, Menschen aus ihrem Stand vorhergesagt */
-function phOthers(M, t, dt) {
-  const me = myPid(), out = [];
-  for (const id of M.players) { if (id === me) continue;
-    const seek = phIsSeek(M, id), found = !!M.f[id];
-    if (isBot(id)) { if (seek) { const q = phBotSeekPos(M, id, t), g = phc.gh[id] || (phc.gh[id] = {an:0}); g.an += q.mv ? dt * 7 : 0; out.push({id, ...q, an:g.an, seek:true}); }
-      else if (!found) out.push({id, ...phBotHide(M, id), seek:false}); continue; }
-    const r = M.p[id]; if (!r || !r.ts) continue;
-    if (!seek && found) continue; // gefunden und kein Sucher: nur noch Zuschauer
-    if (seek && r.hp <= 0 && M.cfg.find === 'shoot') continue;
-    const g0 = phc.gh[id], ox = g0 ? g0.x : r.x, oz = g0 ? g0.z : r.z, g = netFollow(phc.gh, id, {...r, y:0}, dt, .8, 9);
-    g.an += Math.hypot(g.x - ox, g.z - oz) * 1.6;
-    out.push({id, x:g.x, z:g.z, yw:g.yw, an:g.an, pr:r.pr, seek, sx:r.sx});
-  }
-  return out;
-}
-
-/* ----- Host ----- */
-function phStart(next) {
-  if (!ctl()) return;
-  const P = next === true && S.ph && S.ph.status === 'finished' && S.ph.round < S.ph.rounds ? S.ph : null; // nächste Runde desselben Spiels
-  if (!P && S.ph && S.ph.status === 'finished' && !S.ph.transferred) phTransfer(true);
-  const L = lobby(), mem = P ? P.players.filter(id => isBot(id) ? L.bots && L.bots[id] : L.members[id]) : roomMembers(L).slice(0, ROOM_MAX), hum = mem.filter(id => !isBot(id));
-  if (!hum.length) { toast('Es braucht mindestens einen echten Spieler.'); return; }
-  if (mem.length < 2) { toast('Es braucht mindestens 2 Mitspieler (gern auch Bots).'); return; }
-  const cfg = P ? P.cfg : phNormCfg(D.phcfg || (S.ph && S.ph.cfg) || {}), prev = S.ph ? S.ph.seek : [], had = P ? P.had : [];
-  let pool = (cfg.bots === 'all' ? mem : hum).filter(id => !prev.includes(id) && !had.includes(id)); if (!pool.length) pool = (cfg.bots === 'all' ? mem : hum).filter(id => !prev.includes(id)); if (!pool.length) pool = cfg.bots === 'all' ? mem : hum;
-  const seek = [pool[Math.floor(Math.random() * pool.length)]];
-  const tot = P ? Object.fromEntries(phTotal(P).map(r => [r.id, r.total])) : {}, rounds = P ? P.rounds : cfg.rounds || (cfg.bots === 'all' ? mem : hum).length;
-  const M = {g:'ph', id:uid(), status:'running', cfg, players:mem, seek, round:P ? P.round + 1 : 1, rounds:Math.max(1, Math.min(8, rounds)), tot, had:[...had, ...seek], startAt:Date.now() + PH_PRE, seed:Math.floor(Math.random() * 1e9), endAt:0, p:{}, f:{}, hide:S.room === ADM_ID ? 10 : PH_HIDE, win:'', transferred:false, early:false, tour:!!(L && L.tour)};
-  S.lobbies[S.room] = {...L, uno:M}; S.ph = phNorm(M); roomWrite({uno:M}); render();
-}
-function phHostTick() {
-  const M = S.ph, L = lobby();
-  if (M && M.status === 'finished' && M.round < M.rounds && ctl() && L && !roomPaused() && Date.now() - M.endAt > 9000 && M.players.some(id => !isBot(id) && L.members[id])) { phStart(true); return; }
-  if (!M || M.status !== 'running' || !ctl() || !L || roomPaused()) return;
-  const t = phT(M), now = Date.now(), hum = M.players.filter(id => !isBot(id) && L.members[id]);
-  // Bot-Sucher finden, wer ihnen nahe kommt (pro Prüfung 30 % Chance, je nach Stufe)
-  if (t > phHide(M)) for (const s of M.players.filter(id => isBot(id) && phIsSeek(M, id))) { const q = phBotSeekPos(M, s, t);
-    for (const h of phLeft(M)) { const o = isBot(h) ? phBotHide(M, h) : M.p[h]; if (!o) continue;
-      if (Math.hypot(o.x - q.x, o.z - q.z) < 2.4 && Math.random() < ({e:.15, m:.3, h:.5}[botLvl(s)] || .3)) { const v = {by:s, at:now}; M.f[h] = v; roomWrite({['uno.f.' + h]:v}); } } }
-  // Bot-Verstecker: Zeit, in der ein Sucher sie anschaut (10 Punkte je Sekunde), alle 2 s gespeichert
-  if (t > phHide(M)) { const dt = Math.min(2, (now - (phc.bvAt || now)) / 1000); phc.bvAt = now; let ch = false; const bv = {...M.bv};
-    for (const h of phLeft(M).filter(isBot)) { const o = phBotHide(M, h); if (phSeen(M, t, o.x, o.z, PH_T[o.pr].h)) { bv[h] = Math.round(((bv[h] || 0) + dt) * 10) / 10; ch = true; } }
-    if (ch) { M.bv = bv; if (now - (phc.bvW || 0) > 2000) { phc.bvW = now; roomWrite({'uno.bv':bv}); } } }
-  const left = phLeft(M), seekAlive = M.players.filter(id => phIsSeek(M, id) && (isBot(id) || M.cfg.find !== 'shoot' || !M.p[id] || M.p[id].hp > 0));
-  let win = '';
-  if (!left.length) win = 'seek'; else if (t > phLimit(M) || !seekAlive.length) win = 'hide';
-  if (win || (t > 3 && !hum.length)) { M.status = 'finished'; M.win = win || 'hide'; roomWrite({'uno.status':'finished', 'uno.endAt':now, 'uno.win':M.win}); render(); }
-}
-/* Punkte: Verstecker 1 je 5 Sekunden unentdeckt (ab Suchbeginn) + 10 je Sekunde, in der ein Sucher ihn im Blick hat; Sucher 150 je Fund */
-const PH_FIND = 150, PH_TOUR = [10, 7, 5, 3, 2, 1];
-const phView = (M, id) => isBot(id) ? M.bv[id] || 0 : id === myPid() && phc.gid === M.id ? Math.max(phc.vw || 0, (M.p[id] && M.p[id].vw) || 0) : (M.p[id] && M.p[id].vw) || 0;
-function phRank(M) {
-  const t = ((M.status === 'finished' ? M.endAt || Date.now() : Date.now()) - M.startAt) / 1000;
-  return M.players.map(id => { const hider = !M.seek.includes(id), ft = phFoundT(M, id), finds = Object.values(M.f).filter(f => f.by === id).length;
-    const until = Math.min(ft, t, phLimit(M)), tp = hider ? Math.max(0, Math.floor((until - phHide(M)) / 5)) : 0, vp = hider ? 10 * Math.floor(phView(M, id)) : 0;
-    const wp = hider ? 3 * (id === myPid() && phc.gid === M.id ? Math.max(phc.wm || 0, (M.p[id] && M.p[id].wm) || 0) : (M.p[id] && M.p[id].wm) || 0) : 0, pts = tp + vp + wp + finds * PH_FIND;
-    return {id, pts, tp, vp, wp, finds, hider, found:!!M.f[id], ft, by:M.f[id] && M.f[id].by};
-  }).sort((a, b) => b.pts - a.pts).map((r, i) => ({...r, rank:i + 1}));
-}
-/* Gesamtwertung über alle Runden (bisherige Runden + diese) */
-function phTotal(M) {
-  const r = phRank(M), rows = r.map(x => ({...x, total:(M.tot[x.id] || 0) + x.pts})).sort((a, b) => b.total - a.total);
-  rows.forEach((x, i) => { x.rank = i && x.total === rows[i - 1].total ? rows[i - 1].rank : i + 1; }); return rows;
-}
-function phTransfer(force) { // erst nach der letzten Runde (oder wenn der Host das Spiel vorher beendet)
-  const M = S.ph; if (!ctl() || !M || M.status !== 'finished' || M.transferred || (M.round < M.rounds && !force)) return;
-  const rows = phTotal(M).map(x => ({...x, pts:x.total}));
-  if (M.tour) rows.filter(r => !isBot(r.id) && r.pts > 0).forEach(r => tourPay(`tg_ph_${M.id}_${r.id}`, r.id, PH_TOUR[r.rank - 1] || 1, 'Versteckspiel · Turnier')); // Turnier: nach Platz, nicht die hohen Spielpunkte
-  const entries = rows.length >= 2 ? rows.filter(r => r.rank <= 3 && r.pts > 0 && playerById(r.id)).map(r => ({playerId:r.id, delta:K_PLACE_PTS[r.rank - 1]})) : [];
-  lobbyAward({'uno.transferred':true}, entries);
-}
-
-/* ----- Spieler am Gerät ----- */
-const phc = {gid:'', C:null, R:null, cv:null, hud:null, raf:0, x:0, z:0, vx:0, vz:0, yw:0, pr:'', hp:100, frz:0, cy:0, cp:.35, an:0, still:0, keys:{}, joy:null, look:null, jx:0, jy:0, syncAt:0, gh:{}, bh:{}, bw:{}, meshes:null, msg:'', msgAt:0, W:0, H:0, dpr:1, lastF:0, morphAt:0, shots:[], cam:null};
-function phReset(M) {
-  const C = phMap(M.cfg.map), me = myPid(), q = M.p[me], seek = M.seek.includes(me), R = Math.random;
-  const sp = seek ? C.spawnS : C.spawnH, i = Math.max(0, M.players.indexOf(me));
-  const TY = phTypes(M);
-  Object.assign(phc, {gid:M.id, C, x:sp[0] + (seek ? 0 : Math.sin(i * 2.4) * (1 + i * .5)), z:sp[1] + (seek ? 0 : Math.cos(i * 2.4) * (1 + i * .5)), vx:0, vz:0, yw:0, pr:TY[Math.floor(R() * TY.length)], hp:100, frz:0, wh:0, whAuto:0, whAt:-1e9, wm:0, ywT:undefined, callAt:-1e9, vw:0, callSeen:M.call ? M.call.at : 0, stepT:{}, tickT:0, chirpT:0, whSeen:{}, pings:[], nbAt:-1e9, pickOpen:true, cy:seek ? Math.atan2(-sp[0], -sp[1]) : 0, cp:.35, an:0, still:0, gh:{}, msg:'', syncAt:0, shots:[], cam:null, seenF:{}});
-  if (q && q.ts) Object.assign(phc, {x:q.x, z:q.z, yw:q.yw, cy:q.yw, pr:q.pr || phc.pr, hp:q.hp, wh:q.wh, wm:q.wm, vw:q.vw});
-  phCollide(C, phc, seek ? PH_R : phR(PH_T[phc.pr]), false);
-  if (!q) setTimeout(() => phSync(true), 0);
-}
-function phSync(force) {
-  const M = S.ph, me = myPid(); if (!M || !phIn() || phc.gid !== M.id) return;
-  const now = Date.now(); if (!force && now - phc.syncAt < PH_SYNC) return; phc.syncAt = now;
-  const r1 = v => Math.round(v * 100) / 100, v = {x:r1(phc.x), z:r1(phc.z), vx:r1(phc.vx), vz:r1(phc.vz), yw:r1(phc.yw), pr:phc.pr, hp:phc.hp, sx:lzSex(), wh:phc.wh || 0, wm:phc.wm || 0, vw:Math.round((phc.vw || 0) * 10) / 10, cy:r1(phc.cy), ts:now};
-  M.p[me] = v; roomWrite({['uno.p.' + me]:v});
-}
-function phMsg(t) { phc.msg = t; phc.msgAt = performance.now(); }
-function phSnd(n) {
-  if (!actx || muted) return;
-  if (n === 'morph') { tone(500, .08, 'sine', .07, 0); tone(800, .12, 'sine', .06, .06); }
-  else if (n === 'miss') { tone(180, .2, 'sawtooth', .07, 0); }
-  else if (n === 'find') [660, 880, 1100].forEach((f, i) => tone(f, .14, 'triangle', .08, i * .08));
-  else if (n === 'shot') { tone(140, .06, 'square', .09, 0); tone(90, .1, 'sawtooth', .06, .02); }
-  else if (n === 'found') { tone(300, .2, 'sawtooth', .07, 0); tone(200, .3, 'sawtooth', .07, .12); }
-  else if (n === 'go') { tone(880, .25, 'triangle', .09, 0); }
-}
-/* Kamera-Strahl durch einen Bildpunkt (CSS-Pixel im Spielbild) */
-function phRay(px, py) {
-  const c = phc.cam, tg = phc.tgt; if (!c || !tg) return null;
-  let f = [tg[0] - c[0], tg[1] - c[1], tg[2] - c[2]]; const fl = Math.hypot(...f); f = f.map(v => v / fl);
-  let r = [f[1] * 0 - f[2] * 1, f[2] * 0 - f[0] * 0, f[0] * 1 - f[1] * 0]; const rl = Math.hypot(...r) || 1; r = r.map(v => v / rl); // f × oben
-  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], th = Math.tan(1.05 / 2), nx = (px / phc.W) * 2 - 1, ny = 1 - (py / phc.H) * 2;
-  const d = [0, 1, 2].map(i => f[i] + r[i] * nx * th * phc.W / phc.H + u[i] * ny * th), dl = Math.hypot(...d);
-  return {o:c, d:d.map(v => v / dl)};
-}
-/* Strahl gegen Quader (Boden bis Höhe h): Entfernung oder Infinity */
-function phHitBox(ray, x0, z0, x1, z1, h, y0 = 0) {
-  let tmin = 0, tmax = 1e9; const lo = [x0, y0, z0], hi = [x1, h, z1];
-  for (let i = 0; i < 3; i++) { const o = ray.o[i], d = ray.d[i];
-    if (Math.abs(d) < 1e-9) { if (o < lo[i] || o > hi[i]) return Infinity; continue; }
-    let a = (lo[i] - o) / d, b = (hi[i] - o) / d; if (a > b) [a, b] = [b, a]; tmin = Math.max(tmin, a); tmax = Math.min(tmax, b); if (tmin > tmax) return Infinity; }
-  return tmin;
-}
-/* Suchen: Antippen bzw. Schießen auf einen Bildpunkt */
-function phSearch(px, py) {
-  const M = S.ph, me = myPid(), t = phT(M); if (!M || !phIn() || !phIsSeek(M, me) || t < phHide(M) || roomPaused() || phc.frz > 0 || (M.cfg.find === 'shoot' && phc.hp <= 0)) return;
-  const ray = phRay(px, py); if (!ray) return;
-  let best = Infinity, hit = null;
-  for (const g of phc.others || []) { if (g.seek) continue; const T = PH_T[g.pr]; if (!T) continue; const r = Math.max(T.hx, T.hz) * .95, d = phHitBox(ray, g.x - r, g.z - r, g.x + r, g.z + r, T.h); if (d < best) { best = d; hit = {id:g.id, x:g.x, z:g.z}; } }
-  for (const b of phc.C.boxes) { const d = phHitBox(ray, b.x0, b.z0, b.x1, b.z1, b.h, b.y0); if (d < best) { best = d; hit = b.wall ? {wall:true} : {prop:b}; } }
-  if (M.cfg.find === 'shoot') { phSnd('shot'); const e = best < 60 ? best : 30; phc.shots.push({a:[phc.x, 1.3, phc.z], b:ray.o.map((v, i) => v + ray.d[i] * e), at:performance.now()}); }
-  if (!hit || hit.wall) return;
-  const hp = hit.id ? [hit.x, hit.z] : [(hit.prop.x0 + hit.prop.x1) / 2, (hit.prop.z0 + hit.prop.z1) / 2];
-  if (Math.hypot(hp[0] - phc.x, hp[1] - phc.z) > PH_RANGE) { phMsg('Zu weit weg – geh näher ran!'); return; }
-  if (hit.id) { if (M.f[hit.id]) return; const v = {by:me, at:Date.now()}; M.f[hit.id] = v; roomWrite({['uno.f.' + hit.id]:v}); phSnd('find'); phMsg(`🎉 ${ghost(hit.id).name} gefunden!`); return; }
-  phSnd('miss');
-  if (M.cfg.find === 'shoot') { phc.hp = Math.max(0, phc.hp - 10); phMsg(phc.hp > 0 ? `❌ Daneben! Nur ein ${PH_T[hit.prop.k].n}. −10 Leben` : '💀 Keine Leben mehr – du schaust nur noch zu'); phSync(true); }
-  else { phc.frz = 3; phMsg(`❌ Nur ein ${PH_T[hit.prop.k].n}! 3 s Pause`); }
-}
-/* Verwandeln über die Auswahl (eine der 7 Möglichkeiten dieser Runde), auch schon im Countdown */
-function phAs(k) {
-  const M = S.ph, me = myPid(); if (!M || !phIn() || phIsSeek(M, me) || M.f[me] || !phTypes(M).includes(k) || performance.now() - phc.morphAt < 300) return;
-  if (k === phc.pr) { phMsg(`Du bist schon ${PH_T[k].n}`); return; }
-  phc.pr = k; phc.morphAt = performance.now(); phCollide(phc.C, phc, phR(PH_T[k]), false); phSnd('morph'); phMsg(`✨ Du bist jetzt: ${PH_T[k].n}`); phSync(true); phc.pickOpen = true; render();
-}
-/* ----- Ton im Versteckspiel: echter Raumklang -----
-   Der Hörer sitzt an der Kamera und schaut in ihre Richtung (actx.listener). Jeder Ton ist eine Quelle (PannerNode mit HRTF) an seiner Stelle
-   in der Welt: mit Kopfhörern hört man vorne/hinten/links/rechts, mit dem Abstand wird es leiser. Liegen Wände dazwischen, klingt es dumpf
-   und leiser. Dazu Hall je nach Karte (Villa kurz, Supermarkt lang, Park fast keiner) und ein leiser Grundton (Wind, Kühlung, Raum). */
-const pha = {ctx:null};
-function phaInit() {
-  if (!actx || muted) return null; if (pha.ctx === actx) return pha;
-  const c = actx, out = c.createGain(), rev = c.createConvolver(), wet = c.createGain(), nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  out.gain.value = 1; out.connect(c.destination); rev.connect(wet); wet.connect(out);
-  Object.assign(pha, {ctx:c, out, rev, wet, noise:nb, revKey:''}); return pha;
-}
-function phaRoom(key) { // Hall passend zur Karte
-  const A = phaInit(); if (!A || A.revKey === key) return; A.revKey = key;
-  const [sec, dec, w] = key === 'markt' ? [2.2, 2.2, .5] : key === 'park' ? [.6, 4, .12] : [1.1, 3, .3], c = A.ctx, n = Math.floor(c.sampleRate * sec), b = c.createBuffer(2, n, c.sampleRate);
-  for (let ch = 0; ch < 2; ch++) { const x = b.getChannelData(ch); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, dec); }
-  A.rev.buffer = b; A.wet.gain.value = w;
-}
-function phaListen() { // Hörer = Kamera, jedes Bild
-  const A = phaInit(); if (!A || !phc.cam || !phc.tgt) return; const L = A.ctx.listener, p = phc.cam, t = phc.tgt;
-  let fx = t[0] - p[0], fy = t[1] - p[1], fz = t[2] - p[2]; const l = Math.hypot(fx, fy, fz) || 1; fx /= l; fy /= l; fz /= l;
-  if (L.positionX) { const T = A.ctx.currentTime; L.positionX.setTargetAtTime(p[0], T, .03); L.positionY.setTargetAtTime(p[1], T, .03); L.positionZ.setTargetAtTime(p[2], T, .03);
-    L.forwardX.setTargetAtTime(fx, T, .03); L.forwardY.setTargetAtTime(fy, T, .03); L.forwardZ.setTargetAtTime(fz, T, .03); L.upX.value = 0; L.upY.value = 1; L.upZ.value = 0; }
-  else { L.setPosition(p[0], p[1], p[2]); L.setOrientation(fx, fy, fz, 0, 1, 0); }
-}
-function phaWalls(x, y, z) { // Wände zwischen Kamera und Ton (Möbel zählen nicht)
-  const o = phc.cam, C = phc.C; if (!o || !C) return 0; const dx = x - o[0], dy = y - o[1], dz = z - o[2], L = Math.hypot(dx, dy, dz); if (L < .5) return 0;
-  const ray = {o, d:[dx / L, dy / L, dz / L]}; let n = 0; for (const b of C.boxes) if (b.wall && b.y0 < 2.2 && phHitBox(ray, b.x0, b.z0, b.x1, b.z1, b.h, b.y0) < L - .2) n++; return Math.min(3, n);
-}
-function phaSrc(x, y, z, vol, ref = 2.5) { // Eingang für einen Ton an (x, y, z) – Oszillatoren/Rauschen hier anschließen
-  const A = phaInit(); if (!A || !Number.isFinite(x + y + z + vol)) return null; const c = A.ctx, n = phaWalls(x, y, z), g = c.createGain(), lp = c.createBiquadFilter(), p = c.createPanner(), sd = c.createGain();
-  g.gain.value = vol * Math.pow(.5, n); lp.type = 'lowpass'; lp.frequency.value = [16000, 1300, 650, 380][n];
-  p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = 1.2; p.maxDistance = 200;
-  if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z);
-  sd.gain.value = n ? .9 : .45; g.connect(lp); lp.connect(p); p.connect(A.out); p.connect(sd); sd.connect(A.rev); return g;
-}
-const phaOsc = (g, type, t0, dur, freq) => { const o = g.context.createOscillator(); o.type = type; freq(o.frequency, t0); o.connect(g); o.start(t0); o.stop(t0 + dur + .05); return o; };
-function phaNoise(g, t0, dur, f, q, type = 'bandpass') { const c = g.context, s = c.createBufferSource(), bp = c.createBiquadFilter(); s.buffer = pha.noise; s.loop = true; bp.type = type; bp.frequency.value = f; bp.Q.value = q; s.connect(bp); bp.connect(g); s.start(t0, Math.random()); s.stop(t0 + dur); }
-const env = (g, t0, pts) => { g.gain.setValueAtTime(0, t0); for (const [dt, v] of pts) g.gain.linearRampToValueAtTime(v, t0 + dt); };
-/* Fünf Pfiffe – jeder Spieler hat seinen eigenen (am Klang erkennt man, wer pfeift) */
-const PH_WH = ['Pfiff', 'Triller', 'Kuckuck', 'Quietsch-Ente', 'Hui-Pfiff'], phWhKind = id => [...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % PH_WH.length;
-function phaWhistle(x, y, z, kind, vol = 1) {
-  const g0 = phaSrc(x, y, z, vol, 3); if (!g0) return; const c = g0.context, t0 = c.currentTime + .02, g = c.createGain(); g.connect(g0); const v = .22;
-  if (kind === 0) { phaOsc(g, 'sine', t0, .6, (f, t) => { f.setValueAtTime(1500, t); f.linearRampToValueAtTime(2150, t + .17); f.setValueAtTime(1650, t + .26); f.linearRampToValueAtTime(2350, t + .5); }); env(g, t0, [[.03, v], [.18, v], [.22, 0], [.27, v], [.56, 0]]); }
-  else if (kind === 1) { phaOsc(g, 'sine', t0, .7, (f, t) => { for (let i = 0; i < 12; i++) f.setValueAtTime(i % 2 ? 2600 : 2200, t + i * .05); }); env(g, t0, [[.02, v], [.62, v], [.68, 0]]); }
-  else if (kind === 2) { phaOsc(g, 'triangle', t0, .9, (f, t) => { f.setValueAtTime(784, t); f.setValueAtTime(622, t + .38); }); env(g, t0, [[.03, v * 1.4], [.25, v], [.32, 0], [.41, v * 1.4], [.8, 0]]); }
-  else if (kind === 3) { phaOsc(g, 'square', t0, .5, (f, t) => { f.setValueAtTime(900, t); f.exponentialRampToValueAtTime(1500, t + .12); f.exponentialRampToValueAtTime(700, t + .3); f.setValueAtTime(950, t + .32); f.exponentialRampToValueAtTime(600, t + .48); }); env(g, t0, [[.02, v * .45], [.28, v * .4], [.3, 0], [.33, v * .45], [.5, 0]]); }
-  else { phaOsc(g, 'sine', t0, .9, (f, t) => { f.setValueAtTime(900, t); f.exponentialRampToValueAtTime(2600, t + .28); f.setValueAtTime(1200, t + .42); f.exponentialRampToValueAtTime(2300, t + .6); f.exponentialRampToValueAtTime(900, t + .85); }); env(g, t0, [[.05, v], [.3, v], [.36, 0], [.44, v], [.88, 0]]); }
-}
-function phaStep(x, z, vol, soft) { // Schritt eines Suchers (dumpfes Stampfen) oder Schaben eines bewegten Gegenstands (soft)
-  const g0 = phaSrc(x, .1, z, vol, 2); if (!g0) return; const t0 = g0.context.currentTime + .01, g = g0.context.createGain(); g.connect(g0);
-  if (soft) { phaNoise(g, t0, .28, 420 + Math.random() * 200, 1.2); env(g, t0, [[.06, .5], [.28, 0]]); }
-  else { phaNoise(g, t0, .12, 160 + Math.random() * 60, 1.6); phaOsc(g, 'sine', t0, .1, (f, t) => { f.setValueAtTime(110, t); f.exponentialRampToValueAtTime(55, t + .09); }); env(g, t0, [[.008, .9], [.11, 0]]); }
-}
-function phaTick(x, y, z, hi) { const g0 = phaSrc(x, y, z, .5, 1.5); if (!g0) return; const t0 = g0.context.currentTime + .01, g = g0.context.createGain(); g.connect(g0); phaNoise(g, t0, .04, hi ? 3800 : 3000, 8); env(g, t0, [[.003, 1], [.04, 0]]); }
-function phaFound(x, z) { const g0 = phaSrc(x, 1, z, 1, 4); if (!g0) return; const t0 = g0.context.currentTime + .01, g = g0.context.createGain(); g.connect(g0); // kurzes „Ertappt“-Arpeggio
-  [523, 659, 784, 1047].forEach((hz, i) => phaOsc(g, 'triangle', t0 + i * .09, .16, (f, t) => f.setValueAtTime(hz, t))); env(g, t0, [[.01, .6], [.4, .5], [.6, 0]]); }
-function phaChirp(x, y, z) { const g0 = phaSrc(x, y, z, .35, 4); if (!g0) return; const t0 = g0.context.currentTime + .01, g = g0.context.createGain(); g.connect(g0); const n = 2 + Math.floor(Math.random() * 4), b = 2800 + Math.random() * 1500;
-  for (let i = 0; i < n; i++) phaOsc(g, 'sine', t0 + i * .13, .08, (f, t) => { f.setValueAtTime(b, t); f.exponentialRampToValueAtTime(b * 1.5, t + .06); }); env(g, t0, [[.01, .5], [n * .13, .4], [n * .13 + .05, 0]]); }
-function phaAmb(key) { // leiser Grundton der Karte (läuft, solange das Spiel läuft)
-  const A = phaInit(); if (!A || A.amb === key) return; phaStop(); A.amb = key; const c = A.ctx, g = c.createGain(), s = c.createBufferSource(), f = c.createBiquadFilter();
-  s.buffer = A.noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = key === 'park' ? 500 : key === 'markt' ? 260 : 180; g.gain.value = key === 'park' ? .05 : key === 'markt' ? .035 : .02; s.connect(f); f.connect(g); g.connect(A.out); s.start();
-  const nodes = [s]; if (key === 'markt') { const o = c.createOscillator(), og = c.createGain(); o.frequency.value = 100; og.gain.value = .012; o.connect(og); og.connect(A.out); o.start(); nodes.push(o); }
-  A.ambNodes = nodes;
-}
-function phaStop() { if (!pha.ambNodes) return; for (const n of pha.ambNodes) try { n.stop(); } catch (e) {} pha.ambNodes = null; pha.amb = ''; }
-/* Pfiff eines anderen Spielers hören (an seiner Stelle, mit seinem Pfiff) */
-function phHear(id, x, z, h) { phaWhistle(x, Math.max(.4, (h || 1) * .7), z, phWhKind(id)); }
-/* Pfeifen: Verstecker pfeifen ab Suchbeginn alle 30 Sekunden von selbst, in der letzten Minute alle 15 Sekunden (Endspurt), und wenn der Sucher ruft.
-   Selbst pfeifen geht alle 6 Sekunden und bringt 3 Punkte. Zeitplan je Spieler versetzt, damit nicht alle gleichzeitig pfeifen. */
-const phWhOff = id => [...String(id)].reduce((a, c) => a + c.charCodeAt(0) * 7, 0) % 30;
-function phAutoN(M, id, t) { // wie oft hat id bis t von selbst gepfiffen
-  const s = t - phHide(M) - phWhOff(id), E = phLimit(M) - 60 - phHide(M) - phWhOff(id); if (s < 0) return 0;
-  return s < E ? Math.floor(s / 30) + 1 : Math.floor(E / 30) + 1 + Math.floor((s - E) / 15) + 1;
-}
-function phPfeif(auto) {
-  const M = S.ph, me = myPid(); if (!M || !phIn() || phIsSeek(M, me) || M.f[me]) return;
-  if (!auto) { const w = 6000 - (performance.now() - phc.whAt); if (w > 0) { phMsg(`🎵 Wieder pfeifen in ${Math.ceil(w / 1000)} s`); return; } phc.whAt = performance.now(); phc.wm = (phc.wm || 0) + 1; phMsg('🎵 Gepfiffen! +3 Punkte'); }
-  phc.wh = (phc.wh || 0) + 1; phaWhistle(phc.x, Math.max(.4, PH_T[phc.pr].h * .7), phc.z, phWhKind(me), .8); phSync(true);
-}
-/* Ruf des Suchers: alle Verstecker müssen sofort pfeifen (alle 45 Sekunden) */
-function phCall() {
-  const M = S.ph, me = myPid(); if (!M || !phIn() || !phIsSeek(M, me) || phT(M) < phHide(M)) return;
-  const w = 45000 - (performance.now() - (phc.callAt || -1e9)); if (w > 0) { phMsg(`📢 Rufen wieder in ${Math.ceil(w / 1000)} s`); return; }
-  phc.callAt = performance.now(); const v = {at:Date.now(), by:me}; S.ph.call = v; roomWrite({'uno.call':v}); phMsg('📢 Du rufst: „Pfeift!“');
-}
-/* Gegenstand um 90° drehen (Verstecker), damit er so steht wie die echten daneben */
-function phTurn() { const M = S.ph, me = myPid(); if (!M || !phIn() || phIsSeek(M, me) || M.f[me]) return; phc.ywT = Math.round(((phc.ywT ?? phc.yw) + Math.PI / 2) / (Math.PI / 2)) * Math.PI / 2; phSync(true); }
-/* Notizbuch des Suchers: zeigt 5 Sekunden lang die 7 möglichen Gegenstände, danach 30 Sekunden warten */
-function phNote() {
-  const M = S.ph, me = myPid(); if (!M || !phIn() || !phIsSeek(M, me)) return;
-  const w = 35000 - (performance.now() - phc.nbAt); if (w > 0) { phMsg(`📓 Notizbuch wieder in ${Math.ceil(w / 1000)} s`); return; }
-  phc.nbAt = performance.now(); phSnd('morph');
-}
-/* Verwandeln: in den Gegenstand, auf den man schaut (bis 5 m), sonst in den nächsten in 3 m Umkreis – nur die 7 erlaubten */
-function phMorph() {
-  const M = S.ph, me = myPid(); if (!M || !phIn() || phIsSeek(M, me) || M.f[me] || phT(M) < 0 || performance.now() - phc.morphAt < 600) return;
-  const TY = phTypes(M), ray = phRay(phc.W / 2, phc.H * .45); let k = null, kb = null, best = 5;
-  if (ray) for (const b of phc.C.props) { if (!TY.includes(b.k)) continue; const d = phHitBox(ray, b.x0, b.z0, b.x1, b.z1, b.h); if (d < 1e9 && Math.hypot((b.x0 + b.x1) / 2 - phc.x, (b.z0 + b.z1) / 2 - phc.z) < best) { best = Math.hypot((b.x0 + b.x1) / 2 - phc.x, (b.z0 + b.z1) / 2 - phc.z); k = b.k; kb = b; } }
-  if (!k) { let bd = 3; for (const b of phc.C.props) { if (!TY.includes(b.k)) continue; const d = Math.hypot(b.x - phc.x, b.z - phc.z) - Math.max(PH_T[b.k].hx, PH_T[b.k].hz); if (d < bd) { bd = d; k = b.k; kb = b; } } }
-  if (!k) { phMsg('Keiner der 7 erlaubten Gegenstände in der Nähe – wähl unten einen aus'); return; }
-  phc.ywT = kb.ry; // gleich gedreht wie das Vorbild
-  if (k === phc.pr) { phMsg(`Du bist schon ${PH_T[k].n} – jetzt gleich gedreht`); return; }
-  phc.pr = k; phc.morphAt = performance.now(); phCollide(phc.C, phc, phR(PH_T[k]), false); phSnd('morph'); phMsg(`✨ Du bist jetzt: ${PH_T[k].n}`); phSync(true);
-}
-function phStep(M, h, t) {
-  const s = phc, me = myPid(), seek = phIsSeek(M, me), out = !seek && !!M.f[me], dead = seek && M.cfg.find === 'shoot' && s.hp <= 0;
-  s.frz = Math.max(0, s.frz - h);
-  const k = s.keys; let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0), sd = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0);
-  if (s.joy) { f = s.jy; sd = s.jx; } const l = Math.hypot(f, sd); if (l > 1) { f /= l; sd /= l; }
-  const blind = seek && t < phHide(M) && M.seek.includes(me), stop = blind || s.frz > 0;
-  const fx = Math.sin(s.cy), fz = Math.cos(s.cy), mx = stop ? 0 : fx * f - Math.cos(s.cy) * sd, mz = stop ? 0 : fz * f + Math.sin(s.cy) * sd, sp = PH_RUN * (seek ? 1.08 : 1);
-  s.vx += (mx * sp - s.vx) * Math.min(1, h * 14); s.vz += (mz * sp - s.vz) * Math.min(1, h * 14);
-  s.x += s.vx * h; s.z += s.vz * h;
-  phCollide(s.C, s, seek || out || dead ? PH_R : phR(PH_T[s.pr]), out || dead);
-  const v = Math.hypot(s.vx, s.vz);
-  const prop = !seek && !out && !dead; // ein Gegenstand dreht sich nicht beim Laufen, sondern nur mit R/↻ (wie echte Möbel immer gerade)
-  if (prop) { let d = (s.ywT ?? Math.round(s.yw / (Math.PI / 2)) * Math.PI / 2) - s.yw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.yw += d * Math.min(1, h * 14); }
-  else if (v > .5) { let d = Math.atan2(s.vx, s.vz) - s.yw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.yw += d * Math.min(1, h * 10); }
-  s.an += v * h * 1.6;
-  if (isTouch() && !s.look && v > 1 && performance.now() - (s.lookAt || 0) > 2500) { let d = s.yw - s.cy; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.cy += d * Math.min(1, h * 1.1); }
-}
-/* Geräusche je Bild: Schritte der Sucher (alle hören, woher sie kommen), Schaben bewegter Gegenstände, echte Standuhren ticken, im Park Vögel */
-function phSounds(M, t, dt) {
-  if (!phaInit() || !phc.cam) return; const C = phc.C, now = performance.now(), me = myPid(); phaRoom(C.key); phaAmb(C.key); phaListen();
-  const fs = phc.fSeen || (phc.fSeen = {}); for (const id in M.f) if (fs[id] !== M.id) { fs[id] = M.id; const q = isBot(id) ? phBotHide(M, id) : M.p[id]; if (q && t > phHide(M)) phaFound(q.x, q.z); } // Fund-Jingle dort, wo der Verstecker stand
-  const mv = (id, x, z, seek, h) => { const p = phc.pp0 || (phc.pp0 = {}), o = p[id]; p[id] = [x, z]; if (!o || dt <= 0) return; const v = Math.hypot(x - o[0], z - o[1]) / dt; if (v < (seek ? 1 : .7) || v > 30) return;
-    const T = phc.stepT; if (now - (T[id] || 0) < (seek ? 400 : 340)) return; T[id] = now; phaStep(x, z, id === me ? .3 : seek ? .9 : .55, !seek); };
-  for (const g of phc.others || []) mv(g.id, g.x, g.z, g.seek);
-  if (phIn() && !M.f[me]) mv(me, phc.x, phc.z, phIsSeek(M, me));
-  if (now - phc.tickT > 1000) { phc.tickT = now; phc.tick = !phc.tick; let b = null, bd = 16; for (const p of C.props) if (p.k === 'uhr') { const d = Math.hypot(p.x - phc.x, p.z - phc.z); if (d < bd) { bd = d; b = p; } } if (b) phaTick(b.x, 1.7, b.z, phc.tick); }
-  if (C.key === 'park' && now > phc.chirpT) { phc.chirpT = now + 2500 + Math.random() * 4000; const tr = C.props.filter(p => p.k === 'baum' && Math.hypot(p.x - phc.x, p.z - phc.z) < 35); if (tr.length) { const b = tr[Math.floor(Math.random() * tr.length)]; phaChirp(b.x, 3.5, b.z); } }
-}
-/* Gefunden worden? (einmal melden) */
-function phCheckFound(M) {
-  const me = myPid(), f = M.f[me]; if (!f || phc.seenF[me]) return; phc.seenF[me] = 1;
-  phSnd('found'); phMsg(M.cfg.mode === 'join' ? `😱 ${ghost(f.by).name} hat dich gefunden – jetzt suchst du mit!` : `😱 ${ghost(f.by).name} hat dich gefunden!`); phSync(true);
-}
-
-/* ----- Bild: three.js (gleiche Engine wie beim Autorennen). PC gute Grafik (Leuchten, große Schatten), Handy einfache. ----- */
-// Materialien der Kartenteile: 2 glatt, 3 glänzend (Wasser, Messing), 4 Asphalt, 5 Rasen, 6 Holz, 7 Hecke, 8 Fliesen/Stein, 9 Teppich.
-// 'prop' = echte Gegenstände UND Verwandelte (gleiches Material, damit man sie nicht unterscheiden kann).
-function ph3Mats() {
-  if (phc.mats) return phc.mats;
-  const TH = RC3.T, tx = (n, draw) => rc3Tex(n, n, draw), noise = (b, a, sd) => (c, w, h) => rc3Noise(c, w, h, [b, b, b], a, sd);
-  const T = {2:tx(128, noise(236, 16, 2)), 4:tx(256, noise(205, 70, 4)), 9:tx(128, noise(225, 34, 9)),
-    5:tx(256, (c, w, h) => { rc3Noise(c, w, h, [228, 236, 222], 46, 5); const R = rngFrom(55); for (let i = 0; i < 1400; i++) { const x = R() * w, y = R() * h; c.strokeStyle = `rgba(${R() < .5 ? 255 : 150},255,${R() * 120 | 0},.3)`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (R() - .5) * 3, y - 3 - R() * 5); c.stroke(); } }),
-    6:tx(256, (c, w, h) => { const R = rngFrom(66); for (let i = 0; i < 8; i++) { const v = 205 + (i * 37 % 40), y0 = i * h / 8; c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(0, y0, w, h / 8); for (let k = 0; k < 26; k++) { c.fillStyle = `rgba(0,0,0,${.03 + R() * .05})`; c.fillRect(0, y0 + R() * h / 8, w, 1); } c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(0, y0, w, 2); c.fillRect((i * 97) % w, y0, 2, h / 8); } }),
-    7:tx(256, (c, w, h) => { rc3Noise(c, w, h, [200, 215, 195], 60, 7); const R = rngFrom(77); for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(${R() < .5 ? 255 : 120},${200 + R() * 55 | 0},${R() * 120 | 0},.35)`; c.beginPath(); c.ellipse(R() * w, R() * h, 2 + R() * 3, 1 + R() * 2, R() * 3, 0, 6.283); c.fill(); } }),
-    8:tx(256, (c, w, h) => { rc3Noise(c, w, h, [242, 242, 242], 10, 8); c.fillStyle = 'rgba(0,0,0,.2)'; for (let i = 0; i <= 4; i++) { c.fillRect(i * w / 4 - 1, 0, 2, h); c.fillRect(0, i * h / 4 - 1, w, 2); } })};
-  const mk = (k, o = {}) => new TH.MeshStandardMaterial({vertexColors:true, map:T[k] || null, roughness:.85, metalness:0, ...o});
-  return phc.mats = {2:mk(2), 3:mk(0, {roughness:.38, metalness:.1}), 4:mk(4, {roughness:.95}), 5:mk(5, {roughness:1}), 6:mk(6, {roughness:.55}), 7:mk(7, {roughness:1}), 8:mk(8, {roughness:.55}), 9:mk(9, {roughness:1}),
-    prop:mk(2, {roughness:.7}), glow:new TH.MeshBasicMaterial({vertexColors:true, color:new TH.Color(2.6, 2.6, 2.6)}),
-    glass:new TH.MeshStandardMaterial({color:0xcfe8f7, transparent:true, opacity:.2, roughness:.05, metalness:.2, depthWrite:false}),
-    uv:{2:.5, 3:.5, 4:.25, 5:.2, 6:.45, 7:.5, 8:1.1, 9:.7}};
-}
-/* Teile [x, y, z, Breite, Höhe, Tiefe, Farbe, Drehung, Neigung, Form] → eine Geometrie mit Farben und Würfel-Textur-Koordinaten */
-function ph3Geo(parts, us = .5) {
-  const TH = RC3.T, A = {pos:[], nor:[], col:[], idx:[]};
-  for (const p of parts) phAddPart(A, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7] || 0, p[9] || '', p[8] || 0);
-  const P = A.pos, N = A.nor, I = A.idx, n = P.length / 3, uv = new Float32Array(n * 2), col = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], ax = Math.abs(N[i * 3]), ay = Math.abs(N[i * 3 + 1]), az = Math.abs(N[i * 3 + 2]);
-    const u = ay >= ax && ay >= az ? [x, z] : ax >= az ? [z, y] : [x, y]; uv[i * 2] = u[0] * us; uv[i * 2 + 1] = u[1] * us;
-    for (let k = 0; k < 3; k++) col[i * 3 + k] = Math.pow(Math.min(1, A.col[i * 3 + k]), 2.2); }
-  for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3; // Dreiecke zur Normalen hin drehen
-    const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
-    if ((uy * vz - uz * vy) * (N[a] + N[b] + N[c]) + (uz * vx - ux * vz) * (N[a + 1] + N[b + 1] + N[c + 1]) + (ux * vy - uy * vx) * (N[a + 2] + N[b + 2] + N[c + 2]) < 0) { const s = I[t + 1]; I[t + 1] = I[t + 2]; I[t + 2] = s; } }
-  const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new TH.Float32BufferAttribute(N, 3));
-  g.setAttribute('uv', new TH.BufferAttribute(uv, 2)); g.setAttribute('color', new TH.BufferAttribute(col, 3)); g.setIndex(I); g.computeBoundingSphere(); return g;
-}
-const ph3Type = k => (phc.tgeo || (phc.tgeo = {}))[k] || (phc.tgeo[k] = ph3Geo(PH_T[k].p.map(p => [p[0], p[1], p[2], p[3], p[4], p[5], p[6], 0, 0, p[7] || ''])));
-/* Welt aus der Karte: Wände/Decken/Deko je Material zusammengefasst, Gegenstände, Lampen, Glas; dazu Hügel und Bäume rundherum */
-function ph3World(C) {
-  const TH = RC3.T, Mt = ph3Mats(), W = new TH.Group(), grp = {}, add = (m, cast, p) => { const k = m + (cast ? 'c' : 'n'); (grp[k] || (grp[k] = {m, cast, list:[]})).list.push(p); };
-  for (const b of C.boxes) if (!b.k && !b.nodraw) add(b.m, b.y0 < 2.4, [(b.x0 + b.x1) / 2, (b.y0 + b.h) / 2, (b.z0 + b.z1) / 2, b.x1 - b.x0, b.h - b.y0, b.z1 - b.z0, b.c]);
-  for (const d of C.deco) add(d[8] == null ? 2 : d[8], d[1] - d[4] / 2 < 2.4 && d[4] > .03, [d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7] || 0, d[9] || 0, d[10] || '']);
-  { const R = rngFrom(77), r0 = Math.hypot(C.W, C.D) / 2 + 14; for (let i = 0; i < 90; i++) { const a = i / 90 * 6.283, r = r0 + R() * 34, x = Math.sin(a) * r, z = Math.cos(a) * r * .85, w = 7 + R() * 8;
-    add(2, false, [x, 1 + R() * 2, z, w, 6 + R() * 9, w, [.2 + R() * .08, .42 + R() * .1, .2], 0, 0, 's']); } }
-  for (const g of Object.values(grp)) { const m = new TH.Mesh(ph3Geo(g.list, Mt.uv[g.m] || .5), Mt[g.m] || Mt[2]); m.castShadow = g.cast; m.receiveShadow = true; W.add(m); }
-  const pp = []; for (const b of C.props) { const c = Math.cos(b.ry), sn = Math.sin(b.ry); for (const p of PH_T[b.k].p) pp.push([b.x + p[0] * c + p[2] * sn, p[1], b.z - p[0] * sn + p[2] * c, p[3], p[4], p[5], p[6], b.ry, 0, p[7] || '']); }
-  const pm = new TH.Mesh(ph3Geo(pp), Mt.prop); pm.castShadow = pm.receiveShadow = true; W.add(pm);
-  if (C.glow.length) W.add(new TH.Mesh(ph3Geo(C.glow), Mt.glow));
-  if ((C.glass || []).length) W.add(new TH.Mesh(ph3Geo(C.glass.map(g => [...g, [1, 1, 1]])), Mt.glass));
-  const ground = new TH.Mesh(new TH.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), new TH.MeshStandardMaterial({color:C.inside && C.key === 'markt' ? 0x55575c : 0x4f8a42, roughness:1})); ground.position.y = -.06; ground.receiveShadow = true; W.add(ground);
-  W.userData.lamps = C.glow.filter(g => g[1] > 2).map(g => new TH.Vector3(g[0], g[1] - .4, g[2]));
-  return W;
-}
-/* Figur der Sucher: Beine und Arme schwingen beim Laufen, Namensschild darüber */
-function ph3Person(hex, fem, name) {
-  const TH = RC3.T, g = new TH.Group(), M = (c, o) => new TH.MeshStandardMaterial({color:c, roughness:.7, ...o});
-  const shirt = M(hex), pants = M(0x2b3550), skin = M(0xf1c7a3), hair = M(fem ? 0x7a4320 : 0x3b2a1e), shoe = M(0x1b1b1f), dk = M(0x111111);
-  const part = (geo, mat, x, y, z, par = g) => { const m = new TH.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
-  const legs = [], arms = [];
-  for (const s of [-1, 1]) { const L = new TH.Group(); L.position.set(s * .12, .9, 0); g.add(L); part(new TH.CapsuleGeometry(.09, .62, 4, 10), pants, 0, -.42, 0, L); part(new TH.BoxGeometry(.16, .1, .28), shoe, 0, -.85, .05, L); legs.push(L);
-    const A = new TH.Group(); A.position.set(s * .33, 1.47, 0); g.add(A); part(new TH.CapsuleGeometry(.065, .5, 4, 10), shirt, 0, -.3, 0, A); part(new TH.SphereGeometry(.075, 10, 8), skin, 0, -.63, 0, A); arms.push(A); }
-  part(new TH.CapsuleGeometry(.24, .42, 6, 14), shirt, 0, 1.25, 0).scale.z = .7;
-  part(new TH.SphereGeometry(.19, 20, 14), skin, 0, 1.73, 0); part(new TH.SphereGeometry(.205, 20, 14, 0, 6.283, 0, 1.7), hair, 0, 1.75, -.015);
-  if (fem) part(new TH.CapsuleGeometry(.13, .32, 4, 10), hair, 0, 1.56, -.12).scale.x = 1.45;
-  for (const s of [-1, 1]) part(new TH.SphereGeometry(.028, 8, 6), dk, s * .07, 1.76, .17);
-  if (name) { const t = new TH.Sprite(new TH.SpriteMaterial({map:rc3Tex(256, 64, (c, w, h) => { c.fillStyle = 'rgba(10,6,30,.65)'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '800 34px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(name.slice(0, 14), w / 2, h / 2 + 2); }), depthTest:false}));
-    t.scale.set(1.3, .33, 1); t.position.y = 2.25; t.renderOrder = 5; g.add(t); }
-  g.userData = {legs, arms}; return g;
-}
-function ph3Setup(C) {
-  const TH = RC3.T, X = RC3.X, hi = rcHi(), IN = !!C.inside;
-  if (!phc.scene) {
-    const sc = phc.scene = new TH.Scene(); phc.cam3 = new TH.PerspectiveCamera(1.05 * 180 / Math.PI, 1, .1, 700);
-    phc.hemi = new TH.HemisphereLight(0xdfeeff, 0x6b5a48, 1); sc.add(phc.hemi);
-    const sun = phc.sun = new TH.DirectionalLight(0xffffff, 2); sun.castShadow = true; sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.mapSize.set(hi ? 2048 : 1024, hi ? 2048 : 1024); sc.add(sun, sun.target);
-    phc.lamps = []; for (let i = 0; i < (hi ? 8 : 4); i++) { const l = new TH.PointLight(0xffe6c4, 0, 14, 2); sc.add(l); phc.lamps.push(l); }
-    phc.pm = {}; phc.pp = {}; phc.shots3 = [];
-    if (hi) { const pm = new TH.PMREMGenerator(phc.R); sc.environment = pm.fromScene(new X.RoomEnvironment(), .04).texture; pm.dispose(); sc.environmentIntensity = .25;
-      const Cp = phc.comp = new X.EffectComposer(phc.R, new TH.WebGLRenderTarget(4, 4, {type:TH.HalfFloatType, samples:4}));
-      Cp.addPass(new X.RenderPass(sc, phc.cam3)); Cp.addPass(new X.UnrealBloomPass(new TH.Vector2(256, 256), .4, .4, 1.7)); Cp.addPass(new X.OutputPass()); phc.W = 0; }
-  }
-  if (phc.world && phc.worldKey !== C.key) { phc.scene.remove(phc.world); phc.world.traverse(o => { if (o.geometry) o.geometry.dispose(); }); phc.world = null; }
-  if (!phc.world) {
-    phc.world = ph3World(C); phc.worldKey = C.key; phc.scene.add(phc.world);
-    const sc = phc.scene, ext = IN ? (hi ? 26 : 18) : (hi ? 42 : 28);
-    sc.background = rc3Tex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3f7fd6'); g.addColorStop(.55, '#8fc0ee'); g.addColorStop(1, '#e4f1fb'); c.fillStyle = g; c.fillRect(0, 0, w, h); }); sc.background.wrapS = sc.background.wrapT = TH.ClampToEdgeWrapping;
-    sc.fog = IN ? null : new TH.Fog(0xd8e9f6, 80, 260);
-    Object.assign(phc.sun.shadow.camera, {left:-ext, right:ext, top:ext, bottom:-ext, near:1, far:220}); phc.sun.shadow.camera.updateProjectionMatrix();
-    // drinnen: Licht fast von oben (Deckenlicht) plus Lampen in der Nähe; draußen: Sonne schräg
-    phc.sunDir = new TH.Vector3(...(IN ? [.22, 1, .14] : [-.45, .8, .38])).normalize();
-    phc.sun.intensity = IN ? (C.key === 'markt' ? .8 : 1.15) : 2.7; phc.sun.color.set(IN ? 0xfff1dc : 0xfff4e2); phc.hemi.intensity = IN ? .95 : 1.15; phc.hemi.groundColor.set(IN ? 0x8a7a68 : 0x5b7a3e);
-    for (const l of phc.lamps) l.intensity = 0;
-    phc.R.toneMappingExposure = IN ? 1.05 : 1;
-  }
-}
-/* Kleine Bilder der 7 Gegenstände (fürs Auswählen und fürs Notizbuch), einmal mit dem gleichen Renderer gemalt */
-function ph3Thumbs(M) {
-  const TH = RC3.T, R = phc.R, U = phc.thumbUrl || (phc.thumbUrl = {}), list = phTypes(M).filter(k => !U[k]); if (!list.length) return;
-  const N = 96, sc = new TH.Scene(), cam = new TH.PerspectiveCamera(30, 1, .05, 100), rt = new TH.WebGLRenderTarget(N, N); rt.texture.colorSpace = TH.SRGBColorSpace;
-  sc.add(new TH.HemisphereLight(0xffffff, 0x666655, 2.2)); const dl = new TH.DirectionalLight(0xffffff, 2.4); dl.position.set(3, 5, 4); sc.add(dl);
-  const px = new Uint8Array(N * N * 4); phc.thumbs = phc.thumbs || {};
-  for (const k of list) { const T = PH_T[k], m = new TH.Mesh(ph3Type(k), ph3Mats().prop), r = Math.max(T.hx, T.hz, T.h / 2) * 1.25 + .1; sc.add(m);
-    cam.position.set(r * 1.9, T.h / 2 + r * 1.3, r * 2.6); cam.lookAt(0, T.h / 2, 0);
-    R.setRenderTarget(rt); R.setClearColor(0x000000, 0); R.clear(); R.render(sc, cam); R.readRenderTargetPixels(rt, 0, 0, N, N, px); sc.remove(m);
-    const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N);
-    for (let y = 0; y < N; y++) im.data.set(px.subarray((N - 1 - y) * N * 4, (N - y) * N * 4), y * N * 4); x.putImageData(im, 0, 0); phc.thumbs[k] = c; U[k] = c.toDataURL(); }
-  R.setRenderTarget(null); rt.dispose(); render();
-}
-function phResize() {
-  const st = phc.cv.parentNode, w = st.clientWidth, h = st.clientHeight, dpr = Math.min(rcHi() ? (isTouch() ? 1.5 : 2) : 1, window.devicePixelRatio || 1);
-  if (w === phc.W && h === phc.H && dpr === phc.dpr) return;
-  phc.W = w; phc.H = h; phc.dpr = dpr; phc.hud.width = Math.round(w * dpr); phc.hud.height = Math.round(h * dpr);
-  if (phc.R) { phc.R.setPixelRatio(dpr); phc.R.setSize(w, h, false); if (phc.comp) { phc.comp.setPixelRatio(dpr); phc.comp.setSize(w, h); } }
-}
-function phRender(M, t, dt) {
-  const TH = RC3.T, C = phc.C, me = myPid(), seek = phIsSeek(M, me), out = !seek && !!M.f[me], dead = seek && M.cfg.find === 'shoot' && phc.hp <= 0;
-  ph3Setup(C); ph3Thumbs(M);
-  // Kamera hinter der Figur; nicht durch Wände, unter der Decke bleiben
-  const T = PH_T[phc.pr], hy = seek || out || dead ? 1.5 : Math.max(.6, T.h * .7), d0 = seek ? 4.2 : 3.6 + Math.max(T.hx, T.hz) * 1.2;
-  let d = d0, ceil = 99, lift = 0; const dir = [-Math.sin(phc.cy) * Math.cos(phc.cp), Math.sin(phc.cp), -Math.cos(phc.cy) * Math.cos(phc.cp)], dmin = seek || out || dead ? .6 : Math.max(T.hx, T.hz) + .45;
-  for (const b of C.boxes) if (b.y0 >= 2.2 && phc.x > b.x0 && phc.x < b.x1 && phc.z > b.z0 && phc.z < b.z1) ceil = Math.min(ceil, b.y0);
-  for (let s = .5; s <= d0; s += .25) { const x = phc.x + dir[0] * s, y = Math.min(ceil - .25, hy + dir[1] * s), z = phc.z + dir[2] * s;
-    if (C.boxes.some(b => b.wall && b.y0 < 2.2 && y > b.y0 - .3 && y < b.h + .3 && x > b.x0 - .25 && x < b.x1 + .25 && z > b.z0 - .25 && z < b.z1 + .25) || C.props.some(b => b.k === 'baum' && y > 1.4 && y < 4.5 && Math.hypot(x - b.x, z - b.z) < 1.6)) { d = Math.max(.3, s - .3); if (d < dmin) lift = (seek || out || dead ? 1.5 : T.h) + .9; break; } } // zu eng hinter einem Gegenstand: Kamera über ihn statt hinein
-  const want = [phc.x + dir[0] * d, Math.max(.3, Math.min(ceil - .25, Math.max(lift, hy + dir[1] * d))), phc.z + dir[2] * d];
-  if (!phc.cam) phc.cam = want.slice(); else { const k = 1 - Math.exp(-dt * 14); for (let i = 0; i < 3; i++) phc.cam[i] += (want[i] - phc.cam[i]) * k; }
-  phc.tgt = [phc.x, hy, phc.z];
-  const cam = phc.cam3; cam.aspect = phc.W / phc.H; cam.updateProjectionMatrix(); cam.position.set(...phc.cam); cam.lookAt(...phc.tgt);
-  // Sonne folgt der Figur; drinnen leuchten die nächsten Deckenlampen wirklich
-  phc.sun.target.position.set(phc.x, 0, phc.z); phc.sun.position.set(phc.x + phc.sunDir.x * 80, phc.sunDir.y * 80, phc.z + phc.sunDir.z * 80);
-  if (C.inside) { const L = phc.world.userData.lamps, near = L.map(v => [v, (v.x - phc.x) ** 2 + (v.z - phc.z) ** 2]).sort((a, b) => a[1] - b[1]);
-    phc.lamps.forEach((l, i) => { const v = near[i]; l.intensity = v ? (C.key === 'markt' ? 9 : 12) : 0; l.distance = C.key === 'markt' ? 15 : 12; if (v) l.position.copy(v[0]); }); }
-  // Andere: Verstecker als Gegenstand (genau wie echte), Sucher als Figur
-  const oth = phOthers(M, t, dt); phc.others = oth; const seen = new Set(), sc = phc.scene, Mt = ph3Mats();
-  const prop = (id, k, x, z, yw) => { let o = phc.pm[id]; if (o && o.userData.k !== k) { sc.remove(o); o = null; }
-    if (!o) { o = phc.pm[id] = new TH.Mesh(ph3Type(k), Mt.prop); o.castShadow = o.receiveShadow = true; o.userData.k = k; sc.add(o); }
-    o.position.set(x, 0, z); o.rotation.y = yw; o.visible = true; seen.add('m' + id); };
-  const person = (id, x, z, yw, an, fem, tag) => { const hex = phCol(M, id), key = hex + fem + tag; let o = phc.pp[id]; if (o && o.userData.key !== key) { sc.remove(o); o = null; }
-    if (!o) { o = phc.pp[id] = ph3Person(hex, fem, tag ? ghost(id).name : ''); o.userData.key = key; sc.add(o); }
-    o.position.set(x, 0, z); o.rotation.y = yw; const sw = Math.sin(an) * .6; o.userData.legs[0].rotation.x = sw; o.userData.legs[1].rotation.x = -sw; o.userData.arms[0].rotation.x = -sw * .8; o.userData.arms[1].rotation.x = sw * .8; o.visible = true; seen.add('p' + id); };
-  for (const g of oth) { if (!g.seek) { if (PH_T[g.pr]) prop(g.id, g.pr, g.x, g.z, g.yw); } else person(g.id, g.x, g.z, g.yw, g.an, isBot(g.id) ? [...g.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 2 === 1 : g.sx === 'w', true); }
-  if (!seek && !out && phIn()) prop(me, phc.pr, phc.x, phc.z, phc.yw);
-  if (seek && !dead && phIn() && Math.hypot(phc.cam[0] - phc.x, phc.cam[2] - phc.z) > 1.1) person(me, phc.x, phc.z, phc.yw, phc.an, lzSex() === 'w', false); // Kamera ganz nah: eigene Figur ausblenden
-  for (const [id, o] of Object.entries(phc.pm)) if (!seen.has('m' + id)) o.visible = false;
-  for (const [id, o] of Object.entries(phc.pp)) if (!seen.has('p' + id)) o.visible = false;
-  // Schüsse als kurze Leuchtlinie
-  const now = performance.now();
-  for (const s of phc.shots) if (!s.mesh) { const a = new TH.Vector3(...s.a), b = new TH.Vector3(...s.b), L = a.distanceTo(b) || 1;
-    s.mesh = new TH.Mesh(new TH.CylinderGeometry(.035, .035, L, 6), new TH.MeshBasicMaterial({color:new TH.Color(3, 2.5, 1.2), transparent:true}));
-    s.mesh.position.copy(a).add(b).multiplyScalar(.5); s.mesh.quaternion.setFromUnitVectors(new TH.Vector3(0, 1, 0), b.clone().sub(a).normalize()); sc.add(s.mesh); }
-  phc.shots = phc.shots.filter(s => { const k = (now - s.at) / 160; if (k < 1) { s.mesh.material.opacity = 1 - k; return true; } sc.remove(s.mesh); s.mesh.geometry.dispose(); return false; });
-  if (phc.comp) phc.comp.render(); else phc.R.render(sc, cam);
-}
-function phHud(M, t) {
-  const c = phc.hud.getContext('2d'), W = phc.W, H = phc.H, m = Math.min(W, H), fs = Math.max(13, Math.min(22, m * .045)), fd = cssFont('display'), fb = cssFont('body');
-  c.setTransform(phc.dpr, 0, 0, phc.dpr, 0, 0); c.clearRect(0, 0, W, H); c.textBaseline = 'middle';
-  const box = (x, y, w, h, a = .62) => { c.fillStyle = `rgba(10,6,30,${a})`; c.fillRect(x, y, w, h); };
-  const me = myPid(), mine = phIn(), seek = phIsSeek(M, me), out = !seek && !!M.f[me], dead = seek && M.cfg.find === 'shoot' && phc.hp <= 0, left = phLeft(M).length, tot = phHiders(M).length;
-  { const g = c.createRadialGradient(W / 2, H * .55, m * .35, W / 2, H * .55, Math.hypot(W, H) * .62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,10,.45)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
-  // oben links: Rolle; oben rechts: Zeit; Mitte: wie viele noch versteckt
-  const role = !mine ? '👀 Du schaust zu' : dead ? '💀 Keine Leben mehr' : seek ? (M.seek.includes(me) ? '🔍 Du suchst' : '🔍 Gefunden – du suchst mit') : out ? '😱 Gefunden – du schaust zu' : `🫣 Du bist: ${PH_T[phc.pr].n}`;
-  c.font = `900 ${fs * (W < 600 ? .8 : 1)}px ${fd}`; const rw = Math.min(W - fs * 6.2 - 30, Math.max(fs * 8, c.measureText(role).width + 24)); box(10, 10, rw, fs * 2); c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillText(role, 22, 10 + fs, rw - 24);
-  const hide = t < phHide(M), rem = hide ? phHide(M) - Math.max(0, t) : phLimit(M) - t;
-  box(W - 10 - fs * 5.6, 10, fs * 5.6, fs * 2); c.textAlign = 'right'; c.font = `800 ${fs * .95}px ${fd}`; c.fillStyle = !hide && rem < 30 ? '#ff6b6b' : '#fff'; c.fillText(`${hide ? '🫣' : '🔍'} ${phClock(rem)}`, W - 20, 10 + fs);
-  c.textAlign = 'center'; c.font = `900 ${fs * .9}px ${fd}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.55)'; c.fillStyle = '#ffcf3f'; const cnt = `${left} von ${tot} versteckt`, cy2 = W < 600 ? 10 + fs * 2.8 : 10 + fs; c.strokeText(cnt, W / 2, cy2); c.fillText(cnt, W / 2, cy2);
-  if (mine && seek && M.cfg.find === 'shoot' && !dead) { const bw = Math.min(220, W * .4), hy0 = W < 600 ? fs * 3.4 : fs * 1.9; box(W / 2 - bw / 2 - 4, 10 + hy0, bw + 8, fs * .9); c.fillStyle = phc.hp > 30 ? '#3ddc84' : '#ff5a5a'; c.fillRect(W / 2 - bw / 2, 10 + hy0 + fs * .15, bw * phc.hp / 100, fs * .6); c.fillStyle = '#fff'; c.font = `800 ${fs * .55}px ${fb}`; c.fillText(`❤ ${phc.hp}`, W / 2, 10 + hy0 + fs * .45); }
-  if (mine && seek && !dead && t >= phHide(M) && M.cfg.find === 'shoot') { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(W / 2, H * .45, 7, 0, 6.283); c.stroke(); }
-  if (mine && t >= 0) { const r = phRank(M).find(x => x.id === me), txt = `⭐ ${r ? r.pts : 0} Punkte`, y0 = W < 600 ? 10 + fs * 4.2 : 10 + fs * 2.9; c.textAlign = 'center'; c.font = `900 ${fs * .8}px ${fd}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.55)'; c.fillStyle = '#fff'; c.strokeText(txt, W / 2, y0); c.fillText(txt, W / 2, y0);
-    if (!seek && !out && performance.now() - (phc.seenNow || 0) < 400) { c.fillStyle = '#ff6b6b'; c.font = `900 ${fs * .75}px ${fd}`; const w2 = '👀 Ein Sucher schaut dich an! +10 pro Sekunde'; c.strokeText(w2, W / 2, y0 + fs * 1.1); c.fillText(w2, W / 2, y0 + fs * 1.1); } }
-  // Notizbuch des Suchers (5 Sekunden)
-  if (mine && seek && performance.now() - phc.nbAt < 5000) { const L = phTypes(M), cw = Math.min(110, (W - 40) / 4), rows = Math.ceil(L.length / 4), pw = cw * Math.min(4, L.length) + 20, ph = rows * (cw + 18) + 48, x0 = W / 2 - pw / 2, y0 = H / 2 - ph / 2;
-    c.fillStyle = 'rgba(250,244,220,.96)'; c.fillRect(x0, y0, pw, ph); c.strokeStyle = '#8a6a3a'; c.lineWidth = 3; c.strokeRect(x0, y0, pw, ph); c.fillStyle = '#3a2a10'; c.textAlign = 'center'; c.font = `900 ${fs * .85}px ${fd}`;
-    c.fillText(`📓 Sie verstecken sich als … (${Math.ceil(5 - (performance.now() - phc.nbAt) / 1000)} s)`, W / 2, y0 + 22, pw - 16);
-    L.forEach((k, i) => { const cx = x0 + 10 + (i % 4) * cw, cy2 = y0 + 40 + Math.floor(i / 4) * (cw + 18); if (phc.thumbs && phc.thumbs[k]) c.drawImage(phc.thumbs[k], cx + 6, cy2, cw - 12, cw - 12); c.font = `700 ${fs * .6}px ${fb}`; c.fillText(PH_T[k].n, cx + cw / 2, cy2 + cw - 2, cw - 4); }); }
-  if (phc.joy) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(phc.joy.ox, phc.joy.oy, 55, 0, 6.283); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(phc.joy.ox + phc.jx * 55, phc.joy.oy - phc.jy * 55, 18, 0, 6.283); c.fill(); }
-  const big = (txt, sub, a = .62) => { box(0, H * .3, W, H * .3, a); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .1}px ${fd}`; c.fillText(txt, W / 2, H * .41); if (sub) { c.font = `700 ${fs}px ${fb}`; c.fillStyle = 'rgba(255,255,255,.92)'; c.fillText(sub, W / 2, H * .52); } };
-  if (roomPaused()) big('⏸', 'Pause');
-  else if (t < 0) big(String(Math.ceil(-t)), mine ? (M.seek.includes(me) ? '🔍 Du bist Sucher! Gleich musst du die Augen zumachen.' : '🫣 Du versteckst dich! Lauf los und werde ein Gegenstand.') : '👀 Du schaust zu');
-  else if (mine && M.seek.includes(me) && t < phHide(M)) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .12}px ${fd}`; c.fillText(String(Math.ceil(phHide(M) - t)), W / 2, H * .42); c.font = `700 ${fs}px ${fb}`; c.fillText('🙈 Augen zu! Die anderen verstecken sich …', W / 2, H * .54); }
-  else {
-    if (phc.msg && performance.now() - phc.msgAt < 2600) { c.textAlign = 'center'; c.font = `900 ${fs * 1.1}px ${fd}`; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffcf3f'; c.strokeText(phc.msg, W / 2, H * .3); c.fillText(phc.msg, W / 2, H * .3); }
-    if (phc.frz > 0) { c.fillStyle = 'rgba(120,0,0,.25)'; c.fillRect(0, 0, W, H); }
-    if (mine && t < phHide(M) + 12) { const tip = seek ? (isTouch() ? 'Tippe auf Verdächtiges (bis 8 m). Hör genau hin: Pfiffe und Schaben kommen aus ihrer Richtung. 📓 Notizbuch · 📢 Rufen. Falsch = ' : 'Klicke auf Verdächtiges (bis 8 m). Kopfhörer helfen: Pfiffe kommen aus ihrer Richtung. N = Notizbuch, G = Rufen. Falsch = ') + (M.cfg.find === 'shoot' ? '−10 Leben' : '3 s Pause') : out || dead ? '' : (isTouch() ? 'Unten einen der 7 Gegenstände wählen · ↻ drehen · 🎵 pfeifen (+3) · Bewegen macht Geräusche!' : '1–7 = Gegenstand · E = den angeschauten (gleich gedreht) · R = drehen · F = pfeifen (+3) · Bewegen macht Geräusche!');
-      if (tip) { const ty = H - 44 - (mine ? (W < 600 ? 120 : 84) : 0); c.font = `700 ${fs * .72}px ${fb}`; const tw = Math.min(W - 20, c.measureText(tip).width + 24); box(W / 2 - tw / 2, ty, tw, 30); c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(tip, W / 2, ty + 15, W - 30); } }
-  }
-}
-function phLoop() {
-  phc.raf = 0;
-  const M = S.ph;
-  if (!M || M.status !== 'running' || S.tab !== 'ph' || !phc.cv || !phc.cv.isConnected) { phaStop(); return; }
-  phc.raf = requestAnimationFrame(phLoop);
-  phResize(); if (!phc.W || !phc.R) return;
-  const now = performance.now(), dt = Math.min(.25, (now - (phc.lastF || now)) / 1000), t = phT(M), mine = phIn();
-  phc.lastF = now;
-  const k = phc.keys; if (k.ArrowLeft || k.KeyQ) phc.cy += dt * 2.2; if (k.ArrowRight) phc.cy -= dt * 2.2;
-  if (mine) { phCheckFound(M);
-    if (t >= 0 && !roomPaused() && t < phLimit(M)) for (let left = dt; left > 1e-4;) { const h = Math.min(1 / 60, left); left -= h; phStep(M, h, t); }
-    const hid = !phIsSeek(M, myPid()) && !M.f[myPid()], run = t > phHide(M) && t < phLimit(M) && !roomPaused();
-    if (hid && run) { const n = phAutoN(M, myPid(), t); if (n > (phc.whAuto || 0)) { phc.whAuto = n; phPfeif(true); }
-      if (phSeen(M, t, phc.x, phc.z, PH_T[phc.pr].h)) { phc.vw = (phc.vw || 0) + dt; phc.seenNow = performance.now(); } }
-    if (Date.now() - phc.syncAt > PH_SYNC) phSync(true);
-  } else { const s = (phc.others || []).find(g => g.seek); if (s) { phc.x = s.x; phc.z = s.z; } phc.cy += dt * .15; }
-  // Pfiffe der anderen: Menschen über ihren Zähler, Bots nach dem gleichen Zeitplan; Ruf des Suchers
-  const call = M.call && M.call.at > (phc.callSeen || 0) ? M.call : null; if (call) phc.callSeen = call.at;
-  if (call && mine && !phIsSeek(M, myPid()) && !M.f[myPid()]) setTimeout(() => phPfeif(true), 300 + Math.random() * 900);
-  if (t > phHide(M) && !roomPaused()) { const t0 = phc.lastT ?? t;
-    for (const id of phLeft(M)) { if (id === myPid()) continue;
-      if (isBot(id)) { const o = phBotHide(M, id); if (phAutoN(M, id, t) > phAutoN(M, id, t0)) phHear(id, o.x, o.z, PH_T[o.pr].h); if (call) setTimeout(() => phHear(id, o.x, o.z, PH_T[o.pr].h), 300 + Math.random() * 900); }
-      else { const r = M.p[id]; if (!r || !r.ts) continue; if (phc.whSeen[id] == null) phc.whSeen[id] = r.wh; else if (r.wh > phc.whSeen[id]) { phc.whSeen[id] = r.wh; const g = phc.gh[id]; phHear(id, g ? g.x : r.x, g ? g.z : r.z, PH_T[r.pr] ? PH_T[r.pr].h : 1); } } } }
-  phc.lastT = t;
-  phRender(M, t, dt); phHud(M, t); phSounds(M, t, dt);
-}
-function phEnsure() {
-  if (phc.cv) return;
-  const cv = document.createElement('canvas'), hud = document.createElement('canvas');
-  cv.className = 'fl-cv'; hud.className = 'fl-hud'; cv.setAttribute('aria-label', PH_NAME); phc.cv = cv; phc.hud = hud;
-  rc3Load().then(TH => { if (!TH) { render(); return; }
-    try { const R = phc.R = new TH.WebGLRenderer({canvas:cv, antialias:true, powerPreference:'high-performance'}); R.shadowMap.enabled = true; R.shadowMap.type = TH.PCFSoftShadowMap; R.toneMapping = TH.ACESFilmicToneMapping; phc.W = 0; }
-    catch (e) { console.error(e); RC3.err = true; }
-    render(); });
-  hud.addEventListener('pointerdown', e => {
-    ensureAudio(); if (!phIn()) return; const r = hud.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    if (e.pointerType === 'mouse') { e.preventDefault(); phc.mdrag = {x:e.clientX, y:e.clientY, sx:x, sy:y, at:performance.now(), mv:0}; return; }
-    e.preventDefault(); if (!phc.fsTried && canFull() && !document.fullscreenElement) { phc.fsTried = true; toggleFull().catch(() => {}); }
-    try { hud.setPointerCapture(e.pointerId); } catch (_) {}
-    if (x < r.width * .42) { phc.joy = {id:e.pointerId, ox:x, oy:y}; phc.jx = 0; phc.jy = 0; } else phc.look = {id:e.pointerId, x:e.clientX, y:e.clientY, sx:x, sy:y, at:performance.now(), mv:0};
-  });
-  hud.addEventListener('pointermove', e => {
-    const j = phc.joy, l = phc.look;
-    if (j && j.id === e.pointerId) { e.preventDefault(); const r = hud.getBoundingClientRect(); phc.jx = Math.max(-1, Math.min(1, (e.clientX - r.left - j.ox) / 55)); phc.jy = Math.max(-1, Math.min(1, -(e.clientY - r.top - j.oy) / 55)); }
-    else if (l && l.id === e.pointerId) { e.preventDefault(); l.mv += Math.abs(e.clientX - l.x) + Math.abs(e.clientY - l.y); phc.cy -= (e.clientX - l.x) * .009; phc.cp = Math.max(-.5, Math.min(1.2, phc.cp + (e.clientY - l.y) * .006)); phc.lookAt = performance.now(); l.x = e.clientX; l.y = e.clientY; }
-  });
-  const up = e => { if (phc.joy && phc.joy.id === e.pointerId) { phc.joy = null; phc.jx = 0; phc.jy = 0; }
-    const l = phc.look; if (l && l.id === e.pointerId) { phc.look = null; if (l.mv < 12 && performance.now() - l.at < 350) phSearch(l.sx, l.sy); } };
-  hud.addEventListener('pointerup', up); hud.addEventListener('pointercancel', e => { if (phc.look && phc.look.id === e.pointerId) phc.look = null; if (phc.joy && phc.joy.id === e.pointerId) { phc.joy = null; phc.jx = 0; phc.jy = 0; } });
-}
-// PC: Maus gedrückt ziehen = Kamera, kurz klicken = suchen (auf document, weil render() den Canvas neu einhängt)
-document.addEventListener('pointermove', e => { const d = phc.mdrag; if (!d || e.pointerType !== 'mouse') return; if (!e.buttons || S.tab !== 'ph') { phc.mdrag = null; return; } d.mv += Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y); phc.cy -= (e.clientX - d.x) * .006; phc.cp = Math.max(-.5, Math.min(1.2, phc.cp + (e.clientY - d.y) * .005)); d.x = e.clientX; d.y = e.clientY; });
-document.addEventListener('pointerup', e => { const d = phc.mdrag; if (e.pointerType !== 'mouse' || !d) return; phc.mdrag = null; if (S.tab === 'ph' && d.mv < 6 && performance.now() - d.at < 400) phSearch(d.sx, d.sy); });
-document.addEventListener('keydown', e => {
-  if (S.tab !== 'ph' || !phIn() || e.target.closest('input,textarea,select,[contenteditable]')) return;
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ'].includes(e.code)) { phc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
-  if (e.code === 'KeyE' && !e.repeat) phMorph();
-  if (e.code === 'KeyF' && !e.repeat) phPfeif(false);
-  if (e.code === 'KeyN' && !e.repeat) phNote();
-  if (e.code === 'KeyR' && !e.repeat) phTurn();
-  if (e.code === 'KeyG' && !e.repeat) phCall();
-  if (/^Digit[1-7]$/.test(e.code) && !e.repeat && S.ph) { const k = phTypes(S.ph)[+e.code.slice(5) - 1]; if (k) phAs(k); }
-  if (e.code === 'Space' && !e.repeat) { e.preventDefault(); phSearch(phc.W / 2, phc.H * .45); }
-});
-document.addEventListener('keyup', e => { phc.keys[e.code] = false; });
-window.addEventListener('blur', () => { phc.keys = {}; });
-
-const phActions = {
-  'ph-cfg': b => { const c = phNormCfg(D.phcfg || (S.ph && S.ph.cfg) || {}); c[b.dataset.k] = ['min', 'rounds'].includes(b.dataset.k) ? +b.dataset.v : b.dataset.v; D.phcfg = phNormCfg(c); render(); },
-  'ph-start': () => phStart(),
-  'ph-morph': () => phMorph(),
-  'ph-as': b => phAs(b.dataset.k),
-  'ph-pfeif': () => { ensureAudio(); phPfeif(false); },
-  'ph-note': () => phNote(),
-  'ph-turn': () => phTurn(),
-  'ph-call': () => phCall(),
-  'ph-pick': () => { phc.pickOpen = phc.pickOpen === 'x' ? true : 'x'; render(); },
-  'ph-sex': b => { lsSet('lz-sex', b.dataset.v === 'w' ? 'w' : 'm'); phSync(true); render(); },
-  'ph-end': () => confirmBox('Versteckspiel beenden?', 'Die Runde endet jetzt, die Verstecker gewinnen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.ph; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true, 'uno.win':'hide'}); }}]),
-  'ph-next': () => phStart(true),
-  'ph-setup': () => { if (!ctl()) return; if (S.ph && S.ph.status === 'finished' && !S.ph.transferred) phTransfer(true); S.ph = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
-};
-
-/* ----- Ansichten ----- */
-const phRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird gespielt</summary><ul>
-  <li><b>Verstecker:</b> Jede Runde gibt es 7 Gegenstände, in die man sich verwandeln kann. Du wählst unten einen aus (PC: Tasten 1–7) oder nimmst den, auf den du schaust (PC: E, Handy: 🔄). Stell dich zwischen gleiche Gegenstände, dann fällst du nicht auf. Bleibst du stehen, richtest du dich gerade aus wie die echten Möbel.</li>
-  <li><b>Hören (am besten mit Kopfhörern):</b> Alles klingt aus seiner Richtung – vorne, hinten, links, rechts –, leiser mit Abstand und dumpf hinter Wänden. Sucher hört man laufen, bewegte Gegenstände schaben.</li>
-  <li><b>Pfeifen:</b> Verstecker pfeifen alle 30 Sekunden von selbst, in der letzten Minute alle 15 Sekunden. Jeder hat seinen eigenen Pfiff. Selbst pfeifen (PC: F, Handy: 🎵) bringt 3 Punkte, geht alle 6 Sekunden.</li>
-  <li><b>Rufen:</b> Der Sucher kann alle 45 Sekunden rufen (PC: G, Handy: 📢) – dann müssen alle Verstecker sofort pfeifen.</li>
-  <li><b>Drehen:</b> Gegenstände drehen sich nicht beim Laufen. Mit R bzw. ↻ drehst du dich um 90°; verwandelst du dich durch Anschauen (E), stehst du gleich gedreht wie das Vorbild.</li>
-  <li><b>Notizbuch:</b> Der Sucher sieht damit 5 Sekunden lang, welche 7 Gegenstände es diese Runde gibt (PC: N, Handy: 📓). Danach 30 Sekunden warten.</li>
-  <li><b>Sucher:</b> Die ersten ${S.room === ADM_ID ? 10 : PH_HIDE} Sekunden${S.room === ADM_ID ? ' (Admin-Lobby, sonst 30)' : ''} sind die Augen zu. Danach tippst oder klickst du auf Gegenstände, die verdächtig aussehen (bis 8 m weit). Triffst du einen Versteckten, ist er gefunden.</li>
-  <li><b>Finden:</b> „Antippen“: Falsch getippt = 3 Sekunden Pause. „Schießen“: Du hast 100 Leben, jeder Fehlschuss auf einen echten Gegenstand kostet 10.</li>
-  <li><b>Sucher-Modus:</b> „1 Sucher“: Gefundene schauen zu. „Gefundene suchen mit“: Wer gefunden wird, wird selbst Sucher.</li>
-  <li><b>Sieg:</b> Sind alle gefunden, gewinnen die Sucher. Läuft die Zeit ab (oder haben alle Sucher keine Leben mehr), gewinnen die Verstecker.</li>
-  <li><b>Punkte:</b> Verstecker bekommen ab Suchbeginn alle 5 Sekunden 1 Punkt, solange sie nicht gefunden sind, 10 Punkte für jede Sekunde, in der ein Sucher sie im Blick hat, und 3 für jeden eigenen Pfiff (mutig sein lohnt sich). Sucher bekommen 150 Punkte pro Fund. Am Ende gibt es eine Rangliste nach Punkten.</li>
-  <li><b>Steuerung PC:</b> WASD = laufen, Maus gedrückt ziehen = Kamera, kurz klicken = suchen, 1–7 / E = verwandeln, F = pfeifen, N = Notizbuch. <b>Handy:</b> links ziehen = laufen, rechts ziehen = Kamera, rechts kurz tippen = suchen, 🔄 = verwandeln.</li></ul></details>`;
-function phSetupHTML() {
-  const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
-  if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🫣 ${PH_NAME}</span><h2>Gleich geht's los</h2>
-    <p class="muted">${hostP ? `<b>${esc(hostP.name)}</b> ist Host und stellt das Spiel gerade ein.` : 'Gerade ist niemand Host.'}</p>
-    ${hostStale(L) && L.members[myPid()] ? `<button class="btn btn-gold" type="button" data-act="room-take">Host übernehmen</button>` : ''}</div>${phRulesHTML(false)}</section>`;
-  const c = phNormCfg(D.phcfg || (S.ph && S.ph.cfg) || {}), mem = roomMembers(L), n = mem.filter(id => !isBot(id)).length, nb = mem.length - n;
-  const chip = (k, v, txt) => `<button class="chip" type="button" data-act="ph-cfg" data-k="${k}" data-v="${v}" aria-pressed="${String(c[k]) === String(v)}">${txt}</button>`;
-  return `<section class="section tsec"><div class="card k-setup">
-    <span class="eyebrow">Du bist Host</span><h2 class="k-title-big">🫣 ${PH_NAME}</h2>
-    <p class="muted">Verstecken in 3D: Verwandle dich in einen Gegenstand und tarne dich auf der Karte. Der Sucher muss herausfinden, welcher Gegenstand nicht echt ist.</p>
-    <div class="field"><span class="lbl">Karte</span><div class="chips">${Object.entries(PH_MAPS).map(([k, m]) => chip('map', k, `${m.i} ${m.n}`)).join('')}</div><p class="muted">${esc(PH_MAPS[c.map].d)}</p></div>
-    <div class="field"><span class="lbl">Sucher</span><div class="chips">${chip('mode', 'one', '🔍 1 Sucher')}${chip('mode', 'join', '👥 Gefundene suchen mit')}</div></div>
-    <div class="field"><span class="lbl">Finden durch</span><div class="chips">${chip('find', 'tap', '👆 Antippen (falsch = 3 s Pause)')}${chip('find', 'shoot', '🔫 Schießen (falsch = −10 Leben)')}</div></div>
-    <div class="field"><span class="lbl">Bots</span><div class="chips">${chip('bots', 'hide', '🫣 Bots verstecken sich nur')}${chip('bots', 'all', '🔍 Bots dürfen auch suchen')}</div></div>
-    <div class="field"><span class="lbl">Suchzeit je Runde</span><div class="chips">${PH_MIN.map(v => chip('min', v, `${v} Minuten`)).join('')}</div></div>
-    <div class="field"><span class="lbl">Runden</span><div class="chips">${chip('rounds', 1, '1 Runde')}${chip('rounds', 3, '3 Runden')}${chip('rounds', 0, '🔁 Jeder sucht einmal')}</div><p class="muted">Nach jeder Runde sucht jemand anderes. Die Punkte aller Runden zählen zusammen.</p></div>
-    <div class="field"><span class="lbl">Deine Figur (als Sucher)</span><div class="chips"><button class="chip" type="button" data-act="ph-sex" data-v="m" aria-pressed="${lzSex() === 'm'}">👨 Männlich</button><button class="chip" type="button" data-act="ph-sex" data-v="w" aria-pressed="${lzSex() === 'w'}">👩 Weiblich</button></div></div>
-    <button class="btn btn-gold btn-big" type="button" data-act="ph-start" ${n && mem.length >= 2 ? '' : 'disabled'}>Verstecken starten · ${PH_MAPS[c.map].n} · ${n} Spieler${nb ? ` + ${nb} ${nb === 1 ? 'Bot' : 'Bots'}` : ''}</button>
-    <p class="muted">${mem.length < 2 ? 'Es braucht mindestens 2 Mitspieler. ' : ''}Bots holst du oben mit „🤖 Bot dazu“ in den Raum.</p>
-  </div>${phRulesHTML(true)}</section>`;
-}
-function phSideHTML(M) {
-  const me = myPid(), t = phT(M);
-  const st = id => phIsSeek(M, id) ? (M.seek.includes(id) ? '🔍 Sucher' : '🔍 sucht mit') : M.f[id] ? `✅ gefunden von ${esc(ghost(M.f[id].by).name)}` : '🫣 versteckt';
-  const pts = Object.fromEntries(phRank(M).map(r => [r.id, r.pts]));
-  return `<ol class="ss-side">${M.players.map(id => { const p = ghost(id); return `<li class="${id === me ? 'me' : ''}" style="--pc:${phCol(M, id)}">${avatar(p, 26)}<span class="ss-nm">${esc(p.name)}</span><em>${st(id)} · ⭐ ${pts[id] || 0}</em></li>`; }).join('')}</ol>
-    <p class="muted" style="margin:8px 4px">${t < phHide(M) ? `🫣 Verstecken: noch ${phClock(phHide(M) - t)}` : `🔍 Suchen: noch ${phClock(phLimit(M) - t)}`}</p>`;
-}
-function phPlayHTML(M) {
-  const host = ctl(), L = lobby() || {}, inG = phIn(), me = myPid(), hider = inG && !phIsSeek(M, me) && !M.f[me], Mp = PH_MAPS[M.cfg.map];
-  return `<section class="section tsec flsec ${isTouch() ? 'lz-mob' : ''}">
-    <div class="k-top">
-      <button class="gmenu" type="button" data-act="gmenu" aria-label="Menü anzeigen" title="Menü">☰</button>
-      <div class="k-head"><b>🫣 ${PH_NAME}</b><small>${esc(L.name || '')} · ${Mp.i} ${Mp.n} · ${M.cfg.find === 'shoot' ? '🔫 Schießen' : '👆 Antippen'} · ${M.cfg.mode === 'join' ? 'Gefundene suchen mit' : '1 Sucher'}</small></div>
-      ${host ? `<button class="btn btn-sm btn-ghost k-endbtn" type="button" data-act="ph-end">Beenden</button>` : ''}
-    </div>
-    ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
-    <div class="ss-wrap">
-      <div class="ss-stage fl-stage" id="ph-stage">${hider && isTouch() ? '<button class="fl-boost" type="button" data-act="ph-morph" aria-label="Verwandeln">🔄<small>Verwandeln</small></button>' : ''}${phToolsHTML(M)}</div>
-      <div id="ph-side">${phSideHTML(M)}</div>
-    </div>
-  </section>`;
-}
-/* Werkzeuge im Spielbild: Verstecker wählen einen der 7 Gegenstände (in der Versteckzeit offen, danach über 🎭) und pfeifen; der Sucher hat das Notizbuch */
-function phToolsHTML(M) {
-  const me = myPid(); if (!phIn()) return '';
-  if (phIsSeek(M, me)) return `<div class="ph-tools"><button class="ph-tb" type="button" data-pact="ph-note" title="Notizbuch (N)">📓<small>Notizbuch</small></button><button class="ph-tb" type="button" data-pact="ph-call" title="Rufen: alle müssen pfeifen (G)">📢<small>Rufen</small></button></div>`;
-  if (M.f[me]) return '';
-  const open = phT(M) < phHide(M) || phc.pickOpen === 'x', U = phc.thumbUrl || {};
-  const pick = phTypes(M).map((k, i) => `<button class="ph-tb${k === phc.pr ? ' on' : ''}" type="button" data-pact="ph-as" data-k="${k}" title="${esc(PH_T[k].n)} (${i + 1})">${U[k] ? `<img src="${U[k]}" alt="">` : '🎭'}<small>${esc(PH_T[k].n)}</small></button>`).join('');
-  return `<div class="ph-tools">${open ? pick : `<button class="ph-tb" type="button" data-pact="ph-pick" title="Gegenstand wählen">🎭<small>Wählen</small></button>`}<button class="ph-tb" type="button" data-pact="ph-turn" title="Drehen (R)">↻<small>Drehen</small></button><button class="ph-tb" type="button" data-pact="ph-pfeif" title="Pfeifen (F), +3 Punkte">🎵<small>Pfeifen</small></button></div>`;
-}
-function phEndHTML(M) {
-  const rows = phRank(M), host = ctl(), more = M.round < M.rounds, tot = M.rounds > 1 ? phTotal(M) : null, wait = Math.max(0, Math.ceil(9 - (Date.now() - M.endAt) / 1000));
-  if (more && !phc.endTick) phc.endTick = setTimeout(() => { phc.endTick = 0; if (S.tab === 'ph') render(); }, 1000); // Countdown bis zur nächsten Runde
-  return `<section class="section tsec"><div class="card k-end">
-    <span class="eyebrow">🫣 ${PH_NAME} · ${PH_MAPS[M.cfg.map].i} ${PH_MAPS[M.cfg.map].n}${M.rounds > 1 ? ` · Runde ${M.round} von ${M.rounds}` : ''}</span>
-    <h2>${M.win === 'seek' ? '🔍 Die Sucher haben alle gefunden!' : '🫣 Die Verstecker haben gewonnen!'}</h2>
-    <ol class="k-rank">${rows.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && r.pts > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 40)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${!r.hider ? `🔍 ${r.finds} gefunden` : r.found ? `gefunden nach ${phClock(r.ft - phHide(M))}${M.cfg.mode === 'join' && r.finds ? ` · ${r.finds} gefunden` : ''}` : '🫣 nicht gefunden'} · ${r.pts} Punkte${M.tour && !isBot(r.id) ? ' (Turnier)' : ''}</span></li>`).join('')}</ol>
-    ${tot ? `<h3>${more ? '📊 Zwischenstand' : '🏆 Gesamtwertung'} nach ${M.round} von ${M.rounds} Runden</h3><ol class="k-rank">${tot.map(r => `<li class="k-r${r.rank}"><span class="k-med">${r.rank <= 3 && r.total > 0 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</span><span class="k-av">${avatar(ghost(r.id), 32)}</span><b>${esc(ghost(r.id).name)}</b><span class="k-rest">${r.total} Punkte (diese Runde +${r.pts})</span></li>`).join('')}</ol>` : ''}
-    ${more ? `<p class="muted">⏳ Runde ${M.round + 1} startet in ${wait} s – dann sucht jemand anderes.</p>${host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="ph-next">Gleich weiter</button><button class="btn" type="button" data-act="ph-setup">Spiel beenden</button></div>` : ''}`
-      : host ? `<div class="chips"><button class="btn btn-gold" type="button" data-act="ph-start">Nochmal (neues Spiel)</button><button class="btn" type="button" data-act="ph-setup">Einstellungen</button></div>` : '<p class="muted">Der Host kann ein neues Spiel starten.</p>'}
-  </div>${lobbyHsHTML()}</section>`;
-}
-function viewPh() { const M = S.ph; if (!M) return phSetupHTML(); return M.status === 'finished' ? phEndHTML(M) : phPlayHTML(M); }
-function phMount() {
-  const M = S.ph;
-  if (M && M.status === 'finished' && S.tab === 'ph' && phc.endSnd !== M.id) { phc.endSnd = M.id; if (M.players.includes(myPid())) kSnd((M.win === 'seek') === phIsSeek(M, myPid()) ? 'win' : 'lose', .3); }
-  const stage = document.getElementById('ph-stage'); if (!stage || !M || M.status !== 'running') return;
-  phEnsure();
-  if (RC3.err) { if (!stage.querySelector('.fl-nogl')) stage.insertAdjacentHTML('beforeend', '<p class="fl-nogl">Dein Gerät oder Browser kann leider kein 3D (WebGL). Probier einen anderen Browser.</p>'); return; }
-  if (!phc.R) { if (!stage.querySelector('.fl-nogl')) stage.insertAdjacentHTML('beforeend', '<p class="fl-nogl">🫣 3D-Grafik wird geladen …</p>'); return; }
-  stage.querySelector('.fl-nogl')?.remove();
-  if (phc.gid !== M.id) phReset(M);
-  if (phc.cv.parentNode !== stage) { stage.prepend(phc.hud); stage.prepend(phc.cv); }
-  // Werkzeug-Knöpfe beim Drücken auslösen (das Bild wird oft neu aufgebaut, ein Klick käme sonst manchmal nicht an)
-  if (!stage.dataset.on) { stage.dataset.on = 1; stage.addEventListener('pointerdown', e => { const b = e.target.closest('[data-pact]'); if (!b) return; e.preventDefault(); e.stopPropagation(); ensureAudio(); phActions[b.dataset.pact](b); }); }
-  if (!phc.raf) phc.raf = requestAnimationFrame(phLoop);
-  if (Date.now() < M.startAt + phHide(M) * 1000 && phc.preT !== M.id) { phc.preT = M.id; for (const ms of [M.startAt - Date.now() + 80, M.startAt + phHide(M) * 1000 - Date.now() + 80]) setTimeout(() => { if (S.tab === 'ph') render(); }, ms); }
-}
-setInterval(() => { const M = S.ph, el = document.getElementById('ph-side'); if (M && M.status === 'running' && S.tab === 'ph' && el) el.innerHTML = phSideHTML(M); }, 1000);
-
 /* ---------- Battle Royale: bis 20 Teilnehmer auf einer Insel, Absprung aus einem Raumschiff, Sturm wird enger ----------
    Gespeichert im Raum-Feld uno (g:'br'): {g, id, status, cfg:{mode}, players, bots, startAt, seed, endAt, p, b, bd, lt, dl, transferred, early, tour}.
    players = echte Spieler, bots = Bot-IDs (brb_0 …), im Modus „Normal“ so viele, dass es 20 sind; im Modus „Nur Spieler“ keine.
@@ -22434,7 +21332,7 @@ async function vgmLinkSubmit() {
 /* ---------- Spieler-Profile im Steam-Stil ----------
    Der Tab „Spieler“ zeigt alle Spieler. Ein Tipp auf einen Spieler öffnet sein Profil: Kopfbereich mit Level und Status,
    Lieblingsspiel, Screenshots, kürzliche Aktivität, Spielebibliothek; daneben Zahlen. */
-const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', kn:'Kniffel', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen', lz:'Ich habe die Lizenz nicht bezahlt', ph:'Versteckspiel', sn:'WARUM BIST DU SO GROß?!', br:'Battle Royale'};
+const GAME_KIND_NAME = {quiz:'Quiz', malen:'Malen', golf:'Minigolf', karten:'Kartenwahn', mad:'Uncle Grandpa ärgere dich', kn:'Kniffel', bj:'Blackjack', dt:'Dicktris', tt:'Tischtennis', ah:'Air-Hockey', bw:'Bowling', ch:'Schach', ap:'Wer wird der nächste ApoRed?', cn:'Codenames', slf:'Stadt, Land, Fluss', sv:'Schiffe versenken', ss:'Schießstand', fl:'Flugrennen', rc:'Autorennen', lz:'Ich habe die Lizenz nicht bezahlt', sn:'WARUM BIST DU SO GROß?!', br:'Battle Royale'};
 /* Status wie bei Steam: im Spiel (in einem Raum mit laufendem Spiel), online oder offline */
 function spStatus(pid) {
   const now = Date.now();
@@ -22674,7 +21572,7 @@ const TK_TYPES = [
 ];
 const TK_AREAS = [
   ['menu', 'Main-Menü', '🏠'], ['turnier', 'Turnier', '🏆'], ['raeume', 'Spiele-Räume', '🚪'], ['quiz', 'Quiz', '❔'], ['malen', 'Malen', '🎨'],
-  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['kn', 'Kniffel', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Flugrennen', '✈️'], ['rc', 'Autorennen', '🏎️'], ['lz', 'Ich habe die Lizenz nicht bezahlt', '🧗'], ['ph', 'Versteckspiel', '🫣'], ['sn', 'WARUM BIST DU SO GROß?!', '🐍'], ['br', 'Battle Royale', '🪂'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
+  ['golf', 'Minigolf', '⛳'], ['karten', 'Kartenwahn', '🃏'], ['mad', 'Uncle Grandpa ärgere dich', '🎲'], ['kn', 'Kniffel', '🎲'], ['bj', 'Blackjack', '🂡'], ['dt', 'Dicktris', '🧱'], ['tt', 'Tischtennis', '🏓'], ['ah', 'Air-Hockey', '🏒'], ['bw', 'Bowling', '🎳'], ['ch', 'Schach', '♟️'], ['ap', 'Wer wird der nächste ApoRed?', '💰'], ['cn', 'Codenames', '🕵️'], ['slf', 'Stadt, Land, Fluss', '🏙️'], ['sv', 'Schiffe versenken', '🚢'], ['ss', 'Schießstand', '🎯'], ['fl', 'Flugrennen', '✈️'], ['rc', 'Autorennen', '🏎️'], ['lz', 'Ich habe die Lizenz nicht bezahlt', '🧗'], ['sn', 'WARUM BIST DU SO GROß?!', '🐍'], ['br', 'Battle Royale', '🪂'], ['bots', 'Bots', '🤖'], ['profile', 'Spieler und Profile', '👤'], ['games', 'Videogames im Profil', '🎮'],
   ['shop', 'Shop', '🛒'], ['support', 'Support', '🛟'], ['musik', 'Musik und Sound', '🎵'], ['optionen', 'Optionen', '⚙️'], ['login', 'Login und Einladungen', '🔑'], ['handy', 'Handy-Ansicht', '📱'], ['other', 'Sonstiges', '🧩']
 ];
 const TK_SUB = {
@@ -22747,7 +21645,7 @@ function tkContext() {
   const t = S.tab, L = typeof lobby === 'function' ? lobby() : null, me = myPid();
   const map = {start:'menu', turnier:'turnier', rangliste:'turnier', rad:'turnier', liste:'turnier', spiele:'raeume', raum:'raeume', spieler:'profile', einstellungen:'optionen'};
   let area = map[t] || '', hole = 0, sub = '';
-  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'ph', 'sn', 'br'].includes(t)) area = t;
+  if (['quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(t)) area = t;
   if (t === 'spieler' && D.vgP) area = 'games';
   if (area === 'golf' && S.golf && S.golf.status === 'running') { const p = S.golf.pos && S.golf.pos[me]; hole = (Array.isArray(p) ? p[3] : S.golf.hi) + 1 || 0; }
   if (area === 'turnier') sub = {rangliste:'Rangliste', rad:'Glücksrad', liste:'Spieleliste'}[t] || '';
@@ -24363,7 +23261,6 @@ function tick() {
     try { flHostTick(); } catch (e) {}
     try { rcHostTick(); } catch (e) {}
     try { lzHostTick(); } catch (e) {}
-    try { phHostTick(); } catch (e) {}
     try { snHostTick(); } catch (e) {}
     try { brHostTick(); } catch (e) {}
     try { cnLogic(); } catch (e) {}
@@ -25022,7 +23919,7 @@ const actions = {
   'quiz-again': () => { const base = clone(S.quiz); withPending(() => quizStart(base)); },
   'quiz-new': () => withPending(() => quizDiscard())
 };
-Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, knActions, bjActions, dtActions, ssActions, flActions, rcActions, lzActions, phActions, snActions, brActions, cerActions, ttActions, ahActions, bwActions);
+Object.assign(actions, apActions, chActions, cnActions, slfActions, svActions, uidActions, gamesActions, drawActions, roomActions, golfActions, kActions, botActions, vgActions, vgmActions, spActions, tkActions, ntActions, madActions, knActions, bjActions, dtActions, ssActions, flActions, rcActions, lzActions, snActions, brActions, cerActions, ttActions, ahActions, bwActions);
 document.addEventListener('click', e => {
   if (bgm.open && !(e.target.closest && e.target.closest('#bgm-root'))) { bgm.open = false; renderBgm(); }
   if (e.target.classList && e.target.classList.contains('scrim')) { if (!(S.modal && S.modal.type === 'bday-ask')) closeModal(); return; }
@@ -27238,7 +26135,7 @@ function boot() {
   if (!S.deco) S.deco = normDeco(null);
   renderBgm();
   const h = (location.hash || '').slice(1);
-  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'ph', 'sn', 'br'].includes(h) ? 'spiele-pick' : viewFor(h);
+  if (h) S.tab = ['spiele', 'raum', 'quiz', 'malen', 'golf', 'karten', 'mad', 'kn', 'bj', 'dt', 'tt', 'ah', 'bw', 'ch', 'ap', 'cn', 'slf', 'sv', 'ss', 'fl', 'rc', 'lz', 'sn', 'br'].includes(h) ? 'spiele-pick' : viewFor(h);
   const fc = CFG && CFG.firebase;
   if (!fc || !fc.apiKey || /HIER_EINTRAGEN/.test(fc.apiKey) || /DEIN-PROJEKT/.test(fc.projectId || '') || !window.firebase) {
     S.mode = 'setup'; S.loaded = true;
