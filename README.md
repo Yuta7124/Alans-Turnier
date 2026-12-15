@@ -658,3 +658,9 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Werkzeug-Knöpfe lösen beim Drücken aus (`data-pact`), weil das Bild oft neu aufgebaut wird.
 - Augen-zu-Zeit des Suchers ganz schwarz. Pfiffe als Raumklang (WebAudio-Panner mit HRTF, vorne/hinten/links/rechts relativ zur Blickrichtung) plus kurzer Text mit grober Richtung; keine Note mehr am Gegenstand.
 - Villa neu eingerichtet: im Wohnzimmer eine Sitzgruppe (ein Sofa, zwei Sessel, Couchtisch) vor Kamin und einem Fernseher; Spielzimmer Sofa vor dem Fernseher; Flur und Halle nur an den Wänden; keine doppelten Garderoben/Sessel/Sofas mehr. Zusätzliche gleiche Gegenstände im Spiel sind versteckte Spieler.
+
+### Versteckspiel: echter Raumklang, Rufen, Drehen (Dezember 2026)
+- Ton-Modul `pha*`: Hörer = Kamera (`actx.listener` Position + Blickrichtung je Bild), jeder Ton eine Quelle (`PannerNode`, HRTF, inverse Abstandsdämpfung) an seiner Stelle in der Welt. Wände dazwischen (`phaWalls`) machen ihn leiser und dumpf (Tiefpass). Hall je Karte (Faltungshall aus Rauschen), leiser Grundton (Wind/Kühlung/Raum). Kein Text mehr für die Richtung.
+- Geräusche: fünf verschiedene Pfiffe (jeder Spieler seinen), Schritte der Sucher, Schaben bewegter Gegenstände (auch der eigenen, leise), echte Standuhren ticken, im Park Vögel in den Bäumen.
+- Pfiffe: alle 30 s, letzte Minute alle 15 s (`phAutoN`, je Spieler versetzt); selbst pfeifen alle 6 s, +3 Punkte (`p.wm`). Sucher kann alle 45 s rufen (G/📢, `uno.call`) – alle Verstecker pfeifen sofort.
+- Gegenstände drehen sich nicht mehr beim Laufen; R/↻ dreht um 90°, Verwandeln per Anschauen übernimmt die Drehung des Vorbilds.

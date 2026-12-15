@@ -15859,9 +15859,9 @@ function phNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'ph' || !['running', 'finished'].includes(x.status)) return null;
   const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX), n = v => Number(v) || 0;
   const p = {}, f = {};
-  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {x:n(q.x), z:n(q.z), yw:n(q.yw), vx:n(q.vx), vz:n(q.vz), pr:PH_T[q.pr] ? q.pr : '', hp:q.hp == null ? 100 : Math.max(0, n(q.hp)), sx:q.sx === 'w' ? 'w' : 'm', wh:Math.max(0, Math.round(n(q.wh))), vw:Math.max(0, n(q.vw)), cy:n(q.cy), ts:n(q.ts)};
+  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {x:n(q.x), z:n(q.z), yw:n(q.yw), vx:n(q.vx), vz:n(q.vz), pr:PH_T[q.pr] ? q.pr : '', hp:q.hp == null ? 100 : Math.max(0, n(q.hp)), sx:q.sx === 'w' ? 'w' : 'm', wh:Math.max(0, Math.round(n(q.wh))), wm:Math.max(0, Math.round(n(q.wm))), vw:Math.max(0, n(q.vw)), cy:n(q.cy), ts:n(q.ts)};
     const g = x.f && x.f[id]; if (g && typeof g === 'object') f[id] = {by:str(g.by, 40), at:n(g.at)}; }
-  return {g:'ph', id:str(x.id, 40), status:x.status, cfg:phNormCfg(x.cfg), players, seek:(Array.isArray(x.seek) ? x.seek : []).filter(id => players.includes(id)), startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, f, hide:x.hide === 10 ? 10 : PH_HIDE, win:x.win === 'seek' ? 'seek' : x.win === 'hide' ? 'hide' : '', transferred:x.transferred === true, early:x.early === true, tour:x.tour === true, bv:Object.fromEntries(Object.entries(x.bv && typeof x.bv === 'object' ? x.bv : {}).filter(([k]) => players.includes(k)).map(([k, v]) => [k, Math.max(0, n(v))]))};
+  return {g:'ph', id:str(x.id, 40), status:x.status, cfg:phNormCfg(x.cfg), players, seek:(Array.isArray(x.seek) ? x.seek : []).filter(id => players.includes(id)), startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, f, hide:x.hide === 10 ? 10 : PH_HIDE, win:x.win === 'seek' ? 'seek' : x.win === 'hide' ? 'hide' : '', transferred:x.transferred === true, early:x.early === true, tour:x.tour === true, call:x.call && typeof x.call === 'object' ? {at:n(x.call.at), by:String(x.call.by || '')} : null, bv:Object.fromEntries(Object.entries(x.bv && typeof x.bv === 'object' ? x.bv : {}).filter(([k]) => players.includes(k)).map(([k, v]) => [k, Math.max(0, n(v))]))};
 }
 const phT = M => { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - M.startAt) / 1000; };
 const phHide = M => M.hide || PH_HIDE; // Versteckzeit: 30 s, in der Admin-Lobby 10 s zum schnellen Testen
@@ -15980,8 +15980,8 @@ function phRank(M) {
   const t = ((M.status === 'finished' ? M.endAt || Date.now() : Date.now()) - M.startAt) / 1000;
   return M.players.map(id => { const hider = !M.seek.includes(id), ft = phFoundT(M, id), finds = Object.values(M.f).filter(f => f.by === id).length;
     const until = Math.min(ft, t, phLimit(M)), tp = hider ? Math.max(0, Math.floor((until - phHide(M)) / 5)) : 0, vp = hider ? 10 * Math.floor(phView(M, id)) : 0;
-    const pts = tp + vp + finds * PH_FIND;
-    return {id, pts, tp, vp, finds, hider, found:!!M.f[id], ft, by:M.f[id] && M.f[id].by};
+    const wp = hider ? 3 * (id === myPid() && phc.gid === M.id ? Math.max(phc.wm || 0, (M.p[id] && M.p[id].wm) || 0) : (M.p[id] && M.p[id].wm) || 0) : 0, pts = tp + vp + wp + finds * PH_FIND;
+    return {id, pts, tp, vp, wp, finds, hider, found:!!M.f[id], ft, by:M.f[id] && M.f[id].by};
   }).sort((a, b) => b.pts - a.pts).map((r, i) => ({...r, rank:i + 1}));
 }
 function phTransfer() {
@@ -15998,15 +15998,15 @@ function phReset(M) {
   const C = phMap(M.cfg.map), me = myPid(), q = M.p[me], seek = M.seek.includes(me), R = Math.random;
   const sp = seek ? C.spawnS : C.spawnH, i = Math.max(0, M.players.indexOf(me));
   const TY = phTypes(M);
-  Object.assign(phc, {gid:M.id, C, x:sp[0] + (seek ? 0 : Math.sin(i * 2.4) * (1 + i * .5)), z:sp[1] + (seek ? 0 : Math.cos(i * 2.4) * (1 + i * .5)), vx:0, vz:0, yw:0, pr:TY[Math.floor(R() * TY.length)], hp:100, frz:0, wh:0, whAuto:0, whAt:0, vw:0, whSeen:{}, pings:[], nbAt:-1e9, pickOpen:true, cy:seek ? Math.atan2(-sp[0], -sp[1]) : 0, cp:.35, an:0, still:0, gh:{}, msg:'', syncAt:0, shots:[], cam:null, seenF:{}});
-  if (q && q.ts) Object.assign(phc, {x:q.x, z:q.z, yw:q.yw, cy:q.yw, pr:q.pr || phc.pr, hp:q.hp, wh:q.wh, vw:q.vw});
+  Object.assign(phc, {gid:M.id, C, x:sp[0] + (seek ? 0 : Math.sin(i * 2.4) * (1 + i * .5)), z:sp[1] + (seek ? 0 : Math.cos(i * 2.4) * (1 + i * .5)), vx:0, vz:0, yw:0, pr:TY[Math.floor(R() * TY.length)], hp:100, frz:0, wh:0, whAuto:0, whAt:-1e9, wm:0, ywT:undefined, callAt:-1e9, vw:0, callSeen:M.call ? M.call.at : 0, stepT:{}, tickT:0, chirpT:0, whSeen:{}, pings:[], nbAt:-1e9, pickOpen:true, cy:seek ? Math.atan2(-sp[0], -sp[1]) : 0, cp:.35, an:0, still:0, gh:{}, msg:'', syncAt:0, shots:[], cam:null, seenF:{}});
+  if (q && q.ts) Object.assign(phc, {x:q.x, z:q.z, yw:q.yw, cy:q.yw, pr:q.pr || phc.pr, hp:q.hp, wh:q.wh, wm:q.wm, vw:q.vw});
   phCollide(C, phc, seek ? PH_R : phR(PH_T[phc.pr]), false);
   if (!q) setTimeout(() => phSync(true), 0);
 }
 function phSync(force) {
   const M = S.ph, me = myPid(); if (!M || !phIn() || phc.gid !== M.id) return;
   const now = Date.now(); if (!force && now - phc.syncAt < PH_SYNC) return; phc.syncAt = now;
-  const r1 = v => Math.round(v * 100) / 100, v = {x:r1(phc.x), z:r1(phc.z), vx:r1(phc.vx), vz:r1(phc.vz), yw:r1(phc.yw), pr:phc.pr, hp:phc.hp, sx:lzSex(), wh:phc.wh || 0, vw:Math.round((phc.vw || 0) * 10) / 10, cy:r1(phc.cy), ts:now};
+  const r1 = v => Math.round(v * 100) / 100, v = {x:r1(phc.x), z:r1(phc.z), vx:r1(phc.vx), vz:r1(phc.vz), yw:r1(phc.yw), pr:phc.pr, hp:phc.hp, sx:lzSex(), wh:phc.wh || 0, wm:phc.wm || 0, vw:Math.round((phc.vw || 0) * 10) / 10, cy:r1(phc.cy), ts:now};
   M.p[me] = v; roomWrite({['uno.p.' + me]:v});
 }
 function phMsg(t) { phc.msg = t; phc.msgAt = performance.now(); }
@@ -16058,26 +16058,92 @@ function phAs(k) {
   if (k === phc.pr) { phMsg(`Du bist schon ${PH_T[k].n}`); return; }
   phc.pr = k; phc.morphAt = performance.now(); phCollide(phc.C, phc, phR(PH_T[k]), false); phSnd('morph'); phMsg(`✨ Du bist jetzt: ${PH_T[k].n}`); phSync(true); phc.pickOpen = true; render();
 }
-/* Pfeifen: Verstecker pfeifen alle 30 Sekunden von selbst (ab Suchbeginn) und können es selbst tun (alle 4 s). Alle hören es – je näher, desto lauter, von links oder rechts. */
-function phWhistle(vol, rel) { // rel = [rechts, vorne] in Metern vom Hörer aus (Raumklang mit HRTF), ohne rel = direkt vorne
-  if (!actx || muted || vol <= 0) return;
-  try { const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain(), v = .16 * vol, p = actx.createPanner ? actx.createPanner() : null;
-    if (p) { const [rx, fz] = rel || [0, 1], L = Math.hypot(rx, fz) || 1; p.panningModel = 'HRTF'; p.distanceModel = 'linear'; p.refDistance = 1; p.maxDistance = 1e4; p.rolloffFactor = 0;
-      if (p.positionX) { p.positionX.value = rx / L * 2; p.positionY.value = 0; p.positionZ.value = -fz / L * 2; } else p.setPosition(rx / L * 2, 0, -fz / L * 2); }
-    o.type = 'sine'; o.frequency.setValueAtTime(1500, t0); o.frequency.linearRampToValueAtTime(2150, t0 + .17); o.frequency.setValueAtTime(1650, t0 + .26); o.frequency.linearRampToValueAtTime(2350, t0 + .5);
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .03); g.gain.setValueAtTime(v, t0 + .18); g.gain.linearRampToValueAtTime(0, t0 + .22); g.gain.linearRampToValueAtTime(v, t0 + .27); g.gain.linearRampToValueAtTime(0, t0 + .56);
-    o.connect(g); if (p) { g.connect(p); p.connect(actx.destination); } else g.connect(actx.destination); o.start(t0); o.stop(t0 + .6); } catch (e) {}
+/* ----- Ton im Versteckspiel: echter Raumklang -----
+   Der Hörer sitzt an der Kamera und schaut in ihre Richtung (actx.listener). Jeder Ton ist eine Quelle (PannerNode mit HRTF) an seiner Stelle
+   in der Welt: mit Kopfhörern hört man vorne/hinten/links/rechts, mit dem Abstand wird es leiser. Liegen Wände dazwischen, klingt es dumpf
+   und leiser. Dazu Hall je nach Karte (Villa kurz, Supermarkt lang, Park fast keiner) und ein leiser Grundton (Wind, Kühlung, Raum). */
+const pha = {ctx:null};
+function phaInit() {
+  if (!actx || muted) return null; if (pha.ctx === actx) return pha;
+  const c = actx, out = c.createGain(), rev = c.createConvolver(), wet = c.createGain(), nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  out.gain.value = 1; out.connect(c.destination); rev.connect(wet); wet.connect(out);
+  Object.assign(pha, {ctx:c, out, rev, wet, noise:nb, revKey:''}); return pha;
 }
-function phHear(x, z) { // Pfiff an (x, z): Raumklang aus der Richtung (Lautstärke nach Abstand) und kurz grob als Text, nie der Gegenstand selbst
-  const dx = x - phc.x, dz = z - phc.z, s = Math.sin(phc.cy), c = Math.cos(phc.cy), fw = dx * s + dz * c, rt = dz * s - dx * c, d = Math.hypot(dx, dz);
-  phWhistle(Math.max(.12, 1 - d / 45), [rt, fw]);
-  const a = Math.atan2(rt, fw) * 180 / Math.PI, dirs = ['vorne', 'vorne rechts', 'rechts', 'hinten rechts', 'hinten', 'hinten links', 'links', 'vorne links'];
-  phc.pings.push({txt:`🎵 Pfiff von ${dirs[Math.round(((a + 360) % 360) / 45) % 8]}${d < 12 ? ' – ganz nah!' : d > 30 ? ' – weit weg' : ''}`, at:performance.now()});
+function phaRoom(key) { // Hall passend zur Karte
+  const A = phaInit(); if (!A || A.revKey === key) return; A.revKey = key;
+  const [sec, dec, w] = key === 'markt' ? [2.2, 2.2, .5] : key === 'park' ? [.6, 4, .12] : [1.1, 3, .3], c = A.ctx, n = Math.floor(c.sampleRate * sec), b = c.createBuffer(2, n, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const x = b.getChannelData(ch); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, dec); }
+  A.rev.buffer = b; A.wet.gain.value = w;
+}
+function phaListen() { // Hörer = Kamera, jedes Bild
+  const A = phaInit(); if (!A || !phc.cam || !phc.tgt) return; const L = A.ctx.listener, p = phc.cam, t = phc.tgt;
+  let fx = t[0] - p[0], fy = t[1] - p[1], fz = t[2] - p[2]; const l = Math.hypot(fx, fy, fz) || 1; fx /= l; fy /= l; fz /= l;
+  if (L.positionX) { const T = A.ctx.currentTime; L.positionX.setTargetAtTime(p[0], T, .03); L.positionY.setTargetAtTime(p[1], T, .03); L.positionZ.setTargetAtTime(p[2], T, .03);
+    L.forwardX.setTargetAtTime(fx, T, .03); L.forwardY.setTargetAtTime(fy, T, .03); L.forwardZ.setTargetAtTime(fz, T, .03); L.upX.value = 0; L.upY.value = 1; L.upZ.value = 0; }
+  else { L.setPosition(p[0], p[1], p[2]); L.setOrientation(fx, fy, fz, 0, 1, 0); }
+}
+function phaWalls(x, y, z) { // Wände zwischen Kamera und Ton (Möbel zählen nicht)
+  const o = phc.cam, C = phc.C; if (!o || !C) return 0; const dx = x - o[0], dy = y - o[1], dz = z - o[2], L = Math.hypot(dx, dy, dz); if (L < .5) return 0;
+  const ray = {o, d:[dx / L, dy / L, dz / L]}; let n = 0; for (const b of C.boxes) if (b.wall && b.y0 < 2.2 && phHitBox(ray, b.x0, b.z0, b.x1, b.z1, b.h, b.y0) < L - .2) n++; return Math.min(3, n);
+}
+function phaSrc(x, y, z, vol, ref = 2.5) { // Eingang für einen Ton an (x, y, z) – Oszillatoren/Rauschen hier anschließen
+  const A = phaInit(); if (!A || !Number.isFinite(x + y + z + vol)) return null; const c = A.ctx, n = phaWalls(x, y, z), g = c.createGain(), lp = c.createBiquadFilter(), p = c.createPanner(), sd = c.createGain();
+  g.gain.value = vol * Math.pow(.5, n); lp.type = 'lowpass'; lp.frequency.value = [16000, 1300, 650, 380][n];
+  p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = 1.2; p.maxDistance = 200;
+  if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z);
+  sd.gain.value = n ? .9 : .45; g.connect(lp); lp.connect(p); p.connect(A.out); p.connect(sd); sd.connect(A.rev); return g;
+}
+const phaOsc = (g, type, t0, dur, freq) => { const o = g.context.createOscillator(); o.type = type; freq(o.frequency, t0); o.connect(g); o.start(t0); o.stop(t0 + dur + .05); return o; };
+function phaNoise(g, t0, dur, f, q, type = 'bandpass') { const c = g.context, s = c.createBufferSource(), bp = c.createBiquadFilter(); s.buffer = pha.noise; s.loop = true; bp.type = type; bp.frequency.value = f; bp.Q.value = q; s.connect(bp); bp.connect(g); s.start(t0, Math.random()); s.stop(t0 + dur); }
+const env = (g, t0, pts) => { g.gain.setValueAtTime(0, t0); for (const [dt, v] of pts) g.gain.linearRampToValueAtTime(v, t0 + dt); };
+/* Fünf Pfiffe – jeder Spieler hat seinen eigenen (am Klang erkennt man, wer pfeift) */
+const PH_WH = ['Pfiff', 'Triller', 'Kuckuck', 'Quietsch-Ente', 'Hui-Pfiff'], phWhKind = id => [...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % PH_WH.length;
+function phaWhistle(x, y, z, kind, vol = 1) {
+  const g0 = phaSrc(x, y, z, vol, 3); if (!g0) return; const c = g0.context, t0 = c.currentTime + .02, g = c.createGain(); g.connect(g0); const v = .22;
+  if (kind === 0) { phaOsc(g, 'sine', t0, .6, (f, t) => { f.setValueAtTime(1500, t); f.linearRampToValueAtTime(2150, t + .17); f.setValueAtTime(1650, t + .26); f.linearRampToValueAtTime(2350, t + .5); }); env(g, t0, [[.03, v], [.18, v], [.22, 0], [.27, v], [.56, 0]]); }
+  else if (kind === 1) { phaOsc(g, 'sine', t0, .7, (f, t) => { for (let i = 0; i < 12; i++) f.setValueAtTime(i % 2 ? 2600 : 2200, t + i * .05); }); env(g, t0, [[.02, v], [.62, v], [.68, 0]]); }
+  else if (kind === 2) { phaOsc(g, 'triangle', t0, .9, (f, t) => { f.setValueAtTime(784, t); f.setValueAtTime(622, t + .38); }); env(g, t0, [[.03, v * 1.4], [.25, v], [.32, 0], [.41, v * 1.4], [.8, 0]]); }
+  else if (kind === 3) { phaOsc(g, 'square', t0, .5, (f, t) => { f.setValueAtTime(900, t); f.exponentialRampToValueAtTime(1500, t + .12); f.exponentialRampToValueAtTime(700, t + .3); f.setValueAtTime(950, t + .32); f.exponentialRampToValueAtTime(600, t + .48); }); env(g, t0, [[.02, v * .45], [.28, v * .4], [.3, 0], [.33, v * .45], [.5, 0]]); }
+  else { phaOsc(g, 'sine', t0, .9, (f, t) => { f.setValueAtTime(900, t); f.exponentialRampToValueAtTime(2600, t + .28); f.setValueAtTime(1200, t + .42); f.exponentialRampToValueAtTime(2300, t + .6); f.exponentialRampToValueAtTime(900, t + .85); }); env(g, t0, [[.05, v], [.3, v], [.36, 0], [.44, v], [.88, 0]]); }
+}
+function phaStep(x, z, vol, soft) { // Schritt eines Suchers (dumpfes Stampfen) oder Schaben eines bewegten Gegenstands (soft)
+  const g0 = phaSrc(x, .1, z, vol, 2); if (!g0) return; const t0 = g0.context.currentTime + .01, g = g0.context.createGain(); g.connect(g0);
+  if (soft) { phaNoise(g, t0, .28, 420 + Math.random() * 200, 1.2); env(g, t0, [[.06, .5], [.28, 0]]); }
+  else { phaNoise(g, t0, .12, 160 + Math.random() * 60, 1.6); phaOsc(g, 'sine', t0, .1, (f, t) => { f.setValueAtTime(110, t); f.exponentialRampToValueAtTime(55, t + .09); }); env(g, t0, [[.008, .9], [.11, 0]]); }
+}
+function phaTick(x, y, z, hi) { const g0 = phaSrc(x, y, z, .5, 1.5); if (!g0) return; const t0 = g0.context.currentTime + .01, g = g0.context.createGain(); g.connect(g0); phaNoise(g, t0, .04, hi ? 3800 : 3000, 8); env(g, t0, [[.003, 1], [.04, 0]]); }
+function phaChirp(x, y, z) { const g0 = phaSrc(x, y, z, .35, 4); if (!g0) return; const t0 = g0.context.currentTime + .01, g = g0.context.createGain(); g.connect(g0); const n = 2 + Math.floor(Math.random() * 4), b = 2800 + Math.random() * 1500;
+  for (let i = 0; i < n; i++) phaOsc(g, 'sine', t0 + i * .13, .08, (f, t) => { f.setValueAtTime(b, t); f.exponentialRampToValueAtTime(b * 1.5, t + .06); }); env(g, t0, [[.01, .5], [n * .13, .4], [n * .13 + .05, 0]]); }
+function phaAmb(key) { // leiser Grundton der Karte (läuft, solange das Spiel läuft)
+  const A = phaInit(); if (!A || A.amb === key) return; phaStop(); A.amb = key; const c = A.ctx, g = c.createGain(), s = c.createBufferSource(), f = c.createBiquadFilter();
+  s.buffer = A.noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = key === 'park' ? 500 : key === 'markt' ? 260 : 180; g.gain.value = key === 'park' ? .05 : key === 'markt' ? .035 : .02; s.connect(f); f.connect(g); g.connect(A.out); s.start();
+  const nodes = [s]; if (key === 'markt') { const o = c.createOscillator(), og = c.createGain(); o.frequency.value = 100; og.gain.value = .012; o.connect(og); og.connect(A.out); o.start(); nodes.push(o); }
+  A.ambNodes = nodes;
+}
+function phaStop() { if (!pha.ambNodes) return; for (const n of pha.ambNodes) try { n.stop(); } catch (e) {} pha.ambNodes = null; pha.amb = ''; }
+/* Pfiff eines anderen Spielers hören (an seiner Stelle, mit seinem Pfiff) */
+function phHear(id, x, z, h) { phaWhistle(x, Math.max(.4, (h || 1) * .7), z, phWhKind(id)); }
+/* Pfeifen: Verstecker pfeifen ab Suchbeginn alle 30 Sekunden von selbst, in der letzten Minute alle 15 Sekunden (Endspurt), und wenn der Sucher ruft.
+   Selbst pfeifen geht alle 6 Sekunden und bringt 3 Punkte. Zeitplan je Spieler versetzt, damit nicht alle gleichzeitig pfeifen. */
+const phWhOff = id => [...String(id)].reduce((a, c) => a + c.charCodeAt(0) * 7, 0) % 30;
+function phAutoN(M, id, t) { // wie oft hat id bis t von selbst gepfiffen
+  const s = t - phHide(M) - phWhOff(id), E = phLimit(M) - 60 - phHide(M) - phWhOff(id); if (s < 0) return 0;
+  return s < E ? Math.floor(s / 30) + 1 : Math.floor(E / 30) + 1 + Math.floor((s - E) / 15) + 1;
 }
 function phPfeif(auto) {
-  const M = S.ph, me = myPid(); if (!M || !phIn() || phIsSeek(M, me) || M.f[me] || (!auto && performance.now() - phc.whAt < 4000)) return;
-  phc.whAt = performance.now(); phc.wh = (phc.wh || 0) + 1; phWhistle(.7); if (!auto) phMsg('🎵 Du hast gepfiffen!'); phSync(true);
+  const M = S.ph, me = myPid(); if (!M || !phIn() || phIsSeek(M, me) || M.f[me]) return;
+  if (!auto) { const w = 6000 - (performance.now() - phc.whAt); if (w > 0) { phMsg(`🎵 Wieder pfeifen in ${Math.ceil(w / 1000)} s`); return; } phc.whAt = performance.now(); phc.wm = (phc.wm || 0) + 1; phMsg('🎵 Gepfiffen! +3 Punkte'); }
+  phc.wh = (phc.wh || 0) + 1; phaWhistle(phc.x, Math.max(.4, PH_T[phc.pr].h * .7), phc.z, phWhKind(me), .8); phSync(true);
 }
+/* Ruf des Suchers: alle Verstecker müssen sofort pfeifen (alle 45 Sekunden) */
+function phCall() {
+  const M = S.ph, me = myPid(); if (!M || !phIn() || !phIsSeek(M, me) || phT(M) < phHide(M)) return;
+  const w = 45000 - (performance.now() - (phc.callAt || -1e9)); if (w > 0) { phMsg(`📢 Rufen wieder in ${Math.ceil(w / 1000)} s`); return; }
+  phc.callAt = performance.now(); const v = {at:Date.now(), by:me}; S.ph.call = v; roomWrite({'uno.call':v}); phMsg('📢 Du rufst: „Pfeift!“');
+}
+/* Gegenstand um 90° drehen (Verstecker), damit er so steht wie die echten daneben */
+function phTurn() { const M = S.ph, me = myPid(); if (!M || !phIn() || phIsSeek(M, me) || M.f[me]) return; phc.ywT = Math.round(((phc.ywT ?? phc.yw) + Math.PI / 2) / (Math.PI / 2)) * Math.PI / 2; phSync(true); }
 /* Notizbuch des Suchers: zeigt 5 Sekunden lang die 7 möglichen Gegenstände, danach 30 Sekunden warten */
 function phNote() {
   const M = S.ph, me = myPid(); if (!M || !phIn() || !phIsSeek(M, me)) return;
@@ -16087,11 +16153,12 @@ function phNote() {
 /* Verwandeln: in den Gegenstand, auf den man schaut (bis 5 m), sonst in den nächsten in 3 m Umkreis – nur die 7 erlaubten */
 function phMorph() {
   const M = S.ph, me = myPid(); if (!M || !phIn() || phIsSeek(M, me) || M.f[me] || phT(M) < 0 || performance.now() - phc.morphAt < 600) return;
-  const TY = phTypes(M), ray = phRay(phc.W / 2, phc.H * .45); let k = null, best = 5;
-  if (ray) for (const b of phc.C.props) { if (!TY.includes(b.k)) continue; const d = phHitBox(ray, b.x0, b.z0, b.x1, b.z1, b.h); if (d < 1e9 && Math.hypot((b.x0 + b.x1) / 2 - phc.x, (b.z0 + b.z1) / 2 - phc.z) < best) { best = Math.hypot((b.x0 + b.x1) / 2 - phc.x, (b.z0 + b.z1) / 2 - phc.z); k = b.k; } }
-  if (!k) { let bd = 3; for (const b of phc.C.props) { if (!TY.includes(b.k)) continue; const d = Math.hypot(b.x - phc.x, b.z - phc.z) - Math.max(PH_T[b.k].hx, PH_T[b.k].hz); if (d < bd) { bd = d; k = b.k; } } }
+  const TY = phTypes(M), ray = phRay(phc.W / 2, phc.H * .45); let k = null, kb = null, best = 5;
+  if (ray) for (const b of phc.C.props) { if (!TY.includes(b.k)) continue; const d = phHitBox(ray, b.x0, b.z0, b.x1, b.z1, b.h); if (d < 1e9 && Math.hypot((b.x0 + b.x1) / 2 - phc.x, (b.z0 + b.z1) / 2 - phc.z) < best) { best = Math.hypot((b.x0 + b.x1) / 2 - phc.x, (b.z0 + b.z1) / 2 - phc.z); k = b.k; kb = b; } }
+  if (!k) { let bd = 3; for (const b of phc.C.props) { if (!TY.includes(b.k)) continue; const d = Math.hypot(b.x - phc.x, b.z - phc.z) - Math.max(PH_T[b.k].hx, PH_T[b.k].hz); if (d < bd) { bd = d; k = b.k; kb = b; } } }
   if (!k) { phMsg('Keiner der 7 erlaubten Gegenstände in der Nähe – wähl unten einen aus'); return; }
-  if (k === phc.pr) { phMsg(`Du bist schon ${PH_T[k].n}`); return; }
+  phc.ywT = kb.ry; // gleich gedreht wie das Vorbild
+  if (k === phc.pr) { phMsg(`Du bist schon ${PH_T[k].n} – jetzt gleich gedreht`); return; }
   phc.pr = k; phc.morphAt = performance.now(); phCollide(phc.C, phc, phR(PH_T[k]), false); phSnd('morph'); phMsg(`✨ Du bist jetzt: ${PH_T[k].n}`); phSync(true);
 }
 function phStep(M, h, t) {
@@ -16105,10 +16172,21 @@ function phStep(M, h, t) {
   s.x += s.vx * h; s.z += s.vz * h;
   phCollide(s.C, s, seek || out || dead ? PH_R : phR(PH_T[s.pr]), out || dead);
   const v = Math.hypot(s.vx, s.vz);
-  if (v > .5) { let d = Math.atan2(s.vx, s.vz) - s.yw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.yw += d * Math.min(1, h * 10); s.still = 0; }
-  else if (!seek) { s.still += h; if (s.still > .3) { const q = Math.round(s.yw / (Math.PI / 2)) * Math.PI / 2; s.yw += (q - s.yw) * Math.min(1, h * 8); } } // stehen bleiben: gerade ausrichten wie die echten Gegenstände
+  const prop = !seek && !out && !dead; // ein Gegenstand dreht sich nicht beim Laufen, sondern nur mit R/↻ (wie echte Möbel immer gerade)
+  if (prop) { let d = (s.ywT ?? Math.round(s.yw / (Math.PI / 2)) * Math.PI / 2) - s.yw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.yw += d * Math.min(1, h * 14); }
+  else if (v > .5) { let d = Math.atan2(s.vx, s.vz) - s.yw; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.yw += d * Math.min(1, h * 10); }
   s.an += v * h * 1.6;
   if (isTouch() && !s.look && v > 1 && performance.now() - (s.lookAt || 0) > 2500) { let d = s.yw - s.cy; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; s.cy += d * Math.min(1, h * 1.1); }
+}
+/* Geräusche je Bild: Schritte der Sucher (alle hören, woher sie kommen), Schaben bewegter Gegenstände, echte Standuhren ticken, im Park Vögel */
+function phSounds(M, t, dt) {
+  if (!phaInit() || !phc.cam) return; const C = phc.C, now = performance.now(), me = myPid(); phaRoom(C.key); phaAmb(C.key); phaListen();
+  const mv = (id, x, z, seek, h) => { const p = phc.pp0 || (phc.pp0 = {}), o = p[id]; p[id] = [x, z]; if (!o || dt <= 0) return; const v = Math.hypot(x - o[0], z - o[1]) / dt; if (v < (seek ? 1 : .7) || v > 30) return;
+    const T = phc.stepT; if (now - (T[id] || 0) < (seek ? 400 : 340)) return; T[id] = now; phaStep(x, z, id === me ? .3 : seek ? .9 : .55, !seek); };
+  for (const g of phc.others || []) mv(g.id, g.x, g.z, g.seek);
+  if (phIn() && !M.f[me]) mv(me, phc.x, phc.z, phIsSeek(M, me));
+  if (now - phc.tickT > 1000) { phc.tickT = now; phc.tick = !phc.tick; let b = null, bd = 16; for (const p of C.props) if (p.k === 'uhr') { const d = Math.hypot(p.x - phc.x, p.z - phc.z); if (d < bd) { bd = d; b = p; } } if (b) phaTick(b.x, 1.7, b.z, phc.tick); }
+  if (C.key === 'park' && now > phc.chirpT) { phc.chirpT = now + 2500 + Math.random() * 4000; const tr = C.props.filter(p => p.k === 'baum' && Math.hypot(p.x - phc.x, p.z - phc.z) < 35); if (tr.length) { const b = tr[Math.floor(Math.random() * tr.length)]; phaChirp(b.x, 3.5, b.z); } }
 }
 /* Gefunden worden? (einmal melden) */
 function phCheckFound(M) {
@@ -16279,9 +16357,6 @@ function phHud(M, t) {
   if (mine && seek && !dead && t >= phHide(M) && M.cfg.find === 'shoot') { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(W / 2, H * .45, 7, 0, 6.283); c.stroke(); }
   if (mine && t >= 0) { const r = phRank(M).find(x => x.id === me), txt = `⭐ ${r ? r.pts : 0} Punkte`, y0 = W < 600 ? 10 + fs * 4.2 : 10 + fs * 2.9; c.textAlign = 'center'; c.font = `900 ${fs * .8}px ${fd}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.55)'; c.fillStyle = '#fff'; c.strokeText(txt, W / 2, y0); c.fillText(txt, W / 2, y0);
     if (!seek && !out && performance.now() - (phc.seenNow || 0) < 400) { c.fillStyle = '#ff6b6b'; c.font = `900 ${fs * .75}px ${fd}`; const w2 = '👀 Ein Sucher schaut dich an! +10 pro Sekunde'; c.strokeText(w2, W / 2, y0 + fs * 1.1); c.fillText(w2, W / 2, y0 + fs * 1.1); } }
-  // Pfiffe: nur die grobe Richtung als Text (der Ton kommt als Raumklang)
-  { const now = performance.now(); phc.pings = (phc.pings || []).filter(p => now - p.at < 2500);
-    phc.pings.slice(-2).forEach((p, i) => { c.globalAlpha = 1 - (now - p.at) / 2500; c.textAlign = 'center'; c.font = `900 ${fs * .85}px ${fd}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffe28a'; const y = H * .3 + i * fs * 1.2; c.strokeText(p.txt, W / 2, y); c.fillText(p.txt, W / 2, y); c.globalAlpha = 1; }); }
   // Notizbuch des Suchers (5 Sekunden)
   if (mine && seek && performance.now() - phc.nbAt < 5000) { const L = phTypes(M), cw = Math.min(110, (W - 40) / 4), rows = Math.ceil(L.length / 4), pw = cw * Math.min(4, L.length) + 20, ph = rows * (cw + 18) + 48, x0 = W / 2 - pw / 2, y0 = H / 2 - ph / 2;
     c.fillStyle = 'rgba(250,244,220,.96)'; c.fillRect(x0, y0, pw, ph); c.strokeStyle = '#8a6a3a'; c.lineWidth = 3; c.strokeRect(x0, y0, pw, ph); c.fillStyle = '#3a2a10'; c.textAlign = 'center'; c.font = `900 ${fs * .85}px ${fd}`;
@@ -16295,14 +16370,14 @@ function phHud(M, t) {
   else {
     if (phc.msg && performance.now() - phc.msgAt < 2600) { c.textAlign = 'center'; c.font = `900 ${fs * 1.1}px ${fd}`; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffcf3f'; c.strokeText(phc.msg, W / 2, H * .3); c.fillText(phc.msg, W / 2, H * .3); }
     if (phc.frz > 0) { c.fillStyle = 'rgba(120,0,0,.25)'; c.fillRect(0, 0, W, H); }
-    if (mine && t < phHide(M) + 12) { const tip = seek ? (isTouch() ? 'Tippe auf einen Gegenstand, der verdächtig aussieht (bis 8 m). 📓 = Notizbuch. Falsch getippt = ' : 'Klicke auf einen verdächtigen Gegenstand (bis 8 m), N = Notizbuch. Falsch = ') + (M.cfg.find === 'shoot' ? '−10 Leben' : '3 s Pause') : out || dead ? '' : (isTouch() ? 'Unten einen der 7 Gegenstände wählen · 🎵 = pfeifen' : '1–7 = Gegenstand wählen · E = den angeschauten · F = pfeifen');
+    if (mine && t < phHide(M) + 12) { const tip = seek ? (isTouch() ? 'Tippe auf Verdächtiges (bis 8 m). Hör genau hin: Pfiffe und Schaben kommen aus ihrer Richtung. 📓 Notizbuch · 📢 Rufen. Falsch = ' : 'Klicke auf Verdächtiges (bis 8 m). Kopfhörer helfen: Pfiffe kommen aus ihrer Richtung. N = Notizbuch, G = Rufen. Falsch = ') + (M.cfg.find === 'shoot' ? '−10 Leben' : '3 s Pause') : out || dead ? '' : (isTouch() ? 'Unten einen der 7 Gegenstände wählen · ↻ drehen · 🎵 pfeifen (+3) · Bewegen macht Geräusche!' : '1–7 = Gegenstand · E = den angeschauten (gleich gedreht) · R = drehen · F = pfeifen (+3) · Bewegen macht Geräusche!');
       if (tip) { const ty = H - 44 - (mine ? (W < 600 ? 120 : 84) : 0); c.font = `700 ${fs * .72}px ${fb}`; const tw = Math.min(W - 20, c.measureText(tip).width + 24); box(W / 2 - tw / 2, ty, tw, 30); c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(tip, W / 2, ty + 15, W - 30); } }
   }
 }
 function phLoop() {
   phc.raf = 0;
   const M = S.ph;
-  if (!M || M.status !== 'running' || S.tab !== 'ph' || !phc.cv || !phc.cv.isConnected) return;
+  if (!M || M.status !== 'running' || S.tab !== 'ph' || !phc.cv || !phc.cv.isConnected) { phaStop(); return; }
   phc.raf = requestAnimationFrame(phLoop);
   phResize(); if (!phc.W || !phc.R) return;
   const now = performance.now(), dt = Math.min(.25, (now - (phc.lastF || now)) / 1000), t = phT(M), mine = phIn();
@@ -16311,17 +16386,19 @@ function phLoop() {
   if (mine) { phCheckFound(M);
     if (t >= 0 && !roomPaused() && t < phLimit(M)) for (let left = dt; left > 1e-4;) { const h = Math.min(1 / 60, left); left -= h; phStep(M, h, t); }
     const hid = !phIsSeek(M, myPid()) && !M.f[myPid()], run = t > phHide(M) && t < phLimit(M) && !roomPaused();
-    if (hid && run) { const n = Math.floor((t - phHide(M)) / 30); if (n > (phc.whAuto || 0)) { phc.whAuto = n; phPfeif(true); }
+    if (hid && run) { const n = phAutoN(M, myPid(), t); if (n > (phc.whAuto || 0)) { phc.whAuto = n; phPfeif(true); }
       if (phSeen(M, t, phc.x, phc.z, PH_T[phc.pr].h)) { phc.vw = (phc.vw || 0) + dt; phc.seenNow = performance.now(); } }
     if (Date.now() - phc.syncAt > PH_SYNC) phSync(true);
   } else { const s = (phc.others || []).find(g => g.seek); if (s) { phc.x = s.x; phc.z = s.z; } phc.cy += dt * .15; }
-  // Pfiffe der anderen: Menschen über ihren Zähler, Bots alle 30 s (versetzt)
+  // Pfiffe der anderen: Menschen über ihren Zähler, Bots nach dem gleichen Zeitplan; Ruf des Suchers
+  const call = M.call && M.call.at > (phc.callSeen || 0) ? M.call : null; if (call) phc.callSeen = call.at;
+  if (call && mine && !phIsSeek(M, myPid()) && !M.f[myPid()]) setTimeout(() => phPfeif(true), 300 + Math.random() * 900);
   if (t > phHide(M) && !roomPaused()) { const t0 = phc.lastT ?? t;
     for (const id of phLeft(M)) { if (id === myPid()) continue;
-      if (isBot(id)) { const off = [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 30, k = Math.floor((t - phHide(M) - off) / 30); if (k >= 0 && k > Math.floor((t0 - phHide(M) - off) / 30)) { const o = phBotHide(M, id); phHear(o.x, o.z); } }
-      else { const r = M.p[id]; if (!r || !r.ts) continue; if (phc.whSeen[id] == null) phc.whSeen[id] = r.wh; else if (r.wh > phc.whSeen[id]) { phc.whSeen[id] = r.wh; const g = phc.gh[id]; phHear(g ? g.x : r.x, g ? g.z : r.z); } } } }
+      if (isBot(id)) { const o = phBotHide(M, id); if (phAutoN(M, id, t) > phAutoN(M, id, t0)) phHear(id, o.x, o.z, PH_T[o.pr].h); if (call) setTimeout(() => phHear(id, o.x, o.z, PH_T[o.pr].h), 300 + Math.random() * 900); }
+      else { const r = M.p[id]; if (!r || !r.ts) continue; if (phc.whSeen[id] == null) phc.whSeen[id] = r.wh; else if (r.wh > phc.whSeen[id]) { phc.whSeen[id] = r.wh; const g = phc.gh[id]; phHear(id, g ? g.x : r.x, g ? g.z : r.z, PH_T[r.pr] ? PH_T[r.pr].h : 1); } } } }
   phc.lastT = t;
-  phRender(M, t, dt); phHud(M, t);
+  phRender(M, t, dt); phHud(M, t); phSounds(M, t, dt);
 }
 function phEnsure() {
   if (phc.cv) return;
@@ -16356,6 +16433,8 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyE' && !e.repeat) phMorph();
   if (e.code === 'KeyF' && !e.repeat) phPfeif(false);
   if (e.code === 'KeyN' && !e.repeat) phNote();
+  if (e.code === 'KeyR' && !e.repeat) phTurn();
+  if (e.code === 'KeyG' && !e.repeat) phCall();
   if (/^Digit[1-7]$/.test(e.code) && !e.repeat && S.ph) { const k = phTypes(S.ph)[+e.code.slice(5) - 1]; if (k) phAs(k); }
   if (e.code === 'Space' && !e.repeat) { e.preventDefault(); phSearch(phc.W / 2, phc.H * .45); }
 });
@@ -16369,6 +16448,8 @@ const phActions = {
   'ph-as': b => phAs(b.dataset.k),
   'ph-pfeif': () => { ensureAudio(); phPfeif(false); },
   'ph-note': () => phNote(),
+  'ph-turn': () => phTurn(),
+  'ph-call': () => phCall(),
   'ph-pick': () => { phc.pickOpen = phc.pickOpen === 'x' ? true : 'x'; render(); },
   'ph-sex': b => { lsSet('lz-sex', b.dataset.v === 'w' ? 'w' : 'm'); phSync(true); render(); },
   'ph-end': () => confirmBox('Versteckspiel beenden?', 'Die Runde endet jetzt, die Verstecker gewinnen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.ph; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true, 'uno.win':'hide'}); }}]),
@@ -16378,13 +16459,16 @@ const phActions = {
 /* ----- Ansichten ----- */
 const phRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird gespielt</summary><ul>
   <li><b>Verstecker:</b> Jede Runde gibt es 7 Gegenstände, in die man sich verwandeln kann. Du wählst unten einen aus (PC: Tasten 1–7) oder nimmst den, auf den du schaust (PC: E, Handy: 🔄). Stell dich zwischen gleiche Gegenstände, dann fällst du nicht auf. Bleibst du stehen, richtest du dich gerade aus wie die echten Möbel.</li>
-  <li><b>Pfeifen:</b> Alle 30 Sekunden pfeifen die Verstecker von selbst – alle hören es, je näher, desto lauter. Du kannst auch selbst pfeifen (PC: F, Handy: 🎵).</li>
+  <li><b>Hören (am besten mit Kopfhörern):</b> Alles klingt aus seiner Richtung – vorne, hinten, links, rechts –, leiser mit Abstand und dumpf hinter Wänden. Sucher hört man laufen, bewegte Gegenstände schaben.</li>
+  <li><b>Pfeifen:</b> Verstecker pfeifen alle 30 Sekunden von selbst, in der letzten Minute alle 15 Sekunden. Jeder hat seinen eigenen Pfiff. Selbst pfeifen (PC: F, Handy: 🎵) bringt 3 Punkte, geht alle 6 Sekunden.</li>
+  <li><b>Rufen:</b> Der Sucher kann alle 45 Sekunden rufen (PC: G, Handy: 📢) – dann müssen alle Verstecker sofort pfeifen.</li>
+  <li><b>Drehen:</b> Gegenstände drehen sich nicht beim Laufen. Mit R bzw. ↻ drehst du dich um 90°; verwandelst du dich durch Anschauen (E), stehst du gleich gedreht wie das Vorbild.</li>
   <li><b>Notizbuch:</b> Der Sucher sieht damit 5 Sekunden lang, welche 7 Gegenstände es diese Runde gibt (PC: N, Handy: 📓). Danach 30 Sekunden warten.</li>
   <li><b>Sucher:</b> Die ersten ${S.room === ADM_ID ? 10 : PH_HIDE} Sekunden${S.room === ADM_ID ? ' (Admin-Lobby, sonst 30)' : ''} sind die Augen zu. Danach tippst oder klickst du auf Gegenstände, die verdächtig aussehen (bis 8 m weit). Triffst du einen Versteckten, ist er gefunden.</li>
   <li><b>Finden:</b> „Antippen“: Falsch getippt = 3 Sekunden Pause. „Schießen“: Du hast 100 Leben, jeder Fehlschuss auf einen echten Gegenstand kostet 10.</li>
   <li><b>Sucher-Modus:</b> „1 Sucher“: Gefundene schauen zu. „Gefundene suchen mit“: Wer gefunden wird, wird selbst Sucher.</li>
   <li><b>Sieg:</b> Sind alle gefunden, gewinnen die Sucher. Läuft die Zeit ab (oder haben alle Sucher keine Leben mehr), gewinnen die Verstecker.</li>
-  <li><b>Punkte:</b> Verstecker bekommen ab Suchbeginn alle 5 Sekunden 1 Punkt, solange sie nicht gefunden sind – und 10 Punkte für jede Sekunde, in der ein Sucher sie im Blick hat (mutig sein lohnt sich). Sucher bekommen 150 Punkte pro Fund. Am Ende gibt es eine Rangliste nach Punkten.</li>
+  <li><b>Punkte:</b> Verstecker bekommen ab Suchbeginn alle 5 Sekunden 1 Punkt, solange sie nicht gefunden sind, 10 Punkte für jede Sekunde, in der ein Sucher sie im Blick hat, und 3 für jeden eigenen Pfiff (mutig sein lohnt sich). Sucher bekommen 150 Punkte pro Fund. Am Ende gibt es eine Rangliste nach Punkten.</li>
   <li><b>Steuerung PC:</b> WASD = laufen, Maus gedrückt ziehen = Kamera, kurz klicken = suchen, 1–7 / E = verwandeln, F = pfeifen, N = Notizbuch. <b>Handy:</b> links ziehen = laufen, rechts ziehen = Kamera, rechts kurz tippen = suchen, 🔄 = verwandeln.</li></ul></details>`;
 function phSetupHTML() {
   const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
@@ -16431,11 +16515,11 @@ function phPlayHTML(M) {
 /* Werkzeuge im Spielbild: Verstecker wählen einen der 7 Gegenstände (in der Versteckzeit offen, danach über 🎭) und pfeifen; der Sucher hat das Notizbuch */
 function phToolsHTML(M) {
   const me = myPid(); if (!phIn()) return '';
-  if (phIsSeek(M, me)) return `<div class="ph-tools"><button class="ph-tb" type="button" data-pact="ph-note" title="Notizbuch (N)">📓<small>Notizbuch</small></button></div>`;
+  if (phIsSeek(M, me)) return `<div class="ph-tools"><button class="ph-tb" type="button" data-pact="ph-note" title="Notizbuch (N)">📓<small>Notizbuch</small></button><button class="ph-tb" type="button" data-pact="ph-call" title="Rufen: alle müssen pfeifen (G)">📢<small>Rufen</small></button></div>`;
   if (M.f[me]) return '';
   const open = phT(M) < phHide(M) || phc.pickOpen === 'x', U = phc.thumbUrl || {};
   const pick = phTypes(M).map((k, i) => `<button class="ph-tb${k === phc.pr ? ' on' : ''}" type="button" data-pact="ph-as" data-k="${k}" title="${esc(PH_T[k].n)} (${i + 1})">${U[k] ? `<img src="${U[k]}" alt="">` : '🎭'}<small>${esc(PH_T[k].n)}</small></button>`).join('');
-  return `<div class="ph-tools">${open ? pick : `<button class="ph-tb" type="button" data-pact="ph-pick" title="Gegenstand wählen">🎭<small>Wählen</small></button>`}<button class="ph-tb" type="button" data-pact="ph-pfeif" title="Pfeifen (F)">🎵<small>Pfeifen</small></button></div>`;
+  return `<div class="ph-tools">${open ? pick : `<button class="ph-tb" type="button" data-pact="ph-pick" title="Gegenstand wählen">🎭<small>Wählen</small></button>`}<button class="ph-tb" type="button" data-pact="ph-turn" title="Drehen (R)">↻<small>Drehen</small></button><button class="ph-tb" type="button" data-pact="ph-pfeif" title="Pfeifen (F), +3 Punkte">🎵<small>Pfeifen</small></button></div>`;
 }
 function phEndHTML(M) {
   const rows = phRank(M), host = ctl();
