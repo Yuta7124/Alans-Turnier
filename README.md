@@ -643,3 +643,8 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Tunnel: nur noch jedes zweite Deckenlicht.
 - Münzen: Reihen zu 3 mit 6 m Abstand, nur noch alle 110 m (jede zweite Reihe weg), abwechselnd links und rechts auf der Fahrbahn.
 - Fahrbahn 10 % breiter (Grand Prix/Weltraum 9,8 m, Alpen 8,1 m halbe Breite); Tunnel nur noch jedes vierte Deckenlicht (1 von 8 Abschnitten à 6 m).
+
+### Versteckspiel mit three.js und drei neuen Karten (Dezember 2026)
+- Bild jetzt mit three.js wie das Autorennen (`ph3Mats`, `ph3Geo`, `ph3World`, `ph3Person`, `ph3Setup`, `phRender`): echte Schatten, Texturen (Holz, Fliesen, Teppich, Rasen, Hecke, Asphalt), Lampen leuchten wirklich (die nächsten Deckenlampen als Punktlichter), am PC Leuchten (Bloom) und Umgebungslicht. PC gute, Handy einfache Grafik. Spiellogik (Suchen, Verwandeln, Bots, Wegenetz) unverändert.
+- Echte Gegenstände und Verwandelte haben dasselbe Material, damit man sie nicht unterscheiden kann. Sucher sind runde Figuren mit Namensschild; ist die Kamera ganz nah, wird die eigene Figur ausgeblendet. Zu eng hinter einem Gegenstand geht die Kamera nach oben statt hinein.
+- Karten neu und verschieden aufgebaut: 🏠 Villa (nur drinnen: 13 Zimmer an Fluren, Bibliothek mit Regalreihen, Kamin, Treppe), 🛒 Supermarkt (nur drinnen: 7 lange Regalgänge, Kassen, Kühlung, Frischetheke, hinten Lager, Pausenraum, Kühlraum), 🌳 Park (nur draußen: Heckenlabyrinth mit Durchgängen fürs Bot-Wegenetz, Teich, Wald mit Hochsitz, Spielplatz, Picknickwiese). Neue Gegenstände: Billardtisch, Tischkicker, Standuhr, Frischetheke, Baumstamm, Holzstapel.
