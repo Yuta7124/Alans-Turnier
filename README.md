@@ -669,3 +669,4 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Neue Einstellung **Runden**: 1 Runde, 3 Runden oder „Jeder sucht einmal“.
 - Nach jeder Runde zeigt der Endbildschirm Rundenpunkte und den Zwischenstand; nach 9 s startet automatisch die nächste Runde mit einem anderen Sucher (der Host kann auch sofort weiter oder das Spiel beenden).
 - Lobby-Punkte und Turnierpunkte werden erst nach der letzten Runde aus der Gesamtwertung vergeben.
+- Wird jemand gefunden, hören alle an genau dieser Stelle ein kurzes 3D-„Ertappt“-Signal.

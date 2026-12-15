@@ -16122,6 +16122,8 @@ function phaStep(x, z, vol, soft) { // Schritt eines Suchers (dumpfes Stampfen) 
   else { phaNoise(g, t0, .12, 160 + Math.random() * 60, 1.6); phaOsc(g, 'sine', t0, .1, (f, t) => { f.setValueAtTime(110, t); f.exponentialRampToValueAtTime(55, t + .09); }); env(g, t0, [[.008, .9], [.11, 0]]); }
 }
 function phaTick(x, y, z, hi) { const g0 = phaSrc(x, y, z, .5, 1.5); if (!g0) return; const t0 = g0.context.currentTime + .01, g = g0.context.createGain(); g.connect(g0); phaNoise(g, t0, .04, hi ? 3800 : 3000, 8); env(g, t0, [[.003, 1], [.04, 0]]); }
+function phaFound(x, z) { const g0 = phaSrc(x, 1, z, 1, 4); if (!g0) return; const t0 = g0.context.currentTime + .01, g = g0.context.createGain(); g.connect(g0); // kurzes „Ertappt“-Arpeggio
+  [523, 659, 784, 1047].forEach((hz, i) => phaOsc(g, 'triangle', t0 + i * .09, .16, (f, t) => f.setValueAtTime(hz, t))); env(g, t0, [[.01, .6], [.4, .5], [.6, 0]]); }
 function phaChirp(x, y, z) { const g0 = phaSrc(x, y, z, .35, 4); if (!g0) return; const t0 = g0.context.currentTime + .01, g = g0.context.createGain(); g.connect(g0); const n = 2 + Math.floor(Math.random() * 4), b = 2800 + Math.random() * 1500;
   for (let i = 0; i < n; i++) phaOsc(g, 'sine', t0 + i * .13, .08, (f, t) => { f.setValueAtTime(b, t); f.exponentialRampToValueAtTime(b * 1.5, t + .06); }); env(g, t0, [[.01, .5], [n * .13, .4], [n * .13 + .05, 0]]); }
 function phaAmb(key) { // leiser Grundton der Karte (läuft, solange das Spiel läuft)
@@ -16190,6 +16192,7 @@ function phStep(M, h, t) {
 /* Geräusche je Bild: Schritte der Sucher (alle hören, woher sie kommen), Schaben bewegter Gegenstände, echte Standuhren ticken, im Park Vögel */
 function phSounds(M, t, dt) {
   if (!phaInit() || !phc.cam) return; const C = phc.C, now = performance.now(), me = myPid(); phaRoom(C.key); phaAmb(C.key); phaListen();
+  const fs = phc.fSeen || (phc.fSeen = {}); for (const id in M.f) if (fs[id] !== M.id) { fs[id] = M.id; const q = isBot(id) ? phBotHide(M, id) : M.p[id]; if (q && t > phHide(M)) phaFound(q.x, q.z); } // Fund-Jingle dort, wo der Verstecker stand
   const mv = (id, x, z, seek, h) => { const p = phc.pp0 || (phc.pp0 = {}), o = p[id]; p[id] = [x, z]; if (!o || dt <= 0) return; const v = Math.hypot(x - o[0], z - o[1]) / dt; if (v < (seek ? 1 : .7) || v > 30) return;
     const T = phc.stepT; if (now - (T[id] || 0) < (seek ? 400 : 340)) return; T[id] = now; phaStep(x, z, id === me ? .3 : seek ? .9 : .55, !seek); };
   for (const g of phc.others || []) mv(g.id, g.x, g.z, g.seek);
