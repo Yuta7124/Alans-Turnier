@@ -3747,6 +3747,7 @@ button.kn-die{cursor:pointer}button.kn-die:hover{transform:translateY(-3px)}butt
 .kn-pick.off{display:inline-grid;place-items:center;border-color:var(--edge);background:transparent;color:var(--muted);cursor:default;opacity:.5}
 .fl-boost.rc-item{right:80px;background:rgba(240,170,30,.9)}
 .fl-boost.rc-look{right:154px;background:rgba(80,90,120,.9)}
+.ph-tools{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;z-index:4;display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:96%}.ph-tb{width:62px;min-height:62px;border:2px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(10,6,30,.7);color:#fff;font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;line-height:1;cursor:pointer;touch-action:manipulation}.ph-tb.on{border-color:#ffcf3f;background:rgba(80,60,0,.75)}.ph-tb img{width:42px;height:42px}.ph-tb small{font-size:9px;font-weight:700;margin-top:2px;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-height:460px){.ph-tb{width:50px;min-height:50px;font-size:20px}.ph-tb img{width:32px;height:32px}}
 </style>
 </head>
 <body>
@@ -15662,32 +15663,29 @@ function phBuilder() {
 /* Drei verschieden gebaute Karten: Villa (nur drinnen, viele Zimmer und Flure), Supermarkt (nur drinnen, lange Regalgänge),
    Park (nur draußen: Heckenlabyrinth, Teich, Wald, Spielplatz). inside = Karte mit Decke (Licht kommt von den Lampen). */
 const PH_MAPS = {
-  haus:{n:'Villa', i:'🏠', d:'Du bist mitten in einer großen Villa: Eingangshalle mit Treppe, Wohnzimmer mit Kamin, Bibliothek voller Bücherregale, Esszimmer, Küche, Spielzimmer mit Billard, Arbeitszimmer, Schlaf-, Ankleide- und Kinderzimmer, Bad und Waschküche. Lange Flure verbinden alles.', W:46, D:36, inside:true, spawnS:[0, -15.5], spawnH:[0, -11.5], build:B => {
+  haus:{n:'Villa', i:'🏠', d:'Du bist mitten in einer großen Villa: Eingangshalle, Wohnzimmer mit Kamin, Bibliothek voller Bücherregale, Esszimmer neben der Küche, Waschküche, Spielzimmer mit Billard, Arbeitszimmer; hinten Elternschlafzimmer mit Ankleide, Bad und zwei Kinderzimmer.', W:46, D:36, inside:true, spawnS:[0, -15.5], spawnH:[0, -11.5], build:B => {
     const H = 3.1, WC = [.95, .92, .86], WD = [.62, .45, .3], DW = [.5, .34, .22], P = B.prop;
     const win = a => [a, a + 1.6, .9, 2.2], door = (a, w = 1.2) => [a, a + w, 0, 2.3];
     B.floor(-70, -60, 70, 60, [.36, .6, .3], 5, -.03); // Garten draußen (nur durch die Fenster zu sehen)
     // Böden je Zimmer
-    B.floor(-23, 8, -9, 18, [.66, .52, .58], 9); B.floor(-9, 8, -3, 18, WD, 6); B.floor(-3, 8, 5, 18, [.82, .9, .95], 8); B.floor(5, 8, 23, 18, [.55, .75, .92], 9);
+    B.floor(-23, 8, -11, 18, [.66, .52, .58], 9); B.floor(-11, 8, -6, 18, WD, 6); B.floor(-6, 8, 1, 18, [.82, .9, .95], 8); B.floor(1, 8, 12, 18, [.55, .75, .92], 9); B.floor(12, 8, 23, 18, [.92, .72, .6], 9);
     B.floor(-23, 4, 23, 8, DW, 6); B.floor(-23, -8, -14, 4, [.45, .3, .2], 6); B.floor(-14, -8, 2, 4, WD, 6); B.floor(2, -8, 12, 4, WD, 6); B.floor(12, -8, 23, 4, [.88, .87, .84], 8);
     B.floor(-23, -18, -6, -8, DW, 6); B.floor(-6, -18, 6, -8, [.92, .9, .86], 8); B.floor(6, -18, 16, -8, [.45, .62, .42], 9); B.floor(16, -18, 23, -8, [.74, .76, .78], 8);
     for (const [x, z, w, d, c] of [[-10.5, -5, 4, 3.2, [.7, .25, .22]], [0, -12.6, 5, 3.6, [.55, .2, .25]], [-16, 13, 4, 3, [.9, .85, .75]], [11, -13, 4.4, 3, [.25, .35, .6]], [-6, 6, 30, 1.4, [.55, .2, .2]]]) B.d(x, .03, z, w, .02, d, c, 9);
     // Außenwände mit Fenstern, Innenwände mit Türen
-    B.wall(-23, -18, 23, -18, H, WC, 2, [2.5, 7.5, 12.5, 18.5, 25.9, 31, 36, 40.5].map(win)); B.wall(-23, 18, 23, 18, H, WC, 2, [3, 9, 15.5, 21, 25, 31, 37, 42].map(win));
+    B.wall(-23, -18, 23, -18, H, WC, 2, [2.5, 7.5, 12.5, 18.5, 25.9, 31, 36, 40.5].map(win)); B.wall(-23, 18, 23, 18, H, WC, 2, [3, 9, 14, 21, 25, 31, 37, 42].map(win));
     B.wall(-23, -18, -23, 18, H, WC, 2, [4, 13, 19, 23, 28, 32.5].map(win)); B.wall(23, -18, 23, 18, H, WC, 2, [4, 13, 19, 23, 28, 32.5].map(win));
-    B.wall(-23, 8, 23, 8, H, WC, 2, [door(7), door(15.5), door(22), door(34)]);
+    B.wall(-23, 8, 23, 8, H, WC, 2, [door(6), door(19.5), door(28.5), door(40)]);
     B.wall(-23, 4, 23, 4, H, WC, 2, [door(4), [14, 17.5, 0, 2.6], door(29), door(40)]);
     B.wall(-23, -8, 23, -8, H, WC, 2, [door(12), [19, 24, 0, 2.7], door(33), door(42)]);
-    B.wall(-9, 8, -9, 18, H, WC, 2, [door(4)]); B.wall(-3, 8, -3, 18, H, WC); B.wall(5, 8, 5, 18, H, WC);
+    B.wall(-11, 8, -11, 18, H, WC, 2, [door(4)]); B.wall(-6, 8, -6, 18, H, WC); B.wall(1, 8, 1, 18, H, WC); B.wall(12, 8, 12, 18, H, WC);
     B.wall(-14, -8, -14, 4, H, WC, 2, [door(6)]); B.wall(2, -8, 2, 4, H, WC, 2, [[2.5, 7, 0, 2.6]]); B.wall(12, -8, 12, 4, H, WC, 2, [door(7)]);
     B.wall(-6, -18, -6, -8, H, WC, 2, [door(4.5)]); B.wall(6, -18, 6, -8, H, WC, 2, [door(4.5)]); B.wall(16, -18, 16, -8, H, WC);
     // Decke, Lampen, Kronleuchter
     B.box(-23.2, -18.2, 23.2, 18.2, H, H + .3, [.97, .96, .93]);
-    for (const [x, z] of [[-16, 13], [-6, 13], [1, 13], [10, 13], [18, 13], [-18, 6], [-6, 6], [6, 6], [18, 6], [-18.5, -2], [-9, -2], [7, -2], [17.5, -2], [-14.5, -13], [11, -13], [19.5, -13]]) B.light(x, H - .03, z, .7, .7);
+    for (const [x, z] of [[-17, 13], [-8.5, 13], [-2.5, 13], [6.5, 13], [17.5, 13], [-18, 6], [-6, 6], [6, 6], [18, 6], [-18.5, -2], [-9, -2], [7, -2], [17.5, -2], [-14.5, -13], [11, -13], [19.5, -13]]) B.light(x, H - .03, z, .7, .7);
     B.d(0, H - .4, -13, 1, .55, 1, [.85, .7, .3], 3, 0, 0, 's'); B.glow.push([0, H - .72, -13, .7, .22, .7, [1, .9, .65]]);
-    // Halle: Treppe nach oben, Säulen, Haustür
-    B.box(-5.875, -16.5, -3.7, -10.4, 0, 1.6, [.6, .45, .3], 6, true);
-    for (let k = 0; k < 12; k++) B.d(-4.8, (k + 1) * .125, -16.25 + k * .5, 2.15, (k + 1) * .25, .5, [.62 - (k % 2) * .05, .45, .3], 6);
-    B.d(-3.65, 2.05, -13.4, 6.6, .08, .08, [.3, .2, .12], 6, Math.PI / 2, -.43);
+    // Halle: Säulen, Haustür
     for (const x of [-2.6, 2.6]) B.col(x, -16.2, .45, H, [.96, .95, .92], 8);
     B.d(0, 1.2, -17.84, 1.7, 2.4, .06, [.42, .26, .14], 6); B.d(.55, 1.15, -17.79, .08, .08, .06, [.85, .7, .3], 3, 0, 0, 's');
     // Wohnzimmer: Kamin mit Feuer
@@ -15695,15 +15693,15 @@ const PH_MAPS = {
     B.glow.push([-13.15, .3, -5, .2, .28, 1.1, [1, .5, .15]]); B.d(-13.55, 2.25, -5, .3, 1.6, 2.4, [.62, .58, .55], 8);
     // Bilder an den Wänden
     for (const [x, z, ry, c] of [[-6, 3.86, 0, [.3, .5, .75]], [7, 3.86, 0, [.85, .55, .3]], [-15, -17.86, 0, [.4, .6, .35]], [11, 17.86, 0, [.75, .3, .45]], [22.86, 13, Math.PI / 2, [.95, .8, .3]], [-22.86, -2, Math.PI / 2, [.5, .3, .6]]]) { B.d(x, 1.8, z, 1.2, .85, .05, [.55, .4, .2], 2, ry); B.d(x, 1.8, z, 1, .65, .07, c, 2, ry); }
-    // Schlafzimmer
-    P('dbett', -16, 16.7, 2); P('nacht', -17.6, 17.55, 2); P('nacht', -14.4, 17.55, 2); P('schrank', -22.5, 11.5, 1); P('schrank', -22.5, 13.8, 1); P('kommode', -20.5, 8.42, 0); P('sessel', -11, 10.5, 3); P('lampe', -10, 17.4); P('pflanze', -22.4, 17.4); P('kiste', -12.5, 17.4);
+    // Elternschlafzimmer (Ankleide nur von hier aus)
+    P('dbett', -17, 16.7, 2); P('nacht', -18.6, 17.55, 2); P('nacht', -15.4, 17.55, 2); P('schrank', -22.5, 11.5, 1); P('schrank', -22.5, 13.8, 1); P('kommode', -20.5, 8.42, 0); P('sessel', -12.5, 10, 3); P('lampe', -12, 17.4); P('pflanze', -22.4, 17.4);
     // Ankleide
-    P('schrank', -3.5, 10.6, 3); P('schrank', -3.5, 12.6, 3); P('schrank', -3.5, 14.6, 3); P('schrank', -6, 17.5, 2); P('kommode', -6, 13, 1); P('garderobe', -8.6, 16, 1); P('kiste', -8.3, 9.2);
+    P('schrank', -6.5, 10.6, 3); P('schrank', -6.5, 12.6, 3); P('schrank', -6.5, 14.6, 3); P('schrank', -8.5, 17.5, 2); P('kommode', -8.5, 13, 1); P('garderobe', -10.6, 16, 1);
     // Bad
-    P('wanne', 2.8, 17.4, 2); P('wc', 4.45, 12, 3); P('waschb', -2.6, 14, 1); P('waschb', -2.6, 15.2, 1); P('muell', 4.5, 9); P('pflanze', -2.4, 17.4); P('waschm', 4.5, 16.6, 3);
-    // Kinderzimmer
-    P('bett', 8, 17.3, 2); P('bett', 20, 17.3, 2); P('kiste', 14, 17.4); P('teddy', 6, 9.5); P('teddy', 13, 12); P('teddy', 21.5, 9.2); P('ball', 10, 13); P('ball', 17, 11);
-    P('regal', 22.6, 12, 3); P('regal', 22.6, 14, 3); P('schrank', 5.5, 13, 1); P('schreib', 17, 8.55, 0); P('stuhl', 17, 9.4, 2); P('kwagen', 8, 10.5); P('sessel', 14, 9.2, 0);
+    P('wanne', -2.5, 17.4, 2); P('wc', .45, 12, 3); P('waschb', -5.6, 14, 1); P('waschb', -5.6, 15.2, 1); P('muell', .5, 9); P('pflanze', -5.4, 17.4);
+    // Kinderzimmer 1 und 2
+    P('bett', 4, 17.3, 2); P('regal', 11.6, 12, 3); P('schreib', 8, 8.55, 0); P('stuhl', 8, 9.4, 2); P('kiste', 10.5, 17.4); P('teddy', 2, 9.5); P('ball', 6, 13); P('schrank', 1.5, 13, 1);
+    P('bett', 20, 17.3, 2); P('kwagen', 14, 10.5); P('teddy', 21.5, 9.2); P('teddy', 16, 12); P('ball', 17.5, 10.5); P('regal', 22.6, 12, 3); P('regal', 22.6, 14, 3); P('schrank', 12.5, 15, 1); P('kiste', 14.5, 17.4);
     // Flur
     P('kommode', -12, 7.55, 2); P('pflanze', -22.5, 7.4); P('uhr', 3, 7.62, 2); P('garderobe', 22.6, 6, 3); P('pflanze', 22.5, 4.6); P('sessel', 14.5, 7.4, 2); P('lampe', 8.5, 7.6); P('kommode', -3, 4.45, 0); P('pflanze', -22.5, 4.6);
     // Bibliothek: Regalreihen zum Durchsuchen
@@ -15861,9 +15859,9 @@ function phNorm(x) {
   if (!x || typeof x !== 'object' || x.g !== 'ph' || !['running', 'finished'].includes(x.status)) return null;
   const players = (Array.isArray(x.players) ? x.players : []).filter(p => typeof p === 'string').slice(0, ROOM_MAX), n = v => Number(v) || 0;
   const p = {}, f = {};
-  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {x:n(q.x), z:n(q.z), yw:n(q.yw), vx:n(q.vx), vz:n(q.vz), pr:PH_T[q.pr] ? q.pr : '', hp:q.hp == null ? 100 : Math.max(0, n(q.hp)), sx:q.sx === 'w' ? 'w' : 'm', ts:n(q.ts)};
+  for (const id of players) { const q = x.p && x.p[id]; if (q && typeof q === 'object') p[id] = {x:n(q.x), z:n(q.z), yw:n(q.yw), vx:n(q.vx), vz:n(q.vz), pr:PH_T[q.pr] ? q.pr : '', hp:q.hp == null ? 100 : Math.max(0, n(q.hp)), sx:q.sx === 'w' ? 'w' : 'm', wh:Math.max(0, Math.round(n(q.wh))), vw:Math.max(0, n(q.vw)), cy:n(q.cy), ts:n(q.ts)};
     const g = x.f && x.f[id]; if (g && typeof g === 'object') f[id] = {by:str(g.by, 40), at:n(g.at)}; }
-  return {g:'ph', id:str(x.id, 40), status:x.status, cfg:phNormCfg(x.cfg), players, seek:(Array.isArray(x.seek) ? x.seek : []).filter(id => players.includes(id)), startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, f, hide:x.hide === 10 ? 10 : PH_HIDE, win:x.win === 'seek' ? 'seek' : x.win === 'hide' ? 'hide' : '', transferred:x.transferred === true, early:x.early === true, tour:x.tour === true};
+  return {g:'ph', id:str(x.id, 40), status:x.status, cfg:phNormCfg(x.cfg), players, seek:(Array.isArray(x.seek) ? x.seek : []).filter(id => players.includes(id)), startAt:n(x.startAt), seed:Math.max(0, Math.round(n(x.seed))), endAt:n(x.endAt), p, f, hide:x.hide === 10 ? 10 : PH_HIDE, win:x.win === 'seek' ? 'seek' : x.win === 'hide' ? 'hide' : '', transferred:x.transferred === true, early:x.early === true, tour:x.tour === true, bv:Object.fromEntries(Object.entries(x.bv && typeof x.bv === 'object' ? x.bv : {}).filter(([k]) => players.includes(k)).map(([k, v]) => [k, Math.max(0, n(v))]))};
 }
 const phT = M => { const pz = roomPaused(); return ((pz ? pz.at : Date.now()) - M.startAt) / 1000; };
 const phHide = M => M.hide || PH_HIDE; // Versteckzeit: 30 s, in der Admin-Lobby 10 s zum schnellen Testen
@@ -15875,15 +15873,37 @@ const phLeft = M => phHiders(M).filter(id => !M.f[id]);
 const phIn = () => { const M = S.ph, me = myPid(), L = lobby(); return !!(M && M.status === 'running' && me && M.players.includes(me) && L && L.members[me] && !S.spectate); };
 const phCol = (M, id) => SS_OCOL[Math.max(0, M.players.indexOf(id)) % SS_OCOL.length];
 const phClock = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+/* Die 7 Gegenstände dieser Runde (aus dem Zufallswert, bei allen gleich). Nur in diese darf man sich verwandeln; der Sucher sieht sie im Notizbuch. */
+function phTypes(M) {
+  if (phc.ty && phc.ty.key === M.id) return phc.ty.list;
+  const C = phMap(M.cfg.map), cnt = {}; for (const b of C.props) cnt[b.k] = (cnt[b.k] || 0) + 1;
+  const R = rngFrom(M.seed % 1000000007 + 7), mix = a => a.map(k => [R(), k]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+  const list = [...mix(Object.keys(cnt).filter(k => cnt[k] >= 2)), ...mix(Object.keys(cnt).filter(k => cnt[k] < 2))].slice(0, 7);
+  phc.ty = {key:M.id, list}; return list;
+}
+/* Sieht ein Sucher die Stelle (x, z) gerade? Blickrichtung ±49°, bis 28 m, keine Wand und kein Möbel dazwischen. Augen zu zählt nicht. */
+function phSeen(M, t, x, z, h) {
+  const C = phMap(M.cfg.map);
+  for (const s of M.players) {
+    if (!phIsSeek(M, s) || (M.seek.includes(s) && t < phHide(M))) continue;
+    const q = isBot(s) ? phBotSeekPos(M, s, t) : M.p[s]; if (!q || (!isBot(s) && (!q.ts || (M.cfg.find === 'shoot' && q.hp <= 0)))) continue;
+    const dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz); if (d > 28) continue; if (d < .4) return true;
+    let a = Math.atan2(dx, dz) - (isBot(s) ? q.yw : q.cy); a = ((a + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI; if (Math.abs(a) > .85) continue;
+    const ty = Math.max(.3, h * .6), L = Math.hypot(dx, ty - 1.6, dz), ray = {o:[q.x, 1.6, q.z], d:[dx / L, (ty - 1.6) / L, dz / L]};
+    if (!C.boxes.some(b => phHitBox(ray, b.x0, b.z0, b.x1, b.z1, b.h, b.y0) < L - .7)) return true;
+  }
+  return false;
+}
 /* Bots als Verstecker: neben einen gleichen Gegenstand stellen (aus dem Zufallswert, auf allen Geräten gleich) */
 function phBotHide(M, id) {
   const key = M.id + ':' + id; if (phc.bh[key]) return phc.bh[key];
   const C = phMap(M.cfg.map), R = rngFrom([...(id + M.seed)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 11));
   let out = null;
-  for (let tr = 0; tr < 80 && !out; tr++) { const b = C.props[Math.floor(R() * C.props.length)], T = PH_T[b.k], r = phR(T), a = R() * 6.283, d = Math.max(T.hx, T.hz) + r + .3 + R() * 1.6, x = b.x + Math.sin(a) * d, z = b.z + Math.cos(a) * d;
+  const ok = C.props.filter(b => phTypes(M).includes(b.k));
+  for (let tr = 0; tr < 80 && !out; tr++) { const b = ok[Math.floor(R() * ok.length)], T = PH_T[b.k], r = phR(T), a = R() * 6.283, d = Math.max(T.hx, T.hz) + r + .3 + R() * 1.6, x = b.x + Math.sin(a) * d, z = b.z + Math.cos(a) * d;
     if (Math.abs(x) > C.W / 2 - 1 || Math.abs(z) > C.D / 2 - 1 || C.block.some(q => x > q.x0 - r && x < q.x1 + r && z > q.z0 - r && z < q.z1 + r)) continue;
     out = {x, z, yw:b.ry + (R() < .3 ? Math.PI / 2 * Math.floor(R() * 4) : 0), pr:b.k}; }
-  return phc.bh[key] = out || {x:C.spawnH[0], z:C.spawnH[1], yw:0, pr:C.types[0]};
+  return phc.bh[key] = out || {x:C.spawnH[0], z:C.spawnH[1], yw:0, pr:phTypes(M)[0]};
 }
 /* Bots als Sucher: laufen ab t0 von (x0, z0) aus kreuz und quer über das Wegenetz */
 function phBotWalk(M, id, t0, x0, z0) {
@@ -15944,25 +15964,30 @@ function phHostTick() {
   if (t > phHide(M)) for (const s of M.players.filter(id => isBot(id) && phIsSeek(M, id))) { const q = phBotSeekPos(M, s, t);
     for (const h of phLeft(M)) { const o = isBot(h) ? phBotHide(M, h) : M.p[h]; if (!o) continue;
       if (Math.hypot(o.x - q.x, o.z - q.z) < 2.4 && Math.random() < ({e:.15, m:.3, h:.5}[botLvl(s)] || .3)) { const v = {by:s, at:now}; M.f[h] = v; roomWrite({['uno.f.' + h]:v}); } } }
+  // Bot-Verstecker: Zeit, in der ein Sucher sie anschaut (10 Punkte je Sekunde), alle 2 s gespeichert
+  if (t > phHide(M)) { const dt = Math.min(2, (now - (phc.bvAt || now)) / 1000); phc.bvAt = now; let ch = false; const bv = {...M.bv};
+    for (const h of phLeft(M).filter(isBot)) { const o = phBotHide(M, h); if (phSeen(M, t, o.x, o.z, PH_T[o.pr].h)) { bv[h] = Math.round(((bv[h] || 0) + dt) * 10) / 10; ch = true; } }
+    if (ch) { M.bv = bv; if (now - (phc.bvW || 0) > 2000) { phc.bvW = now; roomWrite({'uno.bv':bv}); } } }
   const left = phLeft(M), seekAlive = M.players.filter(id => phIsSeek(M, id) && (isBot(id) || M.cfg.find !== 'shoot' || !M.p[id] || M.p[id].hp > 0));
   let win = '';
   if (!left.length) win = 'seek'; else if (t > phLimit(M) || !seekAlive.length) win = 'hide';
   if (win || (t > 3 && !hum.length)) { M.status = 'finished'; M.win = win || 'hide'; roomWrite({'uno.status':'finished', 'uno.endAt':now, 'uno.win':M.win}); render(); }
 }
-/* Punkte: Verstecker überlebt = 10, sonst bis zu 6 je nach Versteckzeit; Sucher 4 je Fund (höchstens 10), Sieger-Team +2 */
+/* Punkte: Verstecker 1 je 5 Sekunden unentdeckt (ab Suchbeginn) + 10 je Sekunde, in der ein Sucher ihn im Blick hat; Sucher 150 je Fund */
+const PH_FIND = 150, PH_TOUR = [10, 7, 5, 3, 2, 1];
+const phView = (M, id) => isBot(id) ? M.bv[id] || 0 : id === myPid() && phc.gid === M.id ? Math.max(phc.vw || 0, (M.p[id] && M.p[id].vw) || 0) : (M.p[id] && M.p[id].vw) || 0;
 function phRank(M) {
-  const t = ((M.status === 'finished' ? M.endAt || Date.now() : Date.now()) - M.startAt) / 1000, lim = phLimit(M) - phHide(M);
+  const t = ((M.status === 'finished' ? M.endAt || Date.now() : Date.now()) - M.startAt) / 1000;
   return M.players.map(id => { const hider = !M.seek.includes(id), ft = phFoundT(M, id), finds = Object.values(M.f).filter(f => f.by === id).length;
-    let pts = hider ? (M.f[id] ? Math.round(6 * Math.max(0, Math.min(lim, ft - phHide(M))) / lim) : 10) : 0;
-    if (phIsSeek(M, id)) pts += Math.min(10, finds * 4);
-    if (M.win && ((M.win === 'seek') === phIsSeek(M, id))) pts += 2;
-    return {id, pts, finds, hider, found:!!M.f[id], ft, by:M.f[id] && M.f[id].by};
+    const until = Math.min(ft, t, phLimit(M)), tp = hider ? Math.max(0, Math.floor((until - phHide(M)) / 5)) : 0, vp = hider ? 10 * Math.floor(phView(M, id)) : 0;
+    const pts = tp + vp + finds * PH_FIND;
+    return {id, pts, tp, vp, finds, hider, found:!!M.f[id], ft, by:M.f[id] && M.f[id].by};
   }).sort((a, b) => b.pts - a.pts).map((r, i) => ({...r, rank:i + 1}));
 }
 function phTransfer() {
   const M = S.ph; if (!ctl() || !M || M.status !== 'finished' || M.transferred) return;
   const rows = phRank(M);
-  if (M.tour) rows.filter(r => !isBot(r.id)).forEach(r => tourPay(`tg_ph_${M.id}_${r.id}`, r.id, r.pts, 'Versteckspiel · Turnier'));
+  if (M.tour) rows.filter(r => !isBot(r.id) && r.pts > 0).forEach(r => tourPay(`tg_ph_${M.id}_${r.id}`, r.id, PH_TOUR[r.rank - 1] || 1, 'Versteckspiel · Turnier')); // Turnier: nach Platz, nicht die hohen Spielpunkte
   const entries = rows.length >= 2 ? rows.filter(r => r.rank <= 3 && r.pts > 0 && playerById(r.id)).map(r => ({playerId:r.id, delta:K_PLACE_PTS[r.rank - 1]})) : [];
   lobbyAward({'uno.transferred':true}, entries);
 }
@@ -15972,15 +15997,16 @@ const phc = {gid:'', C:null, R:null, cv:null, hud:null, raf:0, x:0, z:0, vx:0, v
 function phReset(M) {
   const C = phMap(M.cfg.map), me = myPid(), q = M.p[me], seek = M.seek.includes(me), R = Math.random;
   const sp = seek ? C.spawnS : C.spawnH, i = Math.max(0, M.players.indexOf(me));
-  Object.assign(phc, {gid:M.id, C, x:sp[0] + (seek ? 0 : Math.sin(i * 2.4) * (1 + i * .5)), z:sp[1] + (seek ? 0 : Math.cos(i * 2.4) * (1 + i * .5)), vx:0, vz:0, yw:0, pr:C.types[Math.floor(R() * C.types.length)], hp:100, frz:0, cy:seek ? Math.atan2(-sp[0], -sp[1]) : 0, cp:.35, an:0, still:0, gh:{}, msg:'', syncAt:0, shots:[], cam:null, seenF:{}});
-  if (q && q.ts) Object.assign(phc, {x:q.x, z:q.z, yw:q.yw, cy:q.yw, pr:q.pr || phc.pr, hp:q.hp});
+  const TY = phTypes(M);
+  Object.assign(phc, {gid:M.id, C, x:sp[0] + (seek ? 0 : Math.sin(i * 2.4) * (1 + i * .5)), z:sp[1] + (seek ? 0 : Math.cos(i * 2.4) * (1 + i * .5)), vx:0, vz:0, yw:0, pr:TY[Math.floor(R() * TY.length)], hp:100, frz:0, wh:0, whAuto:0, whAt:0, vw:0, whSeen:{}, pings:[], nbAt:-1e9, pickOpen:true, cy:seek ? Math.atan2(-sp[0], -sp[1]) : 0, cp:.35, an:0, still:0, gh:{}, msg:'', syncAt:0, shots:[], cam:null, seenF:{}});
+  if (q && q.ts) Object.assign(phc, {x:q.x, z:q.z, yw:q.yw, cy:q.yw, pr:q.pr || phc.pr, hp:q.hp, wh:q.wh, vw:q.vw});
   phCollide(C, phc, seek ? PH_R : phR(PH_T[phc.pr]), false);
   if (!q) setTimeout(() => phSync(true), 0);
 }
 function phSync(force) {
   const M = S.ph, me = myPid(); if (!M || !phIn() || phc.gid !== M.id) return;
   const now = Date.now(); if (!force && now - phc.syncAt < PH_SYNC) return; phc.syncAt = now;
-  const r1 = v => Math.round(v * 100) / 100, v = {x:r1(phc.x), z:r1(phc.z), vx:r1(phc.vx), vz:r1(phc.vz), yw:r1(phc.yw), pr:phc.pr, hp:phc.hp, sx:lzSex(), ts:now};
+  const r1 = v => Math.round(v * 100) / 100, v = {x:r1(phc.x), z:r1(phc.z), vx:r1(phc.vx), vz:r1(phc.vz), yw:r1(phc.yw), pr:phc.pr, hp:phc.hp, sx:lzSex(), wh:phc.wh || 0, vw:Math.round((phc.vw || 0) * 10) / 10, cy:r1(phc.cy), ts:now};
   M.p[me] = v; roomWrite({['uno.p.' + me]:v});
 }
 function phMsg(t) { phc.msg = t; phc.msgAt = performance.now(); }
@@ -16026,13 +16052,41 @@ function phSearch(px, py) {
   if (M.cfg.find === 'shoot') { phc.hp = Math.max(0, phc.hp - 10); phMsg(phc.hp > 0 ? `❌ Daneben! Nur ein ${PH_T[hit.prop.k].n}. −10 Leben` : '💀 Keine Leben mehr – du schaust nur noch zu'); phSync(true); }
   else { phc.frz = 3; phMsg(`❌ Nur ein ${PH_T[hit.prop.k].n}! 3 s Pause`); }
 }
-/* Verwandeln: in den Gegenstand, auf den man schaut (bis 5 m), sonst in den nächsten in 3 m Umkreis */
+/* Verwandeln über die Auswahl (eine der 7 Möglichkeiten dieser Runde), auch schon im Countdown */
+function phAs(k) {
+  const M = S.ph, me = myPid(); if (!M || !phIn() || phIsSeek(M, me) || M.f[me] || !phTypes(M).includes(k) || performance.now() - phc.morphAt < 300) return;
+  if (k === phc.pr) { phMsg(`Du bist schon ${PH_T[k].n}`); return; }
+  phc.pr = k; phc.morphAt = performance.now(); phCollide(phc.C, phc, phR(PH_T[k]), false); phSnd('morph'); phMsg(`✨ Du bist jetzt: ${PH_T[k].n}`); phSync(true); phc.pickOpen = true; render();
+}
+/* Pfeifen: Verstecker pfeifen alle 30 Sekunden von selbst (ab Suchbeginn) und können es selbst tun (alle 4 s). Alle hören es – je näher, desto lauter, von links oder rechts. */
+function phWhistle(vol, pan) {
+  if (!actx || muted || vol <= 0) return;
+  try { const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain(), p = actx.createStereoPanner ? actx.createStereoPanner() : null, v = .16 * vol;
+    o.type = 'sine'; o.frequency.setValueAtTime(1500, t0); o.frequency.linearRampToValueAtTime(2150, t0 + .17); o.frequency.setValueAtTime(1650, t0 + .26); o.frequency.linearRampToValueAtTime(2350, t0 + .5);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .03); g.gain.setValueAtTime(v, t0 + .18); g.gain.linearRampToValueAtTime(0, t0 + .22); g.gain.linearRampToValueAtTime(v, t0 + .27); g.gain.linearRampToValueAtTime(0, t0 + .56);
+    o.connect(g); if (p) { p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); p.connect(actx.destination); } else g.connect(actx.destination); o.start(t0); o.stop(t0 + .6); } catch (e) {}
+}
+function phHear(x, z) { // Pfiff an (x, z) hören und auf dem Bildschirm kurz anzeigen
+  const d = Math.hypot(x - phc.x, z - phc.z), a = Math.atan2(x - phc.x, z - phc.z) - phc.cy;
+  phWhistle(Math.max(.12, 1 - d / 45), -Math.sin(a)); phc.pings.push({x, z, at:performance.now()});
+}
+function phPfeif(auto) {
+  const M = S.ph, me = myPid(); if (!M || !phIn() || phIsSeek(M, me) || M.f[me] || (!auto && performance.now() - phc.whAt < 4000)) return;
+  phc.whAt = performance.now(); phc.wh = (phc.wh || 0) + 1; phWhistle(.7, 0); if (!auto) phMsg('🎵 Du hast gepfiffen!'); phSync(true);
+}
+/* Notizbuch des Suchers: zeigt 5 Sekunden lang die 7 möglichen Gegenstände, danach 30 Sekunden warten */
+function phNote() {
+  const M = S.ph, me = myPid(); if (!M || !phIn() || !phIsSeek(M, me)) return;
+  const w = 35000 - (performance.now() - phc.nbAt); if (w > 0) { phMsg(`📓 Notizbuch wieder in ${Math.ceil(w / 1000)} s`); return; }
+  phc.nbAt = performance.now(); phSnd('morph');
+}
+/* Verwandeln: in den Gegenstand, auf den man schaut (bis 5 m), sonst in den nächsten in 3 m Umkreis – nur die 7 erlaubten */
 function phMorph() {
   const M = S.ph, me = myPid(); if (!M || !phIn() || phIsSeek(M, me) || M.f[me] || phT(M) < 0 || performance.now() - phc.morphAt < 600) return;
-  const ray = phRay(phc.W / 2, phc.H * .45); let k = null, best = 5;
-  if (ray) for (const b of phc.C.props) { const d = phHitBox(ray, b.x0, b.z0, b.x1, b.z1, b.h); if (d < 1e9 && Math.hypot((b.x0 + b.x1) / 2 - phc.x, (b.z0 + b.z1) / 2 - phc.z) < best) { best = Math.hypot((b.x0 + b.x1) / 2 - phc.x, (b.z0 + b.z1) / 2 - phc.z); k = b.k; } }
-  if (!k) { let bd = 3; for (const b of phc.C.props) { const d = Math.hypot(b.x - phc.x, b.z - phc.z) - Math.max(PH_T[b.k].hx, PH_T[b.k].hz); if (d < bd) { bd = d; k = b.k; } } }
-  if (!k) { phMsg('Kein Gegenstand in der Nähe – geh näher ran'); return; }
+  const TY = phTypes(M), ray = phRay(phc.W / 2, phc.H * .45); let k = null, best = 5;
+  if (ray) for (const b of phc.C.props) { if (!TY.includes(b.k)) continue; const d = phHitBox(ray, b.x0, b.z0, b.x1, b.z1, b.h); if (d < 1e9 && Math.hypot((b.x0 + b.x1) / 2 - phc.x, (b.z0 + b.z1) / 2 - phc.z) < best) { best = Math.hypot((b.x0 + b.x1) / 2 - phc.x, (b.z0 + b.z1) / 2 - phc.z); k = b.k; } }
+  if (!k) { let bd = 3; for (const b of phc.C.props) { if (!TY.includes(b.k)) continue; const d = Math.hypot(b.x - phc.x, b.z - phc.z) - Math.max(PH_T[b.k].hx, PH_T[b.k].hz); if (d < bd) { bd = d; k = b.k; } } }
+  if (!k) { phMsg('Keiner der 7 erlaubten Gegenstände in der Nähe – wähl unten einen aus'); return; }
   if (k === phc.pr) { phMsg(`Du bist schon ${PH_T[k].n}`); return; }
   phc.pr = k; phc.morphAt = performance.now(); phCollide(phc.C, phc, phR(PH_T[k]), false); phSnd('morph'); phMsg(`✨ Du bist jetzt: ${PH_T[k].n}`); phSync(true);
 }
@@ -16148,6 +16202,19 @@ function ph3Setup(C) {
     phc.R.toneMappingExposure = IN ? 1.05 : 1;
   }
 }
+/* Kleine Bilder der 7 Gegenstände (fürs Auswählen und fürs Notizbuch), einmal mit dem gleichen Renderer gemalt */
+function ph3Thumbs(M) {
+  const TH = RC3.T, R = phc.R, U = phc.thumbUrl || (phc.thumbUrl = {}), list = phTypes(M).filter(k => !U[k]); if (!list.length) return;
+  const N = 96, sc = new TH.Scene(), cam = new TH.PerspectiveCamera(30, 1, .05, 100), rt = new TH.WebGLRenderTarget(N, N); rt.texture.colorSpace = TH.SRGBColorSpace;
+  sc.add(new TH.HemisphereLight(0xffffff, 0x666655, 2.2)); const dl = new TH.DirectionalLight(0xffffff, 2.4); dl.position.set(3, 5, 4); sc.add(dl);
+  const px = new Uint8Array(N * N * 4); phc.thumbs = phc.thumbs || {};
+  for (const k of list) { const T = PH_T[k], m = new TH.Mesh(ph3Type(k), ph3Mats().prop), r = Math.max(T.hx, T.hz, T.h / 2) * 1.25 + .1; sc.add(m);
+    cam.position.set(r * 1.9, T.h / 2 + r * 1.3, r * 2.6); cam.lookAt(0, T.h / 2, 0);
+    R.setRenderTarget(rt); R.setClearColor(0x000000, 0); R.clear(); R.render(sc, cam); R.readRenderTargetPixels(rt, 0, 0, N, N, px); sc.remove(m);
+    const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N);
+    for (let y = 0; y < N; y++) im.data.set(px.subarray((N - 1 - y) * N * 4, (N - y) * N * 4), y * N * 4); x.putImageData(im, 0, 0); phc.thumbs[k] = c; U[k] = c.toDataURL(); }
+  R.setRenderTarget(null); rt.dispose(); render();
+}
 function phResize() {
   const st = phc.cv.parentNode, w = st.clientWidth, h = st.clientHeight, dpr = Math.min(rcHi() ? (isTouch() ? 1.5 : 2) : 1, window.devicePixelRatio || 1);
   if (w === phc.W && h === phc.H && dpr === phc.dpr) return;
@@ -16156,7 +16223,7 @@ function phResize() {
 }
 function phRender(M, t, dt) {
   const TH = RC3.T, C = phc.C, me = myPid(), seek = phIsSeek(M, me), out = !seek && !!M.f[me], dead = seek && M.cfg.find === 'shoot' && phc.hp <= 0;
-  ph3Setup(C);
+  ph3Setup(C); ph3Thumbs(M);
   // Kamera hinter der Figur; nicht durch Wände, unter der Decke bleiben
   const T = PH_T[phc.pr], hy = seek || out || dead ? 1.5 : Math.max(.6, T.h * .7), d0 = seek ? 4.2 : 3.6 + Math.max(T.hx, T.hz) * 1.2;
   let d = d0, ceil = 99, lift = 0; const dir = [-Math.sin(phc.cy) * Math.cos(phc.cp), Math.sin(phc.cp), -Math.cos(phc.cy) * Math.cos(phc.cp)], dmin = seek || out || dead ? .6 : Math.max(T.hx, T.hz) + .45;
@@ -16206,6 +16273,18 @@ function phHud(M, t) {
   c.textAlign = 'center'; c.font = `900 ${fs * .9}px ${fd}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.55)'; c.fillStyle = '#ffcf3f'; const cnt = `${left} von ${tot} versteckt`, cy2 = W < 600 ? 10 + fs * 2.8 : 10 + fs; c.strokeText(cnt, W / 2, cy2); c.fillText(cnt, W / 2, cy2);
   if (mine && seek && M.cfg.find === 'shoot' && !dead) { const bw = Math.min(220, W * .4), hy0 = W < 600 ? fs * 3.4 : fs * 1.9; box(W / 2 - bw / 2 - 4, 10 + hy0, bw + 8, fs * .9); c.fillStyle = phc.hp > 30 ? '#3ddc84' : '#ff5a5a'; c.fillRect(W / 2 - bw / 2, 10 + hy0 + fs * .15, bw * phc.hp / 100, fs * .6); c.fillStyle = '#fff'; c.font = `800 ${fs * .55}px ${fb}`; c.fillText(`❤ ${phc.hp}`, W / 2, 10 + hy0 + fs * .45); }
   if (mine && seek && !dead && t >= phHide(M) && M.cfg.find === 'shoot') { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(W / 2, H * .45, 7, 0, 6.283); c.stroke(); }
+  if (mine && t >= 0) { const r = phRank(M).find(x => x.id === me), txt = `⭐ ${r ? r.pts : 0} Punkte`, y0 = W < 600 ? 10 + fs * 4.2 : 10 + fs * 2.9; c.textAlign = 'center'; c.font = `900 ${fs * .8}px ${fd}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.55)'; c.fillStyle = '#fff'; c.strokeText(txt, W / 2, y0); c.fillText(txt, W / 2, y0);
+    if (!seek && !out && performance.now() - (phc.seenNow || 0) < 400) { c.fillStyle = '#ff6b6b'; c.font = `900 ${fs * .75}px ${fd}`; const w2 = '👀 Ein Sucher schaut dich an! +10 pro Sekunde'; c.strokeText(w2, W / 2, y0 + fs * 1.1); c.fillText(w2, W / 2, y0 + fs * 1.1); } }
+  // Pfiffe: Noten dort, wo gepfiffen wurde (sonst Pfeil am Rand)
+  { const now = performance.now(); phc.pings = (phc.pings || []).filter(p => now - p.at < 2500);
+    for (const p of phc.pings) { const v = new RC3.T.Vector3(p.x, 1.4, p.z).project(phc.cam3), a = 1 - (now - p.at) / 2500; c.globalAlpha = a; c.textAlign = 'center'; c.font = `${fs * 1.6}px sans-serif`;
+      if (v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) c.fillText('🎵', (v.x + 1) / 2 * W, (1 - v.y) / 2 * H - (now - p.at) * .02);
+      else { const rt = (v.z < 1 ? v.x : -v.x) > 0; c.fillText(rt ? '🎵▶' : '◀🎵', rt ? W - fs * 2.2 : fs * 2.2, H * .5); } c.globalAlpha = 1; } }
+  // Notizbuch des Suchers (5 Sekunden)
+  if (mine && seek && performance.now() - phc.nbAt < 5000) { const L = phTypes(M), cw = Math.min(110, (W - 40) / 4), rows = Math.ceil(L.length / 4), pw = cw * Math.min(4, L.length) + 20, ph = rows * (cw + 18) + 48, x0 = W / 2 - pw / 2, y0 = H / 2 - ph / 2;
+    c.fillStyle = 'rgba(250,244,220,.96)'; c.fillRect(x0, y0, pw, ph); c.strokeStyle = '#8a6a3a'; c.lineWidth = 3; c.strokeRect(x0, y0, pw, ph); c.fillStyle = '#3a2a10'; c.textAlign = 'center'; c.font = `900 ${fs * .85}px ${fd}`;
+    c.fillText(`📓 Sie verstecken sich als … (${Math.ceil(5 - (performance.now() - phc.nbAt) / 1000)} s)`, W / 2, y0 + 22, pw - 16);
+    L.forEach((k, i) => { const cx = x0 + 10 + (i % 4) * cw, cy2 = y0 + 40 + Math.floor(i / 4) * (cw + 18); if (phc.thumbs && phc.thumbs[k]) c.drawImage(phc.thumbs[k], cx + 6, cy2, cw - 12, cw - 12); c.font = `700 ${fs * .6}px ${fb}`; c.fillText(PH_T[k].n, cx + cw / 2, cy2 + cw - 2, cw - 4); }); }
   if (phc.joy) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(phc.joy.ox, phc.joy.oy, 55, 0, 6.283); c.stroke(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(phc.joy.ox + phc.jx * 55, phc.joy.oy - phc.jy * 55, 18, 0, 6.283); c.fill(); }
   const big = (txt, sub, a = .62) => { box(0, H * .3, W, H * .3, a); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .1}px ${fd}`; c.fillText(txt, W / 2, H * .41); if (sub) { c.font = `700 ${fs}px ${fb}`; c.fillStyle = 'rgba(255,255,255,.92)'; c.fillText(sub, W / 2, H * .52); } };
   if (roomPaused()) big('⏸', 'Pause');
@@ -16214,8 +16293,8 @@ function phHud(M, t) {
   else {
     if (phc.msg && performance.now() - phc.msgAt < 2600) { c.textAlign = 'center'; c.font = `900 ${fs * 1.1}px ${fd}`; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffcf3f'; c.strokeText(phc.msg, W / 2, H * .3); c.fillText(phc.msg, W / 2, H * .3); }
     if (phc.frz > 0) { c.fillStyle = 'rgba(120,0,0,.25)'; c.fillRect(0, 0, W, H); }
-    if (mine && t < phHide(M) + 12) { const tip = seek ? (isTouch() ? 'Tippe auf einen Gegenstand, der verdächtig aussieht (bis 8 m). Falsch getippt = ' : 'Klicke auf einen Gegenstand, der verdächtig aussieht (bis 8 m). Falsch = ') + (M.cfg.find === 'shoot' ? '−10 Leben' : '3 s Pause') : out || dead ? '' : (isTouch() ? '🔄 = in den Gegenstand verwandeln, auf den du schaust' : 'E = in den Gegenstand verwandeln, auf den du schaust · stehen bleiben richtet dich gerade aus');
-      if (tip) { c.font = `700 ${fs * .72}px ${fb}`; const tw = Math.min(W - 20, c.measureText(tip).width + 24); box(W / 2 - tw / 2, H - 44, tw, 30); c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(tip, W / 2, H - 29, W - 30); } }
+    if (mine && t < phHide(M) + 12) { const tip = seek ? (isTouch() ? 'Tippe auf einen Gegenstand, der verdächtig aussieht (bis 8 m). 📓 = Notizbuch. Falsch getippt = ' : 'Klicke auf einen verdächtigen Gegenstand (bis 8 m), N = Notizbuch. Falsch = ') + (M.cfg.find === 'shoot' ? '−10 Leben' : '3 s Pause') : out || dead ? '' : (isTouch() ? 'Unten einen der 7 Gegenstände wählen · 🎵 = pfeifen' : '1–7 = Gegenstand wählen · E = den angeschauten · F = pfeifen');
+      if (tip) { const ty = H - 44 - (mine ? (W < 600 ? 120 : 84) : 0); c.font = `700 ${fs * .72}px ${fb}`; const tw = Math.min(W - 20, c.measureText(tip).width + 24); box(W / 2 - tw / 2, ty, tw, 30); c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(tip, W / 2, ty + 15, W - 30); } }
   }
 }
 function phLoop() {
@@ -16229,8 +16308,17 @@ function phLoop() {
   const k = phc.keys; if (k.ArrowLeft || k.KeyQ) phc.cy += dt * 2.2; if (k.ArrowRight) phc.cy -= dt * 2.2;
   if (mine) { phCheckFound(M);
     if (t >= 0 && !roomPaused() && t < phLimit(M)) for (let left = dt; left > 1e-4;) { const h = Math.min(1 / 60, left); left -= h; phStep(M, h, t); }
+    const hid = !phIsSeek(M, myPid()) && !M.f[myPid()], run = t > phHide(M) && t < phLimit(M) && !roomPaused();
+    if (hid && run) { const n = Math.floor((t - phHide(M)) / 30); if (n > (phc.whAuto || 0)) { phc.whAuto = n; phPfeif(true); }
+      if (phSeen(M, t, phc.x, phc.z, PH_T[phc.pr].h)) { phc.vw = (phc.vw || 0) + dt; phc.seenNow = performance.now(); } }
     if (Date.now() - phc.syncAt > PH_SYNC) phSync(true);
   } else { const s = (phc.others || []).find(g => g.seek); if (s) { phc.x = s.x; phc.z = s.z; } phc.cy += dt * .15; }
+  // Pfiffe der anderen: Menschen über ihren Zähler, Bots alle 30 s (versetzt)
+  if (t > phHide(M) && !roomPaused()) { const t0 = phc.lastT ?? t;
+    for (const id of phLeft(M)) { if (id === myPid()) continue;
+      if (isBot(id)) { const off = [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 30, k = Math.floor((t - phHide(M) - off) / 30); if (k >= 0 && k > Math.floor((t0 - phHide(M) - off) / 30)) { const o = phBotHide(M, id); phHear(o.x, o.z); } }
+      else { const r = M.p[id]; if (!r || !r.ts) continue; if (phc.whSeen[id] == null) phc.whSeen[id] = r.wh; else if (r.wh > phc.whSeen[id]) { phc.whSeen[id] = r.wh; const g = phc.gh[id]; phHear(g ? g.x : r.x, g ? g.z : r.z); } } } }
+  phc.lastT = t;
   phRender(M, t, dt); phHud(M, t);
 }
 function phEnsure() {
@@ -16264,6 +16352,9 @@ document.addEventListener('keydown', e => {
   if (S.tab !== 'ph' || !phIn() || e.target.closest('input,textarea,select,[contenteditable]')) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ'].includes(e.code)) { phc.keys[e.code] = true; e.preventDefault(); ensureAudio(); }
   if (e.code === 'KeyE' && !e.repeat) phMorph();
+  if (e.code === 'KeyF' && !e.repeat) phPfeif(false);
+  if (e.code === 'KeyN' && !e.repeat) phNote();
+  if (/^Digit[1-7]$/.test(e.code) && !e.repeat && S.ph) { const k = phTypes(S.ph)[+e.code.slice(5) - 1]; if (k) phAs(k); }
   if (e.code === 'Space' && !e.repeat) { e.preventDefault(); phSearch(phc.W / 2, phc.H * .45); }
 });
 document.addEventListener('keyup', e => { phc.keys[e.code] = false; });
@@ -16273,6 +16364,10 @@ const phActions = {
   'ph-cfg': b => { const c = phNormCfg(D.phcfg || (S.ph && S.ph.cfg) || {}); c[b.dataset.k] = b.dataset.k === 'min' ? +b.dataset.v : b.dataset.v; D.phcfg = phNormCfg(c); render(); },
   'ph-start': () => phStart(),
   'ph-morph': () => phMorph(),
+  'ph-as': b => phAs(b.dataset.k),
+  'ph-pfeif': () => { ensureAudio(); phPfeif(false); },
+  'ph-note': () => phNote(),
+  'ph-pick': () => { phc.pickOpen = phc.pickOpen === 'x' ? true : 'x'; render(); },
   'ph-sex': b => { lsSet('lz-sex', b.dataset.v === 'w' ? 'w' : 'm'); phSync(true); render(); },
   'ph-end': () => confirmBox('Versteckspiel beenden?', 'Die Runde endet jetzt, die Verstecker gewinnen.', [{label:'Weiterspielen', cls:'btn-ghost'}, {label:'Beenden', cls:'btn-gold', fn:() => { const M = S.ph; if (M && ctl() && M.status === 'running') roomWrite({'uno.status':'finished', 'uno.endAt':Date.now(), 'uno.early':true, 'uno.win':'hide'}); }}]),
   'ph-setup': () => { if (!ctl()) return; if (S.ph && S.ph.status === 'finished' && !S.ph.transferred) phTransfer(); S.ph = null; S.lobbies[S.room] = {...lobby(), uno:null}; roomWrite({uno:null}); render(); }
@@ -16280,13 +16375,15 @@ const phActions = {
 
 /* ----- Ansichten ----- */
 const phRulesHTML = open => `<details class="card k-rules" ${open ? 'open' : ''}><summary>So wird gespielt</summary><ul>
-  <li><b>Verstecker:</b> Du verwandelst dich in einen Gegenstand der Karte (PC: Taste E, Handy: Knopf 🔄) – in den, auf den du schaust. Stell dich zwischen gleiche Gegenstände, dann fällst du nicht auf. Bleibst du stehen, richtest du dich gerade aus wie die echten Möbel.</li>
+  <li><b>Verstecker:</b> Jede Runde gibt es 7 Gegenstände, in die man sich verwandeln kann. Du wählst unten einen aus (PC: Tasten 1–7) oder nimmst den, auf den du schaust (PC: E, Handy: 🔄). Stell dich zwischen gleiche Gegenstände, dann fällst du nicht auf. Bleibst du stehen, richtest du dich gerade aus wie die echten Möbel.</li>
+  <li><b>Pfeifen:</b> Alle 30 Sekunden pfeifen die Verstecker von selbst – alle hören es, je näher, desto lauter. Du kannst auch selbst pfeifen (PC: F, Handy: 🎵).</li>
+  <li><b>Notizbuch:</b> Der Sucher sieht damit 5 Sekunden lang, welche 7 Gegenstände es diese Runde gibt (PC: N, Handy: 📓). Danach 30 Sekunden warten.</li>
   <li><b>Sucher:</b> Die ersten ${S.room === ADM_ID ? 10 : PH_HIDE} Sekunden${S.room === ADM_ID ? ' (Admin-Lobby, sonst 30)' : ''} sind die Augen zu. Danach tippst oder klickst du auf Gegenstände, die verdächtig aussehen (bis 8 m weit). Triffst du einen Versteckten, ist er gefunden.</li>
   <li><b>Finden:</b> „Antippen“: Falsch getippt = 3 Sekunden Pause. „Schießen“: Du hast 100 Leben, jeder Fehlschuss auf einen echten Gegenstand kostet 10.</li>
   <li><b>Sucher-Modus:</b> „1 Sucher“: Gefundene schauen zu. „Gefundene suchen mit“: Wer gefunden wird, wird selbst Sucher.</li>
   <li><b>Sieg:</b> Sind alle gefunden, gewinnen die Sucher. Läuft die Zeit ab (oder haben alle Sucher keine Leben mehr), gewinnen die Verstecker.</li>
-  <li><b>Punkte:</b> Verstecker, die nicht gefunden werden, bekommen 10; sonst bis zu 6, je länger sie versteckt waren. Sucher bekommen 4 pro Fund (höchstens 10). Das Sieger-Team bekommt 2 dazu.</li>
-  <li><b>Steuerung PC:</b> WASD = laufen, Maus gedrückt ziehen = Kamera, kurz klicken = suchen, E = verwandeln. <b>Handy:</b> links ziehen = laufen, rechts ziehen = Kamera, rechts kurz tippen = suchen, 🔄 = verwandeln.</li></ul></details>`;
+  <li><b>Punkte:</b> Verstecker bekommen ab Suchbeginn alle 5 Sekunden 1 Punkt, solange sie nicht gefunden sind – und 10 Punkte für jede Sekunde, in der ein Sucher sie im Blick hat (mutig sein lohnt sich). Sucher bekommen 150 Punkte pro Fund. Am Ende gibt es eine Rangliste nach Punkten.</li>
+  <li><b>Steuerung PC:</b> WASD = laufen, Maus gedrückt ziehen = Kamera, kurz klicken = suchen, 1–7 / E = verwandeln, F = pfeifen, N = Notizbuch. <b>Handy:</b> links ziehen = laufen, rechts ziehen = Kamera, rechts kurz tippen = suchen, 🔄 = verwandeln.</li></ul></details>`;
 function phSetupHTML() {
   const L = lobby(), hostP = L && L.host && playerById(L.host.pid);
   if (!ctl()) return `<section class="section tsec"><div class="card waiting">${COIN(56, 'spin')}<span class="eyebrow">${esc(L ? L.name : '')} · 🫣 ${PH_NAME}</span><h2>Gleich geht's los</h2>
@@ -16310,7 +16407,8 @@ function phSetupHTML() {
 function phSideHTML(M) {
   const me = myPid(), t = phT(M);
   const st = id => phIsSeek(M, id) ? (M.seek.includes(id) ? '🔍 Sucher' : '🔍 sucht mit') : M.f[id] ? `✅ gefunden von ${esc(ghost(M.f[id].by).name)}` : '🫣 versteckt';
-  return `<ol class="ss-side">${M.players.map(id => { const p = ghost(id); return `<li class="${id === me ? 'me' : ''}" style="--pc:${phCol(M, id)}">${avatar(p, 26)}<span class="ss-nm">${esc(p.name)}</span><em>${st(id)}</em></li>`; }).join('')}</ol>
+  const pts = Object.fromEntries(phRank(M).map(r => [r.id, r.pts]));
+  return `<ol class="ss-side">${M.players.map(id => { const p = ghost(id); return `<li class="${id === me ? 'me' : ''}" style="--pc:${phCol(M, id)}">${avatar(p, 26)}<span class="ss-nm">${esc(p.name)}</span><em>${st(id)} · ⭐ ${pts[id] || 0}</em></li>`; }).join('')}</ol>
     <p class="muted" style="margin:8px 4px">${t < phHide(M) ? `🫣 Verstecken: noch ${phClock(phHide(M) - t)}` : `🔍 Suchen: noch ${phClock(phLimit(M) - t)}`}</p>`;
 }
 function phPlayHTML(M) {
@@ -16323,10 +16421,19 @@ function phPlayHTML(M) {
     </div>
     ${inG && Date.now() < M.startAt && isTouch() && innerHeight > innerWidth ? '<p class="muted ss-tip">📱 Tipp: Handy quer halten, dann wird das Bild größer.</p>' : ''}
     <div class="ss-wrap">
-      <div class="ss-stage fl-stage" id="ph-stage">${hider && isTouch() ? '<button class="fl-boost" type="button" data-act="ph-morph" aria-label="Verwandeln">🔄<small>Verwandeln</small></button>' : ''}</div>
+      <div class="ss-stage fl-stage" id="ph-stage">${hider && isTouch() ? '<button class="fl-boost" type="button" data-act="ph-morph" aria-label="Verwandeln">🔄<small>Verwandeln</small></button>' : ''}${phToolsHTML(M)}</div>
       <div id="ph-side">${phSideHTML(M)}</div>
     </div>
   </section>`;
+}
+/* Werkzeuge im Spielbild: Verstecker wählen einen der 7 Gegenstände (in der Versteckzeit offen, danach über 🎭) und pfeifen; der Sucher hat das Notizbuch */
+function phToolsHTML(M) {
+  const me = myPid(); if (!phIn()) return '';
+  if (phIsSeek(M, me)) return `<div class="ph-tools"><button class="ph-tb" type="button" data-pact="ph-note" title="Notizbuch (N)">📓<small>Notizbuch</small></button></div>`;
+  if (M.f[me]) return '';
+  const open = phT(M) < phHide(M) || phc.pickOpen === 'x', U = phc.thumbUrl || {};
+  const pick = phTypes(M).map((k, i) => `<button class="ph-tb${k === phc.pr ? ' on' : ''}" type="button" data-pact="ph-as" data-k="${k}" title="${esc(PH_T[k].n)} (${i + 1})">${U[k] ? `<img src="${U[k]}" alt="">` : '🎭'}<small>${esc(PH_T[k].n)}</small></button>`).join('');
+  return `<div class="ph-tools">${open ? pick : `<button class="ph-tb" type="button" data-pact="ph-pick" title="Gegenstand wählen">🎭<small>Wählen</small></button>`}<button class="ph-tb" type="button" data-pact="ph-pfeif" title="Pfeifen (F)">🎵<small>Pfeifen</small></button></div>`;
 }
 function phEndHTML(M) {
   const rows = phRank(M), host = ctl();
@@ -16348,6 +16455,8 @@ function phMount() {
   stage.querySelector('.fl-nogl')?.remove();
   if (phc.gid !== M.id) phReset(M);
   if (phc.cv.parentNode !== stage) { stage.prepend(phc.hud); stage.prepend(phc.cv); }
+  // Werkzeug-Knöpfe beim Drücken auslösen (das Bild wird oft neu aufgebaut, ein Klick käme sonst manchmal nicht an)
+  if (!stage.dataset.on) { stage.dataset.on = 1; stage.addEventListener('pointerdown', e => { const b = e.target.closest('[data-pact]'); if (!b) return; e.preventDefault(); e.stopPropagation(); ensureAudio(); phActions[b.dataset.pact](b); }); }
   if (!phc.raf) phc.raf = requestAnimationFrame(phLoop);
   if (Date.now() < M.startAt + phHide(M) * 1000 && phc.preT !== M.id) { phc.preT = M.id; for (const ms of [M.startAt - Date.now() + 80, M.startAt + phHide(M) * 1000 - Date.now() + 80]) setTimeout(() => { if (S.tab === 'ph') render(); }, ms); }
 }
