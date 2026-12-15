@@ -664,3 +664,8 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Geräusche: fünf verschiedene Pfiffe (jeder Spieler seinen), Schritte der Sucher, Schaben bewegter Gegenstände (auch der eigenen, leise), echte Standuhren ticken, im Park Vögel in den Bäumen.
 - Pfiffe: alle 30 s, letzte Minute alle 15 s (`phAutoN`, je Spieler versetzt); selbst pfeifen alle 6 s, +3 Punkte (`p.wm`). Sucher kann alle 45 s rufen (G/📢, `uno.call`) – alle Verstecker pfeifen sofort.
 - Gegenstände drehen sich nicht mehr beim Laufen; R/↻ dreht um 90°, Verwandeln per Anschauen übernimmt die Drehung des Vorbilds.
+
+### Versteckspiel: Runden (Dezember 2026)
+- Neue Einstellung **Runden**: 1 Runde, 3 Runden oder „Jeder sucht einmal“.
+- Nach jeder Runde zeigt der Endbildschirm Rundenpunkte und den Zwischenstand; nach 9 s startet automatisch die nächste Runde mit einem anderen Sucher (der Host kann auch sofort weiter oder das Spiel beenden).
+- Lobby-Punkte und Turnierpunkte werden erst nach der letzten Runde aus der Gesamtwertung vergeben.
