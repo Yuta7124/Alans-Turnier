@@ -656,3 +656,5 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 - Notizbuch (N/📓): zeigt dem Sucher 5 s die 7 Gegenstände, danach 30 s warten.
 - Punkte: Verstecker 1 je 5 s unentdeckt (ab Suchbeginn) + 10 je Sekunde im Blick eines Suchers (`phSeen`: ±49°, bis 28 m, nichts dazwischen; Menschen zählen selbst `p.vw`, Bots der Host `uno.bv`), Sucher 150 je Fund. Rangliste nach Punkten; Turnier bekommt nach Platz 10/7/5/3/2/1.
 - Werkzeug-Knöpfe lösen beim Drücken aus (`data-pact`), weil das Bild oft neu aufgebaut wird.
+- Augen-zu-Zeit des Suchers ganz schwarz. Pfiffe als Raumklang (WebAudio-Panner mit HRTF, vorne/hinten/links/rechts relativ zur Blickrichtung) plus kurzer Text mit grober Richtung; keine Note mehr am Gegenstand.
+- Villa neu eingerichtet: im Wohnzimmer eine Sitzgruppe (ein Sofa, zwei Sessel, Couchtisch) vor Kamin und einem Fernseher; Spielzimmer Sofa vor dem Fernseher; Flur und Halle nur an den Wänden; keine doppelten Garderoben/Sessel/Sofas mehr. Zusätzliche gleiche Gegenstände im Spiel sind versteckte Spieler.

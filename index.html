@@ -15671,7 +15671,7 @@ const PH_MAPS = {
     B.floor(-23, 8, -11, 18, [.66, .52, .58], 9); B.floor(-11, 8, -6, 18, WD, 6); B.floor(-6, 8, 1, 18, [.82, .9, .95], 8); B.floor(1, 8, 12, 18, [.55, .75, .92], 9); B.floor(12, 8, 23, 18, [.92, .72, .6], 9);
     B.floor(-23, 4, 23, 8, DW, 6); B.floor(-23, -8, -14, 4, [.45, .3, .2], 6); B.floor(-14, -8, 2, 4, WD, 6); B.floor(2, -8, 12, 4, WD, 6); B.floor(12, -8, 23, 4, [.88, .87, .84], 8);
     B.floor(-23, -18, -6, -8, DW, 6); B.floor(-6, -18, 6, -8, [.92, .9, .86], 8); B.floor(6, -18, 16, -8, [.45, .62, .42], 9); B.floor(16, -18, 23, -8, [.74, .76, .78], 8);
-    for (const [x, z, w, d, c] of [[-10.5, -5, 4, 3.2, [.7, .25, .22]], [0, -12.6, 5, 3.6, [.55, .2, .25]], [-16, 13, 4, 3, [.9, .85, .75]], [11, -13, 4.4, 3, [.25, .35, .6]], [-6, 6, 30, 1.4, [.55, .2, .2]]]) B.d(x, .03, z, w, .02, d, c, 9);
+    for (const [x, z, w, d, c] of [[-10.8, -5, 4.4, 3.4, [.7, .25, .22]], [0, -12.6, 5, 3.6, [.55, .2, .25]], [-16, 13, 4, 3, [.9, .85, .75]], [10.5, -14, 4.4, 3, [.25, .35, .6]], [-6, 6, 30, 1.4, [.55, .2, .2]]]) B.d(x, .03, z, w, .02, d, c, 9);
     // Außenwände mit Fenstern, Innenwände mit Türen
     B.wall(-23, -18, 23, -18, H, WC, 2, [2.5, 7.5, 12.5, 18.5, 25.9, 31, 36, 40.5].map(win)); B.wall(-23, 18, 23, 18, H, WC, 2, [3, 9, 14, 21, 25, 31, 37, 42].map(win));
     B.wall(-23, -18, -23, 18, H, WC, 2, [4, 13, 19, 23, 28, 32.5].map(win)); B.wall(23, -18, 23, 18, H, WC, 2, [4, 13, 19, 23, 28, 32.5].map(win));
@@ -15701,16 +15701,16 @@ const PH_MAPS = {
     P('wanne', -2.5, 17.4, 2); P('wc', .45, 12, 3); P('waschb', -5.6, 14, 1); P('waschb', -5.6, 15.2, 1); P('muell', .5, 9); P('pflanze', -5.4, 17.4);
     // Kinderzimmer 1 und 2
     P('bett', 4, 17.3, 2); P('regal', 11.6, 12, 3); P('schreib', 8, 8.55, 0); P('stuhl', 8, 9.4, 2); P('kiste', 10.5, 17.4); P('teddy', 2, 9.5); P('ball', 6, 13); P('schrank', 1.5, 13, 1);
-    P('bett', 20, 17.3, 2); P('kwagen', 14, 10.5); P('teddy', 21.5, 9.2); P('teddy', 16, 12); P('ball', 17.5, 10.5); P('regal', 22.6, 12, 3); P('regal', 22.6, 14, 3); P('schrank', 12.5, 15, 1); P('kiste', 14.5, 17.4);
-    // Flur
-    P('kommode', -12, 7.55, 2); P('pflanze', -22.5, 7.4); P('uhr', 3, 7.62, 2); P('garderobe', 22.6, 6, 3); P('pflanze', 22.5, 4.6); P('sessel', 14.5, 7.4, 2); P('lampe', 8.5, 7.6); P('kommode', -3, 4.45, 0); P('pflanze', -22.5, 4.6);
+    P('bett', 20, 17.3, 2); P('kwagen', 14, 10.5); P('teddy', 19.5, 12.5); P('ball', 16, 12); P('regal', 22.6, 13, 3); P('schreib', 21, 8.55, 0); P('stuhl', 21, 9.4, 2); P('schrank', 12.5, 15, 1); P('kiste', 14.5, 17.4);
+    // Flur: schmal, nur an den Wänden
+    P('kommode', -12, 7.55, 2); P('pflanze', -22.5, 7.4); P('uhr', 3, 7.62, 2); P('pflanze', 22.5, 7.4);
     // Bibliothek: Regalreihen zum Durchsuchen
     for (const z of [-5, -1.5, 1.6]) for (const x of [-21.6, -20.4, -19.2]) { P('regal', x, z + .18, 0); P('regal', x, z - .18, 2); }
     for (const x of [-21.5, -16]) P('regal', x, 3.65, 2); for (const x of [-21, -18, -15]) P('regal', x, -7.65, 0);
     P('sessel', -16, -5.6, 0); P('sessel', -16, .4, 2); P('ctisch', -16, -2.6, 1); P('lampe', -14.6, -6.9); P('uhr', -22.6, 3.3, 1);
-    // Wohnzimmer
-    P('sofa', -9.5, -5, 3); P('ctisch', -11.3, -5, 1); P('sessel', -11.3, -7.3, 0); P('sessel', -11.3, -2.7, 2); P('sofa', -2.5, 3.4, 2); P('tv', -2.5, .5, 0); P('klavier', -12.5, 3.5, 2);
-    P('lampe', -13.6, 3.4); P('pflanze', 1.4, 3.4); P('pflanze', -13.4, -7.4); P('regal', -6.5, -7.6, 0); P('sessel', -.5, -6.9, 0);
+    // Wohnzimmer: eine Sitzgruppe (Sofa, zwei Sessel, Couchtisch) vor Kamin und Fernseher, Klavier in der Ecke
+    P('sofa', -9.3, -5, 3); P('ctisch', -11.2, -5, 1); P('sessel', -11.2, -7.25, 0); P('sessel', -11.2, -2.75, 2); P('tv', -13.35, -2.9, 1); P('lampe', -9.3, -7.3);
+    P('klavier', -12.5, 3.5, 2); P('pflanze', 1.4, 3.4); P('regal', -3.5, 3.65, 2); P('regal', -2.3, 3.65, 2);
     // Esszimmer
     P('tisch', 6.2, -3, 0); P('tisch', 7.8, -3, 0); for (const x of [5.8, 7, 8.2]) { P('stuhl', x, -2.05, 2); P('stuhl', x, -3.95, 0); } P('stuhl', 4.15, -3, 1); P('stuhl', 9.85, -3, 3);
     P('kommode', 7, -7.6, 0); P('pflanze', 11.4, 3.4); P('pflanze', 2.6, 3.4); P('uhr', 11.6, -6, 3);
@@ -15719,13 +15719,13 @@ const PH_MAPS = {
     for (const x of [13, 13.8, 14.6, 15.4]) P('kueche', x, 3.5, 2); for (const x of [16.5, 17.3, 18.1, 18.9]) P('kueche', x, -2, 0); P('muell', 12.5, -7.4); P('pflanze', 13, 1);
     // Arbeitszimmer
     P('schreib', -15, -16.9, 0); P('stuhl', -15, -16, 2); for (const z of [-16, -14.6, -13.2, -11.8, -10.4]) P('regal', -22.7, z, 1);
-    P('sessel', -8, -15, 3); P('ctisch', -9.7, -15, 1); P('sofa', -14, -8.6, 0); P('uhr', -6.6, -16.6, 3); P('pflanze', -22.4, -17.4); P('karton', -20, -17.5); P('karton', -19.2, -17.5); P('lampe', -16.9, -17.5);
-    // Halle
-    P('pflanze', -1.7, -17.4); P('pflanze', 1.7, -17.4); P('kommode', 5.6, -16, 3); P('garderobe', 5.6, -10, 3); P('sessel', 4, -17.3, 0); P('lampe', -2.4, -9);
-    // Spielzimmer
-    P('billard', 11, -13, 0); P('kicker', 13.5, -9.2, 0); P('sofa', 11, -17.4, 0); P('tv', 15.6, -14, 3); P('sessel', 7.2, -17.2, 0); P('kiste', 15.4, -17.4); P('ball', 8, -10); P('regal', 6.4, -10, 1); P('teddy', 7, -15);
+    P('sessel', -8, -15, 3); P('lampe', -7.4, -16.9); P('uhr', -6.6, -12, 3); P('pflanze', -22.4, -17.4); P('karton', -20, -17.5); P('karton', -19.2, -17.5); P('kommode', -15, -8.45, 0);
+    // Halle: Garderobe und Schuhschrank an der Tür
+    P('pflanze', -1.7, -17.4); P('pflanze', 1.7, -17.4); P('garderobe', 5.6, -16.2, 3); P('kommode', -5.6, -16.2, 1);
+    // Spielzimmer: Billard, Kicker, Sofa vor dem Fernseher
+    P('billard', 10.5, -11.5, 0); P('kicker', 14.2, -9.3, 0); P('sofa', 10.5, -15.2, 2); P('tv', 10.5, -17.6, 0); P('regal', 6.4, -10, 1); P('kiste', 15.4, -17.4);
     // Waschküche
-    for (const z of [-17, -16.3, -15.6]) P('waschm', 22.5, z, 3); P('gregal', 19, -17.5, 0); P('korb', 17, -9); P('karton', 16.6, -12); P('muell', 22.5, -9); P('tonne', 17, -15);
+    for (const z of [-17, -16.3]) P('waschm', 22.5, z, 3); P('gregal', 19, -17.5, 0); P('korb', 16.8, -9); P('karton', 16.6, -12); P('muell', 22.5, -9);
   }},
   markt:{n:'Supermarkt', i:'🛒', d:'Du bist im Supermarkt drin: lange Gänge mit hohen Regalen, Kassen, Obst und Gemüse, Kühltruhen, Frischetheke und Getränke. Hinten: Lager mit Hochregalen, Pausenraum und Kühlraum.', W:60, D:44, inside:true, spawnS:[0, -19], spawnH:[1.5, -.4], build:B => {
     const H = 6, WC = [.92, .93, .95], P = B.prop;
@@ -16059,20 +16059,24 @@ function phAs(k) {
   phc.pr = k; phc.morphAt = performance.now(); phCollide(phc.C, phc, phR(PH_T[k]), false); phSnd('morph'); phMsg(`✨ Du bist jetzt: ${PH_T[k].n}`); phSync(true); phc.pickOpen = true; render();
 }
 /* Pfeifen: Verstecker pfeifen alle 30 Sekunden von selbst (ab Suchbeginn) und können es selbst tun (alle 4 s). Alle hören es – je näher, desto lauter, von links oder rechts. */
-function phWhistle(vol, pan) {
+function phWhistle(vol, rel) { // rel = [rechts, vorne] in Metern vom Hörer aus (Raumklang mit HRTF), ohne rel = direkt vorne
   if (!actx || muted || vol <= 0) return;
-  try { const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain(), p = actx.createStereoPanner ? actx.createStereoPanner() : null, v = .16 * vol;
+  try { const t0 = actx.currentTime, o = actx.createOscillator(), g = actx.createGain(), v = .16 * vol, p = actx.createPanner ? actx.createPanner() : null;
+    if (p) { const [rx, fz] = rel || [0, 1], L = Math.hypot(rx, fz) || 1; p.panningModel = 'HRTF'; p.distanceModel = 'linear'; p.refDistance = 1; p.maxDistance = 1e4; p.rolloffFactor = 0;
+      if (p.positionX) { p.positionX.value = rx / L * 2; p.positionY.value = 0; p.positionZ.value = -fz / L * 2; } else p.setPosition(rx / L * 2, 0, -fz / L * 2); }
     o.type = 'sine'; o.frequency.setValueAtTime(1500, t0); o.frequency.linearRampToValueAtTime(2150, t0 + .17); o.frequency.setValueAtTime(1650, t0 + .26); o.frequency.linearRampToValueAtTime(2350, t0 + .5);
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + .03); g.gain.setValueAtTime(v, t0 + .18); g.gain.linearRampToValueAtTime(0, t0 + .22); g.gain.linearRampToValueAtTime(v, t0 + .27); g.gain.linearRampToValueAtTime(0, t0 + .56);
-    o.connect(g); if (p) { p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); p.connect(actx.destination); } else g.connect(actx.destination); o.start(t0); o.stop(t0 + .6); } catch (e) {}
+    o.connect(g); if (p) { g.connect(p); p.connect(actx.destination); } else g.connect(actx.destination); o.start(t0); o.stop(t0 + .6); } catch (e) {}
 }
-function phHear(x, z) { // Pfiff an (x, z) hören und auf dem Bildschirm kurz anzeigen
-  const d = Math.hypot(x - phc.x, z - phc.z), a = Math.atan2(x - phc.x, z - phc.z) - phc.cy;
-  phWhistle(Math.max(.12, 1 - d / 45), -Math.sin(a)); phc.pings.push({x, z, at:performance.now()});
+function phHear(x, z) { // Pfiff an (x, z): Raumklang aus der Richtung (Lautstärke nach Abstand) und kurz grob als Text, nie der Gegenstand selbst
+  const dx = x - phc.x, dz = z - phc.z, s = Math.sin(phc.cy), c = Math.cos(phc.cy), fw = dx * s + dz * c, rt = dz * s - dx * c, d = Math.hypot(dx, dz);
+  phWhistle(Math.max(.12, 1 - d / 45), [rt, fw]);
+  const a = Math.atan2(rt, fw) * 180 / Math.PI, dirs = ['vorne', 'vorne rechts', 'rechts', 'hinten rechts', 'hinten', 'hinten links', 'links', 'vorne links'];
+  phc.pings.push({txt:`🎵 Pfiff von ${dirs[Math.round(((a + 360) % 360) / 45) % 8]}${d < 12 ? ' – ganz nah!' : d > 30 ? ' – weit weg' : ''}`, at:performance.now()});
 }
 function phPfeif(auto) {
   const M = S.ph, me = myPid(); if (!M || !phIn() || phIsSeek(M, me) || M.f[me] || (!auto && performance.now() - phc.whAt < 4000)) return;
-  phc.whAt = performance.now(); phc.wh = (phc.wh || 0) + 1; phWhistle(.7, 0); if (!auto) phMsg('🎵 Du hast gepfiffen!'); phSync(true);
+  phc.whAt = performance.now(); phc.wh = (phc.wh || 0) + 1; phWhistle(.7); if (!auto) phMsg('🎵 Du hast gepfiffen!'); phSync(true);
 }
 /* Notizbuch des Suchers: zeigt 5 Sekunden lang die 7 möglichen Gegenstände, danach 30 Sekunden warten */
 function phNote() {
@@ -16275,11 +16279,9 @@ function phHud(M, t) {
   if (mine && seek && !dead && t >= phHide(M) && M.cfg.find === 'shoot') { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(W / 2, H * .45, 7, 0, 6.283); c.stroke(); }
   if (mine && t >= 0) { const r = phRank(M).find(x => x.id === me), txt = `⭐ ${r ? r.pts : 0} Punkte`, y0 = W < 600 ? 10 + fs * 4.2 : 10 + fs * 2.9; c.textAlign = 'center'; c.font = `900 ${fs * .8}px ${fd}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.55)'; c.fillStyle = '#fff'; c.strokeText(txt, W / 2, y0); c.fillText(txt, W / 2, y0);
     if (!seek && !out && performance.now() - (phc.seenNow || 0) < 400) { c.fillStyle = '#ff6b6b'; c.font = `900 ${fs * .75}px ${fd}`; const w2 = '👀 Ein Sucher schaut dich an! +10 pro Sekunde'; c.strokeText(w2, W / 2, y0 + fs * 1.1); c.fillText(w2, W / 2, y0 + fs * 1.1); } }
-  // Pfiffe: Noten dort, wo gepfiffen wurde (sonst Pfeil am Rand)
+  // Pfiffe: nur die grobe Richtung als Text (der Ton kommt als Raumklang)
   { const now = performance.now(); phc.pings = (phc.pings || []).filter(p => now - p.at < 2500);
-    for (const p of phc.pings) { const v = new RC3.T.Vector3(p.x, 1.4, p.z).project(phc.cam3), a = 1 - (now - p.at) / 2500; c.globalAlpha = a; c.textAlign = 'center'; c.font = `${fs * 1.6}px sans-serif`;
-      if (v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) c.fillText('🎵', (v.x + 1) / 2 * W, (1 - v.y) / 2 * H - (now - p.at) * .02);
-      else { const rt = (v.z < 1 ? v.x : -v.x) > 0; c.fillText(rt ? '🎵▶' : '◀🎵', rt ? W - fs * 2.2 : fs * 2.2, H * .5); } c.globalAlpha = 1; } }
+    phc.pings.slice(-2).forEach((p, i) => { c.globalAlpha = 1 - (now - p.at) / 2500; c.textAlign = 'center'; c.font = `900 ${fs * .85}px ${fd}`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffe28a'; const y = H * .3 + i * fs * 1.2; c.strokeText(p.txt, W / 2, y); c.fillText(p.txt, W / 2, y); c.globalAlpha = 1; }); }
   // Notizbuch des Suchers (5 Sekunden)
   if (mine && seek && performance.now() - phc.nbAt < 5000) { const L = phTypes(M), cw = Math.min(110, (W - 40) / 4), rows = Math.ceil(L.length / 4), pw = cw * Math.min(4, L.length) + 20, ph = rows * (cw + 18) + 48, x0 = W / 2 - pw / 2, y0 = H / 2 - ph / 2;
     c.fillStyle = 'rgba(250,244,220,.96)'; c.fillRect(x0, y0, pw, ph); c.strokeStyle = '#8a6a3a'; c.lineWidth = 3; c.strokeRect(x0, y0, pw, ph); c.fillStyle = '#3a2a10'; c.textAlign = 'center'; c.font = `900 ${fs * .85}px ${fd}`;
@@ -16289,7 +16291,7 @@ function phHud(M, t) {
   const big = (txt, sub, a = .62) => { box(0, H * .3, W, H * .3, a); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .1}px ${fd}`; c.fillText(txt, W / 2, H * .41); if (sub) { c.font = `700 ${fs}px ${fb}`; c.fillStyle = 'rgba(255,255,255,.92)'; c.fillText(sub, W / 2, H * .52); } };
   if (roomPaused()) big('⏸', 'Pause');
   else if (t < 0) big(String(Math.ceil(-t)), mine ? (M.seek.includes(me) ? '🔍 Du bist Sucher! Gleich musst du die Augen zumachen.' : '🫣 Du versteckst dich! Lauf los und werde ein Gegenstand.') : '👀 Du schaust zu');
-  else if (mine && M.seek.includes(me) && t < phHide(M)) { c.fillStyle = 'rgba(0,0,0,.94)'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .12}px ${fd}`; c.fillText(String(Math.ceil(phHide(M) - t)), W / 2, H * .42); c.font = `700 ${fs}px ${fb}`; c.fillText('🙈 Augen zu! Die anderen verstecken sich …', W / 2, H * .54); }
+  else if (mine && M.seek.includes(me) && t < phHide(M)) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 ${m * .12}px ${fd}`; c.fillText(String(Math.ceil(phHide(M) - t)), W / 2, H * .42); c.font = `700 ${fs}px ${fb}`; c.fillText('🙈 Augen zu! Die anderen verstecken sich …', W / 2, H * .54); }
   else {
     if (phc.msg && performance.now() - phc.msgAt < 2600) { c.textAlign = 'center'; c.font = `900 ${fs * 1.1}px ${fd}`; c.lineWidth = 5; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffcf3f'; c.strokeText(phc.msg, W / 2, H * .3); c.fillText(phc.msg, W / 2, H * .3); }
     if (phc.frz > 0) { c.fillStyle = 'rgba(120,0,0,.25)'; c.fillRect(0, 0, W, H); }
