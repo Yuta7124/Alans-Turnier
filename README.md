@@ -630,3 +630,9 @@ Bei den normalen Raum-Spielen gibt es keine Highscore-Anzeige mehr: kein Highsco
 
 ## Versteckspiel (gelöscht, Dezember 2026)
 - Das Versteckspiel wurde komplett entfernt (Code, Raum-Auswahl, Turnier-Wertung). Alte Räume mit `kind:'ph'` fallen auf die normale Spielauswahl zurück.
+
+### Autorennen: neue Optik (Dezember 2026)
+- Texturen: Asphalt mit Körnung, Fahrspuren, abgenutzten Linien und Relief (`rc3VN`, kachelbares Rauschen); Rasen mit großflächigen Flecken nach Weltposition und Mähstreifen beim Grand Prix (`rc3Macro`, Shader-Zusatz); neue Randsteine und Kiesbetten.
+- Berge färben sich nach Höhe, Steilheit und Rauschen (Wiese, Wald, Fels, Schnee); Alpen niedriger und mit klarerer Luft (Nebel weiter weg), blauer Himmel. Wolken als weiche Sprites. Leicht kräftigere Farben bei guter Grafik.
+- Modelle: Tannen in drei Stufen und unebene Laubkronen/Büsche im Low-Poly-Stil (`rc3Lumpy`, `rc3Merge`); Kart neu (Seitenkästen, Heckschürze, Motor mit Kühlrippen, Heckflügel, Fahrer im Rennanzug, Helm mit Streifen).
+- Strecken: Grand Prix mit Boxengebäude an der Start-Geraden; überall Grasbüschel und Steine; Alpen mit Wiesenblumen, Felsen und Holzzäunen; Weltraum mit Neon-Bögen über der Straße und farbigen Nebeln. Bäume halten Abstand zu Tribünen und Boxen (`keep`).

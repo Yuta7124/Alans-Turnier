@@ -13857,6 +13857,35 @@ function rc3Noise(ctx, w, h, base, amt, seed = 1) {
   for (let i = 0; i < w * h; i++) { const n = (R() - .5) * amt, big = Math.sin((i % w) * .05 + seed) * Math.cos(Math.floor(i / w) * .04) * amt * .35; for (let k = 0; k < 3; k++) a[i * 4 + k] = Math.max(0, Math.min(255, base[k] + n + big)); a[i * 4 + 3] = 255; }
   ctx.putImageData(d, 0, 0);
 }
+/* Kachelbares Wertrauschen 0..1 (cells = Rasterzellen je Kachel) */
+function rc3VN(w, h, seed, cells) {
+  const R = rngFrom(seed), g = Array.from({length:cells * cells}, R), out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) { const v = y / h * cells, j = Math.floor(v), fv = v - j, sv = fv * fv * (3 - 2 * fv), j0 = j % cells * cells, j1 = (j + 1) % cells * cells;
+    for (let x = 0; x < w; x++) { const u = x / w * cells, i = Math.floor(u), fu = u - i, su = fu * fu * (3 - 2 * fu), i0 = i % cells, i1 = (i + 1) % cells;
+      out[y * w + x] = (g[j0 + i0] * (1 - su) + g[j0 + i1] * su) * (1 - sv) + (g[j1 + i0] * (1 - su) + g[j1 + i1] * su) * sv; } }
+  return out;
+}
+/* Großflächige Flecken nach Weltposition (Rasen wirkt nicht mehr gekachelt), dazu optional Mähstreifen */
+function rc3Macro(m, amt, stripe) {
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRcW;').replace('#include <project_vertex>', '#include <project_vertex>\nvRcW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRcW;\nfloat rcH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat rcV(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(rcH(i), rcH(i + vec2(1, 0)), f.x), mix(rcH(i + vec2(0, 1)), rcH(i + vec2(1, 1)), f.x), f.y); }')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+{ float n = rcV(vRcW.xz / 70.0) * .6 + rcV(vRcW.xz / 19.0) * .4; diffuseColor.rgb *= mix(vec3(${1 + amt * .35}, ${1 + amt * .2}, ${1 - amt * .6}), vec3(${1 - amt * .5}, ${1 - amt * .15}, ${1 - amt * .3}), n);${stripe ? ' diffuseColor.rgb *= 1.0 + .07 * sign(sin((vRcW.x + vRcW.z) / 7.0));' : ''} }`); };
+  m.customProgramCacheKey = () => 'rcm' + amt + (stripe ? 's' : ''); return m;
+}
+/* Unebene Low-Poly-Form: Ecken je nach Lage etwas verschoben, flache Flächen */
+function rc3Lumpy(geo, amt, seed = 1) {
+  const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position, h = (x, y, z) => { const v = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + seed) * 43758.5453; return v - Math.floor(v); };
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + (h(Math.round(x * 100), Math.round(y * 100), Math.round(z * 100)) - .5) * 2 * amt; p.setXYZ(i, x * k, y * k, z * k); }
+  g.deleteAttribute('normal'); g.deleteAttribute('uv'); g.computeVertexNormals(); return g;
+}
+/* Mehrere Formen zu einer zusammenfügen (nur Position/Normale) */
+function rc3Merge(list) {
+  const TH = RC3.T, pos = [], nor = [];
+  for (const g0 of list) { const g = g0.index ? g0.toNonIndexed() : g0; if (!g.attributes.normal) g.computeVertexNormals(); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); }
+  const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new TH.Float32BufferAttribute(nor, 3)); return g;
+}
 /* Streifen-Geometrie entlang der Mittellinie: von Versatz l0 bis l1, Höhe y0/y1 über der Strecke. v läuft mit der Strecke (vs = Meter je Wiederholung).
    world = UV aus der Weltposition (für Rasen, damit er zum Boden passt) */
 function rc3Strip(T, l0, l1, y0, y1, vs, world) {
@@ -13878,14 +13907,20 @@ function rc3World(T) {
   const std = o => new TH.MeshStandardMaterial({roughness:.85, metalness:0, ...o}), add = (m, cs = false, rs = true) => { m.castShadow = cs; m.receiveShadow = rs; W.add(m); return m; };
   const tun = T.tun || [], tunI = (i, m = 0) => tun.some(t => i >= t.a - m && i <= t.b + m), inTun = (x, z) => tun.some(t => { for (let i = t.a; i <= t.b; i += 3) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < (bar + 50) ** 2) return true; return false; });
   let gY = (x, z) => rcGround(T, x, z);
-  const far = (x, z, d) => { for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return !inTun(x, z); };
+  const keep = [], far = (x, z, d) => { for (const k of keep) if ((k.x - x) ** 2 + (k.z - z) ** 2 < k.r * k.r) return false; for (let i = 0; i < N; i += 4) if ((P[i].x - x) ** 2 + (P[i].z - z) ** 2 < d * d) return false; return !inTun(x, z); };
   // Texturen
-  const asphalt = rc3Tex(256, 256, (c, w, h) => { rc3Noise(c, w, h, RB ? [40, 30, 60] : AT ? [70, 72, 76] : [82, 84, 90], 34, 3);
-    if (!RB) { c.fillStyle = '#f2f2f2'; c.fillRect(6, 0, 7, h); c.fillRect(w - 13, 0, 7, h); if (AT) c.fillRect(w / 2 - 3, 0, 6, h / 2); }
-    c.globalAlpha = .12; for (let k = 0; k < 40; k++) { c.fillStyle = k % 2 ? '#000' : '#fff'; c.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 20, 1 + Math.random() * 3); } c.globalAlpha = 1; });
-  const grass = rc3Tex(256, 256, (c, w, h) => { rc3Noise(c, w, h, AT ? [86, 140, 62] : [84, 170, 64], 46, 5); c.globalAlpha = .14; c.fillStyle = '#e8ffb0'; for (let k = 0; k < 140; k++) c.fillRect(Math.random() * w, Math.random() * h, 1, 3 + Math.random() * 4); c.globalAlpha = 1; });
-  const kerb = rc3Tex(32, 64, (c, w, h) => { c.fillStyle = '#e8322b'; c.fillRect(0, 0, w, h / 2); c.fillStyle = '#f4f4f4'; c.fillRect(0, h / 2, w, h / 2); });
-  const sand = rc3Tex(128, 128, (c, w, h) => rc3Noise(c, w, h, [222, 196, 140], 40, 9));
+  const AS = rcHi() ? 512 : 256, asphalt = rc3Tex(AS, AS, (c, w, h) => { const d = c.createImageData(w, h), a = d.data, n1 = rc3VN(w, h, 3, 4), n2 = rc3VN(w, h, 4, 16), n3 = rc3VN(w, h, 5, 64), R2 = rngFrom(11), base = AT ? [78, 80, 84] : [74, 76, 82];
+    for (let i = 0; i < w * h; i++) { const u = (i % w) / w, r = R2(); let v = (n1[i] - .5) * 24 + (n2[i] - .5) * 16 + (n3[i] - .5) * 14 + (R2() - .5) * 26; if (r < .035) v += 34 * R2(); else if (r < .07) v -= 26 * R2();
+      v -= 11 * (Math.exp(-(((u - .32) / .08) ** 2)) + Math.exp(-(((u - .68) / .08) ** 2))); for (let k = 0; k < 3; k++) a[i * 4 + k] = Math.max(0, Math.min(255, base[k] + v)); a[i * 4 + 3] = 255; }
+    c.putImageData(d, 0, 0); const lw = w / 36, R3 = rngFrom(12);
+    for (let y = 0; y < h; y += 2) { c.fillStyle = `rgba(242,242,238,${.72 + R3() * .25})`; c.fillRect(lw * .6, y, lw, 2); c.fillRect(w - lw * 1.6, y, lw, 2); if (AT && y < h / 2) c.fillRect(w / 2 - lw * .4, y, lw * .8, 2); }
+    c.globalAlpha = .08; c.fillStyle = '#000'; for (let k = 0; k < 4; k++) c.fillRect(R3() * w * .7 + w * .1, R3() * h, w * (.1 + R3() * .2), h * (.05 + R3() * .1)); c.globalAlpha = 1; });
+  const grass = rc3Tex(512, 512, (c, w, h) => { const d = c.createImageData(w, h), a = d.data, n1 = rc3VN(w, h, 21, 6), n2 = rc3VN(w, h, 22, 24), R2 = rngFrom(23), base = AT ? [88, 140, 60] : [82, 160, 60];
+    for (let i = 0; i < w * h; i++) { const v = (n1[i] - .5) * 30 + (n2[i] - .5) * 22 + (R2() - .5) * 30; a[i * 4] = base[0] + v * .9; a[i * 4 + 1] = base[1] + v; a[i * 4 + 2] = base[2] + v * .6; a[i * 4 + 3] = 255; }
+    c.putImageData(d, 0, 0); c.lineWidth = 1; for (let k = 0; k < 2600; k++) { const x = R2() * w, y = R2() * h, l = 3 + R2() * 5, b = R2() < .5; c.strokeStyle = b ? 'rgba(220,255,160,.22)' : 'rgba(20,60,10,.25)'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (R2() - .5) * 2, y - l); c.stroke(); } });
+  const kerb = rc3Tex(64, 128, (c, w, h) => { c.fillStyle = '#d92b25'; c.fillRect(0, 0, w, h / 2); c.fillStyle = '#f2f2ee'; c.fillRect(0, h / 2, w, h / 2); const g2 = c.createLinearGradient(0, 0, w, 0); g2.addColorStop(0, 'rgba(0,0,0,.25)'); g2.addColorStop(.25, 'rgba(0,0,0,0)'); g2.addColorStop(.8, 'rgba(255,255,255,.12)'); g2.addColorStop(1, 'rgba(0,0,0,.2)'); c.fillStyle = g2; c.fillRect(0, 0, w, h);
+    const R2 = rngFrom(31); c.fillStyle = 'rgba(30,30,30,.18)'; for (let k = 0; k < 60; k++) c.fillRect(R2() * w, R2() * h, 1 + R2() * 3, 1 + R2() * 2); });
+  const sand = rc3Tex(256, 256, (c, w, h) => { const d = c.createImageData(w, h), a = d.data, n1 = rc3VN(w, h, 41, 8), R2 = rngFrom(42); for (let i = 0; i < w * h; i++) { const v = (n1[i] - .5) * 30 + (R2() - .5) * 46 + (R2() < .05 ? -40 * R2() : 0); a[i * 4] = 214 + v; a[i * 4 + 1] = 190 + v; a[i * 4 + 2] = 140 + v * .8; a[i * 4 + 3] = 255; } c.putImageData(d, 0, 0); });
   const checker = rc3Tex(256, 32, (c, w, h) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#111' : '#fafafa'; c.fillRect(i * 16, j * 16, 16, 16); } });
   // Boden mit Hügeln (Raster 16 m), weit draußen Berge mit Schnee
   if (!RB) {
@@ -13894,18 +13929,24 @@ function rc3World(T) {
     for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { const x = gx0 + i * cs, z = gz0 + j * cs; pos.push(x, rcGround(T, x, z), z); uv.push(x / 12, z / 12); }
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = i * (nz + 1) + j, b = a + nz + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
     const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new TH.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    add(new TH.Mesh(g, std({map:grass})));
+    const grassM = rc3Macro(std({map:grass, side:TH.DoubleSide}), AT ? .22 : .18, GP); add(new TH.Mesh(g, grassM));
     // Höhe genau auf dem gezeichneten Boden (gleiche Dreiecke wie oben), damit kleine Dinge nicht im Boden stecken
     gY = (x, z) => { const u = (x - gx0) / cs, v = (z - gz0) / cs, i = Math.max(0, Math.min(nx - 1, Math.floor(u))), j = Math.max(0, Math.min(nz - 1, Math.floor(v))), fx = u - i, fz = v - j, h = (a, b) => pos[((i + a) * (nz + 1) + j + b) * 3 + 1];
       return fx + fz <= 1 ? h(0, 0) + (h(1, 0) - h(0, 0)) * fx + (h(0, 1) - h(0, 0)) * fz : h(1, 1) + (h(0, 1) - h(1, 1)) * (1 - fx) + (h(1, 0) - h(1, 1)) * (1 - fz); };
     // Berge rundherum (wie vorher, als Höhenfeld mit Farben: Wiese, Wald, Fels, Schnee)
     const H = (x, z) => { const r = Math.hypot(x - cx, z - cz), g0 = rcGround(T, x, z); if (r < Rin) return g0; let sm = 0, a = .5, f = 1 / 700; for (let o = 0; o < 5; o++) { sm += a * (1 - Math.abs(2 * lzN(x * f + o * 13.7 + T.seed % 97, z * f - o * 7.9) - 1)); a *= .5; f *= 2.1; }
-      const kk = Math.min(1, (r - Rin) / (AT ? 1500 : 2200)); return g0 + Math.pow(kk, 1.3) * ((AT ? 300 : 140) + (AT ? 2800 : 1500) * sm * sm); };
+      const kk = Math.min(1, (r - Rin) / 2200); return g0 + Math.pow(kk, 1.3) * ((AT ? 200 : 140) + (AT ? 1700 : 1500) * sm * sm); };
     for (let i = 0; i <= NR; i++) { const r = Rin - 80 + 6000 * Math.pow(i / NR, 1.5);
       for (let j = 0; j <= NA; j++) { const an = j / NA * 6.283, x = cx + Math.sin(an) * r, z = cz + Math.cos(an) * r, h = H(x, z); mp.push(x, h, z);
-        const snow = (AT ? 900 : 1150) + 260 * lzN(x * .004, z * .004); let c = h < 120 ? [.33, .6, .24] : h < 700 ? [.16, .36, .18] : [.5, .5, .48]; if (h > snow) c = [.95, .96, .98]; mc.push(...c); } }
+      } }
     for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a2 = i * (NA + 1) + j, b2 = a2 + NA + 1; mi.push(a2, b2, a2 + 1, a2 + 1, b2, b2 + 1); }
-    const mg = new TH.BufferGeometry(); mg.setAttribute('position', new TH.Float32BufferAttribute(mp, 3)); mg.setAttribute('color', new TH.Float32BufferAttribute(mc, 3)); mg.setIndex(mi); mg.computeVertexNormals();
+    const mg = new TH.BufferGeometry(); mg.setAttribute('position', new TH.Float32BufferAttribute(mp, 3)); mg.setIndex(mi); mg.computeVertexNormals();
+    { const nr = mg.attributes.normal, mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * Math.max(0, Math.min(1, t)));
+      for (let k = 0; k < mp.length / 3; k++) { const x = mp[k * 3], h = mp[k * 3 + 1], z = mp[k * 3 + 2], ny = nr.getY(k), n = lzN(x * .01, z * .01), n2 = lzN(x * .003 + 5, z * .003);
+        const snow = (AT ? 820 : 1250) + 260 * n2, tree = (AT ? 560 : 520) + 180 * n, steep = 1 - ny;
+        let c = mix([.36, .58, .24], [.42, .55, .26], n); c = mix(c, mix([.13, .3, .15], [.1, .24, .14], n), (h - 60 - 80 * n) / 120); c = mix(c, mix([.44, .42, .38], [.55, .52, .47], n), (h - tree) / 160);
+        c = mix(c, [.46, .42, .37], (steep - .35) / .2); c = mix(c, [.94, .96, 1], Math.min((h - snow) / 140, (.62 - steep) / .15)); mc.push(...c); } }
+    mg.setAttribute('color', new TH.Float32BufferAttribute(mc, 3));
     add(new TH.Mesh(mg, std({vertexColors:true, roughness:1})), false, false);
   }
   // Fahrbahn, Randsteine, Rasenstreifen, Kiesbetten
@@ -13915,9 +13956,9 @@ function rc3World(T) {
     add(new TH.Mesh(rc3Strip(T, -hw, hw, -.7, -.7, 12), new TH.MeshBasicMaterial({color:0x140a26, side:TH.DoubleSide})));
     for (const sd of [1, -1]) add(new TH.Mesh(rc3Strip(T, sd * hw, sd * hw, .05, -.7, 12), new TH.MeshBasicMaterial({color:0xf0f4ff, side:TH.DoubleSide})));
   } else {
-    add(new TH.Mesh(rc3Strip(T, -hw, hw, .04, .04, 2 * hw), std({map:asphalt, roughness:.75, side:TH.DoubleSide})));
+    add(new TH.Mesh(rc3Strip(T, -hw, hw, .04, .04, 2 * hw), std({map:asphalt, bumpMap:asphalt, bumpScale:rcHi() ? 1.2 : 0, roughness:.82, side:TH.DoubleSide})));
     if (GP) for (const sd of [1, -1]) add(new TH.Mesh(rc3Strip(T, sd * hw, sd * (hw + RC_KERB), .05, .14, 4), std({map:kerb, roughness:.6, side:TH.DoubleSide})));
-    const k0 = GP ? hw + RC_KERB : hw, gm = std({map:grass, side:TH.DoubleSide});
+    const k0 = GP ? hw + RC_KERB : hw, gm = rc3Macro(std({map:grass, side:TH.DoubleSide}), AT ? .22 : .18, GP);
     for (const sd of [1, -1]) { add(new TH.Mesh(rc3Strip(T, sd * k0, sd * (bar + 3), sd === 1 ? .02 : .02, .0, 0, true), gm)); add(new TH.Mesh(rc3Strip(T, sd * (bar + 3), sd * (bar + 6), 0, -1.8, 0, true), gm)); }
     if (GP) { const pos = [], uv = [], idx = []; // Kiesbett außen in engen Kurven
       for (let i = 0; i < N; i++) { const q = P[i], r = P[(i + 1) % N]; if (Math.abs(q.ks) < 1 / 110) continue; const o = -Math.sign(q.ks), b0 = pos.length / 3;
@@ -13983,7 +14024,7 @@ function rc3World(T) {
     if (!RB) { const fl = std({color:SW ? 0x55504a : 0x77787c}); for (const sd of [1, -1]) W.add(band([[sd * (hw + 1.5), .22], [sd * w, .22]], fl));
       if (SW) { const wa = new TH.MeshStandardMaterial({color:0x2f6b55, emissive:0x1a5a40, emissiveIntensity:.8, roughness:.15, metalness:.3}); for (const sd of [1, -1]) W.add(band([[sd * (w - 3.4), .26], [sd * (w - .4), .26]], wa)); }
       // Hügel über der Röhre (Ränder im Gelände vergraben)
-      const hill = band([[-W2, -2.5, 'g'], [-w - 8, top + 3.5], [w + 8, top + 3.5], [W2, -2.5, 'g']], std({map:rc3Tex(256, 256, (c, w2, h2) => rc3Noise(c, w2, h2, AT ? [96, 132, 70] : [88, 160, 66], 40, 5)), side:TH.DoubleSide}), {world:true}); hill.castShadow = hill.receiveShadow = true; W.add(hill); }
+      const hill = band([[-W2, -2.5, 'g'], [-w - 8, top + 3.5], [w + 8, top + 3.5], [W2, -2.5, 'g']], rc3Macro(std({map:grass, side:TH.DoubleSide}), AT ? .22 : .18, GP), {world:true}); hill.castShadow = hill.receiveShadow = true; W.add(hill); }
     // Stirnwände mit Öffnung an beiden Enden
     for (const i of [tu.a, tu.b]) { const q = P[i], V = TH.Vector2, gh = l => rcGround(T, q.x + q.nx * l, q.z + q.nz * l) - q.y;
       const ring = arch.map(([l, h]) => new V(l * (w + 1.8) / w, h < 0 ? -2 : h + 1.8));
@@ -14006,11 +14047,25 @@ function rc3World(T) {
       const base = new TH.Mesh(new TH.BoxGeometry(40, 9, 1), std({color:0x7a808c})); base.position.set(0, 4.5, -5); g.add(base);
       const roof = new TH.Mesh(new TH.BoxGeometry(42, .4, 12), std({color:st === 1 ? 0x2f5fd0 : 0xd03a3a, roughness:.5})); roof.position.set(0, 11.5, -.5); roof.castShadow = true; g.add(roof);
       for (const x of [-19, 0, 19]) { const c = new TH.Mesh(new TH.CylinderGeometry(.25, .25, 11.5, 10), std({color:0x9aa0aa, metalness:.5})); c.position.set(x, 5.75, -5.5); g.add(c); }
-      g.position.set(p.x, p.y, p.z); g.rotation.y = p.yw + (outS > 0 ? -Math.PI / 2 : Math.PI / 2); W.add(g); }
+      keep.push({x:p.x, z:p.z, r:30}); g.position.set(p.x, p.y, p.z); g.rotation.y = p.yw + (outS > 0 ? -Math.PI / 2 : Math.PI / 2); W.add(g); }
     const ads = ['DARKIME', 'TURBO!', '★ KART ★', 'ALAN CUP', 'VOLLGAS'], adc = ['#ffcf3f', '#4dd2ff', '#ff4d6d', '#4ddc84', '#c77dff'];
     for (let i = 40, k = 0; i < N - 40; i += 55) { const q = P[i]; if (Math.abs(q.ks) > 1 / 300 || tunI(i, 10) || q.y - q.yg > .6) continue;
       for (const sd of [1, -1]) { const c = rcAt(T, q.s, sd * (bar + 2.6)), n = k++ % ads.length, tx = rc3Tex(512, 128, (cc, w, h) => { cc.fillStyle = adc[n]; cc.fillRect(0, 0, w, h); cc.fillStyle = '#1a1030'; cc.font = '900 84px sans-serif'; cc.textAlign = 'center'; cc.textBaseline = 'middle'; cc.fillText(ads[n], w / 2, h / 2 + 4); });
         const b = new TH.Mesh(new TH.BoxGeometry(.3, 3, 12), [std({map:tx}), std({map:tx}), std({color:0xeeeeee}), std({color:0xeeeeee}), std({color:0xeeeeee}), std({color:0xeeeeee})]); b.position.set(c.x, c.y + 2.6, c.z); b.rotation.y = c.yw; b.castShadow = true; W.add(b); } }
+  }
+  /* Boxengebäude innen an der Start-Geraden: Garagen mit Rolltor und Teamfarbe, verglaster Oberstock, Dach, Schild in der Mitte */
+  if (GP) {
+    const ins = T.ins, cols = ['#ff4d6d', '#4dd2ff', '#ffcf3f', '#4ddc84', '#c77dff'];
+    const doorT = cols.map((cl, v) => rc3Tex(256, 160, (c, w, h) => { c.fillStyle = '#dfe2e8'; c.fillRect(0, 0, w, h); c.fillStyle = cl; c.fillRect(0, 0, w, 30); c.fillStyle = '#4c515b'; c.fillRect(26, 42, w - 52, h - 42);
+      c.fillStyle = 'rgba(255,255,255,.16)'; for (let y = 48; y < h; y += 9) c.fillRect(26, y, w - 52, 2); c.fillStyle = '#1a1030'; c.font = '900 22px sans-serif'; c.textAlign = 'center'; c.fillText('BOX ' + (v + 1), w / 2, 23); }));
+    const glass = new TH.MeshStandardMaterial({color:0x1d3550, roughness:.06, metalness:.75, emissive:0x0c1c34, emissiveIntensity:.7}), conc = std({color:0xdfe2e8, roughness:.7}), dark = std({color:0x3a3d45}), roofM = std({color:0x2c2f37, roughness:.45, metalness:.4});
+    for (let k = 0; k < 9; k++) { const c = rcAt(T, -150 + k * 12.6, ins * (bar + 13)), q = P[c.i], fx = Math.sign(Math.cos(c.yw) * -ins * q.nx - Math.sin(c.yw) * -ins * q.nz) || 1, g = new TH.Group(), y0 = gY(c.x, c.z) - .2, dm = std({map:doorT[k % 5], roughness:.6});
+      const box = (geo, mat, x, y, z) => { const m = new TH.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+      box(new TH.BoxGeometry(10, 5, 12.4), fx > 0 ? [dm, conc, conc, conc, conc, conc] : [conc, dm, conc, conc, conc, conc], 0, 2.5, 0); box(new TH.BoxGeometry(10.2, 4, 12.6), dark, 0, -2, 0);
+      box(new TH.BoxGeometry(8.6, 3.4, 12.4), glass, -fx * .5, 6.7, 0); box(new TH.BoxGeometry(11.6, .45, 12.8), roofM, fx * .5, 8.6, 0); box(new TH.BoxGeometry(.3, 1, 12.6), conc, fx * 4.15, 5.4, 0);
+      if (k === 4) { const tx = rc3Tex(512, 96, (cc, w, h) => { cc.fillStyle = '#1a1030'; cc.fillRect(0, 0, w, h); cc.fillStyle = '#ffcf3f'; cc.font = '900 58px sans-serif'; cc.textAlign = 'center'; cc.textBaseline = 'middle'; cc.fillText('DARKIME RACING', w / 2, h / 2 + 3); });
+        const sg = box(new TH.BoxGeometry(.4, 3, 22), [std({map:tx, emissive:0xffffff, emissiveMap:tx, emissiveIntensity:.5}), std({map:tx}), dark, dark, dark, dark], fx * 2, 10.6, 0); if (fx < 0) sg.rotation.y = Math.PI; }
+      g.position.set(c.x, y0, c.z); g.rotation.y = c.yw; W.add(g); keep.push({x:c.x, z:c.z, r:13}); }
   }
   // Bäume, Riesenpilze, Büsche, Blumen (Grand Prix); Tannen und Hütten (Alpen); Weltraum: Sterne, Planeten, Felsbrocken
   if (!RB) {
@@ -14026,14 +14081,33 @@ function rc3World(T) {
       for (let k = 0; k < 900 * mul; k++) { const q = P[Math.floor(R() * N)], lat = (R() < .5 ? 1 : -1) * (bar + 4 + R() * 30), x = q.x + q.nx * lat, z = q.z + q.nz * lat; if (!far(x, z, bar + 3)) continue; const y = rcGround(T, x, z);
         if (k % 3) flowers.push({x, y:y + .2, z, sx:.22, c:[[1, .3, .4], [1, .85, .2], [.95, .95, 1], [.7, .4, 1]][k % 4]}); else bush.push({x, y:y + .4, z, sx:1.2 + R(), sy:.9, sz:1.2 + R(), c:[.2, .5 + R() * .1, .2]}); }
     }
-    const tm = std({color:0xffffff, roughness:.9});
-    W.add(rc3Inst(new TH.CylinderGeometry(.5, .6, 1, 8), tm, trunks)); W.add(rc3Inst(new TH.IcosahedronGeometry(1, 1), tm, crowns)); W.add(rc3Inst(new TH.ConeGeometry(1, 1, 9), tm, pines)); if (snowT.length) W.add(rc3Inst(new TH.ConeGeometry(1, 1, 9), tm, snowT));
+    const tm = std({color:0xffffff, roughness:.9}), fm = std({color:0xffffff, roughness:.95, flatShading:true});
+    const pineG = rc3Lumpy(rc3Merge([new TH.ConeGeometry(1, .5, 8).translate(0, -.2, 0), new TH.ConeGeometry(.78, .45, 8).translate(0, .05, 0), new TH.ConeGeometry(.52, .42, 8).translate(0, .29, 0)]), .07, 3);
+    W.add(rc3Inst(new TH.CylinderGeometry(.5, .6, 1, 7), tm, trunks)); W.add(rc3Inst(rc3Lumpy(new TH.IcosahedronGeometry(1, 1), .16, 5), fm, crowns)); W.add(rc3Inst(pineG, fm, pines)); if (snowT.length) W.add(rc3Inst(rc3Lumpy(new TH.ConeGeometry(1, 1, 8), .08, 7), fm, snowT));
     if (shrooms.length) { // Riesenpilze: weißer Stiel, Hut mit weißen Punkten
       W.add(rc3Inst(new TH.CylinderGeometry(.9, 1, 1, 14), std({color:0xffffff, roughness:.7}), shrooms));
       const capG = new TH.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), dotsM = []; W.add(rc3Inst(capG, std({color:0xffffff, roughness:.5}), caps));
       for (const c of caps) for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + c.ry, r = c.sx * .62; dotsM.push({x:c.x + Math.cos(a) * r, y:c.y + c.sy * .62, z:c.z + Math.sin(a) * r, sx:c.sx * .2, sy:c.sx * .08, sz:c.sx * .2, c:[1, 1, 1]}); }
       W.add(rc3Inst(new TH.SphereGeometry(1, 10, 6), std({color:0xffffff}), dotsM)); }
-    if (bush.length) W.add(rc3Inst(new TH.IcosahedronGeometry(1, 1), tm, bush)); if (flowers.length) W.add(rc3Inst(new TH.IcosahedronGeometry(1, 0), std({color:0xffffff, emissive:0x111111}), flowers, false));
+    if (bush.length) W.add(rc3Inst(rc3Lumpy(new TH.IcosahedronGeometry(1, 1), .2, 9), fm, bush));
+    { // Grasbüschel und kleine Steine an den Rändern, Alpen: Wiesenblumen, große Felsen, Holzzäune
+      const tufts = [], stones = [], fl2 = [], rocks = [];
+      for (let k = 0; k < (touch ? 1400 : 3600); k++) { const q = P[Math.floor(R() * N)], lat = (R() < .5 ? 1 : -1) * (bar + 4 + R() ** 1.6 * 70), x = q.x + q.nx * lat, z = q.z + q.nz * lat; if (!far(x, z, bar + 3)) continue; const y = gY(x, z);
+        if (k % 6 === 0) stones.push({x, y:y + .05, z, rx:R() * 3, ry:R() * 3, sx:.25 + R() * .5, sy:.15 + R() * .25, sz:.25 + R() * .4, c:[.5 + R() * .1, .48 + R() * .1, .45 + R() * .08]});
+        else if (AT && k % 4 === 0) fl2.push({x, y:y + .25, z, sx:.18, c:[[1, 1, 1], [1, .85, .2], [.7, .45, 1], [1, .4, .5]][k % 4 === 0 ? Math.floor(R() * 4) : 0]});
+        else tufts.push({x, y:y - .05, z, ry:R() * 6, sx:.5 + R() * .5, sy:.45 + R() * .5, c:R() < .3 ? [.62, .66, .28] : [.22, .45 + R() * .1, .16]}); }
+      const tuftG = rc3Merge([-.5, 0, .5].map((a, k) => new TH.ConeGeometry(.16, 1, 4).translate(0, .5, 0).rotateZ(a * .7).rotateY(k * 2.1)));
+      W.add(rc3Inst(tuftG, fm, tufts, false)); W.add(rc3Inst(new TH.IcosahedronGeometry(1, 0), fm, stones, false)); if (fl2.length) W.add(rc3Inst(new TH.IcosahedronGeometry(1, 0), std({color:0xffffff, emissive:0x111111}), fl2, false));
+      if (AT) { for (let k = 0; k < 160; k++) { const q = P[Math.floor(R() * N)], lat = (R() < .5 ? 1 : -1) * (bar + 25 + R() * 160), x = q.x + q.nx * lat, z = q.z + q.nz * lat; if (!far(x, z, bar + 18)) continue; const sc2 = 2 + R() ** 2 * 7;
+          rocks.push({x, y:gY(x, z) + sc2 * .15, z, rx:R() * 3, ry:R() * 3, sx:sc2, sy:sc2 * (.5 + R() * .4), sz:sc2 * (.7 + R() * .4), c:[.5 + R() * .08, .48 + R() * .06, .44 + R() * .05]}); }
+        W.add(rc3Inst(rc3Lumpy(new TH.IcosahedronGeometry(1, 1), .22, 13), fm, rocks));
+        const posts = [], rails = []; let run = 0, sd = 1, prev = null;
+        for (let i = 0; i < N; i += 3) { if (!run) { prev = null; if (R() < .05) { run = 12 + Math.floor(R() * 20); sd = R() < .5 ? 1 : -1; } continue; } run--;
+          const q = P[i], x = q.x + q.nx * sd * (bar + 7), z = q.z + q.nz * sd * (bar + 7); if (!far(x, z, bar + 5)) { prev = null; continue; } const y = gY(x, z);
+          posts.push({x, y:y + .55, z, sx:.14, sy:1.3, sz:.14, c:[.42, .28, .16]});
+          if (prev) { const len = Math.hypot(x - prev.x, z - prev.z), ry = Math.atan2(x - prev.x, z - prev.z); for (const h of [.5, 1]) rails.push({x:(x + prev.x) / 2, y:(y + prev.y) / 2 + h, z:(z + prev.z) / 2, ry, rx:-Math.atan2(y - prev.y, len), sx:.09, sy:.12, sz:len + .2, c:[.5, .34, .2]}); }
+          prev = {x, y, z}; }
+        W.add(rc3Inst(new TH.BoxGeometry(1, 1, 1), tm, posts)); W.add(rc3Inst(new TH.BoxGeometry(1, 1, 1), tm, rails)); } } if (flowers.length) W.add(rc3Inst(new TH.IcosahedronGeometry(1, 0), std({color:0xffffff, emissive:0x111111}), flowers, false));
     /* Neben der Strecke: Grand Prix kleine Dörfer (bunte Häuser mit Fenstern und Satteldach, Schornstein), Windräder, Heuballen;
        Alpen zusätzlich Kühe auf den Wiesen und eine Kirche mit Zwiebelturm */
     { const walls = [], roofs = [], chim = [], bales = [], spin = [], hs = (x, z, ry, big) => { const y0 = gY(x, z) - .2, w = 7 + R() * 3, d = 9 + R() * 4, h = big ? 7 : 4 + R() * 1.5;
@@ -14080,8 +14154,11 @@ function rc3World(T) {
         poles.push({x:c.x, y:c.y + 3.5, z:c.z, sx:.16, sy:7, sz:.16, c:[.22, .23, .27]}); poles.push({x:(c.x + a.x) / 2, y:c.y + 6.9, z:(c.z + a.z) / 2, ry:Math.atan2(a.x - c.x, a.z - c.z), rx:Math.PI / 2, sx:.1, sy:2.3, sz:.1, c:[.22, .23, .27]}); heads.push({x:a.x, y:a.y + 6.7, z:a.z, sx:.38, sy:.28, sz:.38, c:[1, 1, 1]}); }
       W.add(rc3Inst(new TH.CylinderGeometry(1, 1, 1, 8), std({color:0xffffff, metalness:.6, roughness:.4}), poles)); W.add(rc3Inst(new TH.SphereGeometry(1, 14, 10), new TH.MeshStandardMaterial({color:0xffffff, emissive:GP ? 0xffc27a : 0xfff0cf, emissiveIntensity:GP ? 4 : 2.2}), heads, false)); }
     // Wolken: weiche Kugelhaufen
-    const cl = []; for (let k = 0; k < 40; k++) { const cx = X0 + R() * XW, cz = Z0 + R() * ZW, y = 220 + R() * 200; for (let q = 0; q < 6; q++) cl.push({x:cx + (R() - .5) * 70, y:y + (R() - .5) * 14, z:cz + (R() - .5) * 50, sx:18 + R() * 22, sy:10 + R() * 8, sz:18 + R() * 20, c:[1, 1, 1]}); }
-    W.add(rc3Inst(new TH.IcosahedronGeometry(1, 1), new TH.MeshStandardMaterial({color:0xffffff, roughness:1, emissive:0x8899aa, emissiveIntensity:.35, flatShading:false}), cl, false));
+    const cloudT = [0, 1, 2].map(v => rc3Tex(256, 128, (c, w, h) => { const R2 = rngFrom(51 + v);
+      for (let k = 0; k < 46; k++) { const x = w * (.18 + .64 * R2()), y = h * (.42 + .3 * R2() ** .7) - (1 - Math.abs(x / w - .5) * 2) * h * .18, r = h * (.13 + .2 * R2()), g = c.createRadialGradient(x, y, 0, x, y, r), sh = Math.round(205 + 50 * (1 - y / h));
+        g.addColorStop(0, `rgba(${sh},${sh},${Math.min(255, sh + 12)},.55)`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); } }));
+    for (let k = 0; k < 46; k++) { const sp = new TH.Sprite(new TH.SpriteMaterial({map:cloudT[k % 3], color:GP ? 0xffd9c4 : 0xffffff, transparent:true, depthWrite:false, opacity:.92})), s = 260 + R() * 340;
+      sp.position.set(X0 + R() * XW, 480 + R() * 380, Z0 + R() * ZW); sp.scale.set(s, s * .45, 1); W.add(sp); }
   } else {
     const mx = (T.x0 + T.x1) / 2, mz = (T.z0 + T.z1) / 2, sp = [], sc = [];
     for (let k = 0; k < 3000; k++) { const u = R() * 2 - 1, a = R() * 6.283, r = 3000 + R() * 600, s = Math.sqrt(1 - u * u); sp.push(mx + Math.cos(a) * s * r, u * r * .8, mz + Math.sin(a) * s * r); const c = R() < .2 ? [1, .85, .6] : R() < .3 ? [.6, .75, 1] : [1, 1, 1]; sc.push(...c); }
@@ -14094,41 +14171,70 @@ function rc3World(T) {
       if (k === 4) { const ring = new TH.Mesh(new TH.RingGeometry(rad * 1.35, rad * 2, 64), new TH.MeshStandardMaterial({color:0xe8d2a0, side:TH.DoubleSide, transparent:true, opacity:.75, fog:false})); ring.position.copy(m.position); ring.rotation.x = -Math.PI / 2 + .3; W.add(ring); } });
     const rocks = []; for (let k = 0; k < 220; k++) { const q = P[Math.floor(R() * N)], lat = (R() < .5 ? 1 : -1) * (25 + R() * 380), x = q.x + q.nx * lat, z = q.z + q.nz * lat; if (!far(x, z, 22)) continue; const s = 2 + R() * 8; rocks.push({x, y:q.y + (R() - .4) * 110, z, rx:R() * 3, ry:R() * 3, sx:s, sy:s * .7, sz:s * .9, c:[.42 + R() * .1, .36, .46]}); }
     W.add(rc3Inst(new TH.IcosahedronGeometry(1, 0), std({color:0xffffff, flatShading:true}), rocks));
+    const arcs = [], ac = [[2.6, .5, 2.2], [.5, 2.2, 2.8], [2.8, 2.2, .4], [.6, 2.8, 1]];
+    for (let i = 30, k = 0; i < N - 30; i += Math.round(130 / T.ds)) { const q = P[i]; if (tunI(i, 20)) continue; let ok = true;
+      for (let j = 0; j < N && ok; j += 3) if (Math.min(Math.abs(j - i), N - Math.abs(j - i)) > 40 && (P[j].x - q.x) ** 2 + (P[j].z - q.z) ** 2 < 45 * 45) ok = false;
+      if (ok) arcs.push({x:q.x, y:q.y, z:q.z, ry:Math.atan2(q.tx, q.tz), c:ac[k++ % 4]}); }
+    W.add(rc3Inst(new TH.TorusGeometry(hw + 2.5, .32, 8, 48, Math.PI), new TH.MeshBasicMaterial({color:0xffffff, toneMapped:false}), arcs, false));
+    const neb = [['255,60,200', 0], ['80,140,255', 1], ['150,80,255', 2], ['60,220,200', 3]].map(([c0, v]) => rc3Tex(256, 256, (c, w, h) => { const R2 = rngFrom(70 + v);
+      for (let k = 0; k < 18; k++) { const x = w * (.25 + .5 * R2()), y = h * (.25 + .5 * R2()), r = w * (.12 + .22 * R2()), g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${c0},.22)`); g.addColorStop(1, `rgba(${c0},0)`); c.fillStyle = g; c.fillRect(0, 0, w, h); } }));
+    for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283 + R(), d = 3600 + R() * 500, sp = new TH.Sprite(new TH.SpriteMaterial({map:neb[k % 4], transparent:true, depthWrite:false, blending:TH.AdditiveBlending, fog:false, opacity:.6})), s2 = 2600 + R() * 2200;
+      sp.position.set(mx + Math.cos(a) * d, -600 + R() * 1800, mz + Math.sin(a) * d); sp.scale.set(s2, s2, 1); W.add(sp); }
   }
   return W;
 }
-/* Kart mit Fahrer: Chassis, Seitenkästen, Stoßfänger, Motor mit Auspuff, Sitz, Lenkrad, große Hinterräder. +z = vorn */
+/* Kart mit Fahrer: Bodenplatte, runde Seitenkästen, Front- und Heckschürze, Motor mit Kühlrippen und Auspuff, Sitzschale, kleiner Heckflügel.
+   Fahrer im Rennanzug mit Streifen, Helm mit Streifen und dunklem Visier. +z = vorn */
 function rc3Kart(hex) {
-  const TH = RC3.T, g = new TH.Group(), col = new TH.Color(hex), body = new TH.MeshStandardMaterial({color:col, roughness:.32, metalness:.25}), dark = new TH.MeshStandardMaterial({color:0x1d1d22, roughness:.7});
-  const chrome = new TH.MeshStandardMaterial({color:0xd8dce4, roughness:.2, metalness:.9}), tire = new TH.MeshStandardMaterial({color:0x151517, roughness:.95}), skin = new TH.MeshStandardMaterial({color:0xf1c9a5, roughness:.7});
+  const TH = RC3.T, g = new TH.Group(), col = new TH.Color(hex), body = new TH.MeshStandardMaterial({color:col, roughness:.28, metalness:.2}), dark = new TH.MeshStandardMaterial({color:0x1b1c22, roughness:.6, metalness:.1});
+  const chrome = new TH.MeshStandardMaterial({color:0xd8dce4, roughness:.18, metalness:.95}), tire = new TH.MeshStandardMaterial({color:0x161618, roughness:.92}), skin = new TH.MeshStandardMaterial({color:0xf1c9a5, roughness:.7});
+  const white = new TH.MeshStandardMaterial({color:0xf6f6f2, roughness:.35}), light = new TH.MeshStandardMaterial({color:col.clone().lerp(new TH.Color(0xffffff), .45), roughness:.3, metalness:.15}), metal = new TH.MeshStandardMaterial({color:0x7a7f8a, roughness:.35, metalness:.8});
   const M = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new TH.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
-  M(new TH.BoxGeometry(1.5, .16, 2.7), body, 0, .32, 0); M(new TH.BoxGeometry(1.3, .06, 2.4), dark, 0, .23, 0);
-  const nose = M(new TH.CapsuleGeometry(.36, 1.1, 6, 16), body, 0, .52, .75, Math.PI / 2); nose.scale.set(1.7, 1, .75);
-  for (const sx of [1, -1]) { M(new TH.BoxGeometry(.34, .34, 1.25), body, sx * .72, .52, -.15); M(new TH.BoxGeometry(.36, .06, 1.27), new TH.MeshStandardMaterial({color:0xffffff, roughness:.4}), sx * .72, .7, -.15); }
-  const bump = new TH.MeshStandardMaterial({color:col.clone().lerp(new TH.Color(0xffffff), .35), roughness:.3, metalness:.2}); M(new TH.CylinderGeometry(.12, .12, 1.9, 12), bump, 0, .42, 1.52, 0, 0, Math.PI / 2); M(new TH.CylinderGeometry(.12, .12, 1.9, 12), bump, 0, .46, -1.42, 0, 0, Math.PI / 2);
-  M(new TH.BoxGeometry(.78, .42, .55), new TH.MeshStandardMaterial({color:0x6c717c, roughness:.35, metalness:.7}), 0, .66, -1.0);
-  for (const sx of [.24, -.24]) M(new TH.CylinderGeometry(.075, .09, .5, 12), chrome, sx, .82, -1.38, Math.PI / 2.4);
-  M(new TH.BoxGeometry(.72, .16, .6), dark, 0, .52, -.45); M(new TH.BoxGeometry(.72, .7, .14), dark, 0, .9, -.75, -.15);
-  M(new TH.CylinderGeometry(.035, .035, .6, 8), dark, 0, .82, .42, -.9); M(new TH.TorusGeometry(.2, .035, 8, 20), dark, 0, 1.02, .22, -.9);
-  // Fahrer: Körper, Arme zum Lenkrad, Kopf mit Helm in der Spielerfarbe und Visier
-  const shirt = new TH.MeshStandardMaterial({color:col.clone().multiplyScalar(.7), roughness:.8});
-  M(new TH.CapsuleGeometry(.25, .32, 6, 12), shirt, 0, 1.07, -.48, -.12);
-  for (const sx of [1, -1]) M(new TH.CapsuleGeometry(.075, .42, 4, 8), shirt, sx * .25, 1.05, -.12, -1.1, 0, -sx * .25);
-  M(new TH.SphereGeometry(.2, 16, 12), skin, 0, 1.52, -.44);
-  const helmet = M(new TH.SphereGeometry(.27, 20, 14), body, 0, 1.58, -.46); helmet.scale.set(1, 1.02, 1.08);
-  M(new TH.SphereGeometry(.2, 16, 10, -Math.PI * .4, Math.PI * .8, Math.PI * .3, Math.PI * .35), new TH.MeshStandardMaterial({color:0x101828, roughness:.1, metalness:.6}), 0, 1.56, -.36);
-  // Räder: Reifen + Felge, vorn lenkbar
+  const RB = (w, h, d, r) => { const sh = new TH.Shape(), x = -w / 2, y = -h / 2; sh.moveTo(x + r, y); sh.lineTo(x + w - r, y); sh.quadraticCurveTo(x + w, y, x + w, y + r); sh.lineTo(x + w, y + h - r); sh.quadraticCurveTo(x + w, y + h, x + w - r, y + h); sh.lineTo(x + r, y + h); sh.quadraticCurveTo(x, y + h, x, y + h - r); sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y);
+    return new TH.ExtrudeGeometry(sh, {depth:d, bevelEnabled:true, bevelSize:Math.min(.05, r * .5), bevelThickness:.05, bevelSegments:3, curveSegments:6}).translate(0, 0, -d / 2); };
+  // Rahmen und Bodenplatte
+  M(RB(1.36, 2.5, .08, .3), dark, 0, .26, 0, Math.PI / 2); for (const sx of [.5, -.5]) M(new TH.CylinderGeometry(.04, .04, 2.6, 8), metal, sx, .3, 0, Math.PI / 2);
+  // Frontschürze (Nase) mit weißem Streifen, Frontstoßfänger
+  const nose = M(new TH.CapsuleGeometry(.36, 1.0, 8, 20), body, 0, .5, .82, Math.PI / 2); nose.scale.set(1.75, 1, .7);
+  const ns = M(new TH.CapsuleGeometry(.36, 1.0, 8, 20), white, 0, .515, .82, Math.PI / 2); ns.scale.set(.42, 1.01, .705);
+  M(new TH.BoxGeometry(.55, .22, .06), white, 0, .62, 1.38, -.5); M(RB(1.7, .22, .2, .1), light, 0, .38, 1.55);
+  // Seitenkästen, rund, mit weißem Streifen
+  for (const sx of [1, -1]) { const p = M(new TH.CapsuleGeometry(.2, 1.0, 6, 16), body, sx * .74, .46, -.12, Math.PI / 2); p.scale.set(1.15, 1, 1); M(new TH.BoxGeometry(.06, .08, 1.05), white, sx * .98, .5, -.12); }
+  // Heckschürze: breiter, abgerundeter Kasten mit Luftschlitzen
+  M(RB(1.96, .2, .22, .09), light, 0, .36, -1.55); for (let k = -2; k <= 2; k++) M(new TH.BoxGeometry(.16, .08, .03), dark, k * .22, .36, -1.715);
+  // Motor mit Kühlrippen, Auspuff nach hinten
+  M(new TH.BoxGeometry(.66, .3, .5), metal, 0, .62, -1.02); for (let k = 0; k < 5; k++) M(new TH.BoxGeometry(.7, .03, .54), metal, 0, .8 + k * .045, -1.02);
+  M(new TH.CylinderGeometry(.16, .16, .14, 16), dark, .3, .66, -.78, 0, 0, Math.PI / 2);
+  for (const sx of [.2, -.2]) { M(new TH.CylinderGeometry(.07, .08, .42, 12), chrome, sx, .74, -1.4, Math.PI / 2.3); M(new TH.CylinderGeometry(.085, .085, .05, 12), dark, sx, .8, -1.6, Math.PI / 2.3); }
+  // Sitzschale, Lenksäule, Lenkrad
+  const seat = M(new TH.CylinderGeometry(.38, .34, .72, 20, 1, true, Math.PI * .6, Math.PI * .8), new TH.MeshStandardMaterial({color:0x22232b, roughness:.5, side:TH.DoubleSide}), 0, .78, -.6, -.2); seat.scale.set(1, 1, .9);
+  M(new TH.CylinderGeometry(.33, .33, .08, 18), dark, 0, .45, -.48);
+  M(new TH.CylinderGeometry(.03, .03, .6, 8), dark, 0, .8, .42, -.9); M(new TH.TorusGeometry(.19, .035, 8, 22), dark, 0, 1.0, .22, -.9);
+  // kleiner Heckflügel auf zwei Stützen
+  for (const sx of [.36, -.36]) M(new TH.BoxGeometry(.05, .32, .1), dark, sx, .98, -1.38, .2);
+  M(RB(1.1, .05, .3, .025), body, 0, 1.14, -1.45, -.12); M(new TH.BoxGeometry(1.12, .02, .08), white, 0, 1.17, -1.34, -.12);
+  for (const sx of [.56, -.56]) M(new TH.BoxGeometry(.04, .22, .38), light, sx, 1.11, -1.45);
+  // Fahrer: Rennanzug in Spielerfarbe mit weißen Streifen, Arme zum Lenkrad, Helm mit Streifen und Visier
+  const suit = new TH.MeshStandardMaterial({color:col.clone().multiplyScalar(.75), roughness:.75});
+  M(new TH.CapsuleGeometry(.26, .3, 8, 16), suit, 0, 1.06, -.5, -.15); for (const sx of [.13, -.13]) M(new TH.CapsuleGeometry(.03, .34, 4, 8), white, sx, 1.08, -.73, -.15);
+  for (const sx of [1, -1]) { M(new TH.SphereGeometry(.13, 12, 10), suit, sx * .27, 1.26, -.48); M(new TH.CapsuleGeometry(.075, .42, 4, 10), suit, sx * .25, 1.05, -.12, -1.1, 0, -sx * .25); M(new TH.SphereGeometry(.08, 10, 8), dark, sx * .19, 1.0, .19); }
+  M(new TH.CylinderGeometry(.12, .14, .12, 14), dark, 0, 1.36, -.46);
+  const helmet = M(new TH.SphereGeometry(.28, 24, 18), body, 0, 1.6, -.46); helmet.scale.set(1, 1.02, 1.1);
+  for (const ph of [Math.PI / 2, Math.PI * 1.5]) M(new TH.SphereGeometry(.284, 24, 12, ph - .14, .28, 0, Math.PI * .62), white, 0, 1.6, -.46).scale.set(1, 1.02, 1.1);
+  M(new TH.SphereGeometry(.2, 18, 10, -Math.PI * .42, Math.PI * .84, Math.PI * .32, Math.PI * .3), new TH.MeshStandardMaterial({color:0x0d1420, roughness:.05, metalness:.8}), 0, 1.58, -.33);
+  // Räder: Reifen mit abgerundeten Kanten, Felge mit Speichen, vorn lenkbar
   const wheels = [], steer = [];
-  for (const [x, z, r, w, front] of [[.86, -.88, .38, .36, false], [-.86, -.88, .38, .36, false], [.8, .95, .3, .28, true], [-.8, .95, .3, .28, true]]) {
+  for (const [x, z, r, w, front] of [[.88, -.9, .38, .38, false], [-.88, -.9, .38, .38, false], [.82, .97, .3, .28, true], [-.82, .97, .3, .28, true]]) {
     const hub = new TH.Group(); hub.position.set(x, r, z); g.add(hub); const spin = new TH.Group(); hub.add(spin);
-    const t = new TH.Mesh(new TH.CylinderGeometry(r, r, w, 22), tire); t.rotation.z = Math.PI / 2; t.castShadow = true; spin.add(t);
-    const rim = new TH.Mesh(new TH.CylinderGeometry(r * .58, r * .58, w + .02, 16), chrome); rim.rotation.z = Math.PI / 2; spin.add(rim);
-    const sp = new TH.Mesh(new TH.BoxGeometry(w + .04, r * 1.05, .06), body); spin.add(sp);
+    const t = new TH.Mesh(new TH.CylinderGeometry(r - .04, r - .04, w, 26), tire); t.rotation.z = Math.PI / 2; t.castShadow = true; spin.add(t);
+    for (const e of [w / 2 - .04, -w / 2 + .04]) { const tr = new TH.Mesh(new TH.TorusGeometry(r - .05, .05, 8, 26), tire); tr.rotation.y = Math.PI / 2; tr.position.x = e; spin.add(tr); }
+    const rim = new TH.Mesh(new TH.CylinderGeometry(r * .6, r * .6, w + .02, 18), chrome); rim.rotation.z = Math.PI / 2; spin.add(rim);
+    for (let k = 0; k < 3; k++) { const sp = new TH.Mesh(new TH.BoxGeometry(w + .05, r * 1.08, .07), body); sp.rotation.x = k * Math.PI / 3; spin.add(sp); }
     wheels.push(spin); if (front) steer.push(hub); }
-  for (const sx of [.42, -.42]) { M(new TH.SphereGeometry(.09, 10, 8), new TH.MeshStandardMaterial({color:0xffffff, emissive:0xfff4d0, emissiveIntensity:3}), sx, .55, 1.62); M(new TH.BoxGeometry(.18, .08, .04), new TH.MeshStandardMaterial({color:0xff2a2a, emissive:0xff1a1a, emissiveIntensity:2.5}), sx * 1.4, .55, -1.55); }
+  for (const sx of [.42, -.42]) { M(new TH.SphereGeometry(.09, 10, 8), new TH.MeshStandardMaterial({color:0xffffff, emissive:0xfff4d0, emissiveIntensity:3}), sx, .52, 1.6); M(new TH.BoxGeometry(.24, .08, .03), new TH.MeshStandardMaterial({color:0xff2a2a, emissive:0xff1a1a, emissiveIntensity:2.5}), sx * 1.85, .36, -1.725); }
   // Turbo-Flammen hinten (nur beim Boost sichtbar)
-  const fl = new TH.Group(); for (const sx of [.24, -.24]) { const f = new TH.Mesh(new TH.ConeGeometry(.14, .9, 10), new TH.MeshBasicMaterial({color:new TH.Color(2.4, 1.1, .3), transparent:true, opacity:.95})); f.rotation.x = -Math.PI / 2; f.position.set(sx, .82, -1.85); fl.add(f); } fl.visible = false; g.add(fl);
-  const glow = []; for (const sx of [.86, -.86]) { const gm = new TH.Mesh(new TH.SphereGeometry(.42, 12, 10), new TH.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.9, depthWrite:false, toneMapped:false})); gm.position.set(sx, .38, -.88); gm.visible = false; g.add(gm); glow.push(gm); }
+  const fl = new TH.Group(); for (const sx of [.2, -.2]) { const f = new TH.Mesh(new TH.ConeGeometry(.13, .9, 10), new TH.MeshBasicMaterial({color:new TH.Color(2.4, 1.1, .3), transparent:true, opacity:.95})); f.rotation.x = -Math.PI / 2; f.position.set(sx, .84, -2.0); fl.add(f); } fl.visible = false; g.add(fl);
+  const glow = []; for (const sx of [.88, -.88]) { const gm = new TH.Mesh(new TH.SphereGeometry(.42, 12, 10), new TH.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.9, depthWrite:false, toneMapped:false})); gm.position.set(sx, .38, -.9); gm.visible = false; g.add(gm); glow.push(gm); }
   g.userData = {wheels, steer, flame:fl, body, glow}; g.scale.setScalar(1.35);
   return g;
 }
@@ -14183,11 +14289,11 @@ function rc3Setup(T) {
     const sc = rcc.scene, sd = new TH.Vector3(...rcSunDir(T)).normalize();
     if (RB) { sc.background = new TH.Color(0x07031a); sc.fog = new TH.Fog(0x0c0626, 700, 5200); rcc.hemi.color.set(0xb8a8ff); rcc.hemi.groundColor.set(0x301050); rcc.hemi.intensity = .9; rcc.sun.color.set(0xd8ccff); rcc.sun.intensity = 1.8; }
     else { // Himmelsverlauf (Abendrot beim Grand Prix) und eine leuchtende Sonne
-      const st = AT ? ['#1f5fcc', '#6fa8ea', '#d8ebff'] : ['#28307a', '#c8608a', '#ffb36b'];
+      const st = AT ? ['#1b55c4', '#5f9be6', '#c9def4'] : ['#28307a', '#c8608a', '#ffb36b'];
       sc.background = rc3Tex(4, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, st[0]); g.addColorStop(.45, st[1]); g.addColorStop(1, st[2]); c.fillStyle = g; c.fillRect(0, 0, w, h); }); sc.background.wrapS = sc.background.wrapT = TH.ClampToEdgeWrapping;
       const sun = rcc.sky = new TH.Sprite(new TH.SpriteMaterial({map:rc3Tex(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(.18, AT ? '#fffbe8' : '#fff1c0'); g.addColorStop(.4, AT ? 'rgba(255,250,220,.35)' : 'rgba(255,170,90,.45)'); g.addColorStop(1, 'rgba(255,160,80,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }), color:new TH.Color(3, 2.6, 2), fog:false, depthWrite:false, blending:TH.AdditiveBlending}));
       sun.scale.setScalar(AT ? 700 : 1100); sun.userData.dir = sd; sc.add(sun);
-      sc.fog = new TH.Fog(AT ? 0xcfe2f5 : 0xf2a878, 450, 4800); rcc.hemi.color.set(AT ? 0xcfe8ff : 0xffd2a8); rcc.hemi.groundColor.set(AT ? 0x56703a : 0x5a5230); rcc.hemi.intensity = AT ? 1.05 : .75;
+      sc.fog = new TH.Fog(AT ? 0xbcd3ec : 0xe9a27c, AT ? 900 : 600, AT ? 7500 : 5600); rcc.hemi.color.set(AT ? 0xcfe8ff : 0xffd2a8); rcc.hemi.groundColor.set(AT ? 0x56703a : 0x5a5230); rcc.hemi.intensity = AT ? 1.05 : .75;
       const hb = rcHi() ? 1.3 : 1; rcc.sun.color.set(AT ? 0xfff4e0 : 0xffb26b); rcc.sun.intensity = (AT ? 2.3 : 2.6) * hb; rcc.hemi.intensity *= hb; rcc.R.toneMappingExposure = (AT ? .92 : .88) * (rcHi() ? 1.12 : 1); }
   }
 }
@@ -14200,8 +14306,8 @@ function rc3Gfx() {
   if (hi && !rcc.comp) {
     const C = rcc.comp = new X.EffectComposer(R, new TH.WebGLRenderTarget(4, 4, {type:TH.HalfFloatType, samples:4}));
     C.addPass(new X.RenderPass(rcc.scene, rcc.cam3)); C.addPass(rcc.bloom = new X.UnrealBloomPass(new TH.Vector2(256, 256), .55, .35, 1.5));
-    C.addPass(new X.ShaderPass({uniforms:{tDiffuse:{value:null}, uV:{value:.38}}, vertexShader:'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader:'uniform sampler2D tDiffuse; uniform float uV; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); c.rgb *= 1.0 - uV * smoothstep(.4, .95, distance(vUv, vec2(.5))); gl_FragColor = c; }'}));
+    C.addPass(new X.ShaderPass({uniforms:{tDiffuse:{value:null}, uV:{value:.38}, uS:{value:1.12}}, vertexShader:'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader:'uniform sampler2D tDiffuse; uniform float uV; uniform float uS; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); c.rgb = max(mix(vec3(dot(c.rgb, vec3(.2126, .7152, .0722))), c.rgb, uS), 0.0); c.rgb *= 1.0 - uV * smoothstep(.4, .95, distance(vUv, vec2(.5))); gl_FragColor = c; }'}));
     C.addPass(new X.OutputPass()); }
   rcc.W = 0; rcc.worldT = null; // Größe und Welt (Baumdichte) neu
 }
