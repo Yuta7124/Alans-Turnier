@@ -186,7 +186,7 @@ async function load(){
   document.title=G.title;el("title").textContent=G.title;el("sub").textContent=G.sub||"";
   el("tips").innerHTML=(G.tips||[]).map(x=>`<li>${x}</li>`).join("");el("tipsec").hidden=!G.tips?.length;
   el("tipsum").textContent=`Wichtig vor dem Start – ${G.tips?.length||0} Tipps`;
-  L.innerHTML=G.cats.map(([k,l])=>`<section class="cat" data-c="${k}"><h2>${l} <small></small></h2>${T.filter(t=>t.c===k).map(row).join("")}</section>`).join("")+`<p id="none" hidden>Keine Trophäe gefunden.</p>`;
+  L.innerHTML=G.cats.map(([k,l])=>`<section class="cat" id="c-${k}" data-c="${k}"><h2>${l} <small></small></h2>${T.filter(t=>t.c===k).map(row).join("")}</section>`).join("")+`<section class="cat" id="erl"><h2>Erledigt <small></small></h2></section><p id="none" hidden>Keine Trophäe gefunden.</p>`;
   T.forEach(t=>patch(t.id));stats();filt();listen();
 }
 const row=t=>`<article class="t" id="${t.id}">
@@ -205,11 +205,17 @@ function patch(id){
   const ta=a.querySelector(".nt");if(document.activeElement!==ta)ta.value=s.n||"";
   a.querySelector(".pv").textContent=s.n||"";a.classList.toggle("hasn",!!(s.n||"").trim());
 }
+// Erledigte wandern in den Abschnitt „Erledigt“ ganz unten, offene zurück in ihre Kategorie, jeweils in Spielreihenfolge.
+function place(){
+  T.forEach((t,i)=>{const a=el(t.id),to=S[t.id]?.d?el("erl"):el("c-"+t.c);if(!a||a.parentNode===to)return;
+    to.insertBefore(a,T.slice(i+1).map(x=>el(x.id)).find(x=>x?.parentNode===to)||null)});
+}
 function stats(){
+  place();
   const dn=t=>!!S[t.id]?.d,d=T.filter(dn).length,p=T.length?d/T.length*100:0;
   el("cnt").textContent=d+" / "+T.length;el("pct").textContent=Math.round(p)+" %";el("fill").style.width=p+"%";
   el("grades").innerHTML=Object.entries(GR).map(([g,[l]])=>{const a=T.filter(t=>t.g===g);return a.length?`<span>${l} ${a.filter(dn).length}/${a.length}</span>`:""}).join("");
-  document.querySelectorAll(".cat").forEach(c=>{const a=T.filter(t=>t.c===c.dataset.c);c.querySelector("h2 small").textContent=a.filter(dn).length+" / "+a.length});
+  document.querySelectorAll(".cat").forEach(c=>{const a=T.filter(t=>t.c===c.dataset.c);c.querySelector("h2 small").textContent=c.id==="erl"?d+" / "+T.length:a.filter(dn).length+" / "+a.length});
 }
 function filt(){
   const q=el("q").value.trim().toLowerCase();let all=0;
