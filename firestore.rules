@@ -56,6 +56,15 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
         && request.resource.data.color is string && request.resource.data.color.size() <= 20;
     }
+    // Trophäen-Seite (Ordner trophaeen/): abgehakte Trophäen und Notizen je Konto. Nur das eigene Konto liest und schreibt.
+    match /spiele/{uid}/trophaeen/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid && id.size() <= 80
+        && request.resource.data.keys().hasOnly(['g', 'd', 'n'])
+        && request.resource.data.g is string && request.resource.data.g.size() <= 40
+        && request.resource.data.d is bool
+        && request.resource.data.n is string && request.resource.data.n.size() <= 2000;
+    }
 
     // Einladungslinks: ein Zufallscode zeigt 24 Stunden lang auf einen Raum. Danach ist er nicht mehr lesbar.
     // Ausnahme: der Dauerlink des Spielleiters (perm) läuft erst im Jahr 2100 ab.

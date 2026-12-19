@@ -1,0 +1,940 @@
+{
+ "title": "GTA VI Trophäen",
+ "sub": "Alle 55 Trophäen bis zur Platin „Vice Got a Price!“",
+ "yt": [
+  "GTA 6",
+  "trophy guide"
+ ],
+ "tips": [
+  "<b>Keine Cheats:</b> Sie sperren Trophäen und das Speichern für die laufende Sitzung. Erst nach der Platin benutzen, am besten auf einem eigenen Spielstand.",
+  "<b>Speichern:</b> Es gibt keine Missionswiederholung. 15 manuelle Plätze plus Autosave – behalte je einen Stand am Anfang und Ende jedes Kapitels.",
+  "<b>Zeit:</b> Rund 200 Stunden bis Platin (Story ca. 60–80 h, 100-%-Checkliste ca. 100 h). Schwierigkeit etwa 4/10. Keine Online- und keine DLC-Trophäen.",
+  "<b>Einziger Wackelkandidat:</b> „Positive Einstellung“ – nimm die Meditation in Kapitel 1 (Jason, Morgen nach „Down to Earth“) sicherheitshalber mit.",
+  "<b>Nebenbei scannen:</b> Fahrzeuge mit der WAiNK-App und Tiere mit dem Fernglas gleich erfassen, wenn du sie siehst. Das spart später Stunden.",
+  "<b>Vorher speichern</b> bei riskanten Sachen: Juwelier-Überfall, Panzer, Revolverheld, Banktresore."
+ ],
+ "cats": [
+  [
+   "platin",
+   "Platin"
+  ],
+  [
+   "story",
+   "Story"
+  ],
+  [
+   "komplett",
+   "Komplettierung & Erkundung"
+  ],
+  [
+   "neben",
+   "Nebenquests & Fremde"
+  ],
+  [
+   "aktiv",
+   "Aktivitäten"
+  ],
+  [
+   "crime",
+   "Überfälle & Kampf"
+  ],
+  [
+   "chaos",
+   "Fahrzeuge & Geheimnisse"
+  ],
+  [
+   "geld",
+   "Geld & Besitz"
+  ]
+ ],
+ "trophies": [
+  {
+   "id": "t1",
+   "n": 1,
+   "g": "P",
+   "c": "platin",
+   "de": "Vice Got a Price!",
+   "en": "Vice Got a Price!",
+   "d": "Alle anderen Trophäen freischalten.",
+   "w": "Sobald die anderen 54 Trophäen da sind.",
+   "how": [
+    "Komplett im Einzelspieler machbar – keine Online- und keine DLC-Trophäen.",
+    "Rechne mit rund 200 Stunden: Story ca. 60–80 h, 100-%-Checkliste ca. 100 h, Aufräumen ca. 10 h.",
+    "Keine Schwierigkeitsgrade und keine Missions-Medaillen – Schwierigkeit etwa 4/10."
+   ],
+   "x": [
+    "Keine Cheats benutzen: Sie sperren Trophäen und das Speichern für die laufende Sitzung. Erst nach der Platin, am besten auf einem eigenen Spielstand."
+   ]
+  },
+  {
+   "id": "t2",
+   "n": 2,
+   "g": "B",
+   "c": "story",
+   "de": "Just Like Paradise",
+   "en": "Just Like Paradise",
+   "d": "Mission „Angeltour“ (Gone Fishing) abschließen.",
+   "w": "Erste Hauptmission in Kapitel 1.",
+   "how": [
+    "Story-Trophäe – schaltet sich automatisch frei, du musst nichts Besonderes tun.",
+    "Nicht verpassbar."
+   ],
+   "x": [
+    "Es gibt keine Missionswiederholung: regelmäßig manuell speichern (15 Plätze + Autosave)."
+   ]
+  },
+  {
+   "id": "t3",
+   "n": 3,
+   "g": "B",
+   "c": "story",
+   "de": "Paradise Lost",
+   "en": "Paradise Lost",
+   "d": "Kapitel 1 abschließen.",
+   "w": "Kommt mit dem Ende von Kapitel 1 (spätestens nach „What's in the Bag?“, der ersten Mission von Kapitel 2).",
+   "how": [
+    "Story-Trophäe – schaltet sich automatisch frei, du musst nichts Besonderes tun.",
+    "Nicht verpassbar."
+   ],
+   "x": [
+    "Es gibt keine Missionswiederholung: regelmäßig manuell speichern (15 Plätze + Autosave)."
+   ]
+  },
+  {
+   "id": "t4",
+   "n": 4,
+   "g": "B",
+   "c": "story",
+   "de": "T****n, Ärsche & Drogengeld",
+   "en": "Ts, Ass & Drug Money",
+   "d": "Kapitel 2 abschließen.",
+   "w": "Mit dem Übergang zu Kapitel 3 („Welcome to Vice City“).",
+   "how": [
+    "Story-Trophäe – schaltet sich automatisch frei, du musst nichts Besonderes tun.",
+    "Nicht verpassbar."
+   ],
+   "x": [
+    "Es gibt keine Missionswiederholung: regelmäßig manuell speichern (15 Plätze + Autosave)."
+   ]
+  },
+  {
+   "id": "t5",
+   "n": 5,
+   "g": "B",
+   "c": "story",
+   "de": "Vice City, Baby!",
+   "en": "Vice City, Baby!",
+   "d": "Kapitel 3 abschließen.",
+   "w": "Nach den ersten Missionen von Kapitel 4 („Ocean Beach“, „Another Life“).",
+   "how": [
+    "Story-Trophäe – schaltet sich automatisch frei, du musst nichts Besonderes tun.",
+    "Nicht verpassbar."
+   ],
+   "x": [
+    "Es gibt keine Missionswiederholung: regelmäßig manuell speichern (15 Plätze + Autosave)."
+   ]
+  },
+  {
+   "id": "t6",
+   "n": 6,
+   "g": "B",
+   "c": "story",
+   "de": "Die Welt gehört uns, Ma",
+   "en": "Top of the World, Ma",
+   "d": "Kapitel 4 abschließen.",
+   "w": "Letzte Hauptmission von Kapitel 4 („Starting From Zero“).",
+   "how": [
+    "Story-Trophäe – schaltet sich automatisch frei, du musst nichts Besonderes tun.",
+    "Nicht verpassbar."
+   ],
+   "x": [
+    "Es gibt keine Missionswiederholung: regelmäßig manuell speichern (15 Plätze + Autosave)."
+   ]
+  },
+  {
+   "id": "t7",
+   "n": 7,
+   "g": "G",
+   "c": "story",
+   "de": "Du musst wissen, wann du abspringen musst",
+   "en": "You Gotta Know When to Get Off",
+   "d": "Die letzte Story-Mission abschließen.",
+   "w": "Kapitel 5, letzte Mission („The End of the Road“).",
+   "how": [
+    "Story-Trophäe – schaltet sich automatisch frei, du musst nichts Besonderes tun.",
+    "Nicht verpassbar.",
+    "Danach öffnet sich die 100-%-Checkliste – und die Cheats werden freigeschaltet. Finger weg bis zur Platin."
+   ],
+   "x": [
+    "Es gibt keine Missionswiederholung: regelmäßig manuell speichern (15 Plätze + Autosave)."
+   ]
+  },
+  {
+   "id": "t8",
+   "n": 8,
+   "g": "B",
+   "c": "story",
+   "de": "Volles Vertrauen",
+   "en": "Trust",
+   "d": "Mission „Frühstück to go“ (Breakfast Run) abschließen.",
+   "w": "Kapitel 2.",
+   "how": [
+    "Story-Trophäe – schaltet sich automatisch frei, du musst nichts Besonderes tun.",
+    "Nicht verpassbar."
+   ],
+   "x": [
+    "Es gibt keine Missionswiederholung: regelmäßig manuell speichern (15 Plätze + Autosave)."
+   ]
+  },
+  {
+   "id": "t9",
+   "n": 9,
+   "g": "B",
+   "c": "story",
+   "de": "Sprenge die Bank",
+   "en": "Break the Bank",
+   "d": "Mission „Der Kartellüberfall“ (The Cartel Heist) abschließen.",
+   "w": "Kapitel 3.",
+   "how": [
+    "Story-Trophäe – schaltet sich automatisch frei, du musst nichts Besonderes tun.",
+    "Nicht verpassbar."
+   ],
+   "x": [
+    "Es gibt keine Missionswiederholung: regelmäßig manuell speichern (15 Plätze + Autosave)."
+   ]
+  },
+  {
+   "id": "t10",
+   "n": 10,
+   "g": "B",
+   "c": "story",
+   "de": "Familienangelegenheiten",
+   "en": "Family Matters",
+   "d": "Mission „Kinderspiel“ (Child's Play) abschließen.",
+   "w": "Kapitel 4.",
+   "how": [
+    "Story-Trophäe – schaltet sich automatisch frei, du musst nichts Besonderes tun.",
+    "Nicht verpassbar."
+   ],
+   "x": [
+    "Es gibt keine Missionswiederholung: regelmäßig manuell speichern (15 Plätze + Autosave)."
+   ]
+  },
+  {
+   "id": "t11",
+   "n": 11,
+   "g": "B",
+   "c": "story",
+   "de": "DWNFALL",
+   "en": "DWNFALL",
+   "d": "Mission „Headliners“ abschließen.",
+   "w": "Kapitel 4.",
+   "how": [
+    "Story-Trophäe – schaltet sich automatisch frei, du musst nichts Besonderes tun.",
+    "Nicht verpassbar."
+   ],
+   "x": [
+    "Es gibt keine Missionswiederholung: regelmäßig manuell speichern (15 Plätze + Autosave)."
+   ]
+  },
+  {
+   "id": "t12",
+   "n": 12,
+   "g": "B",
+   "c": "story",
+   "de": "Hi-Jacked",
+   "en": "Hi-Jacked",
+   "d": "Mission „VCIA-Showdown“ (VCIA Takedown) abschließen.",
+   "w": "Kapitel 4.",
+   "how": [
+    "Story-Trophäe – schaltet sich automatisch frei, du musst nichts Besonderes tun.",
+    "Nicht verpassbar."
+   ],
+   "x": [
+    "Es gibt keine Missionswiederholung: regelmäßig manuell speichern (15 Plätze + Autosave)."
+   ]
+  },
+  {
+   "id": "t13",
+   "n": 13,
+   "g": "B",
+   "c": "story",
+   "de": "Der Schneesturm",
+   "en": "Snow Storm",
+   "d": "Mission „Operation: Savage Glory“ abschließen.",
+   "w": "Kapitel 5.",
+   "how": [
+    "Story-Trophäe – schaltet sich automatisch frei, du musst nichts Besonderes tun.",
+    "Nicht verpassbar."
+   ],
+   "x": [
+    "Es gibt keine Missionswiederholung: regelmäßig manuell speichern (15 Plätze + Autosave)."
+   ]
+  },
+  {
+   "id": "t14",
+   "n": 14,
+   "g": "G",
+   "c": "komplett",
+   "de": "A Long Road",
+   "en": "A Long Road",
+   "d": "100 % Spielabschluss erreichen.",
+   "w": "Die 100-%-Checkliste erscheint erst nach der Story (Fortschritt > Statistiken).",
+   "how": [
+    "Die Checkliste ist nicht „alles“, sondern etwa 60 % des Spiels – vieles erledigst du nebenbei für andere Trophäen.",
+    "Laut PowerPyx unter anderem nötig: 100 optionale Missionen, 70 von 80 Herausforderungen, 200 von 277 Fahrzeug-Scans, 100 von 255 Tierarten (Fernglas), 300 Stunts, 15 von 18 Meditationen.",
+    "Außerdem: alle 15 Jagd-Decks von Bret, alle 8 großen Banktresore, alle 39 Gang-Operationen, alle Drohnenrennen, die Schießstände, Unterwasserfunde und die gelisteten Überfälle.",
+    "Fahrzeuge und Tiere am besten sofort scannen, wenn du sie siehst."
+   ],
+   "x": [
+    "Laut PowerPyx ist nichts davon verpassbar – trotzdem keine Cheats, sonst zählt nichts mehr in der Sitzung."
+   ],
+   "q": "Die Zahlen unterscheiden sich je nach Guide leicht (GIGA nennt z. B. 40 Gang-Verstecke und 22 Banküberfälle). Maßgeblich ist die Checkliste im Spiel."
+  },
+  {
+   "id": "t16",
+   "n": 16,
+   "g": "B",
+   "c": "komplett",
+   "de": "Von allem etwas",
+   "en": "Master of None",
+   "d": "An jeder Aktivität mindestens einmal teilnehmen.",
+   "how": [
+    "Neun Arten: Angeln, Jagen, Golf, Schießstand, Billard, Basketball, ein Videospiel, ein Rennen gewinnen und je ein Stunt jeder Art (Sprung, Unter-der-Brücke, Messerflug, Basejump).",
+    "Kommt meistens ganz nebenbei."
+   ]
+  },
+  {
+   "id": "t32",
+   "n": 32,
+   "g": "B",
+   "c": "komplett",
+   "de": "Noch eine Sache",
+   "en": "One Last Thing",
+   "d": "50 Herausforderungen abschließen.",
+   "how": [
+    "Es gibt 80 Herausforderungen in 8 Kategorien – Fortschritt unter Fortschritt > Herausforderungen.",
+    "Die meisten erledigen sich nebenbei, daher eher gegen Ende gezielt angehen.",
+    "Für 100 % brauchst du 70 – die 10 schwersten kannst du auslassen."
+   ]
+  },
+  {
+   "id": "t35",
+   "n": 35,
+   "g": "B",
+   "c": "komplett",
+   "de": "Von 0 auf 100",
+   "en": "Whip It Good",
+   "d": "100 verschiedene Fahrzeuge entdecken.",
+   "how": [
+    "Fortschritt unter Touchpad > Fortschritt > Fahrzeuge.",
+    "Am schnellsten: an einer belebten Straße stehen und den Verkehr mit der WAiNK-App scannen.",
+    "Für 100 % brauchst du ohnehin 200 Scans – kommt also automatisch."
+   ]
+  },
+  {
+   "id": "t42",
+   "n": 42,
+   "g": "B",
+   "c": "komplett",
+   "de": "Der Goodtime State",
+   "en": "The Goodtime State",
+   "d": "Ganz Leonida erkunden, bis die Karte komplett aufgedeckt ist.",
+   "how": [
+    "Alle schwarzen Nebelflächen auf der Karte abfahren oder abfliegen.",
+    "Am schnellsten mit einem Flugzeug."
+   ]
+  },
+  {
+   "id": "t31",
+   "n": 31,
+   "g": "S",
+   "c": "komplett",
+   "de": "Du WAiNKer!",
+   "en": "You WAiNKer!",
+   "d": "An 100 Orten WAiNKen (mit der WAiNK-App scannen).",
+   "how": [
+    "Steuerkreuz oben + R1 halten, um mit der WAiNK-App zu scannen.",
+    "Zählen: Wahrzeichen, Kuriositäten, Skulpturen, Peewees-Plakate und „No Flusher“-Tags.",
+    "Es gibt mehr als 100 – beliebige 100 reichen."
+   ]
+  },
+  {
+   "id": "t28",
+   "n": 28,
+   "g": "B",
+   "c": "komplett",
+   "de": "Positive Einstellung",
+   "en": "Positive Mental Attitude",
+   "d": "An allen Meditationsorten in Leonida meditieren.",
+   "how": [
+    "18 Meditationsplätze an 10 Orten.",
+    "Meditierst du an einem Ort mit Jason und mit Lucia, zählt das doppelt.",
+    "Fortschritt: Fortschritt > Sammlungen > Erkundung > Meditationen."
+   ],
+   "x": [
+    "Die optionale Meditation in Kapitel 1 nicht auslassen (Jason, am Morgen nach „Down to Earth“) – sicher ist sicher."
+   ],
+   "q": "Red Bull stuft die Trophäe wegen dieser Kapitel-1-Meditation als potenziell verpassbar ein, PowerPyx und GIGA sagen, sie wird nicht gebraucht. Mitnehmen kostet nichts."
+  },
+  {
+   "id": "t30",
+   "n": 30,
+   "g": "S",
+   "c": "komplett",
+   "de": "Finger weg von meinem Deck",
+   "en": "Don't Touch My Deck",
+   "d": "Drei Sammelkarten-Sets vervollständigen.",
+   "how": [
+    "Es gibt 18 Sets – du brauchst nur 3 komplette.",
+    "Die Karten liegen in der Welt verteilt; eine Fundort-Karte aus einem Guide spart viel Zeit."
+   ]
+  },
+  {
+   "id": "t25",
+   "n": 25,
+   "g": "S",
+   "c": "neben",
+   "de": "Fremde & Freaks",
+   "en": "Strangers & Freaks",
+   "d": "Acht Missionsstränge für Fremde in Leonida abschließen.",
+   "how": [
+    "Zählen laut Guides: Kirk, Alvan, Kyle, Papa Audacity, Dodos Rising, Yago, Pilot Pete, Dr. Merle und Freddie – 8 davon reichen.",
+    "Am entspanntesten nach der Story im freien Spiel; Fortschritt im Trophäen-Tracker prüfen."
+   ],
+   "x": [
+    "Moses, Tyrone, Yasmani, Andy und Billy zählen NICHT dazu – darauf keine Zeit für diese Trophäe verwenden."
+   ]
+  },
+  {
+   "id": "t22",
+   "n": 22,
+   "g": "B",
+   "c": "neben",
+   "de": "Der Weg zur Besserung",
+   "en": "Road to Rehabilitation",
+   "d": "Die letzte Mission für Andy abschließen.",
+   "w": "Ab Kapitel 3 – Andy ruft an und schickt eine Adresse in Belville.",
+   "how": [
+    "Andys Reihe hat 5 Quests und ist nur mit Lucia spielbar.",
+    "Die Trophäe kommt mit der letzten Quest „Puff Puff Pass“.",
+    "Bleibt nach der Story verfügbar."
+   ]
+  },
+  {
+   "id": "t23",
+   "n": 23,
+   "g": "B",
+   "c": "neben",
+   "de": "Das war kein Bootsunfall",
+   "en": "This Was No Boat Accident",
+   "d": "Die letzte Mission für Kenton abschließen.",
+   "w": "Start in Kapitel 1, die letzte Quest gibt es erst nach Kapitel 3.",
+   "how": [
+    "Für Kenton tauchst du nach Schätzen und bringst sie in seinen Laden.",
+    "Nach Kapitel 1 ist er eine Weile weg und taucht in Kapitel 2–3 wieder auf.",
+    "Die Trophäe gibt es mit der letzten Quest „Maritime Dispute“."
+   ]
+  },
+  {
+   "id": "t24",
+   "n": 24,
+   "g": "B",
+   "c": "neben",
+   "de": "Der letzte Biker",
+   "en": "The Lone Rider",
+   "d": "Die letzte Mission für Billy abschließen.",
+   "w": "Nach der Kapitel-2-Mission „Coffee Break“.",
+   "how": [
+    "Billy findest du im Thrillbillies Mud Club in Kelly County.",
+    "5 Quests, die letzte heißt „Hometown Heroes“.",
+    "Alles bleibt nach der Story spielbar."
+   ]
+  },
+  {
+   "id": "t26",
+   "n": 26,
+   "g": "B",
+   "c": "neben",
+   "de": "Angebot & Nachfrage",
+   "en": "Supply & Demand",
+   "d": "Die letzte Mission für Randy abschließen.",
+   "w": "Nach der Kapitel-3-Mission „Clonin' Keys“ (gibt dir den Key Cloner).",
+   "how": [
+    "Randy hat 5 Quests, die letzte heißt „Delivery Day“.",
+    "Du klaust Autos von seiner Wunschliste und lieferst sie in seiner Garage ab.",
+    "Je besser der Zustand, desto mehr Geld – also vorsichtig fahren.",
+    "Passt gut zusammen mit „Capital Offense“."
+   ]
+  },
+  {
+   "id": "t27",
+   "n": 27,
+   "g": "B",
+   "c": "neben",
+   "de": "Spin On This!",
+   "en": "Spin On This!",
+   "d": "Die letzte Mission für Tyrone abschließen.",
+   "w": "Nach der Kapitel-3-Mission „Here, Kitty Kitty“.",
+   "how": [
+    "Nur mit Jason spielbar.",
+    "Du zerstörst Synthetik-Labore in Vice City; nach genug Laboren geht es mit der nächsten Quest weiter.",
+    "Im Zweifel einfach alle Tyrone-Quests durchziehen."
+   ],
+   "q": "PowerPyx meldet, dass die Trophäe schon bei Tyrones 2. Quest kommt; GIGA spricht von allen vier Tyrone-Missionen."
+  },
+  {
+   "id": "t29",
+   "n": 29,
+   "g": "B",
+   "c": "neben",
+   "de": "Freiwild",
+   "en": "Fair Game",
+   "d": "Ein einzigartiges Tier für Bret jagen.",
+   "w": "Nach der Kapitel-2-Mission „Coffee Break“ – Bret Vogel schreibt dir (Lummox County).",
+   "how": [
+    "Brets Jagd-Reihe ist nur mit Jason spielbar.",
+    "Die einzigartigen Tiere stecken in den letzten 3 seiner „Target Decks“ – z. B. ein besonderer Hirschbock oder Schwarzbär.",
+    "Tiere in die Schwachstelle schießen, damit sie in gutem Zustand bleiben.",
+    "Für 100 % brauchst du alle 15 Decks."
+   ]
+  },
+  {
+   "id": "t20",
+   "n": 20,
+   "g": "B",
+   "c": "neben",
+   "de": "Aalflüsterer",
+   "en": "Baited My Tackle",
+   "d": "Cal bei einer Angel-Herausforderung schlagen.",
+   "w": "Kapitel 1, nach der Mission „Feng Shui“ (Treffen mit Cal).",
+   "how": [
+    "Cal schickt dir eine SMS mit einem lila Angel-Marker westlich von Key Lento.",
+    "Dort die Angel-Herausforderung gewinnen."
+   ],
+   "x": [
+    "Die Trophäe hängt an genau dieser SMS – den Marker nicht ewig liegen lassen. Laut PowerPyx bleibt sie aber erreichbar."
+   ]
+  },
+  {
+   "id": "t15",
+   "n": 15,
+   "g": "S",
+   "c": "aktiv",
+   "de": "Cunning Stunts",
+   "en": "Cunning Stunts",
+   "d": "250 Stunts absolvieren.",
+   "how": [
+    "Es gibt 397 Stunts in 4 Arten: Sprünge, Unter-der-Brücke-Flüge, Messerflüge (durch enge Lücken) und Basejumps.",
+    "Unter-der-Brücke-Flüge gehen am schnellsten.",
+    "Fortschritt: Fortschritt > Aktivitäten > Stunts.",
+    "Für 100 % brauchst du sogar 300 – also gleich weitermachen."
+   ]
+  },
+  {
+   "id": "t17",
+   "n": 17,
+   "g": "S",
+   "c": "aktiv",
+   "de": "Der Scharfschütze",
+   "en": "The Shootist",
+   "d": "Gold in allen Schießstand-Herausforderungen holen.",
+   "how": [
+    "Insgesamt 42 Goldmedaillen an 12 Schießständen.",
+    "Zählt zu den schwersten Trophäen der Liste – nimm dir Zeit.",
+    "Bonus: Gold schaltet auch Munitions-Cheats frei."
+   ],
+   "x": [
+    "Diese Cheats nicht benutzen, bevor die Platin da ist – sie sperren Trophäen."
+   ]
+  },
+  {
+   "id": "t18",
+   "n": 18,
+   "g": "B",
+   "c": "aktiv",
+   "de": "Top Fun",
+   "en": "Top Fun",
+   "d": "Ein Top-Fun-Drohnenrennen an jedem Standort gewinnen.",
+   "how": [
+    "14 Standorte mit insgesamt 42 Rennen.",
+    "Für die Trophäe reicht ein Sieg pro Standort – für 100 % brauchst du alle Drohnenrennen."
+   ]
+  },
+  {
+   "id": "t19",
+   "n": 19,
+   "g": "B",
+   "c": "aktiv",
+   "de": "Cash, nicht Kudos",
+   "en": "Earn Cash, Not Kudos",
+   "d": "20 verschiedene Rennen gewinnen.",
+   "how": [
+    "Es gibt 40 Rennstrecken – 20 verschiedene Siege reichen.",
+    "Dasselbe Rennen mehrmals zu gewinnen zählt nicht doppelt."
+   ]
+  },
+  {
+   "id": "t21",
+   "n": 21,
+   "g": "B",
+   "c": "aktiv",
+   "de": "Joystickakrobat",
+   "en": "Stick Fiddler",
+   "d": "Ein Videospiel im Spiel durchspielen.",
+   "how": [
+    "Vier zur Wahl: Tenebrae Lux, Street Trash III und Time Jackers Rewind (am Fernseher zu Hause) oder Bang For Your Buck (Arcade-Automaten).",
+    "Eins davon komplett durchspielen reicht."
+   ],
+   "x": [
+    "Die Spiele am Fernseher sind in manchen Story-Abschnitten gesperrt – nach der Story sind sie wieder da."
+   ]
+  },
+  {
+   "id": "t47",
+   "n": 47,
+   "g": "B",
+   "c": "aktiv",
+   "de": "Persönliche Bestleistung",
+   "en": "Personal Best",
+   "d": "Jason und Lucia beide auf maximale Stärke (4/4) bringen.",
+   "w": "Nach der Kapitel-2-Mission „Coffee Break“.",
+   "how": [
+    "Gemeinsam im Fitnessstudio trainieren.",
+    "Der Partner, der gerade nicht trainiert, steigt passiv mit."
+   ]
+  },
+  {
+   "id": "t44",
+   "n": 44,
+   "g": "B",
+   "c": "aktiv",
+   "de": "Am Anfang …",
+   "en": "In The Beginning...",
+   "d": "Einen Cocktail mit Ausblick am Ocean Beach genießen.",
+   "how": [
+    "Zur Ocean View Rooftop Bar am Ocean Beach.",
+    "Einen Apple Martini kaufen und direkt neben der Bar trinken."
+   ],
+   "x": [
+    "Nicht mit dem Drink weggehen – direkt an der Bar stehen bleiben."
+   ]
+  },
+  {
+   "id": "t40",
+   "n": 40,
+   "g": "S",
+   "c": "crime",
+   "de": "Maximale Abhebung",
+   "en": "Maximum Withdrawal",
+   "d": "Fünf große Banktresore ausrauben und entkommen.",
+   "w": "Nach der optionalen Kapitel-4-Mission „That's Where The Money Is…“.",
+   "how": [
+    "Diese Mission schaltet die Tresor-Überfälle frei.",
+    "Tresor-Jobs bringen 4 Sterne – ein schnelles Motorrad hilft beim Abhängen.",
+    "Für 100 % brauchst du alle 8 großen Tresore."
+   ],
+   "x": [
+    "Vor jedem Tresor manuell speichern."
+   ]
+  },
+  {
+   "id": "t41",
+   "n": 41,
+   "g": "B",
+   "c": "crime",
+   "de": "Eine klassische Blitzaktion",
+   "en": "A Classic Blitz Play",
+   "d": "Einen Geldtransporter ausrauben und entkommen.",
+   "w": "Ab derselben Kapitel-4-Mission wie die Tresore.",
+   "how": [
+    "Transporter blockieren, Haftbombe an die Hecktür, Geld nehmen.",
+    "Dann die rote Fahndungszone verlassen oder in einen Pay 'n' Spray fahren.",
+    "Laut PowerPyx zählt auch ein großer Banktresor-Überfall."
+   ]
+  },
+  {
+   "id": "t39",
+   "n": 39,
+   "g": "B",
+   "c": "crime",
+   "de": "Diebische Elster",
+   "en": "Sneakthief",
+   "d": "Einen Juwelier ausrauben, ohne entdeckt zu werden.",
+   "w": "Nach Yasmanis Schmuck-Jobs in Kapitel 3.",
+   "how": [
+    "Hintertür mit der Snap Gun öffnen.",
+    "Im Hinterzimmer den Safe-Code finden.",
+    "Alarm und Kameraaufzeichnung ausschalten – erst dann plündern.",
+    "Die Trophäe kommt kurz nachdem du den Laden verlassen hast."
+   ],
+   "x": [
+    "Nicht entdeckt werden – kein Alarm, keine Zeugen.",
+    "Vorher manuell speichern: Ob man es beliebig wiederholen kann, ist nicht sicher belegt."
+   ]
+  },
+  {
+   "id": "t34",
+   "n": 34,
+   "g": "B",
+   "c": "crime",
+   "de": "Frustshoppen",
+   "en": "Retail Therapy",
+   "d": "Mit dem Partner drei Läden in Folge ausrauben, ohne die Fahndung zu verlieren.",
+   "w": "Nach Yasmanis Schmuck-Jobs in Kapitel 3.",
+   "how": [
+    "Am einfachsten: die drei Juweliere im Norden von Vice City nacheinander.",
+    "Die blinkenden Fahndungssterne müssen die ganze Zeit bleiben."
+   ],
+   "x": [
+    "Fahndung zwischendurch nicht ablaufen lassen.",
+    "Die Trophäe kommt verzögert – taucht die Polizei zu früh auf, brauchst du evtl. einen 4. Laden."
+   ]
+  },
+  {
+   "id": "t33",
+   "n": 33,
+   "g": "B",
+   "c": "crime",
+   "de": "Hot Together",
+   "en": "Hot Together",
+   "d": "Mit dem Partner eine 4-Sterne-Fahndung abschütteln.",
+   "w": "Nach der Kapitel-2-Mission „Coffee Break“.",
+   "how": [
+    "Mit Jason und Lucia zusammen 4 Sterne bekommen und die rote Zone verlassen.",
+    "Ein schnelles Motorrad oder der Zugtunnel nördlich von Ambrosia helfen.",
+    "Kommt oft automatisch bei einem Banktresor-Überfall.",
+    "Lässt sich mit „Catch Me If You Can“ kombinieren."
+   ]
+  },
+  {
+   "id": "t43",
+   "n": 43,
+   "g": "B",
+   "c": "crime",
+   "de": "Schädlingsbekämpfung",
+   "en": "Pest Control",
+   "d": "Von jeder Gang eine illegale Operation ausrauben.",
+   "how": [
+    "9 Gangs – je eine Operation reicht.",
+    "Fortschritt: Fortschritt > Gangs.",
+    "Für 100 % brauchst du alle 39."
+   ]
+  },
+  {
+   "id": "t46",
+   "n": 46,
+   "g": "B",
+   "c": "crime",
+   "de": "Lass uns bowlen gehen",
+   "en": "Let's Go Bowling",
+   "d": "Die Sache bei der Bowlingbahn von Kolt & Associates durchziehen.",
+   "w": "Kapitel 2 – optionale Mission „Überfalle Kingpin Bowling“.",
+   "how": [
+    "Gang-Operation Kingpin Bowling in Port Gellhorn.",
+    "Drei Wertsachen stehlen: eine Uhr, eine besondere Schrotflinte und den Safe-Inhalt.",
+    "Die Trophäe kommt, wenn du danach der Polizei entkommen bist.",
+    "Fehlende Teile kannst du später nachholen."
+   ]
+  },
+  {
+   "id": "t49",
+   "n": 49,
+   "g": "B",
+   "c": "crime",
+   "de": "Weil's dumm gelaufen ist",
+   "en": "Bad Luck, I Guess",
+   "d": "Beim zweiten Mal klappt's – als Lucia allein den Payday Loans in Little Cuba ausrauben und entkommen.",
+   "w": "Nach der Kapitel-3-Mission „Credit Check“.",
+   "how": [
+    "Allein mit Lucia den Payday-Loans-Laden in Little Cuba noch einmal überfallen.",
+    "Lucias Waffe liegt laut GIGA im Lüftungsschacht auf dem Dach westlich des Ladens.",
+    "Danach zu Fuß fliehen."
+   ],
+   "x": [
+    "Nicht mit einem Fahrzeug fliehen – zählt nur zu Fuß.",
+    "Die Trophäe kommt verzögert, also erst mal weiterlaufen."
+   ]
+  },
+  {
+   "id": "t36",
+   "n": 36,
+   "g": "B",
+   "c": "crime",
+   "de": "Revolverheld",
+   "en": "Gunslinger",
+   "d": "Fünf Gegner während einer einzigen Combat-Focus-Aktivierung erledigen.",
+   "how": [
+    "Fokus vorher mit Essen, Getränken oder Adrenalin auffüllen.",
+    "Gute Orte: Gang-Operation Irons Building Supply in Ambrosia oder das Gang-Versteck im Kamar-Devon-Community-Center (vom Dach aus).",
+    "Der Fokus hält nur wenige Sekunden."
+   ],
+   "x": [
+    "Polizei, Soldaten und Passanten zählen nicht.",
+    "Vorher speichern – kann ein paar Versuche dauern."
+   ]
+  },
+  {
+   "id": "t51",
+   "n": 51,
+   "g": "B",
+   "c": "crime",
+   "de": "Strike",
+   "en": "Ten Pin",
+   "d": "Leute mit einem Nahkampf-Drive-by umbowlen.",
+   "how": [
+    "Auf einem Zweirad mit der Nahkampftaste Passanten umtreten.",
+    "Laut PowerPyx: 10 Passanten innerhalb von 60 Sekunden.",
+    "Belebte Gegenden wie Vice City oder Ocean Beach eignen sich."
+   ],
+   "q": "Die deutschen Seiten nennen nur „jemanden umbowlen“, PowerPyx konkret 10 in 60 Sekunden – also lieber gleich 10 machen."
+  },
+  {
+   "id": "t48",
+   "n": 48,
+   "g": "B",
+   "c": "crime",
+   "de": "Taten sagen mehr als Worte",
+   "en": "Actions Speak Louder",
+   "d": "500 Aktionen ausführen, die dein Verbrecherprofil beeinflussen.",
+   "how": [
+    "Kommt meistens ganz von selbst im Laufe des Spiels.",
+    "Nur wenn sie gegen Ende noch fehlt, gezielt nachhelfen."
+   ],
+   "x": [
+    "Nicht wahllos Passanten und Polizisten überfahren, um es zu beschleunigen: Die Profile „Psycho“ und „Irredeemable“ (dt. Name kann abweichen) lassen die Polizei sofort schießen – „Irredeemable“ bleibt dauerhaft!"
+   ]
+  },
+  {
+   "id": "t37",
+   "n": 37,
+   "g": "B",
+   "c": "chaos",
+   "de": "Catch Me If You Can",
+   "en": "Catch Me If You Can",
+   "d": "Einen außerplanmäßigen Abflug am VCIA hinlegen.",
+   "how": [
+    "Ein großes Passagierflugzeug klauen, das an einer Fluggastbrücke am Flughafen VCIA steht.",
+    "Am einfachsten am Abflug-Terminal E3/E4 – über die Treppe neben der Brücke hoch.",
+    "Mindestens 1 km vom Flughafen wegfliegen.",
+    "Lässt sich mit „Hot Together“ kombinieren."
+   ]
+  },
+  {
+   "id": "t38",
+   "n": 38,
+   "g": "B",
+   "c": "chaos",
+   "de": "Panzer-Challenge",
+   "en": "Challenging Tank",
+   "d": "„Irgendwie heiß in diesen Rhinos“ – einen Rhino-Panzer klauen.",
+   "how": [
+    "Zur Militärbasis Mile Zero Air Station auf der Südwest-Insel (Goose Key, Mariana County).",
+    "Die Panzer stehen im südlichen Teil der Basis.",
+    "Einsteigen und losfahren. Kommt die Trophäe nicht sofort, mit der Kanone Gegner bekämpfen, bis sie aufploppt.",
+    "Danach musst du nicht überleben. Schon früh im Spiel möglich."
+   ],
+   "x": [
+    "Vorher speichern – die Basis ist Sperrgebiet und das Militär reagiert sofort."
+   ]
+  },
+  {
+   "id": "t45",
+   "n": 45,
+   "g": "B",
+   "c": "chaos",
+   "de": "Capital Offense",
+   "en": "Capital Offense",
+   "d": "Auf die klassische Art aus einem Autohaus-Showroom ausbrechen.",
+   "w": "Nachdem du in Kapitel 3 den Key Cloner bekommen hast.",
+   "how": [
+    "Den blauen Bravado Banshee im Showroom im Süden von Vice City stehlen.",
+    "Direkt durch die Schaufensterscheibe rausfahren.",
+    "Die Trophäe kommt verzögert – einfach weiterfahren."
+   ],
+   "x": [
+    "Nur genau dieses Auto zählt."
+   ]
+  },
+  {
+   "id": "t50",
+   "n": 50,
+   "g": "B",
+   "c": "chaos",
+   "de": "Die Wahrheit ist da draußen",
+   "en": "The Truth Is Out There",
+   "d": "„Was ist da gerade passiert?“ – das UFO-Ereignis erleben.",
+   "w": "Ab Kapitel 2.",
+   "how": [
+    "An der Straße nordwestlich des Starlet Motel in Kelly County.",
+    "Nachts nach 2 Uhr Spielzeit hinfahren, allein (ohne Partner).",
+    "Nach einem Auto mit Warnblinker suchen und dem Pfad in den Wald folgen.",
+    "Mit der entführten Frau sprechen und sie zu ihrem Auto zurückbringen."
+   ],
+   "x": [
+    "Nicht tagsüber suchen – das Ereignis startet nur nachts.",
+    "Der Spawn ist zufällig: Fehlt das Auto, später noch mal kommen."
+   ]
+  },
+  {
+   "id": "t52",
+   "n": 52,
+   "g": "B",
+   "c": "geld",
+   "de": "Kleinvieh macht auch Mist",
+   "en": "Dime on the Dollar",
+   "d": "250.000 $ an markierten Scheinen über Kontakte waschen.",
+   "w": "Der Dye Pack Jammer kommt nach der Kapitel-3-Mission „Credit Check“.",
+   "how": [
+    "Zählt über alle Überfälle zusammen.",
+    "Yasmani zahlt am meisten, Banktresore bringen am schnellsten Geld."
+   ]
+  },
+  {
+   "id": "t53",
+   "n": 53,
+   "g": "B",
+   "c": "geld",
+   "de": "Gönn dir",
+   "en": "Treat Yo Self",
+   "d": "100.000 $ in Geschäften ausgeben.",
+   "how": [
+    "Zählt über alle Läden zusammen.",
+    "Waffen, Tuning und Tattoos sind am teuersten – damit geht es am schnellsten."
+   ]
+  },
+  {
+   "id": "t54",
+   "n": 54,
+   "g": "B",
+   "c": "geld",
+   "de": "Little Boxes",
+   "en": "Little Boxes",
+   "d": "Alle Garagen kaufen.",
+   "w": "Nach der Kapitel-2-Mission „Daily Driver“.",
+   "how": [
+    "Über die Vice City Real Estate App auf dem Handy.",
+    "Laut PowerPyx 8 kaufbare Garagen für zusammen etwa 160.000 $.",
+    "Die 4 Story-Garagen und die Sammel-Garage brauchst du nicht."
+   ],
+   "q": "GIGA spricht von 20 Garagen – kaufbar sind laut PowerPyx 8."
+  },
+  {
+   "id": "t55",
+   "n": 55,
+   "g": "B",
+   "c": "geld",
+   "de": "Kommt sofort, Bro",
+   "en": "On the Spot",
+   "d": "Zehn Fahrzeuge in der Scooter-Bros-App registrieren.",
+   "how": [
+    "Über Moses' Werkstatt in Port Gellhorn gestohlene Fahrzeuge registrieren.",
+    "Du brauchst genug Garagenplätze.",
+    "Moses nimmt anfangs nur Autos ohne Tracker; Autos mit Tracker kannst du ab Kapitel 3 im Pay 'n' Spray registrieren."
+   ],
+   "x": [
+    "Registrieren kostet Geld – billige Autos nehmen."
+   ]
+  }
+ ]
+}
