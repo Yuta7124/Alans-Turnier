@@ -8,7 +8,7 @@ Die Anleitung unten beschreibt die Einrichtung von Grund auf, falls du sie einma
 
 **Spiele-App:** https://yuta7124.github.io/Alans-Turnier/spiele/ (Ordner `spiele/`). Eine eigene, private App für die eigenen Spiele: Plattform, Ziel (nur spielen oder 100 % Erfolge), Erfolge, Test mit Noten von 1 bis 10 und Fazit, Wunschliste mit den letzten 3 Angeboten und Kauf-Empfehlung. Cover kommen per Suche aus der Wikipedia (wie bei Videogames). Anmeldung mit E-Mail und Passwort (eigene Sitzung, unabhängig von der Turnierseite); die Daten liegen unter `spiele/{uid}/games` und sind nur für das eigene Konto lesbar. Dafür braucht es den Abschnitt „Spiele-App“ in `firestore.rules`. Lässt sich über `manifest.webmanifest` als App auf den Startbildschirm oder am PC installieren.
 
-**Trophäen:** https://yuta7124.github.io/Alans-Turnier/trophaeen/ (Ordner `trophaeen/`). Trophäen-Checkliste je Spiel zum Abhaken, mit eigenen Notizen und einem Info-Fenster (Anleitung, Warnungen, Link zur YouTube-Suche). Gleiche Anmeldung wie die Spiele-App. Fortschritt liegt unter `spiele/{uid}/trophaeen/{spiel}_{trophäe}`, nur für das eigene Konto lesbar; dafür braucht es den Abschnitt „Trophäen-Seite“ in `firestore.rules`. Jedes Spiel ist eine JSON-Datei im Ordner (Aufbau wie `gta6.json`) und ein Eintrag in `GAMES` in `trophaeen/index.html`; ab zwei Spielen erscheint oben eine Auswahl. Ebenfalls als App installierbar.
+**Trophäen-Seite:** liegt in einem eigenen Repo (`Trophaeen`), nutzt aber dieses Firebase-Projekt. Dafür braucht es den Abschnitt „Trophäen-Seite“ in `firestore.rules`.
 
 ---
 
